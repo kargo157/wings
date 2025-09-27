@@ -1,10 +1,11 @@
 import React from 'react';
+import UsersDetails from '../components/user/UsersDetails';
+import { Box } from '@mui/material';
 
-const Users = () => (
-    <div>
-        <h1>Users Page</h1>
-        <p>Welcome to the Users page!</p>
-    </div>
+const Users: React.FC = () => (
+    <Box sx={{ height: '100%', width: '100%' }}>
+        <UsersDetails />
+    </Box>
 );
 
 export default Users;
