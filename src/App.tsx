@@ -1,12 +1,19 @@
 import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Users from './pages/Users';
+import Shops from './pages/Shops';
+import Poultry from './pages/Poultry';
 import './App.css';
 
 function App() {
-
 	return (
-		<>
-			<h1>Vite + React</h1>
-		</>
+		<div className='App'>
+			<Routes>
+				<Route path='/users' element={<Users />} />
+				<Route path='/shops' element={<Shops />} />
+				<Route path='/poultry' element={<Poultry />} />
+			</Routes>
+		</div>
 	);
 }
 
