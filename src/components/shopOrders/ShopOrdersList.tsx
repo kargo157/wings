@@ -114,13 +114,15 @@ export default function ShopOrdersList() {
                         return '-';
                     }
 
-                    return details
-                        .map(
-                            (detail) =>
-                                `${detail.henType}: ${detail.birdCount ? `${detail.birdCount} birds` : `${detail.weightKg} kg`
-                                }`,
-                        )
-                        .join(', ');
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
+                            {details.map((detail, index) => (
+                                <Typography key={index} variant='body2' sx={{ whiteSpace: 'nowrap' }}>
+                                    {`${detail.henType}: ${detail.birdCount ? `${detail.birdCount} birds` : `${detail.weightKg} kg`}`}
+                                </Typography>
+                            ))}
+                        </Box>
+                    );
                 },
             },
             {
