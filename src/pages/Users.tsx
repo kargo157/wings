@@ -1,11 +1,14 @@
 import React from 'react';
 import UsersDetails from '../components/user/UsersDetails';
-import { Box } from '@mui/material';
+import { Container, Typography } from '@mui/material';
 
 const Users: React.FC = () => (
-    <Box sx={{ height: '100%', width: '100%' }}>
+    <Container maxWidth='xl'>
+        <Typography variant='h4' component='h1' gutterBottom sx={{ my: 3 }}>
+            Users
+        </Typography>
         <UsersDetails />
-    </Box>
+    </Container>
 );
 
 export default Users;

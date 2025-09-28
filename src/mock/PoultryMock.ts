@@ -1,0 +1,52 @@
+import { type Poultry } from '../types/poultry';
+
+export const poultryMockData: Poultry[] = [
+    {
+        poultry_id: 'P001',
+        name: 'Golden Farms',
+        location: '123 Poultry Lane, Farm District',
+        owner: 'John Smith',
+        pointOfContactName: 'Sarah Johnson',
+        pointOfContactPhone: '+1-555-0123',
+        phone: '+1-555-0124',
+        status: 'active',
+    },
+    {
+        poultry_id: 'P002',
+        name: 'Green Valley Poultry',
+        location: '456 Valley Road, Rural Area',
+        owner: 'Maria Garcia',
+        pointOfContactName: 'David Wilson',
+        pointOfContactPhone: '+1-555-0125',
+        status: 'active',
+    },
+    {
+        poultry_id: 'P003',
+        name: 'Sunrise Chicken Farm',
+        location: '789 Sunrise Boulevard, East District',
+        owner: 'Robert Lee',
+        pointOfContactName: 'Jennifer Brown',
+        pointOfContactPhone: '+1-555-0126',
+        phone: '+1-555-0127',
+        status: 'inactive',
+    },
+    {
+        poultry_id: 'P004',
+        name: 'Blue Ridge Poultry',
+        location: '321 Mountain View, West Zone',
+        owner: 'Emily Chen',
+        pointOfContactName: 'Michael Wong',
+        pointOfContactPhone: '+1-555-0128',
+        status: 'suspended',
+    },
+    {
+        poultry_id: 'P005',
+        name: 'Valley View Farms',
+        location: '567 River Road, South District',
+        owner: 'James Williams',
+        pointOfContactName: 'Lisa Anderson',
+        pointOfContactPhone: '+1-555-0129',
+        phone: '+1-555-0130',
+        status: 'pending',
+    },
+];

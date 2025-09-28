@@ -139,7 +139,7 @@ const UserList: React.FC<UserListProps> = ({
     ], []);
 
     return (
-        <Box sx={{ height: 600, width: '100%' }}>
+        <Box sx={{ width: '100%' }}>
             <Box sx={{ mb: 2 }}>
                 <Button
                     variant='contained'
