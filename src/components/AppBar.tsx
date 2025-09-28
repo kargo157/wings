@@ -79,6 +79,13 @@ export default function AppBar() {
                     >
                         Shops
                     </Button>
+                    <Button
+                        color='inherit'
+                        component={Link}
+                        to='/shoporders'
+                    >
+                        Shop Orders
+                    </Button>
                 </Box>
 
                 {/* User Info and Settings */}
