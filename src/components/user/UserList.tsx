@@ -32,7 +32,7 @@ const roleColors = {
 
 interface UserListProps {
     users: User[];
-    onAddUser: (user: Omit<User, 'fullName' | 'userid'>) => void;
+    onAddUser: (user: Omit<User, 'fullName'>) => void;
     onEditUser: (user: User) => void;
     onDeleteUser: (user: User) => void;
 }
@@ -56,6 +56,12 @@ const UserList: React.FC<UserListProps> = ({
     };
 
     const columns = useMemo(() => [
+        {
+            field: 'username',
+            headerName: 'Username',
+            flex: 1,
+            minWidth: 150,
+        },
         {
             field: 'fullName',
             headerName: 'Name',
@@ -153,7 +159,7 @@ const UserList: React.FC<UserListProps> = ({
             <DataGrid
                 rows={users}
                 columns={columns}
-                getRowId={(row: User) => row.userid}
+                getRowId={(row: User) => row.username}
                 initialState={{
                     pagination: {
                         paginationModel: { pageSize: 10 },
@@ -176,7 +182,7 @@ const UserList: React.FC<UserListProps> = ({
                 onClose={() => setEditUser(null)}
                 onSubmit={(userData) => {
                     if (editUser) {
-                        onEditUser({ ...userData, userid: editUser.userid, fullName: `${userData.firstName} ${userData.lastName}` });
+                        onEditUser({ ...userData, username: editUser.username, fullName: `${userData.firstName} ${userData.lastName}` });
                     }
                 }}
             />

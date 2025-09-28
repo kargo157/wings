@@ -18,10 +18,11 @@ interface PoultryFormProps {
     open: boolean;
     poultry: Poultry | null;
     onClose: () => void;
-    onSubmit: (poultry: Omit<Poultry, 'poultry_id'>) => void;
+    onSubmit: (poultry: Poultry) => void;
 }
 
-const initialFormState: Omit<Poultry, 'poultry_id'> = {
+const initialFormState: Poultry = {
+    code: '',
     name: '',
     location: '',
     owner: '',
@@ -43,7 +44,7 @@ const PoultryForm: React.FC<PoultryFormProps> = ({
     useEffect(() => {
         if (poultry) {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { poultry_id, ...rest } = poultry;
+            const { ...rest } = poultry;
             setFormData(rest);
         } else {
             setFormData(initialFormState);
@@ -90,6 +91,15 @@ const PoultryForm: React.FC<PoultryFormProps> = ({
                     >
                         <TextField
                             required
+                            name='code'
+                            label='Code'
+                            fullWidth
+                            value={formData.code}
+                            onChange={handleChange}
+                            helperText='Required and must be unique'
+                        />
+                        <TextField
+                            required
                             name='name'
                             label='Name'
                             fullWidth
@@ -127,6 +137,7 @@ const PoultryForm: React.FC<PoultryFormProps> = ({
                             fullWidth
                             value={formData.pointOfContactPhone}
                             onChange={handleChange}
+                            type='tel'
                         />
                         <TextField
                             name='phone'
@@ -134,8 +145,9 @@ const PoultryForm: React.FC<PoultryFormProps> = ({
                             fullWidth
                             value={formData.phone || ''}
                             onChange={handleChange}
+                            type='tel'
                         />
-                        <FormControl fullWidth>
+                        <FormControl fullWidth required>
                             <InputLabel id='status-label'>Status</InputLabel>
                             <Select
                                 labelId='status-label'
@@ -143,7 +155,6 @@ const PoultryForm: React.FC<PoultryFormProps> = ({
                                 value={formData.status}
                                 label='Status'
                                 onChange={handleChange}
-                                required
                             >
                                 <MenuItem value='active'>Active</MenuItem>
                                 <MenuItem value='inactive'>Inactive</MenuItem>

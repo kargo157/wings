@@ -10,8 +10,8 @@ interface EditPoultryProps {
 }
 
 const EditPoultry: React.FC<EditPoultryProps> = ({ open, poultry, onClose, onSubmit }) => {
-    const handleSubmit = (formData: Omit<Poultry, 'poultry_id'>) => {
-        onSubmit({ ...formData, poultry_id: poultry.poultry_id });
+    const handleSubmit = (formData: Poultry) => {
+        onSubmit(formData);
     };
 
     return (

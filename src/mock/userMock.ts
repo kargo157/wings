@@ -1,17 +1,17 @@
 export interface User {
-    userid: string;
-    firstName: string;
-    lastName: string;
-    fullName?: string;
-    email: string;
-    phone?: string;
-    role: 'admin' | 'maintainer' | 'driver';
-    status: 'active' | 'inactive' | 'suspended' | 'pending';
+    username: string; // required & unique
+    firstName: string; // required
+    lastName: string; // required
+    fullName?: string; // optional
+    email: string; // required
+    phone?: string; // required
+    role: 'admin' | 'maintainer' | 'driver'; // required
+    status: 'active' | 'inactive' | 'suspended' | 'pending'; // required
 }
 
 export const mockUsers: User[] = [
     {
-        userid: '1',
+        username: 'john.doe',
         firstName: 'John',
         lastName: 'Doe',
         fullName: 'John Doe',
@@ -21,7 +21,7 @@ export const mockUsers: User[] = [
         status: 'active',
     },
     {
-        userid: '2',
+        username: 'jane.smith',
         firstName: 'Jane',
         lastName: 'Smith',
         fullName: 'Jane Smith',
@@ -31,7 +31,7 @@ export const mockUsers: User[] = [
         status: 'active',
     },
     {
-        userid: '3',
+        username: 'michael.j',
         firstName: 'Michael',
         lastName: 'Johnson',
         fullName: 'Michael Johnson',
@@ -41,7 +41,7 @@ export const mockUsers: User[] = [
         status: 'inactive',
     },
     {
-        userid: '4',
+        username: 'sarah.w',
         firstName: 'Sarah',
         lastName: 'Wilson',
         fullName: 'Sarah Wilson',
@@ -51,16 +51,17 @@ export const mockUsers: User[] = [
         status: 'active',
     },
     {
-        userid: '5',
+        username: 'david.b',
         firstName: 'David',
         lastName: 'Brown',
         fullName: 'David Brown',
         email: 'david.b@example.com',
+        phone: '+1 (555) 999-8888',
         role: 'driver',
         status: 'suspended',
     },
     {
-        userid: '6',
+        username: 'emily.t',
         firstName: 'Emily',
         lastName: 'Taylor',
         fullName: 'Emily Taylor',
@@ -70,7 +71,7 @@ export const mockUsers: User[] = [
         status: 'pending',
     },
     {
-        userid: '7',
+        username: 'james.a',
         firstName: 'James',
         lastName: 'Anderson',
         fullName: 'James Anderson',
@@ -80,16 +81,17 @@ export const mockUsers: User[] = [
         status: 'active',
     },
     {
-        userid: '8',
+        username: 'lisa.m',
         firstName: 'Lisa',
         lastName: 'Martinez',
         fullName: 'Lisa Martinez',
         email: 'lisa.m@example.com',
+        phone: '+1 (555) 777-6666',
         role: 'driver',
         status: 'active',
     },
     {
-        userid: '9',
+        username: 'robert.g',
         firstName: 'Robert',
         lastName: 'Garcia',
         fullName: 'Robert Garcia',
@@ -99,7 +101,7 @@ export const mockUsers: User[] = [
         status: 'inactive',
     },
     {
-        userid: '10',
+        username: 'maria.r',
         firstName: 'Maria',
         lastName: 'Rodriguez',
         fullName: 'Maria Rodriguez',

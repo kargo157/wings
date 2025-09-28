@@ -5,7 +5,7 @@ import PoultryForm from './PoultryForm';
 interface AddPoultryProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (poultry: Omit<Poultry, 'poultry_id'>) => void;
+    onSubmit: (poultry: Poultry) => void;
 }
 
 const AddPoultry: React.FC<AddPoultryProps> = ({ open, onClose, onSubmit }) => (

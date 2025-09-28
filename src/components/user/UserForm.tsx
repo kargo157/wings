@@ -18,10 +18,11 @@ interface UserFormProps {
     open: boolean;
     user: User | null;
     onClose: () => void;
-    onSubmit: (user: Omit<User, 'fullName' | 'userid'>) => void;
+    onSubmit: (user: Omit<User, 'fullName'>) => void;
 }
 
-const initialFormState: Omit<User, 'fullName' | 'userid'> = {
+const initialFormState: Omit<User, 'fullName'> = {
+    username: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -41,7 +42,7 @@ const UserForm: React.FC<UserFormProps> = ({
 
     useEffect(() => {
         if (user) {
-            const { userid: _, fullName: __, ...rest } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
+            const { fullName: __, ...rest } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
             setFormData(rest);
         } else {
             setFormData(initialFormState);
@@ -85,6 +86,15 @@ const UserForm: React.FC<UserFormProps> = ({
                     >
                         <TextField
                             required
+                            name='username'
+                            label='Username'
+                            fullWidth
+                            value={formData.username}
+                            onChange={handleChange}
+                            helperText='Required and must be unique'
+                        />
+                        <TextField
+                            required
                             name='firstName'
                             label='First Name'
                             fullWidth
@@ -107,15 +117,21 @@ const UserForm: React.FC<UserFormProps> = ({
                             fullWidth
                             value={formData.email}
                             onChange={handleChange}
+                            inputProps={{
+                                pattern: '[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$',
+                            }}
+                            helperText='Enter a valid email address'
                         />
                         <TextField
+                            required
                             name='phone'
                             label='Phone'
                             fullWidth
                             value={formData.phone || ''}
                             onChange={handleChange}
+                            type='tel'
                         />
-                        <FormControl fullWidth>
+                        <FormControl fullWidth required>
                             <InputLabel id='role-label'>Role</InputLabel>
                             <Select
                                 labelId='role-label'
@@ -129,7 +145,7 @@ const UserForm: React.FC<UserFormProps> = ({
                                 <MenuItem value='driver'>Driver</MenuItem>
                             </Select>
                         </FormControl>
-                        <FormControl fullWidth>
+                        <FormControl fullWidth required>
                             <InputLabel id='status-label'>Status</InputLabel>
                             <Select
                                 labelId='status-label'

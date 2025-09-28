@@ -24,25 +24,27 @@ const PoultryList: React.FC = () => {
     const [openDelete, setOpenDelete] = useState(false);
     const [selectedPoultry, setSelectedPoultry] = useState<Poultry | null>(null);
 
-    const handleAddPoultry = (newPoultry: Omit<Poultry, 'poultry_id'>) => {
-        setPoultries([...poultries, { ...newPoultry, poultry_id: `P${String(poultries.length + 1).padStart(3, '0')}` }]);
+    const handleAddPoultry = (newPoultry: Poultry) => {
+        const newCode = `P${String(poultries.length + 1).padStart(3, '0')}`;
+        setPoultries([...poultries, { ...newPoultry, code: newCode }]);
         setOpenAdd(false);
     };
 
     const handleEditPoultry = (updatedPoultry: Poultry) => {
-        setPoultries(poultries.map(p => p.poultry_id === updatedPoultry.poultry_id ? updatedPoultry : p));
+        if (!selectedPoultry) { return; }
+        setPoultries(poultries.map(p => p.code === selectedPoultry.code ? { ...updatedPoultry, code: selectedPoultry.code } : p));
         setOpenEdit(false);
         setSelectedPoultry(null);
     };
 
-    const handleDeletePoultry = (poultryId: string) => {
-        setPoultries(poultries.filter(p => p.poultry_id !== poultryId));
+    const handleDeletePoultry = (code: string) => {
+        setPoultries(poultries.filter(p => p.code !== code));
         setOpenDelete(false);
         setSelectedPoultry(null);
     };
 
     const columns: GridColDef[] = [
-        { field: 'poultry_id', headerName: 'ID', width: 100 },
+        { field: 'code', headerName: 'Code', width: 100 },
         { field: 'name', headerName: 'Name', width: 200 },
         { field: 'location', headerName: 'Location', width: 250 },
         { field: 'owner', headerName: 'Owner', width: 150 },
@@ -118,7 +120,7 @@ const PoultryList: React.FC = () => {
             <DataGrid
                 rows={poultries}
                 columns={columns}
-                getRowId={(row) => row.poultry_id}
+                getRowId={(row) => row.code}
                 initialState={{
                     pagination: {
                         paginationModel: { page: 0, pageSize: 10 },
@@ -153,7 +155,7 @@ const PoultryList: React.FC = () => {
                             setOpenDelete(false);
                             setSelectedPoultry(null);
                         }}
-                        onConfirm={() => handleDeletePoultry(selectedPoultry.poultry_id)}
+                        onConfirm={() => handleDeletePoultry(selectedPoultry.code)}
                     />
                 </>
             )}
