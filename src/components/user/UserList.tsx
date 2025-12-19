@@ -43,16 +43,45 @@ const UserList: React.FC<UserListProps> = ({
     onEditUser,
     onDeleteUser,
 }) => {
-    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-    const [editUser, setEditUser] = useState<User | null>(null);
-    const [deleteUser, setDeleteUser] = useState<User | null>(null);
+    const [formOpen, setFormOpen] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
+    const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
 
-    const handleEdit = (user: User) => {
-        setEditUser(user);
+    const handleAddClick = () => {
+        setSelectedUser(null);
+        setIsEditing(false);
+        setFormOpen(true);
     };
 
-    const handleDelete = (user: User) => {
-        setDeleteUser(user);
+    const handleEditClick = (user: User) => {
+        setSelectedUser(user);
+        setIsEditing(true);
+        setFormOpen(true);
+    };
+
+    const handleDeleteClick = (user: User) => {
+        setSelectedUser(user);
+        setDeleteOpen(true);
+    };
+
+    const handleFormSubmit = (userData: Omit<User, 'fullName'>) => {
+        if (isEditing && selectedUser) {
+            onEditUser({ ...userData, username: selectedUser.username, fullName: `${userData.firstName} ${userData.lastName}` });
+        } else {
+            onAddUser(userData);
+        }
+        setFormOpen(false);
+        setSelectedUser(null);
+        setIsEditing(false);
+    };
+
+    const handleConfirmDelete = () => {
+        if (selectedUser) {
+            onDeleteUser(selectedUser);
+            setDeleteOpen(false);
+            setSelectedUser(null);
+        }
     };
 
     const columns = useMemo(() => [
@@ -124,7 +153,7 @@ const UserList: React.FC<UserListProps> = ({
                     <Tooltip title='Edit'>
                         <IconButton
                             size='small'
-                            onClick={() => handleEdit(params.row)}
+                            onClick={() => handleEditClick(params.row)}
                             color='primary'
                         >
                             <EditIcon />
@@ -133,7 +162,7 @@ const UserList: React.FC<UserListProps> = ({
                     <Tooltip title='Delete'>
                         <IconButton
                             size='small'
-                            onClick={() => handleDelete(params.row)}
+                            onClick={() => handleDeleteClick(params.row)}
                             color='error'
                         >
                             <DeleteIcon />
@@ -150,7 +179,7 @@ const UserList: React.FC<UserListProps> = ({
                 <Button
                     variant='contained'
                     startIcon={<AddIcon />}
-                    onClick={() => setIsAddModalOpen(true)}
+                    onClick={handleAddClick}
                 >
                     Add User
                 </Button>
@@ -170,28 +199,24 @@ const UserList: React.FC<UserListProps> = ({
             />
 
             <UserForm
-                open={isAddModalOpen}
-                user={null}
-                onClose={() => setIsAddModalOpen(false)}
-                onSubmit={onAddUser}
-            />
-
-            <UserForm
-                open={Boolean(editUser)}
-                user={editUser}
-                onClose={() => setEditUser(null)}
-                onSubmit={(userData) => {
-                    if (editUser) {
-                        onEditUser({ ...userData, username: editUser.username, fullName: `${userData.firstName} ${userData.lastName}` });
-                    }
+                open={formOpen}
+                user={isEditing ? selectedUser : null}
+                onClose={() => {
+                    setFormOpen(false);
+                    setSelectedUser(null);
+                    setIsEditing(false);
                 }}
+                onSubmit={handleFormSubmit}
             />
 
             <DeleteUser
-                open={Boolean(deleteUser)}
-                user={deleteUser}
-                onClose={() => setDeleteUser(null)}
-                onConfirm={onDeleteUser}
+                open={deleteOpen}
+                user={selectedUser}
+                onClose={() => {
+                    setDeleteOpen(false);
+                    setSelectedUser(null);
+                }}
+                onConfirm={handleConfirmDelete}
             />
         </Box>
     );

@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, { useState } from 'react';
 import {
     Box,
     Button,
@@ -12,10 +12,16 @@ import {
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
-import { mockShopOrders } from '../../mock/ShopOrdersMock';
 import type { Order } from '../../types/order';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
+
+interface ShopOrdersListProps {
+    orders: Order[];
+    onAddOrder: (order: Order) => void;
+    onEditOrder: (order: Order) => void;
+    onDeleteOrder: (order: Order) => void;
+}
 
 const statusColors = {
     'Processing': 'info',
@@ -24,30 +30,27 @@ const statusColors = {
     'cancelled': 'error',
 } as const;
 
-export default function ShopOrdersList() {
-    const [orders, setOrders] = React.useState<Order[]>(mockShopOrders);
-    const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
-    const [editOrder, setEditOrder] = React.useState<Order | null>(null);
-    const [deleteOrderId, setDeleteOrderId] = React.useState<string | null>(null);
+export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDeleteOrder }: ShopOrdersListProps) {
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [editOrder, setEditOrder] = useState<Order | null>(null);
+    const [deleteOrderId, setDeleteOrderId] = useState<string | null>(null);
 
     const handleAddOrder = (newOrder: Order) => {
-        setOrders((prev) => [...prev, newOrder]);
+        onAddOrder(newOrder);
+        setIsAddModalOpen(false);
     };
 
     const handleEditOrder = (updatedOrder: Order) => {
-        setOrders((prev) =>
-            prev.map((order) =>
-                order.orderID === updatedOrder.orderID ? updatedOrder : order,
-            ),
-        );
+        onEditOrder(updatedOrder);
         setEditOrder(null);
     };
 
     const handleDeleteOrder = () => {
         if (deleteOrderId) {
-            setOrders((prev) =>
-                prev.filter((order) => order.orderID !== deleteOrderId),
-            );
+            const orderToDelete = orders.find((o) => o.orderID === deleteOrderId);
+            if (orderToDelete) {
+                onDeleteOrder(orderToDelete);
+            }
             setDeleteOrderId(null);
         }
     };
@@ -153,16 +156,8 @@ export default function ShopOrdersList() {
     );
 
     return (
-        <Box sx={{ height: 600, width: '100%', p: 2 }}>
-            <Box
-                sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    mb: 2,
-                }}
-            >
-                <Typography variant='h5'>Shop Orders</Typography>
+        <Box sx={{ width: '100%' }}>
+            <Box sx={{ mb: 2 }}>
                 <Button
                     variant='contained'
                     startIcon={<AddIcon />}
@@ -171,7 +166,6 @@ export default function ShopOrdersList() {
                     Add Order
                 </Button>
             </Box>
-
             <DataGrid
                 rows={orders}
                 columns={columns}

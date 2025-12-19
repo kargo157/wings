@@ -76,8 +76,17 @@ export default function AppBar() {
                         color='inherit'
                         component={Link}
                         to='/shops'
+                        sx={{ mr: 2 }}
                     >
                         Shops
+                    </Button>
+                    <Button
+                        color='inherit'
+                        component={Link}
+                        to='/vehicles'
+                        sx={{ mr: 2 }}
+                    >
+                        Vehicles
                     </Button>
                     <Button
                         color='inherit'
