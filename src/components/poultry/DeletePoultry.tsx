@@ -1,4 +1,4 @@
-import React from 'react';
+import type { FC } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -16,26 +16,26 @@ interface DeletePoultryProps {
     onConfirm: () => void;
 }
 
-const DeletePoultry: React.FC<DeletePoultryProps> = ({
+const DeletePoultry: FC<DeletePoultryProps> = ({
     open,
     poultry,
     onClose,
     onConfirm,
 }) => (
-        <Dialog open={open} onClose={onClose}>
-            <DialogTitle>Confirm Delete</DialogTitle>
-            <DialogContent>
-                <DialogContentText>
-                    Are you sure you want to delete the poultry ${poultry.name}? This action cannot be undone.
-                </DialogContentText>
-            </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button onClick={onConfirm} color='error' variant='contained'>
-                    Delete
-                </Button>
-            </DialogActions>
-        </Dialog>
-    );
+    <Dialog open={open} onClose={onClose}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+            <DialogContentText>
+                Are you sure you want to delete the poultry ${poultry.name}? This action cannot be undone.
+            </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+            <Button onClick={onClose}>Cancel</Button>
+            <Button onClick={onConfirm} color='error' variant='contained'>
+                Delete
+            </Button>
+        </DialogActions>
+    </Dialog>
+);
 
 export default DeletePoultry;

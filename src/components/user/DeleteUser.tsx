@@ -1,4 +1,4 @@
-import React from 'react';
+import type { FC } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -16,7 +16,7 @@ interface DeleteUserProps {
     onConfirm: (user: User) => void;
 }
 
-const DeleteUser: React.FC<DeleteUserProps> = ({
+const DeleteUser: FC<DeleteUserProps> = ({
     open,
     user,
     onClose,

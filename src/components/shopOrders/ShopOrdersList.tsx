@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useState, useMemo } from 'react';
 import {
     Box,
     Button,
@@ -12,10 +12,16 @@ import {
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
-import { mockShopOrders } from '../../mock/ShopOrdersMock';
 import type { Order } from '../../types/order';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
+
+interface ShopOrdersListProps {
+    orders: Order[];
+    onAddOrder: (order: Order) => void;
+    onEditOrder: (order: Order) => void;
+    onDeleteOrder: (order: Order) => void;
+}
 
 const statusColors = {
     'Processing': 'info',
@@ -24,35 +30,49 @@ const statusColors = {
     'cancelled': 'error',
 } as const;
 
-export default function ShopOrdersList() {
-    const [orders, setOrders] = React.useState<Order[]>(mockShopOrders);
-    const [isAddModalOpen, setIsAddModalOpen] = React.useState(false);
-    const [editOrder, setEditOrder] = React.useState<Order | null>(null);
-    const [deleteOrderId, setDeleteOrderId] = React.useState<string | null>(null);
+export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDeleteOrder }: ShopOrdersListProps) {
+    const [formOpen, setFormOpen] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
+    const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
 
-    const handleAddOrder = (newOrder: Order) => {
-        setOrders((prev) => [...prev, newOrder]);
+    const handleAddClick = () => {
+        setSelectedOrder(null);
+        setIsEditing(false);
+        setFormOpen(true);
     };
 
-    const handleEditOrder = (updatedOrder: Order) => {
-        setOrders((prev) =>
-            prev.map((order) =>
-                order.orderID === updatedOrder.orderID ? updatedOrder : order,
-            ),
-        );
-        setEditOrder(null);
+    const handleEditClick = (order: Order) => {
+        setSelectedOrder(order);
+        setIsEditing(true);
+        setFormOpen(true);
     };
 
-    const handleDeleteOrder = () => {
-        if (deleteOrderId) {
-            setOrders((prev) =>
-                prev.filter((order) => order.orderID !== deleteOrderId),
-            );
-            setDeleteOrderId(null);
+    const handleDeleteClick = (order: Order) => {
+        setSelectedOrder(order);
+        setDeleteOpen(true);
+    };
+
+    const handleFormSubmit = (orderData: Order) => {
+        if (isEditing) {
+            onEditOrder(orderData);
+        } else {
+            onAddOrder(orderData);
+        }
+        setFormOpen(false);
+        setSelectedOrder(null);
+        setIsEditing(false);
+    };
+
+    const handleConfirmDelete = () => {
+        if (selectedOrder) {
+            onDeleteOrder(selectedOrder);
+            setDeleteOpen(false);
+            setSelectedOrder(null);
         }
     };
 
-    const columns = React.useMemo<GridColDef[]>(
+    const columns = useMemo<GridColDef[]>(
         () => [
             { field: 'orderID', headerName: 'Order ID', width: 220 },
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
@@ -132,14 +152,14 @@ export default function ShopOrdersList() {
                 renderCell: (params: GridRenderCellParams) => (
                     <Box>
                         <IconButton
-                            onClick={() => setEditOrder(params.row)}
+                            onClick={() => handleEditClick(params.row)}
                             color='primary'
                             size='small'
                         >
                             <EditIcon />
                         </IconButton>
                         <IconButton
-                            onClick={() => setDeleteOrderId(params.row.orderID)}
+                            onClick={() => handleDeleteClick(params.row)}
                             color='error'
                             size='small'
                         >
@@ -153,25 +173,16 @@ export default function ShopOrdersList() {
     );
 
     return (
-        <Box sx={{ height: 600, width: '100%', p: 2 }}>
-            <Box
-                sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    mb: 2,
-                }}
-            >
-                <Typography variant='h5'>Shop Orders</Typography>
+        <Box sx={{ width: '100%' }}>
+            <Box sx={{ mb: 2 }}>
                 <Button
                     variant='contained'
                     startIcon={<AddIcon />}
-                    onClick={() => setIsAddModalOpen(true)}
+                    onClick={handleAddClick}
                 >
                     Add Order
                 </Button>
             </Box>
-
             <DataGrid
                 rows={orders}
                 columns={columns}
@@ -187,31 +198,26 @@ export default function ShopOrdersList() {
                 disableRowSelectionOnClick
             />
 
-            {isAddModalOpen && (
-                <ShopOrdersForm
-                    open={isAddModalOpen}
-                    onClose={() => setIsAddModalOpen(false)}
-                    onSubmit={handleAddOrder}
-                />
-            )}
+            <ShopOrdersForm
+                open={formOpen}
+                onClose={() => {
+                    setFormOpen(false);
+                    setSelectedOrder(null);
+                    setIsEditing(false);
+                }}
+                onSubmit={handleFormSubmit}
+                initialData={isEditing ? selectedOrder || undefined : undefined}
+            />
 
-            {editOrder && (
-                <ShopOrdersForm
-                    open={true}
-                    onClose={() => setEditOrder(null)}
-                    onSubmit={handleEditOrder}
-                    initialData={editOrder}
-                />
-            )}
-
-            {deleteOrderId && (
-                <DeleteShopOrders
-                    open={true}
-                    onClose={() => setDeleteOrderId(null)}
-                    onConfirm={handleDeleteOrder}
-                    orderID={deleteOrderId}
-                />
-            )}
+            <DeleteShopOrders
+                open={deleteOpen}
+                onClose={() => {
+                    setDeleteOpen(false);
+                    setSelectedOrder(null);
+                }}
+                onConfirm={handleConfirmDelete}
+                orderID={selectedOrder?.orderID || ''}
+            />
         </Box>
     );
 }

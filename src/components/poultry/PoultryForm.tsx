@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -32,24 +32,22 @@ const initialFormState: Poultry = {
     status: 'pending',
 };
 
-const PoultryForm: React.FC<PoultryFormProps> = ({
+const PoultryForm: FC<PoultryFormProps> = ({
     open,
     poultry,
     onClose,
     onSubmit,
 }) => {
-    const [formData, setFormData] = React.useState(initialFormState);
+    const [formData, setFormData] = useState(initialFormState);
     const isEditMode = Boolean(poultry);
 
     useEffect(() => {
         if (poultry) {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { ...rest } = poultry;
-            setFormData(rest);
+            setFormData(poultry);
         } else {
             setFormData(initialFormState);
         }
-    }, [poultry]);
+    }, [poultry, open]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

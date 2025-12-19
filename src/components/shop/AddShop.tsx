@@ -1,4 +1,4 @@
-import React, { type FC } from 'react';
+import { type FC, useState } from 'react';
 import {
     Box,
     Button,
@@ -30,9 +30,9 @@ const initialShop: Shop = {
     status: 'pending',
 };
 
-const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }): React.ReactElement => {
-    const [formData, setFormData] = React.useState<Shop>(initialShop);
-    const [errors, setErrors] = React.useState<Partial<Record<keyof Shop, string>>>({});
+const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
+    const [formData, setFormData] = useState<Shop>(initialShop);
+    const [errors, setErrors] = useState<Partial<Record<keyof Shop, string>>>({});
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof Shop, string>> = {};
@@ -42,10 +42,10 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }): Rea
         } else if (existingCodes.includes(formData.code)) {
             newErrors.code = 'Code must be unique';
         }
-        if (!formData.name) {newErrors.name = 'Name is required';}
-        if (!formData.owner) {newErrors.owner = 'Owner is required';}
-        if (!formData.phoneNumber) {newErrors.phoneNumber = 'Phone number is required';}
-        if (!formData.location) {newErrors.location = 'Location is required';}
+        if (!formData.name) { newErrors.name = 'Name is required'; }
+        if (!formData.owner) { newErrors.owner = 'Owner is required'; }
+        if (!formData.phoneNumber) { newErrors.phoneNumber = 'Phone number is required'; }
+        if (!formData.location) { newErrors.location = 'Location is required'; }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -65,9 +65,9 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }): Rea
     };
 
     const handleChange = (field: keyof Shop, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+        setFormData((prev: Shop) => ({ ...prev, [field]: value }));
         if (errors[field]) {
-            setErrors(prev => ({ ...prev, [field]: '' }));
+            setErrors((prev: Partial<Record<keyof Shop, string>>) => ({ ...prev, [field]: '' }));
         }
     };
 

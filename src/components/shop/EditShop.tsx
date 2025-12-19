@@ -1,4 +1,4 @@
-import React, { type FC } from 'react';
+import { type FC, useState, useEffect } from 'react';
 import {
     Box,
     Button,
@@ -22,11 +22,11 @@ interface EditShopProps {
     existingCodes: string[];
 }
 
-const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCodes }): React.ReactElement => {
-    const [formData, setFormData] = React.useState<Shop>(shop);
-    const [errors, setErrors] = React.useState<Partial<Record<keyof Shop, string>>>({});
+const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCodes }) => {
+    const [formData, setFormData] = useState<Shop>(shop);
+    const [errors, setErrors] = useState<Partial<Record<keyof Shop, string>>>({});
 
-    React.useEffect(() => {
+    useEffect(() => {
         setFormData(shop);
     }, [shop]);
 

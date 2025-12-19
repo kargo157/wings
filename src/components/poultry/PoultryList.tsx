@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, type FC } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
 import { Box, Button, Chip, IconButton, Tooltip } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
@@ -17,7 +17,7 @@ const statusColors = {
     pending: 'info',
 } as const;
 
-const PoultryList: React.FC = () => {
+const PoultryList: FC = () => {
     const [poultries, setPoultries] = useState<Poultry[]>(poultryMockData);
     const [openAdd, setOpenAdd] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
