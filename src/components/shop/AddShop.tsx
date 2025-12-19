@@ -1,4 +1,4 @@
-import { type FC } from 'react';
+import { type FC, useState } from 'react';
 import {
     Box,
     Button,
@@ -30,9 +30,9 @@ const initialShop: Shop = {
     status: 'pending',
 };
 
-const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }): React.ReactElement => {
-    const [formData, setFormData] = React.useState<Shop>(initialShop);
-    const [errors, setErrors] = React.useState<Partial<Record<keyof Shop, string>>>({});
+const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
+    const [formData, setFormData] = useState<Shop>(initialShop);
+    const [errors, setErrors] = useState<Partial<Record<keyof Shop, string>>>({});
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof Shop, string>> = {};
@@ -65,9 +65,9 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }): Rea
     };
 
     const handleChange = (field: keyof Shop, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+        setFormData((prev: Shop) => ({ ...prev, [field]: value }));
         if (errors[field]) {
-            setErrors(prev => ({ ...prev, [field]: '' }));
+            setErrors((prev: Partial<Record<keyof Shop, string>>) => ({ ...prev, [field]: '' }));
         }
     };
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FC } from 'react';
 import {
     Box,
 } from '@mui/material';
@@ -6,7 +6,7 @@ import type { User } from '../../mock/userMock';
 import { mockUsers } from '../../mock/userMock';
 import UserList from './UserList';
 
-const UsersDetails: React.FC = () => {
+const UsersDetails: FC = () => {
     const [users, setUsers] = useState<User[]>(mockUsers);
 
     const handleAddUser = (userData: Omit<User, 'fullName'>) => {

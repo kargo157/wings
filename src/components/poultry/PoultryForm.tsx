@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -32,7 +32,7 @@ const initialFormState: Poultry = {
     status: 'pending',
 };
 
-const PoultryForm: React.FC<PoultryFormProps> = ({
+const PoultryForm: FC<PoultryFormProps> = ({
     open,
     poultry,
     onClose,

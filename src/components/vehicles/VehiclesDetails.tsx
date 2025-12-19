@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FC } from 'react';
 import {
     Box,
 } from '@mui/material';
@@ -6,7 +6,7 @@ import type { Vehicle } from '../../types/vehicle';
 import { vehicleMockData } from '../../mock/VehicleMock';
 import VehicleList from './VehicleList';
 
-const VehiclesDetails: React.FC = () => {
+const VehiclesDetails: FC = () => {
     const [vehicles, setVehicles] = useState<Vehicle[]>(vehicleMockData);
 
     const handleAddVehicle = (vehicleData: Omit<Vehicle, 'vehicleId'>) => {

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type FC } from 'react';
 import {
     Box,
     Button,
@@ -37,7 +37,7 @@ interface UserListProps {
     onDeleteUser: (user: User) => void;
 }
 
-const UserList: React.FC<UserListProps> = ({
+const UserList: FC<UserListProps> = ({
     users,
     onAddUser,
     onEditUser,

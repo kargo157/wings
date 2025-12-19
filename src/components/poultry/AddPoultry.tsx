@@ -1,4 +1,4 @@
-import React from 'react';
+import type { FC } from 'react';
 import type { Poultry } from '../../types/poultry';
 import PoultryForm from './PoultryForm';
 
@@ -8,7 +8,7 @@ interface AddPoultryProps {
     onSubmit: (poultry: Poultry) => void;
 }
 
-const AddPoultry: React.FC<AddPoultryProps> = ({ open, onClose, onSubmit }) => (
+const AddPoultry: FC<AddPoultryProps> = ({ open, onClose, onSubmit }) => (
     <PoultryForm
         open={open}
         poultry={null}

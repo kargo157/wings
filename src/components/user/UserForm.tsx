@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -31,13 +31,13 @@ const initialFormState: Omit<User, 'fullName'> = {
     status: 'pending',
 };
 
-const UserForm: React.FC<UserFormProps> = ({
+const UserForm: FC<UserFormProps> = ({
     open,
     user,
     onClose,
     onSubmit,
 }) => {
-    const [formData, setFormData] = React.useState(initialFormState);
+    const [formData, setFormData] = useState(initialFormState);
     const isEditMode = Boolean(user);
 
     useEffect(() => {

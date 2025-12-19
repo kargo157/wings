@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FC } from 'react';
 import {
     Box,
 } from '@mui/material';
@@ -6,7 +6,7 @@ import type { Order } from '../../types/order';
 import { mockShopOrders } from '../../mock/ShopOrdersMock';
 import ShopOrdersList from './ShopOrdersList';
 
-const ShopOrdersDetails: React.FC = () => {
+const ShopOrdersDetails: FC = () => {
     const [orders, setOrders] = useState<Order[]>(mockShopOrders);
 
     const handleAddOrder = (newOrder: Order) => {
