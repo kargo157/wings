@@ -10,13 +10,11 @@ import {
     MenuItem,
     FormControl,
     InputLabel,
-    IconButton,
     Typography,
     Box,
     Stack,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { v4 as uuidv4 } from 'uuid';
 import type { Order, OrderDetails } from '../../types/order';
 import { shopMockData as mockShops } from '../../mock/ShopMock';
@@ -79,20 +77,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             };
             return { ...prev, orderDetails: newOrderDetails };
         });
-    };
-
-    const addOrderDetails = () => {
-        setFormData((prev) => ({
-            ...prev,
-            orderDetails: [...prev.orderDetails, { ...emptyOrderDetails }],
-        }));
-    };
-
-    const removeOrderDetails = (index: number) => {
-        setFormData((prev) => ({
-            ...prev,
-            orderDetails: prev.orderDetails.filter((_, i) => i !== index),
-        }));
     };
 
     const handleSubmit = () => {
@@ -185,70 +169,146 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                     <Box>
                         <Typography variant='h6' gutterBottom>
                             Order Details
-                            <IconButton
-                                color='primary'
-                                onClick={addOrderDetails}
-                                sx={{ ml: 1 }}
-                            >
-                                <AddIcon />
-                            </IconButton>
                         </Typography>
 
                         <Stack spacing={2}>
-                            {formData.orderDetails.map((detail, index) => (
-                                <Box key={index} sx={{ display: 'flex', gap: 2 }}>
-                                    <FormControl sx={{ flex: 1 }}>
-                                        <InputLabel>Hen Type</InputLabel>
-                                        <Select
-                                            value={detail.henType}
-                                            onChange={(e) =>
-                                                handleOrderDetailsChange(index, 'henType', e.target.value)
-                                            }
-                                            label='Hen Type'
-                                        >
-                                            <MenuItem value='boiler'>Boiler</MenuItem>
-                                            <MenuItem value='lingapuram'>Lingapuram</MenuItem>
-                                        </Select>
-                                    </FormControl>
-
+                            {/* Boiler Details */}
+                            <Box sx={{ border: '1px solid #ddd', borderRadius: 1, p: 2, bgcolor: '#f9f9f9' }}>
+                                <Typography variant='subtitle2' sx={{ mb: 2, fontWeight: 600 }}>
+                                    Boiler
+                                </Typography>
+                                <Box sx={{ display: 'flex', gap: 2 }}>
                                     <TextField
-                                        sx={{ flex: 1 }}
                                         label='Bird Count'
                                         type='number'
-                                        value={detail.birdCount || ''}
-                                        onChange={(e) =>
-                                            handleOrderDetailsChange(
-                                                index,
-                                                'birdCount',
-                                                e.target.value ? Number(e.target.value) : undefined,
-                                            )
+                                        value={
+                                            formData.orderDetails.find((d) => d.henType === 'boiler')?.birdCount || ''
                                         }
+                                        onChange={(e) => {
+                                            const boilerIndex = formData.orderDetails.findIndex(
+                                                (d) => d.henType === 'boiler',
+                                            );
+                                            if (boilerIndex >= 0) {
+                                                handleOrderDetailsChange(
+                                                    boilerIndex,
+                                                    'birdCount',
+                                                    e.target.value ? Number(e.target.value) : undefined,
+                                                );
+                                            } else {
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    orderDetails: [
+                                                        ...prev.orderDetails,
+                                                        {
+                                                            henType: 'boiler',
+                                                            birdCount: e.target.value ? Number(e.target.value) : undefined,
+                                                        },
+                                                    ],
+                                                }));
+                                            }
+                                        }}
                                     />
-
                                     <TextField
-                                        sx={{ flex: 1 }}
                                         label='Weight (Kg)'
                                         type='number'
-                                        value={detail.weightKg || ''}
-                                        onChange={(e) =>
-                                            handleOrderDetailsChange(
-                                                index,
-                                                'weightKg',
-                                                e.target.value ? Number(e.target.value) : undefined,
-                                            )
+                                        value={
+                                            formData.orderDetails.find((d) => d.henType === 'boiler')?.weightKg || ''
                                         }
+                                        onChange={(e) => {
+                                            const boilerIndex = formData.orderDetails.findIndex(
+                                                (d) => d.henType === 'boiler',
+                                            );
+                                            if (boilerIndex >= 0) {
+                                                handleOrderDetailsChange(
+                                                    boilerIndex,
+                                                    'weightKg',
+                                                    e.target.value ? Number(e.target.value) : undefined,
+                                                );
+                                            } else {
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    orderDetails: [
+                                                        ...prev.orderDetails,
+                                                        {
+                                                            henType: 'boiler',
+                                                            weightKg: e.target.value ? Number(e.target.value) : undefined,
+                                                        },
+                                                    ],
+                                                }));
+                                            }
+                                        }}
                                     />
-
-                                    {formData.orderDetails.length > 1 && (
-                                        <IconButton
-                                            color='error'
-                                            onClick={() => removeOrderDetails(index)}
-                                        >
-                                            <DeleteIcon />
-                                        </IconButton>
-                                    )}
                                 </Box>
-                            ))}
+                            </Box>
+
+                            {/* Lingapuram Details */}
+                            <Box sx={{ border: '1px solid #ddd', borderRadius: 1, p: 2, bgcolor: '#f9f9f9' }}>
+                                <Typography variant='subtitle2' sx={{ mb: 2, fontWeight: 600 }}>
+                                    Lingapuram
+                                </Typography>
+                                <Box sx={{ display: 'flex', gap: 2 }}>
+                                    <TextField
+                                        label='Bird Count'
+                                        type='number'
+                                        value={
+                                            formData.orderDetails.find((d) => d.henType === 'lingapuram')?.birdCount || ''
+                                        }
+                                        onChange={(e) => {
+                                            const lingaparamIndex = formData.orderDetails.findIndex(
+                                                (d) => d.henType === 'lingapuram',
+                                            );
+                                            if (lingaparamIndex >= 0) {
+                                                handleOrderDetailsChange(
+                                                    lingaparamIndex,
+                                                    'birdCount',
+                                                    e.target.value ? Number(e.target.value) : undefined,
+                                                );
+                                            } else {
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    orderDetails: [
+                                                        ...prev.orderDetails,
+                                                        {
+                                                            henType: 'lingapuram',
+                                                            birdCount: e.target.value ? Number(e.target.value) : undefined,
+                                                        },
+                                                    ],
+                                                }));
+                                            }
+                                        }}
+                                    />
+                                    <TextField
+                                        label='Weight (Kg)'
+                                        type='number'
+                                        value={
+                                            formData.orderDetails.find((d) => d.henType === 'lingapuram')?.weightKg || ''
+                                        }
+                                        onChange={(e) => {
+                                            const lingaparamIndex = formData.orderDetails.findIndex(
+                                                (d) => d.henType === 'lingapuram',
+                                            );
+                                            if (lingaparamIndex >= 0) {
+                                                handleOrderDetailsChange(
+                                                    lingaparamIndex,
+                                                    'weightKg',
+                                                    e.target.value ? Number(e.target.value) : undefined,
+                                                );
+                                            } else {
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    orderDetails: [
+                                                        ...prev.orderDetails,
+                                                        {
+                                                            henType: 'lingapuram',
+                                                            weightKg: e.target.value ? Number(e.target.value) : undefined,
+                                                        },
+                                                    ],
+                                                }));
+                                            }
+                                        }}
+                                    />
+                                </Box>
+                            </Box>
                         </Stack>
                     </Box>
                 </Stack>
