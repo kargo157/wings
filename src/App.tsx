@@ -1,21 +1,27 @@
 import React from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import Users from './pages/Users';
 import Shops from './pages/Shops';
 import Poultry from './pages/Poultry';
+import ShopOrders from './pages/ShopOrders';
 import AppBar from './components/AppBar';
 import './App.css';
 
 function App() {
 	return (
-		<div className='App'>
-			<AppBar />
-			<Routes>
-				<Route path='/users' element={<Users />} />
-				<Route path='/shops' element={<Shops />} />
-				<Route path='/poultry' element={<Poultry />} />
-			</Routes>
-		</div>
+		<LocalizationProvider dateAdapter={AdapterDateFns}>
+			<div className='App'>
+				<AppBar />
+				<Routes>
+					<Route path='/users' element={<Users />} />
+					<Route path='/shops' element={<Shops />} />
+					<Route path='/poultry' element={<Poultry />} />
+					<Route path='/shoporders' element={<ShopOrders />} />
+				</Routes>
+			</div>
+		</LocalizationProvider>
 	);
 }
 
