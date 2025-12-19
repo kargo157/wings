@@ -43,7 +43,9 @@ export default defineConfig([
       'react/self-closing-comp': 'error',                  // self-close empty components
       'react/jsx-tag-spacing': ['error', { beforeSelfClosing: 'always' }],
       'react/display-name': 'off',                         // disable for ESLint 9 compatibility
+      'react/prop-types': 'off',                           // disable for TypeScript (use TS types instead)
       'no-console': ['warn', { allow: ['warn', 'error'] }],// only allow console.warn/error
+      'react/react-in-jsx-scope': 'off',
     },
     settings: {
       react: { version: 'detect' },
