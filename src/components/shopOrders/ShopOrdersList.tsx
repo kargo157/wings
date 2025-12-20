@@ -28,7 +28,6 @@ interface ShopOrdersListProps {
 
 const statusColors = {
     'In Progress': 'info',
-    'In Transit': 'warning',
     'Delivered': 'success',
     'Cancelled': 'error',
 } as const;

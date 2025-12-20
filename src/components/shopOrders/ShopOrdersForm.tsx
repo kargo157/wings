@@ -168,7 +168,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             label='Status'
                         >
                             <MenuItem value='In Progress'>In Progress</MenuItem>
-                            <MenuItem value='In Transit'>In Transit</MenuItem>
                             <MenuItem value='Delivered'>Delivered</MenuItem>
                             <MenuItem value='Cancelled'>Cancelled</MenuItem>
                         </Select>

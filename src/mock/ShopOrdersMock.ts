@@ -124,7 +124,7 @@ export const mockShopOrders: Order[] = [
         orderID: 'SPS4-1',
         shopName: 'Corner Store',
         shopCode: 'SH004',
-        status: 'In Transit',
+        status: 'Delivered',
         orderDate: '2025-09-27T09:30:00Z',
         scheduledDeliveryDate: '2025-09-28T14:00:00Z',
         orderDetails: [

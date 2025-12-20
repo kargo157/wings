@@ -8,7 +8,7 @@ export interface Order {
     orderID: string;
     shopName: string;
     shopCode: string;
-    status: 'In Progress' | 'In Transit' | 'Delivered' | 'Cancelled';
+    status: 'In Progress' | 'Delivered' | 'Cancelled';
     orderDate: string;
     scheduledDeliveryDate: string;
     orderDetails: OrderDetails[];
