@@ -2,12 +2,91 @@ import type { Order } from '../types/order';
 
 export const mockShopOrders: Order[] = [
     {
-        orderID: '7b8e8f1c-d4a3-4b1d-9c5a-6f2e8d1b3a4c',
-        shopName: 'Madurai Chicken Center',
-        shopCode: 'MCC001',
-        status: 'Processing',
+        orderID: 'GF001-1',
+        shopName: 'Fresh Market',
+        shopCode: 'SH001',
+        status: 'In Progress',
+        orderDate: '2025-12-18T08:00:00Z',
+        scheduledDeliveryDate: '2025-12-19T10:00:00Z',
+        assignedVehicleId: 'v001-uuid-1234',
+        orderDetails: [
+            {
+                henType: 'boiler',
+                birdCount: 150,
+            },
+            {
+                henType: 'lingapuram',
+                weightKg: 200,
+            },
+        ],
+        deliveryData: {
+            henDeliveries: [
+                {
+                    henType: 'broiler',
+                    quantity: 150,
+                    totalWeightKg: 450,
+                },
+                {
+                    henType: 'layer',
+                    quantity: 0,
+                    totalWeightKg: 0,
+                },
+                {
+                    henType: 'countryHen',
+                    quantity: 0,
+                    totalWeightKg: 0,
+                },
+            ],
+            amountReceived: 15000,
+            paymentMethod: 'Cash',
+            deliveryDate: '2025-12-19T10:30:00Z',
+        },
+    },
+    {
+        orderID: 'CP002-1',
+        shopName: 'Super Mart',
+        shopCode: 'SH002',
+        status: 'In Progress',
+        orderDate: '2025-12-18T09:30:00Z',
+        scheduledDeliveryDate: '2025-12-19T14:00:00Z',
+        orderDetails: [
+            {
+                henType: 'boiler',
+                birdCount: 200,
+            },
+        ],
+        assignedVehicleId: 'v001-uuid-1234',
+        deliveryData: {
+            henDeliveries: [
+                {
+                    henType: 'broiler',
+                    quantity: 200,
+                    totalWeightKg: 600,
+                },
+                {
+                    henType: 'layer',
+                    quantity: 100,
+                    totalWeightKg: 250,
+                },
+                {
+                    henType: 'countryHen',
+                    quantity: 50,
+                    totalWeightKg: 200,
+                },
+            ],
+            amountReceived: 25000,
+            paymentMethod: 'Bank Transfer',
+            deliveryDate: '2025-12-19T14:00:00Z',
+        },
+    },
+    {
+        orderID: 'MCC001-1',
+        shopName: 'City Grocers',
+        shopCode: 'SH003',
+        status: 'In Progress',
         orderDate: '2025-09-28T08:00:00Z',
         scheduledDeliveryDate: '2025-09-29T10:00:00Z',
+        assignedVehicleId: 'v003-uuid-9012',
         orderDetails: [
             {
                 henType: 'boiler',
@@ -18,12 +97,34 @@ export const mockShopOrders: Order[] = [
                 weightKg: 151,
             },
         ],
+        deliveryData: {
+            henDeliveries: [
+                {
+                    henType: 'broiler',
+                    quantity: 101,
+                    totalWeightKg: 303,
+                },
+                {
+                    henType: 'layer',
+                    quantity: 75,
+                    totalWeightKg: 225,
+                },
+                {
+                    henType: 'countryHen',
+                    quantity: 0,
+                    totalWeightKg: 0,
+                },
+            ],
+            amountReceived: 18500,
+            paymentMethod: 'Online',
+            deliveryDate: '2025-09-29T10:15:00Z',
+        },
     },
     {
-        orderID: '9a1b2c3d-4e5f-6g7h-8i9j-0k1l2m3n4o5p',
-        shopName: 'Salem Poultry Shop',
-        shopCode: 'SPS002',
-        status: 'in-transit',
+        orderID: 'SPS4-1',
+        shopName: 'Corner Store',
+        shopCode: 'SH004',
+        status: 'In Transit',
         orderDate: '2025-09-27T09:30:00Z',
         scheduledDeliveryDate: '2025-09-28T14:00:00Z',
         orderDetails: [
@@ -34,10 +135,10 @@ export const mockShopOrders: Order[] = [
         ],
     },
     {
-        orderID: '2c3d4e5f-6g7h-8i9j-0k1l-2m3n4o5p6q7r',
-        shopName: 'Coimbatore Birds',
-        shopCode: 'CB003',
-        status: 'delivered',
+        orderID: 'CB003-1',
+        shopName: 'Express Mart',
+        shopCode: 'SH005',
+        status: 'Delivered',
         orderDate: '2025-09-26T10:15:00Z',
         scheduledDeliveryDate: '2025-09-27T11:30:00Z',
         orderDetails: [
