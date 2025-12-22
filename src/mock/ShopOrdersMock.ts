@@ -5,7 +5,7 @@ export const mockShopOrders: Order[] = [
         orderID: 'GF001-1',
         shopName: 'Fresh Market',
         shopCode: 'SH001',
-        status: 'In Progress',
+        status: 'Delivered',
         orderDate: '2025-12-18T08:00:00Z',
         scheduledDeliveryDate: '2025-12-19T10:00:00Z',
         assignedVehicleId: 'v001-uuid-1234',
@@ -46,7 +46,7 @@ export const mockShopOrders: Order[] = [
         orderID: 'CP002-1',
         shopName: 'Super Mart',
         shopCode: 'SH002',
-        status: 'In Progress',
+        status: 'Delivered',
         orderDate: '2025-12-18T09:30:00Z',
         scheduledDeliveryDate: '2025-12-19T14:00:00Z',
         orderDetails: [
@@ -83,7 +83,7 @@ export const mockShopOrders: Order[] = [
         orderID: 'MCC001-1',
         shopName: 'City Grocers',
         shopCode: 'SH003',
-        status: 'In Progress',
+        status: 'Delivered',
         orderDate: '2025-09-28T08:00:00Z',
         scheduledDeliveryDate: '2025-09-29T10:00:00Z',
         assignedVehicleId: 'v003-uuid-9012',
@@ -124,22 +124,30 @@ export const mockShopOrders: Order[] = [
         orderID: 'SPS4-1',
         shopName: 'Corner Store',
         shopCode: 'SH004',
-        status: 'Delivered',
+        status: 'In Progress',
         orderDate: '2025-09-27T09:30:00Z',
         scheduledDeliveryDate: '2025-09-28T14:00:00Z',
+        assignedVehicleId: 'v004-uuid-3456',
         orderDetails: [
             {
                 henType: 'boiler',
                 weightKg: 202,
             },
         ],
+        deliveryData: {
+            henDeliveries: [],
+            amountReceived: 0,
+            paymentMethod: '',
+            deliveryDate: '',
+        },
     },
     {
         orderID: 'CB003-1',
         shopName: 'Express Mart',
         shopCode: 'SH005',
-        status: 'Delivered',
+        status: 'In Progress',
         orderDate: '2025-09-26T10:15:00Z',
+        assignedVehicleId: 'v005-uuid-7890',
         scheduledDeliveryDate: '2025-09-27T11:30:00Z',
         orderDetails: [
             {
@@ -151,5 +159,11 @@ export const mockShopOrders: Order[] = [
                 weightKg: 203,
             },
         ],
+        deliveryData: {
+            henDeliveries: [],
+            amountReceived: 0,
+            paymentMethod: '',
+            deliveryDate: '',
+        },
     },
 ];

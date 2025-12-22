@@ -19,5 +19,5 @@ export interface Delivery {
     amountReceived: number;
     paymentMethod: 'Cash' | 'Bank Transfer' | 'Online' | 'Credit/Pending';
     deliveryDate: string;
-    status: 'Pending' | 'Completed' | 'Cancelled';
+    status: 'In Progress' | 'Delivered' | 'Cancelled';
 }

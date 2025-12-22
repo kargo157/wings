@@ -26,6 +26,6 @@ export interface DeliveryEntry {
     deliveryID?: string;
     henDeliveries: HenDelivery[];
     amountReceived: number;
-    paymentMethod: 'Cash' | 'Bank Transfer' | 'Online' | 'Credit/Pending';
+    paymentMethod: 'Cash' | 'Bank Transfer' | 'Online' | 'Credit/Pending' | '';
     deliveryDate?: string;
 }

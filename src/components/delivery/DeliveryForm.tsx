@@ -35,11 +35,26 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, onSubmit, initialD
     const [amountReceived, setAmountReceived] = useState<number>(0);
     const [paymentMethod, setPaymentMethod] = useState<'Cash' | 'Bank Transfer' | 'Online' | 'Credit/Pending'>('Cash');
 
+    // Helper function to ensure all hen types are present
+    const ensureAllHenTypes = (deliveries: HenDelivery[]): HenDelivery[] => {
+        const defaultTypes: HenDelivery[] = [
+            { henType: 'broiler', quantity: 0, totalWeightKg: 0 },
+            { henType: 'layer', quantity: 0, totalWeightKg: 0 },
+            { henType: 'countryHen', quantity: 0, totalWeightKg: 0 },
+        ];
+
+        return defaultTypes.map(defaultDelivery => {
+            const existing = deliveries.find(d => d.henType === defaultDelivery.henType);
+            return existing || defaultDelivery;
+        });
+    };
+
     useEffect(() => {
         if (initialData) {
             setOrderID(initialData.orderID);
             setShopName(initialData.shopName);
-            setHenDeliveries(initialData.henDeliveries);
+            // Ensure all hen types are present, even if some are missing from initialData
+            setHenDeliveries(ensureAllHenTypes(initialData.henDeliveries));
             setAmountReceived(initialData.amountReceived);
             setPaymentMethod(initialData.paymentMethod);
         } else {
@@ -78,7 +93,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, onSubmit, initialD
             amountReceived,
             paymentMethod,
             deliveryDate: initialData?.deliveryDate || new Date().toISOString(),
-            status: initialData?.status || 'Completed',
+            status: initialData?.status || 'In Progress',
         };
 
         onSubmit(delivery);

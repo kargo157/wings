@@ -9,16 +9,15 @@ import DeliveryList from './DeliveryList';
 const DeliveryDetails: FC = () => {
     // Extract deliveries from shop orders that have delivery data
     const deliveries = useMemo<Delivery[]>(() => mockShopOrders
-        .filter((order) => order.deliveryData)
         .map((order) => ({
             orderID: order.orderID,
             shopName: order.shopName,
             vehicleId: order.assignedVehicleId,
-            henDeliveries: order.deliveryData!.henDeliveries,
+            henDeliveries: order.deliveryData!.henDeliveries || [],
             amountReceived: order.deliveryData!.amountReceived,
-            paymentMethod: order.deliveryData!.paymentMethod,
-            deliveryDate: order.deliveryData!.deliveryDate || '',
-            status: 'Completed' as const,
+            paymentMethod: order.deliveryData!.paymentMethod as 'Cash' | 'Bank Transfer' | 'Online' | 'Credit/Pending',
+            deliveryDate: order.deliveryData!.deliveryDate!,
+            status: order.status as 'In Progress' | 'Delivered' | 'Cancelled',
         })), []);
 
     return (
