@@ -8,8 +8,24 @@ export interface Order {
     orderID: string;
     shopName: string;
     shopCode: string;
-    status: 'Processing' | 'in-transit' | 'delivered' | 'cancelled';
+    status: 'In Progress' | 'Delivered' | 'Cancelled';
     orderDate: string;
     scheduledDeliveryDate: string;
     orderDetails: OrderDetails[];
+    assignedVehicleId?: string;
+    deliveryData?: DeliveryEntry;
+}
+
+export interface HenDelivery {
+    henType: 'broiler' | 'layer' | 'countryHen';
+    quantity: number;
+    totalWeightKg: number;
+}
+
+export interface DeliveryEntry {
+    deliveryID?: string;
+    henDeliveries: HenDelivery[];
+    amountReceived: number;
+    paymentMethod: 'Cash' | 'Bank Transfer' | 'Online' | 'Credit/Pending' | '';
+    deliveryDate?: string;
 }

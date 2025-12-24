@@ -37,7 +37,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         orderID: '',
         shopName: '',
         shopCode: '',
-        status: 'Processing',
+        status: 'In Progress',
         orderDate: new Date().toISOString(),
         scheduledDeliveryDate: '',
         orderDetails: [{ ...emptyOrderDetails }],
@@ -51,7 +51,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 orderID: uuidv4(),
                 shopName: '',
                 shopCode: '',
-                status: 'Processing',
+                status: 'In Progress',
                 orderDate: new Date().toISOString(),
                 scheduledDeliveryDate: '',
                 orderDetails: [{ ...emptyOrderDetails }],
@@ -80,6 +80,14 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     };
 
     const handleSubmit = () => {
+        if (!formData.shopName || !formData.shopCode) {
+            alert('Please select a shop');
+            return;
+        }
+        if (!formData.scheduledDeliveryDate) {
+            alert('Please select a scheduled delivery date');
+            return;
+        }
         onSubmit(formData);
         onClose();
     };
@@ -92,8 +100,9 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         {/* Shop Selection */}
                         <FormControl fullWidth>
-                            <InputLabel>Shop Name</InputLabel>
+                            <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
+                                labelId='shop-select-label'
                                 value={formData.shopName}
                                 onChange={(e) => handleShopChange(e.target.value)}
                                 label='Shop Name'
@@ -158,10 +167,9 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as Order['status'] }))}
                             label='Status'
                         >
-                            <MenuItem value='Processing'>Processing</MenuItem>
-                            <MenuItem value='in-transit'>In Transit</MenuItem>
-                            <MenuItem value='delivered'>Delivered</MenuItem>
-                            <MenuItem value='cancelled'>Cancelled</MenuItem>
+                            <MenuItem value='In Progress'>In Progress</MenuItem>
+                            <MenuItem value='Delivered'>Delivered</MenuItem>
+                            <MenuItem value='Cancelled'>Cancelled</MenuItem>
                         </Select>
                     </FormControl>
 

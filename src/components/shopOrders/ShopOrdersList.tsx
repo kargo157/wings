@@ -5,6 +5,8 @@ import {
     IconButton,
     Typography,
     Chip,
+    Select,
+    MenuItem,
 } from '@mui/material';
 import {
     DataGrid,
@@ -13,6 +15,7 @@ import {
 } from '@mui/x-data-grid';
 import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
 import type { Order } from '../../types/order';
+import { vehicleMockData } from '../../mock/VehicleMock';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
 
@@ -24,10 +27,9 @@ interface ShopOrdersListProps {
 }
 
 const statusColors = {
-    'Processing': 'info',
-    'in-transit': 'warning',
-    'delivered': 'success',
-    'cancelled': 'error',
+    'In Progress': 'info',
+    'Delivered': 'success',
+    'Cancelled': 'error',
 } as const;
 
 export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDeleteOrder }: ShopOrdersListProps) {
@@ -35,6 +37,27 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+    const [vehicleAssignments, setVehicleAssignments] = useState<Record<string, string>>(
+        orders.reduce((acc, order) => {
+            if (order.assignedVehicleId) {
+                acc[order.orderID] = order.assignedVehicleId;
+            }
+            return acc;
+        }, {} as Record<string, string>),
+    );
+
+    const handleVehicleChange = (orderID: string, vehicleId: string) => {
+        setVehicleAssignments((prev) => ({
+            ...prev,
+            [orderID]: vehicleId,
+        }));
+
+        const order = orders.find((o) => o.orderID === orderID);
+        if (order) {
+            const updatedOrder = { ...order, assignedVehicleId: vehicleId || undefined };
+            onEditOrder(updatedOrder);
+        }
+    };
 
     const handleAddClick = () => {
         setSelectedOrder(null);
@@ -78,15 +101,44 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             { field: 'shopCode', headerName: 'Shop Code', width: 130 },
             {
+                field: 'assignedVehicleId',
+                headerName: 'Vehicle',
+                width: 180,
+                renderCell: (params: GridRenderCellParams<Order>) => {
+                    const orderID = params.row.orderID;
+                    const currentVehicleId = vehicleAssignments[orderID] || '';
+                    return (
+                        <Select
+                            value={currentVehicleId}
+                            onChange={(e) => handleVehicleChange(orderID, e.target.value)}
+                            size='small'
+                            sx={{ width: '100%' }}
+                        >
+                            <MenuItem value=''>
+                                <em>No Vehicle</em>
+                            </MenuItem>
+                            {vehicleMockData.map((vehicle) => (
+                                <MenuItem key={vehicle.vehicleId} value={vehicle.vehicleId}>
+                                    {vehicle.registrationNumber}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    );
+                },
+            },
+            {
                 field: 'status',
                 headerName: 'Status',
                 width: 130,
                 renderCell: (params: GridRenderCellParams<Order, string>) => {
                     if (!params.value) { return null; }
+                    const statusValue = params.value as keyof typeof statusColors;
+                    const color = statusColors[statusValue] || 'default';
+                    const label = params.value.charAt(0).toUpperCase() + params.value.slice(1);
                     return (
                         <Chip
-                            label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
-                            color={statusColors[params.value as keyof typeof statusColors] as 'success' | 'error' | 'warning' | 'info'}
+                            label={label}
+                            color={color as 'success' | 'error' | 'warning' | 'info' | 'default'}
                             size='small'
                         />
                     );
@@ -108,22 +160,22 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                     });
                 },
             },
-            {
-                field: 'scheduledDeliveryDate',
-                headerName: 'Delivery Date',
-                width: 180,
-                renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) { return '-'; }
-                    const date = new Date(params.value as string);
-                    return date.toLocaleString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    });
-                },
-            },
+            // {
+            //     field: 'scheduledDeliveryDate',
+            //     headerName: 'Delivery Date',
+            //     width: 180,
+            //     renderCell: (params: GridRenderCellParams) => {
+            //         if (!params.value) { return '-'; }
+            //         const date = new Date(params.value as string);
+            //         return date.toLocaleString('en-US', {
+            //             year: 'numeric',
+            //             month: 'short',
+            //             day: 'numeric',
+            //             hour: '2-digit',
+            //             minute: '2-digit',
+            //         });
+            //     },
+            // },
             {
                 field: 'orderDetails',
                 headerName: 'Order Details',
@@ -169,7 +221,7 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                 ),
             },
         ],
-        [],
+        [vehicleAssignments],
     );
 
     return (
