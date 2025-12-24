@@ -1,11 +1,16 @@
 import { useState, type FC } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
-import { Box, Button, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, Button, Chip, IconButton, Tooltip, CircularProgress, Alert } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-import { type Poultry } from '../../types/poultry';
-import { poultryMockData } from '../../mock/PoultryMock';
+import {
+    useGetApiPoultryFarms,
+    usePostApiPoultryFarms,
+    usePutApiPoultryFarmsId,
+    useDeleteApiPoultryFarmsId,
+} from '../../api/generated/poultry-farms/poultry-farms';
+import type { PoultryFarm, PoultryFarmInput } from '../../api/generated/models';
 import AddPoultry from './AddPoultry';
 import EditPoultry from './EditPoultry';
 import DeletePoultry from './DeletePoultry';
@@ -18,29 +23,38 @@ const statusColors = {
 } as const;
 
 const PoultryList: FC = () => {
-    const [poultries, setPoultries] = useState<Poultry[]>(poultryMockData);
+    const { data: poultryFarms, isLoading, isError, error } = useGetApiPoultryFarms();
+    const { mutate: addPoultry } = usePostApiPoultryFarms();
+    const { mutate: updatePoultry } = usePutApiPoultryFarmsId();
+    const { mutate: deletePoultry } = useDeleteApiPoultryFarmsId();
+
     const [openAdd, setOpenAdd] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
-    const [selectedPoultry, setSelectedPoultry] = useState<Poultry | null>(null);
+    const [selectedPoultry, setSelectedPoultry] = useState<PoultryFarm | null>(null);
 
-    const handleAddPoultry = (newPoultry: Poultry) => {
-        const newCode = `P${String(poultries.length + 1).padStart(3, '0')}`;
-        setPoultries([...poultries, { ...newPoultry, code: newCode }]);
+    const handleAddPoultry = (newPoultry: PoultryFarmInput) => {
+        addPoultry({ data: newPoultry });
         setOpenAdd(false);
     };
 
-    const handleEditPoultry = (updatedPoultry: Poultry) => {
-        if (!selectedPoultry) { return; }
-        setPoultries(poultries.map(p => p.code === selectedPoultry.code ? { ...updatedPoultry, code: selectedPoultry.code } : p));
+    const handleEditPoultry = (updatedPoultry: PoultryFarmInput) => {
+        if (!selectedPoultry?.id) { return; }
+        // We only pass the input data, but we need the ID to update
+        // The child component EditPoultry likely calls this with PoultryFarmInput.
+        // Or strictly we should align.
+        // For now assuming handleEditPoultry receives input from the form which matches usage.
+        updatePoultry({ id: selectedPoultry.id, data: updatedPoultry });
         setOpenEdit(false);
         setSelectedPoultry(null);
     };
 
-    const handleDeletePoultry = (code: string) => {
-        setPoultries(poultries.filter(p => p.code !== code));
-        setOpenDelete(false);
-        setSelectedPoultry(null);
+    const handleDeletePoultry = () => {
+        if (selectedPoultry?.id) {
+            deletePoultry({ id: selectedPoultry.id });
+            setOpenDelete(false);
+            setSelectedPoultry(null);
+        }
     };
 
     const columns: GridColDef[] = [
@@ -56,12 +70,13 @@ const PoultryList: FC = () => {
             headerName: 'Status',
             flex: 1,
             minWidth: 120,
-            renderCell: (params: GridRenderCellParams<Poultry, string>) => {
+            renderCell: (params: GridRenderCellParams<PoultryFarm, string>) => {
                 if (!params.value) { return null; }
+                const color = statusColors[params.value as keyof typeof statusColors] || 'default';
                 return (
                     <Chip
                         label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
-                        color={statusColors[params.value as keyof typeof statusColors]}
+                        color={color}
                         size='small'
                     />
                 );
@@ -105,6 +120,24 @@ const PoultryList: FC = () => {
         },
     ];
 
+    if (isLoading) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Box sx={{ p: 3 }}>
+                <Alert severity='error'>
+                    Error loading poultry farms: {(error as Error).message}
+                </Alert>
+            </Box>
+        );
+    }
+
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ mb: 2 }}>
@@ -118,9 +151,9 @@ const PoultryList: FC = () => {
             </Box>
 
             <DataGrid
-                rows={poultries}
+                rows={poultryFarms?.data ?? []}
                 columns={columns}
-                getRowId={(row) => row.code}
+                getRowId={(row: PoultryFarm) => row.id || 0}
                 initialState={{
                     pagination: {
                         paginationModel: { page: 0, pageSize: 10 },
@@ -155,7 +188,7 @@ const PoultryList: FC = () => {
                             setOpenDelete(false);
                             setSelectedPoultry(null);
                         }}
-                        onConfirm={() => handleDeletePoultry(selectedPoultry.code)}
+                        onConfirm={handleDeletePoultry}
                     />
                 </>
             )}

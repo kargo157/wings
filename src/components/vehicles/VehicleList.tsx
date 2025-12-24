@@ -12,7 +12,7 @@ import {
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
-import type { Vehicle } from '../../types/vehicle';
+import type { Vehicle } from '../../api/generated/models';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
 
@@ -98,7 +98,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1,
                 minWidth: 150,
                 renderCell: (params: GridRenderCellParams<Vehicle>) =>
-                    `${params.row.make} ${params.row.model}`,
+                    `${params.row.make || ''} ${params.row.model || ''}`,
             },
             {
                 field: 'henCapacity',
@@ -113,10 +113,11 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 minWidth: 120,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
                     if (!params.value) { return null; }
+                    const color = statusColors[params.value as keyof typeof statusColors] || 'default';
                     return (
                         <Chip
                             label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
-                            color={statusColors[params.value as keyof typeof statusColors]}
+                            color={color}
                             size='small'
                             variant='outlined'
                         />
@@ -171,7 +172,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             <DataGrid
                 rows={vehicles}
                 columns={columns}
-                getRowId={(row: Vehicle) => row.vehicleId}
+                getRowId={(row: Vehicle) => row.vehicleId || ''}
                 initialState={{
                     pagination: {
                         paginationModel: { pageSize: 10 },
