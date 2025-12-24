@@ -14,7 +14,7 @@ import {
     Stack,
     type SelectChangeEvent,
 } from '@mui/material';
-import type { Vehicle, VehicleVehicleType, VehicleStatus } from '../../api/generated/models';
+import type { Vehicle, VehicleStatus } from '../../api/generated/models';
 
 interface VehicleFormProps {
     open: boolean;
@@ -88,8 +88,8 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         >
                             <MenuItem value='truck'>Truck</MenuItem>
                             <MenuItem value='van'>Van</MenuItem>
-                            <MenuItem value='car'>Car</MenuItem>
-                            <MenuItem value='trailer'>Trailer</MenuItem>
+                            <MenuItem value='pickup'>Pickup</MenuItem>
+                            <MenuItem value='motorcycle'>Motorcycle</MenuItem>
                         </Select>
                     </FormControl>
 
@@ -126,14 +126,14 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         <InputLabel>Status</InputLabel>
                         <Select
                             name='status'
-                            value={formData.status || 'pending'}
+                            value={formData.status || 'available'}
                             onChange={handleSelectChange}
                             label='Status'
                         >
-                            <MenuItem value='active'>Active</MenuItem>
-                            <MenuItem value='inactive'>Inactive</MenuItem>
-                            <MenuItem value='suspended'>Suspended</MenuItem>
-                            <MenuItem value='pending'>Pending</MenuItem>
+                            <MenuItem value='available'>Available</MenuItem>
+                            <MenuItem value='in-use'>In Use</MenuItem>
+                            <MenuItem value='maintenance'>Maintenance</MenuItem>
+                            <MenuItem value='retired'>Retired</MenuItem>
                         </Select>
                     </FormControl>
                 </Stack>

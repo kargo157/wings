@@ -16,7 +16,12 @@ import {
     Divider,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { useGetApiOrders, usePutApiOrdersId } from '../../api/generated/orders/orders';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+    useGetApiOrders,
+    usePutApiOrdersId,
+    getGetApiOrdersQueryKey,
+} from '../../api/generated/orders/orders';
 import type { DeliveryDataHenDeliveriesItem } from '../../api/generated/models';
 
 interface DeliveryFormProps {
@@ -27,6 +32,7 @@ interface DeliveryFormProps {
 const HEN_TYPES = ['boiler', 'layer', 'country_hen', 'lingapuram'];
 
 const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
+    const queryClient = useQueryClient();
     const { data: ordersData } = useGetApiOrders();
     const { mutate: updateOrder, isPending: isSubmitting } = usePutApiOrdersId();
 
@@ -119,6 +125,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
             },
             {
                 onSuccess: () => {
+                    queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
                     onClose();
                 },
                 onError: (error) => {

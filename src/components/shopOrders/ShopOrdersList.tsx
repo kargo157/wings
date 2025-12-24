@@ -16,14 +16,16 @@ import {
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiOrders,
     usePostApiOrders,
     usePutApiOrdersId,
     useDeleteApiOrdersId,
+    getGetApiOrdersQueryKey,
 } from '../../api/generated/orders/orders';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
-import type { ShopOrderWithRelations, ShopOrderInput, ShopOrderStatus } from '../../api/generated/models';
+import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated/models';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
 
@@ -38,11 +40,29 @@ const statusColors = {
 } as const;
 
 export default function ShopOrdersList() {
+    const queryClient = useQueryClient();
     const { data: ordersData, isLoading, isError, error } = useGetApiOrders();
     const { data: vehiclesData } = useGetApiVehicles();
-    const { mutate: addOrder } = usePostApiOrders();
-    const { mutate: updateOrder } = usePutApiOrdersId();
-    const { mutate: deleteOrder } = useDeleteApiOrdersId();
+
+    const invalidateOrders = () => {
+        queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+    };
+
+    const { mutate: addOrder } = usePostApiOrders({
+        mutation: {
+            onSuccess: invalidateOrders,
+        },
+    });
+    const { mutate: updateOrder } = usePutApiOrdersId({
+        mutation: {
+            onSuccess: invalidateOrders,
+        },
+    });
+    const { mutate: deleteOrder } = useDeleteApiOrdersId({
+        mutation: {
+            onSuccess: invalidateOrders,
+        },
+    });
 
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);

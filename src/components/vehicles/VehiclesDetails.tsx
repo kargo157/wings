@@ -1,19 +1,39 @@
 import { type FC } from 'react';
 import { Box, CircularProgress, Alert } from '@mui/material';
 import VehicleList from './VehicleList';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiVehicles,
     usePostApiVehicles,
     usePutApiVehiclesId,
     useDeleteApiVehiclesId,
+    getGetApiVehiclesQueryKey,
 } from '../../api/generated/vehicles/vehicles';
 import type { Vehicle, VehicleInput } from '../../api/generated/models';
 
 const VehiclesDetails: FC = () => {
+    const queryClient = useQueryClient();
     const { data: vehicles, isLoading, isError, error } = useGetApiVehicles();
-    const { mutate: addVehicle } = usePostApiVehicles();
-    const { mutate: updateVehicle } = usePutApiVehiclesId();
-    const { mutate: deleteVehicle } = useDeleteApiVehiclesId();
+
+    const invalidateVehicles = () => {
+        queryClient.invalidateQueries({ queryKey: getGetApiVehiclesQueryKey() });
+    };
+
+    const { mutate: addVehicle } = usePostApiVehicles({
+        mutation: {
+            onSuccess: invalidateVehicles,
+        },
+    });
+    const { mutate: updateVehicle } = usePutApiVehiclesId({
+        mutation: {
+            onSuccess: invalidateVehicles,
+        },
+    });
+    const { mutate: deleteVehicle } = useDeleteApiVehiclesId({
+        mutation: {
+            onSuccess: invalidateVehicles,
+        },
+    });
 
     const handleAddVehicle = (vehicleData: Omit<Vehicle, 'vehicleId'>) => {
         // Validate required fields for VehicleInput
@@ -27,6 +47,7 @@ const VehiclesDetails: FC = () => {
         }
 
         const input: VehicleInput = {
+            vehicleId: '',
             registrationNumber: vehicleData.registrationNumber,
             vehicleType: vehicleData.vehicleType,
             henCapacity: vehicleData.henCapacity,
@@ -51,6 +72,7 @@ const VehiclesDetails: FC = () => {
         }
 
         const input: VehicleInput = {
+            vehicleId: updatedVehicle.vehicleId,
             registrationNumber: updatedVehicle.registrationNumber,
             vehicleType: updatedVehicle.vehicleType,
             henCapacity: updatedVehicle.henCapacity,

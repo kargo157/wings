@@ -24,10 +24,10 @@ interface VehicleListProps {
 }
 
 const statusColors = {
-    active: 'success',
-    inactive: 'error',
-    suspended: 'warning',
-    pending: 'info',
+    available: 'success',
+    'in-use': 'info',
+    maintenance: 'warning',
+    retired: 'error',
 } as const;
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
@@ -35,6 +35,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+
 
     const handleAddClick = () => {
         setSelectedVehicle(null);

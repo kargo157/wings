@@ -4,7 +4,8 @@ import { Box, Button, Chip, IconButton, Tooltip, CircularProgress, Alert } from 
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { useGetApiShops } from '../../api/generated/shops/shops';
+import { useQueryClient } from '@tanstack/react-query';
+import { useGetApiShops, getGetApiShopsQueryKey } from '../../api/generated/shops/shops';
 import type { Shop } from '../../api/generated/models';
 import AddShop from './AddShop';
 import EditShop from './EditShop';
@@ -18,7 +19,8 @@ const statusColors: Record<string, 'success' | 'error' | 'warning' | 'info' | 'd
 };
 
 export default function ShopList(): React.ReactElement {
-    const { data: apiResponse, isLoading, error, refetch } = useGetApiShops();
+    const queryClient = useQueryClient();
+    const { data: apiResponse, isLoading, error } = useGetApiShops();
     const shops = apiResponse?.data || [];
     const [openAdd, setOpenAdd] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
@@ -26,7 +28,7 @@ export default function ShopList(): React.ReactElement {
     const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
     const handleSuccess = () => {
-        refetch();
+        queryClient.invalidateQueries({ queryKey: getGetApiShopsQueryKey() });
         setOpenAdd(false);
         setOpenEdit(false);
         setOpenDelete(false);

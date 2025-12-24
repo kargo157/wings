@@ -4,11 +4,13 @@ import { Box, Button, Chip, IconButton, Tooltip, CircularProgress, Alert } from 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiPoultryFarms,
     usePostApiPoultryFarms,
     usePutApiPoultryFarmsId,
     useDeleteApiPoultryFarmsId,
+    getGetApiPoultryFarmsQueryKey,
 } from '../../api/generated/poultry-farms/poultry-farms';
 import type { PoultryFarm, PoultryFarmInput } from '../../api/generated/models';
 import AddPoultry from './AddPoultry';
@@ -23,10 +25,28 @@ const statusColors = {
 } as const;
 
 const PoultryList: FC = () => {
+    const queryClient = useQueryClient();
     const { data: poultryFarms, isLoading, isError, error } = useGetApiPoultryFarms();
-    const { mutate: addPoultry } = usePostApiPoultryFarms();
-    const { mutate: updatePoultry } = usePutApiPoultryFarmsId();
-    const { mutate: deletePoultry } = useDeleteApiPoultryFarmsId();
+
+    const invalidatePoultry = () => {
+        queryClient.invalidateQueries({ queryKey: getGetApiPoultryFarmsQueryKey() });
+    };
+
+    const { mutate: addPoultry } = usePostApiPoultryFarms({
+        mutation: {
+            onSuccess: invalidatePoultry,
+        },
+    });
+    const { mutate: updatePoultry } = usePutApiPoultryFarmsId({
+        mutation: {
+            onSuccess: invalidatePoultry,
+        },
+    });
+    const { mutate: deletePoultry } = useDeleteApiPoultryFarmsId({
+        mutation: {
+            onSuccess: invalidatePoultry,
+        },
+    });
 
     const [openAdd, setOpenAdd] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
