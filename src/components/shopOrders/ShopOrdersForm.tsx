@@ -13,64 +13,83 @@ import {
     Typography,
     Box,
     Stack,
+    CircularProgress,
+    Alert,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { v4 as uuidv4 } from 'uuid';
-import type { Order, OrderDetails } from '../../types/order';
-import { shopMockData as mockShops } from '../../mock/ShopMock';
+import { useGetApiShops } from '../../api/generated/shops/shops';
+import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderDetailInput, ShopOrderInputStatus } from '../../api/generated/models';
 
 interface ShopOrdersFormProps {
     open: boolean;
     onClose: () => void;
-    onSubmit: (order: Order) => void;
-    initialData?: Order;
+    onSubmit: (order: ShopOrderInput) => void;
+    initialData?: ShopOrderWithRelations;
 }
 
-const emptyOrderDetails: OrderDetails = {
+const emptyOrderDetail: ShopOrderDetailInput = {
     henType: 'boiler',
     birdCount: undefined,
     weightKg: undefined,
 };
 
+// Default initial state
+const defaultFormState: ShopOrderInput = {
+    shopName: '',
+    shopCode: '',
+    shopId: 0,
+    status: 'pending',
+    orderDate: new Date().toISOString(),
+    scheduledDeliveryDate: '',
+    orderDetails: [{ ...emptyOrderDetail }],
+    assignedVehicleId: null,
+};
+
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
-    const [formData, setFormData] = useState<Order>({
-        orderID: '',
-        shopName: '',
-        shopCode: '',
-        status: 'In Progress',
-        orderDate: new Date().toISOString(),
-        scheduledDeliveryDate: '',
-        orderDetails: [{ ...emptyOrderDetails }],
-    });
+    const { data: shopsData, isLoading: shopsLoading, isError: shopsError } = useGetApiShops();
+    const [formData, setFormData] = useState<ShopOrderInput>(defaultFormState);
+    const isEditMode = Boolean(initialData);
 
     useEffect(() => {
         if (initialData) {
-            setFormData(initialData);
+            setFormData({
+                shopName: initialData.shopName || '',
+                shopCode: initialData.shopCode || '',
+                shopId: initialData.shopId || 0,
+                status: (initialData.status as ShopOrderInputStatus) || 'pending',
+                orderDate: initialData.orderDate || new Date().toISOString(),
+                scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
+                assignedVehicleId: initialData.assignedVehicleId || null,
+                // We map existing details to input format, though they might not be editable in API
+                orderDetails: initialData.orderDetails?.map(d => ({
+                    henType: d.henType || 'boiler',
+                    birdCount: d.birdCount,
+                    weightKg: d.weightKg
+                })) || [{ ...emptyOrderDetail }],
+            });
         } else {
             setFormData({
-                orderID: uuidv4(),
-                shopName: '',
-                shopCode: '',
-                status: 'In Progress',
+                ...defaultFormState,
                 orderDate: new Date().toISOString(),
-                scheduledDeliveryDate: '',
-                orderDetails: [{ ...emptyOrderDetails }],
             });
         }
     }, [initialData, open]);
 
-    const handleShopChange = (value: string) => {
-        const selectedShop = mockShops.find((shop) => shop.name === value);
-        setFormData((prev) => ({
-            ...prev,
-            shopName: value,
-            shopCode: selectedShop?.code || '',
-        }));
+    const handleShopChange = (shopId: number) => {
+        const selectedShop = shopsData?.data?.find((shop) => shop.id === shopId);
+        if (selectedShop) {
+            setFormData((prev) => ({
+                ...prev,
+                shopId: selectedShop.id || 0,
+                shopName: selectedShop.name || '',
+                shopCode: selectedShop.code || '',
+            }));
+        }
     };
 
-    const handleOrderDetailsChange = (index: number, field: keyof OrderDetails, value: number | undefined | 'boiler' | 'lingapuram') => {
+    const handleOrderDetailChange = (index: number, field: keyof ShopOrderDetailInput, value: string | number | undefined) => {
         setFormData((prev) => {
-            const newOrderDetails = [...prev.orderDetails];
+            const newOrderDetails = [...(prev.orderDetails || [])];
             newOrderDetails[index] = {
                 ...newOrderDetails[index],
                 [field]: value,
@@ -79,8 +98,22 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         });
     };
 
+    const handleAddOrderDetail = () => {
+        setFormData((prev) => ({
+            ...prev,
+            orderDetails: [...(prev.orderDetails || []), { ...emptyOrderDetail }],
+        }));
+    };
+
+    const handleRemoveOrderDetail = (index: number) => {
+        setFormData((prev) => ({
+            ...prev,
+            orderDetails: prev.orderDetails?.filter((_, i) => i !== index) || [],
+        }));
+    };
+
     const handleSubmit = () => {
-        if (!formData.shopName || !formData.shopCode) {
+        if (!formData.shopId) {
             alert('Please select a shop');
             return;
         }
@@ -89,26 +122,40 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             return;
         }
         onSubmit(formData);
-        onClose();
     };
+
+    if (shopsLoading && open) {
+        return <Dialog open={open} onClose={onClose}><DialogContent><CircularProgress /></DialogContent></Dialog>;
+    }
+
+    if (shopsError && open) {
+        return <Dialog open={open} onClose={onClose}><DialogContent><Alert severity="error">Error loading shops</Alert></DialogContent></Dialog>
+    }
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
-            <DialogTitle>{initialData ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
+            <DialogTitle>{isEditMode ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
+                    {isEditMode && (
+                        <Alert severity="info">
+                            In Edit mode, you can only update the Status, Scheduled Delivery Date, and Assigned Vehicle.
+                            Shop details and Order Line Items cannot be modified.
+                        </Alert>
+                    )}
+
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         {/* Shop Selection */}
-                        <FormControl fullWidth>
+                        <FormControl fullWidth disabled={isEditMode} required>
                             <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
                                 labelId='shop-select-label'
-                                value={formData.shopName}
-                                onChange={(e) => handleShopChange(e.target.value)}
+                                value={formData.shopId || ''}
+                                onChange={(e) => handleShopChange(Number(e.target.value))}
                                 label='Shop Name'
                             >
-                                {mockShops.map((shop) => (
-                                    <MenuItem key={shop.code} value={shop.name}>
+                                {shopsData?.data?.map((shop) => (
+                                    <MenuItem key={shop.id} value={shop.id}>
                                         {shop.name}
                                     </MenuItem>
                                 ))}
@@ -128,13 +175,14 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <DatePicker
                             label='Order Date'
-                            value={new Date(formData.orderDate)}
+                            value={new Date(formData.orderDate || new Date())}
                             onChange={(date) =>
                                 setFormData((prev) => ({
                                     ...prev,
                                     orderDate: date?.toISOString() || new Date().toISOString(),
                                 }))
                             }
+                            disabled={isEditMode} // Usually order date shouldn't change, but if needed enable it. Let's disable for logic consistency.
                             slotProps={{
                                 textField: {
                                     fullWidth: true,
@@ -154,6 +202,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             slotProps={{
                                 textField: {
                                     fullWidth: true,
+                                    required: true,
                                 },
                             }}
                         />
@@ -163,160 +212,83 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                     <FormControl fullWidth>
                         <InputLabel>Status</InputLabel>
                         <Select
-                            value={formData.status}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as Order['status'] }))}
+                            value={formData.status || 'pending'}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
                             label='Status'
                         >
-                            <MenuItem value='In Progress'>In Progress</MenuItem>
-                            <MenuItem value='Delivered'>Delivered</MenuItem>
-                            <MenuItem value='Cancelled'>Cancelled</MenuItem>
+                            <MenuItem value='pending'>Pending</MenuItem>
+                            <MenuItem value='confirmed'>Confirmed</MenuItem>
+                            <MenuItem value='preparing'>Preparing</MenuItem>
+                            <MenuItem value='delivery_scheduled'>Delivery Scheduled</MenuItem>
+                            <MenuItem value='out_for_delivery'>Out for Delivery</MenuItem>
+                            <MenuItem value='delivered'>Delivered</MenuItem>
+                            <MenuItem value='cancelled'>Cancelled</MenuItem>
                         </Select>
                     </FormControl>
 
                     {/* Order Details */}
                     <Box>
-                        <Typography variant='h6' gutterBottom>
-                            Order Details
-                        </Typography>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                            <Typography variant='h6'>
+                                Order Details
+                            </Typography>
+                            {!isEditMode && (
+                                <Button onClick={handleAddOrderDetail} size="small" variant="outlined">
+                                    Add Item
+                                </Button>
+                            )}
+                        </Box>
 
                         <Stack spacing={2}>
-                            {/* Boiler Details */}
-                            <Box sx={{ border: '1px solid #ddd', borderRadius: 1, p: 2, bgcolor: '#f9f9f9' }}>
-                                <Typography variant='subtitle2' sx={{ mb: 2, fontWeight: 600 }}>
-                                    Boiler
-                                </Typography>
-                                <Box sx={{ display: 'flex', gap: 2 }}>
-                                    <TextField
-                                        label='Bird Count'
-                                        type='number'
-                                        value={
-                                            formData.orderDetails.find((d) => d.henType === 'boiler')?.birdCount || ''
-                                        }
-                                        onChange={(e) => {
-                                            const boilerIndex = formData.orderDetails.findIndex(
-                                                (d) => d.henType === 'boiler',
-                                            );
-                                            if (boilerIndex >= 0) {
-                                                handleOrderDetailsChange(
-                                                    boilerIndex,
-                                                    'birdCount',
-                                                    e.target.value ? Number(e.target.value) : undefined,
-                                                );
-                                            } else {
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    orderDetails: [
-                                                        ...prev.orderDetails,
-                                                        {
-                                                            henType: 'boiler',
-                                                            birdCount: e.target.value ? Number(e.target.value) : undefined,
-                                                        },
-                                                    ],
-                                                }));
-                                            }
-                                        }}
-                                    />
-                                    <TextField
-                                        label='Weight (Kg)'
-                                        type='number'
-                                        value={
-                                            formData.orderDetails.find((d) => d.henType === 'boiler')?.weightKg || ''
-                                        }
-                                        onChange={(e) => {
-                                            const boilerIndex = formData.orderDetails.findIndex(
-                                                (d) => d.henType === 'boiler',
-                                            );
-                                            if (boilerIndex >= 0) {
-                                                handleOrderDetailsChange(
-                                                    boilerIndex,
-                                                    'weightKg',
-                                                    e.target.value ? Number(e.target.value) : undefined,
-                                                );
-                                            } else {
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    orderDetails: [
-                                                        ...prev.orderDetails,
-                                                        {
-                                                            henType: 'boiler',
-                                                            weightKg: e.target.value ? Number(e.target.value) : undefined,
-                                                        },
-                                                    ],
-                                                }));
-                                            }
-                                        }}
-                                    />
-                                </Box>
-                            </Box>
+                            {formData.orderDetails?.map((detail, index) => (
+                                <Box key={index} sx={{ border: '1px solid #ddd', borderRadius: 1, p: 2, bgcolor: '#f9f9f9', position: 'relative' }}>
+                                    {!isEditMode && formData.orderDetails && formData.orderDetails.length > 1 && (
+                                        <Button
+                                            size="small"
+                                            color="error"
+                                            onClick={() => handleRemoveOrderDetail(index)}
+                                            sx={{ position: 'absolute', top: 5, right: 5 }}
+                                        >
+                                            Remove
+                                        </Button>
+                                    )}
 
-                            {/* Lingapuram Details */}
-                            <Box sx={{ border: '1px solid #ddd', borderRadius: 1, p: 2, bgcolor: '#f9f9f9' }}>
-                                <Typography variant='subtitle2' sx={{ mb: 2, fontWeight: 600 }}>
-                                    Lingapuram
-                                </Typography>
-                                <Box sx={{ display: 'flex', gap: 2 }}>
-                                    <TextField
-                                        label='Bird Count'
-                                        type='number'
-                                        value={
-                                            formData.orderDetails.find((d) => d.henType === 'lingapuram')?.birdCount || ''
-                                        }
-                                        onChange={(e) => {
-                                            const lingaparamIndex = formData.orderDetails.findIndex(
-                                                (d) => d.henType === 'lingapuram',
-                                            );
-                                            if (lingaparamIndex >= 0) {
-                                                handleOrderDetailsChange(
-                                                    lingaparamIndex,
-                                                    'birdCount',
-                                                    e.target.value ? Number(e.target.value) : undefined,
-                                                );
-                                            } else {
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    orderDetails: [
-                                                        ...prev.orderDetails,
-                                                        {
-                                                            henType: 'lingapuram',
-                                                            birdCount: e.target.value ? Number(e.target.value) : undefined,
-                                                        },
-                                                    ],
-                                                }));
-                                            }
-                                        }}
-                                    />
-                                    <TextField
-                                        label='Weight (Kg)'
-                                        type='number'
-                                        value={
-                                            formData.orderDetails.find((d) => d.henType === 'lingapuram')?.weightKg || ''
-                                        }
-                                        onChange={(e) => {
-                                            const lingaparamIndex = formData.orderDetails.findIndex(
-                                                (d) => d.henType === 'lingapuram',
-                                            );
-                                            if (lingaparamIndex >= 0) {
-                                                handleOrderDetailsChange(
-                                                    lingaparamIndex,
-                                                    'weightKg',
-                                                    e.target.value ? Number(e.target.value) : undefined,
-                                                );
-                                            } else {
-                                                setFormData((prev) => ({
-                                                    ...prev,
-                                                    orderDetails: [
-                                                        ...prev.orderDetails,
-                                                        {
-                                                            henType: 'lingapuram',
-                                                            weightKg: e.target.value ? Number(e.target.value) : undefined,
-                                                        },
-                                                    ],
-                                                }));
-                                            }
-                                        }}
-                                    />
+                                    <Stack spacing={2}>
+                                        <FormControl fullWidth disabled={isEditMode}>
+                                            <InputLabel>Hen Type</InputLabel>
+                                            <Select
+                                                value={detail.henType || ''}
+                                                label="Hen Type"
+                                                onChange={(e) => handleOrderDetailChange(index, 'henType', e.target.value)}
+                                            >
+                                                <MenuItem value="boiler">Boiler</MenuItem>
+                                                <MenuItem value="layer">Layer</MenuItem>
+                                                <MenuItem value="country_hen">Country Hen</MenuItem>
+                                                <MenuItem value="lingapuram">Lingapuram</MenuItem>
+                                            </Select>
+                                        </FormControl>
+
+                                        <Box sx={{ display: 'flex', gap: 2 }}>
+                                            <TextField
+                                                label='Bird Count'
+                                                type='number'
+                                                fullWidth
+                                                value={detail.birdCount || ''}
+                                                onChange={(e) => handleOrderDetailChange(index, 'birdCount', e.target.value ? Number(e.target.value) : undefined)}
+                                                disabled={isEditMode}
+                                            />
+                                            <TextField
+                                                label='Weight (Kg)'
+                                                type='number'
+                                                fullWidth
+                                                value={detail.weightKg || ''}
+                                                onChange={(e) => handleOrderDetailChange(index, 'weightKg', e.target.value ? Number(e.target.value) : undefined)}
+                                                disabled={isEditMode}
+                                            />
+                                        </Box>
+                                    </Stack>
                                 </Box>
-                            </Box>
+                            ))}
                         </Stack>
                     </Box>
                 </Stack>
@@ -324,7 +296,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogActions>
                 <Button onClick={onClose}>Cancel</Button>
                 <Button onClick={handleSubmit} variant='contained' color='primary'>
-                    {initialData ? 'Update' : 'Add'} Order
+                    {isEditMode ? 'Update' : 'Add'} Order
                 </Button>
             </DialogActions>
         </Dialog>

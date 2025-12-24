@@ -7,6 +7,8 @@ import {
     Chip,
     Select,
     MenuItem,
+    CircularProgress,
+    Alert,
 } from '@mui/material';
 import {
     DataGrid,
@@ -14,49 +16,47 @@ import {
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
-import type { Order } from '../../types/order';
-import { vehicleMockData } from '../../mock/VehicleMock';
+import {
+    useGetApiOrders,
+    usePostApiOrders,
+    usePutApiOrdersId,
+    useDeleteApiOrdersId,
+} from '../../api/generated/orders/orders';
+import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
+import type { ShopOrderWithRelations, ShopOrderInput, ShopOrderStatus } from '../../api/generated/models';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
 
-interface ShopOrdersListProps {
-    orders: Order[];
-    onAddOrder: (order: Order) => void;
-    onEditOrder: (order: Order) => void;
-    onDeleteOrder: (order: Order) => void;
-}
-
 const statusColors = {
-    'In Progress': 'info',
-    'Delivered': 'success',
-    'Cancelled': 'error',
+    'pending': 'info',
+    'confirmed': 'info',
+    'preparing': 'warning',
+    'delivery_scheduled': 'warning',
+    'out_for_delivery': 'info',
+    'delivered': 'success',
+    'cancelled': 'error',
 } as const;
 
-export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDeleteOrder }: ShopOrdersListProps) {
+export default function ShopOrdersList() {
+    const { data: ordersData, isLoading, isError, error } = useGetApiOrders();
+    const { data: vehiclesData } = useGetApiVehicles();
+    const { mutate: addOrder } = usePostApiOrders();
+    const { mutate: updateOrder } = usePutApiOrdersId();
+    const { mutate: deleteOrder } = useDeleteApiOrdersId();
+
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
-    const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+    const [selectedOrder, setSelectedOrder] = useState<ShopOrderWithRelations | null>(null);
     const [isEditing, setIsEditing] = useState(false);
-    const [vehicleAssignments, setVehicleAssignments] = useState<Record<string, string>>(
-        orders.reduce((acc, order) => {
-            if (order.assignedVehicleId) {
-                acc[order.orderID] = order.assignedVehicleId;
-            }
-            return acc;
-        }, {} as Record<string, string>),
-    );
 
-    const handleVehicleChange = (orderID: string, vehicleId: string) => {
-        setVehicleAssignments((prev) => ({
-            ...prev,
-            [orderID]: vehicleId,
-        }));
-
-        const order = orders.find((o) => o.orderID === orderID);
-        if (order) {
-            const updatedOrder = { ...order, assignedVehicleId: vehicleId || undefined };
-            onEditOrder(updatedOrder);
-        }
+    const handleVehicleChange = (orderId: string, vehicleId: string) => {
+        updateOrder({
+            id: orderId,
+            data: {
+                // We only update the assignedVehicleId
+                assignedVehicleId: vehicleId || undefined,
+            },
+        });
     };
 
     const handleAddClick = () => {
@@ -65,22 +65,40 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
         setFormOpen(true);
     };
 
-    const handleEditClick = (order: Order) => {
+    const handleEditClick = (order: ShopOrderWithRelations) => {
         setSelectedOrder(order);
         setIsEditing(true);
         setFormOpen(true);
     };
 
-    const handleDeleteClick = (order: Order) => {
+    const handleDeleteClick = (order: ShopOrderWithRelations) => {
         setSelectedOrder(order);
         setDeleteOpen(true);
     };
 
-    const handleFormSubmit = (orderData: Order) => {
-        if (isEditing) {
-            onEditOrder(orderData);
+    const handleFormSubmit = (orderData: ShopOrderInput) => {
+        if (isEditing && selectedOrder?.orderId) {
+            // For update, we might only be allowed to update certain fields.
+            // The form should handle constructing the correct input.
+            // But PutApiOrdersIdBody limits what can be updated.
+            // We'll pass the full input for now, assuming the form limits fields or API ignores extras?
+            // Actually API `putApiOrdersId` takes `PutApiOrdersIdBody`.
+            // `ShopOrderInput` is effectively a superset or different.
+            // We should cast or construct properly.
+            // We will let the Form construct `ShopOrderInput`.
+            // Component using `updateOrder` expects `PutApiOrdersIdBody`.
+            // So we need to map `ShopOrderInput` to `PutApiOrdersIdBody` here or inside Form.
+            // Let's assume Form returns `ShopOrderInput` and we pick allowed fields.
+            updateOrder({
+                id: selectedOrder.orderId,
+                data: {
+                    status: orderData.status,
+                    scheduledDeliveryDate: orderData.scheduledDeliveryDate,
+                    assignedVehicleId: orderData.assignedVehicleId || undefined, // Put body expects string | undefined, not null?
+                }
+            });
         } else {
-            onAddOrder(orderData);
+            addOrder({ data: orderData });
         }
         setFormOpen(false);
         setSelectedOrder(null);
@@ -88,8 +106,8 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
     };
 
     const handleConfirmDelete = () => {
-        if (selectedOrder) {
-            onDeleteOrder(selectedOrder);
+        if (selectedOrder?.orderId) {
+            deleteOrder({ id: selectedOrder.orderId });
             setDeleteOpen(false);
             setSelectedOrder(null);
         }
@@ -97,27 +115,31 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
 
     const columns = useMemo<GridColDef[]>(
         () => [
-            { field: 'orderID', headerName: 'Order ID', width: 220 },
+            { field: 'orderId', headerName: 'Order ID', width: 220 },
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             { field: 'shopCode', headerName: 'Shop Code', width: 130 },
             {
                 field: 'assignedVehicleId',
                 headerName: 'Vehicle',
                 width: 180,
-                renderCell: (params: GridRenderCellParams<Order>) => {
-                    const orderID = params.row.orderID;
-                    const currentVehicleId = vehicleAssignments[orderID] || '';
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
+                    const orderId = params.row.orderId;
+                    // If orderId is missing, we can't update.
+                    if (!orderId) return null;
+
+                    const currentVehicleId = params.value || '';
                     return (
                         <Select
-                            value={currentVehicleId}
-                            onChange={(e) => handleVehicleChange(orderID, e.target.value)}
+                            value={currentVehicleId || ''}
+                            onChange={(e) => handleVehicleChange(orderId, e.target.value)}
                             size='small'
                             sx={{ width: '100%' }}
+                            displayEmpty
                         >
                             <MenuItem value=''>
                                 <em>No Vehicle</em>
                             </MenuItem>
-                            {vehicleMockData.map((vehicle) => (
+                            {vehiclesData?.data?.map((vehicle) => (
                                 <MenuItem key={vehicle.vehicleId} value={vehicle.vehicleId}>
                                     {vehicle.registrationNumber}
                                 </MenuItem>
@@ -129,12 +151,12 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
             {
                 field: 'status',
                 headerName: 'Status',
-                width: 130,
-                renderCell: (params: GridRenderCellParams<Order, string>) => {
+                width: 150,
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
                     if (!params.value) { return null; }
                     const statusValue = params.value as keyof typeof statusColors;
                     const color = statusColors[statusValue] || 'default';
-                    const label = params.value.charAt(0).toUpperCase() + params.value.slice(1);
+                    const label = params.value.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
                     return (
                         <Chip
                             label={label}
@@ -160,27 +182,11 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                     });
                 },
             },
-            // {
-            //     field: 'scheduledDeliveryDate',
-            //     headerName: 'Delivery Date',
-            //     width: 180,
-            //     renderCell: (params: GridRenderCellParams) => {
-            //         if (!params.value) { return '-'; }
-            //         const date = new Date(params.value as string);
-            //         return date.toLocaleString('en-US', {
-            //             year: 'numeric',
-            //             month: 'short',
-            //             day: 'numeric',
-            //             hour: '2-digit',
-            //             minute: '2-digit',
-            //         });
-            //     },
-            // },
             {
                 field: 'orderDetails',
                 headerName: 'Order Details',
                 width: 250,
-                renderCell: (params: GridRenderCellParams<Order>) => {
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const details = params.row.orderDetails;
                     if (!details || !details.length) {
                         return '-';
@@ -221,8 +227,26 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                 ),
             },
         ],
-        [vehicleAssignments],
+        [vehiclesData],
     );
+
+    if (isLoading) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Box sx={{ p: 3 }}>
+                <Alert severity='error'>
+                    Error loading orders: {(error as Error).message}
+                </Alert>
+            </Box>
+        );
+    }
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -236,9 +260,9 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                 </Button>
             </Box>
             <DataGrid
-                rows={orders}
+                rows={ordersData?.data ?? []}
                 columns={columns}
-                getRowId={(row) => row.orderID}
+                getRowId={(row) => row.orderId || ''}
                 initialState={{
                     pagination: {
                         paginationModel: {
@@ -248,6 +272,7 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                 }}
                 pageSizeOptions={[5, 10, 25]}
                 disableRowSelectionOnClick
+                autoHeight
             />
 
             <ShopOrdersForm
@@ -268,7 +293,7 @@ export default function ShopOrdersList({ orders, onAddOrder, onEditOrder, onDele
                     setSelectedOrder(null);
                 }}
                 onConfirm={handleConfirmDelete}
-                orderID={selectedOrder?.orderID || ''}
+                orderID={selectedOrder?.orderId || ''}
             />
         </Box>
     );
