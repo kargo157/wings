@@ -11,13 +11,11 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
 
 export interface ShopOrderDetailInput {
   henType: string;
-  /** @minimum 0 */
   birdCount?: number;
-  /** @minimum 0 */
   weightKg?: number;
 }

@@ -11,19 +11,19 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
-import type { ShopOrderInputStatus } from './shopOrderInputStatus';
 import type { ShopOrderDetailInput } from './shopOrderDetailInput';
+import type { DeliveryData } from './deliveryData';
 
 export interface ShopOrderInput {
+  orderID: string;
   shopName: string;
   shopCode: string;
-  shopId: number;
-  status?: ShopOrderInputStatus;
+  status?: string;
   orderDate?: string;
   scheduledDeliveryDate?: string;
-  /** @nullable */
-  assignedVehicleId?: string | null;
+  assignedVehicleId?: string;
   orderDetails?: ShopOrderDetailInput[];
+  deliveryData?: DeliveryData;
 }

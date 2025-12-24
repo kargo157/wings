@@ -15,7 +15,7 @@ import {
 } from '@mui/x-data-grid';
 import { useGetApiOrders } from '../../api/generated/orders/orders';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
-import type { ShopOrderWithRelations, HenDelivery } from '../../api/generated/models';
+import type { ShopOrderWithRelations, DeliveryDataHenDeliveriesItem } from '../../api/generated/models';
 import DeliveryForm from './DeliveryForm';
 
 const statusColors = {
@@ -33,10 +33,10 @@ export default function DeliveryList() {
     const { data: vehiclesData } = useGetApiVehicles();
     const [openAdd, setOpenAdd] = useState(false);
 
-    // Filter orders that have deliveries
+    // Filter orders that have delivery data
     const deliveryRows = useMemo(() => {
         if (!ordersData?.data) return [];
-        return ordersData.data.filter(order => order.deliveries && order.deliveries.length > 0);
+        return ordersData.data.filter(order => order.deliveryData);
     }, [ordersData]);
 
     const handleAddClose = () => {
@@ -51,22 +51,23 @@ export default function DeliveryList() {
 
     const columns = useMemo<GridColDef[]>(
         () => [
-            { field: 'orderId', headerName: 'Order ID', width: 220 },
+            { field: 'orderID', headerName: 'Order ID', width: 220 },
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             {
-                field: 'deliveries',
+                field: 'henDeliveries',
                 headerName: 'Hen Deliveries',
                 flex: 1,
                 minWidth: 300,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const deliveries = params.row.deliveries;
+                    // Check nested deliveryData.henDeliveries
+                    const deliveries = params.row.deliveryData?.henDeliveries;
                     if (!deliveries || deliveries.length === 0) {
                         return '-';
                     }
 
                     return (
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
-                            {deliveries.map((delivery: HenDelivery, index: number) => (
+                            {deliveries.map((delivery: DeliveryDataHenDeliveriesItem, index: number) => (
                                 <Typography key={index} variant='body2' sx={{ whiteSpace: 'nowrap' }}>
                                     {`${delivery.henType}: ${delivery.quantity} qty, ${delivery.totalWeightKg}kg`}
                                 </Typography>
@@ -112,10 +113,9 @@ export default function DeliveryList() {
             {
                 field: 'amountReceived',
                 headerName: 'Amount Received',
-                width: 150,
-                valueGetter: (params: ShopOrderWithRelations) => {
-                    if (!params.deliveries) return 0;
-                    return params.deliveries.reduce((sum, d) => sum + (d.amountReceived || 0), 0);
+                width: 160,
+                valueGetter: (_value, row: ShopOrderWithRelations) => {
+                    return row.deliveryData?.amountReceived || 0;
                 },
                 renderCell: (params: GridRenderCellParams) => {
                     return `₹${(params.value as number).toLocaleString('en-IN')}`;
@@ -125,20 +125,19 @@ export default function DeliveryList() {
                 field: 'paymentMethod',
                 headerName: 'Payment Method',
                 width: 150,
-                valueGetter: (params: ShopOrderWithRelations) => {
-                    if (!params.deliveries || params.deliveries.length === 0) return '-';
-                    // Show unique payment methods
-                    const methods = Array.from(new Set(params.deliveries.map(d => d.paymentMethod))).filter(Boolean);
-                    return methods.join(', ');
+                valueGetter: (_value, row: ShopOrderWithRelations) => {
+                    return row.deliveryData?.paymentMethod || '-';
+                },
+                renderCell: (params: GridRenderCellParams) => {
+                    return <Typography variant="body2" sx={{ textTransform: 'capitalize' }}>{params.value}</Typography>;
                 }
             },
             {
                 field: 'deliveryDate',
                 headerName: 'Delivery Date',
                 width: 180,
-                valueGetter: (params: ShopOrderWithRelations) => {
-                    if (!params.deliveries || params.deliveries.length === 0) return null;
-                    return params.deliveries[0].deliveryDate;
+                valueGetter: (_value, row: ShopOrderWithRelations) => {
+                    return row.deliveryData?.deliveryDate || null;
                 },
                 renderCell: (params: GridRenderCellParams) => {
                     if (!params.value) {
@@ -191,7 +190,7 @@ export default function DeliveryList() {
             <DataGrid
                 rows={deliveryRows}
                 columns={columns}
-                getRowId={(row) => row.orderId || ''}
+                getRowId={(row) => row.orderID || ''}
                 initialState={{
                     pagination: {
                         paginationModel: {

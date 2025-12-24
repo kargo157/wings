@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Wings API - Poultry Logistics Management System
-  version: 1.0.0
+  version: 1.2.0
   description: |
     A comprehensive REST API for managing poultry logistics operations including
     users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
@@ -36,9 +36,7 @@ tags:
   - name: Shops
     description: Shop/customer management
   - name: Orders
-    description: Order management with line items
-  - name: Deliveries
-    description: Delivery tracking and payment
+    description: Order management with line items and delivery data
 
 paths:
   /:
@@ -607,7 +605,7 @@ paths:
       tags:
         - Orders
       summary: Get all orders
-      description: Retrieve all orders with shop, vehicle, and order details
+      description: Retrieve all orders with shop, vehicle, order details, and delivery data map
       responses:
         '200':
           description: Successful response
@@ -629,7 +627,7 @@ paths:
       tags:
         - Orders
       summary: Create a new order
-      description: Create a new order with order details (line items)
+      description: Create a new order with order details and optional delivery data
       requestBody:
         required: true
         content:
@@ -637,23 +635,32 @@ paths:
             schema:
               $ref: '#/components/schemas/ShopOrderInput'
             examples:
-              orderWithDetails:
-                summary: Order with line items
+              orderWithDelivery:
+                summary: Order with line items and delivery
                 value:
-                  shopName: City Fresh Mart
+                  orderID: GF001-1
+                  shopName: Fresh Market
                   shopCode: SH001
-                  shopId: 1
-                  status: pending
-                  orderDate: "2024-12-24"
-                  scheduledDeliveryDate: "2024-12-25"
-                  assignedVehicleId: null
+                  status: Delivered
+                  orderDate: "2025-12-18T08:00:00Z"
+                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
+                  assignedVehicleId: v001-uuid-1234
                   orderDetails:
-                    - henType: BROILER
-                      birdCount: 100
-                      weightKg: 150.0
-                    - henType: LAYER
-                      birdCount: 50
-                      weightKg: 75.0
+                    - henType: boiler
+                      birdCount: 150
+                    - henType: lingapuram
+                      weightKg: 200
+                  deliveryData:
+                    henDeliveries:
+                      - henType: broiler
+                        quantity: 150
+                        totalWeightKg: 450
+                      - henType: layer
+                        quantity: 0
+                        totalWeightKg: 0
+                    amountReceived: 15000
+                    paymentMethod: Cash
+                    deliveryDate: "2025-12-19T10:30:00Z"
       responses:
         '201':
           description: Order created successfully
@@ -681,8 +688,7 @@ paths:
           required: true
           schema:
             type: string
-            format: uuid
-          description: Order UUID
+          description: Order ID
       responses:
         '200':
           description: Successful response
@@ -702,33 +708,31 @@ paths:
       tags:
         - Orders
       summary: Update order
-      description: Update order status, schedule, or assigned vehicle
+      description: Update order status, schedule, assigned vehicle, or delivery data object
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
-            format: uuid
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                status:
-                  type: string
-                  enum: [pending, scheduled, in-transit, delivered, cancelled]
-                scheduledDeliveryDate:
-                  type: string
-                  format: date
-                assignedVehicleId:
-                  type: string
-                  format: uuid
+              $ref: '#/components/schemas/ShopOrderUpdateInput'
       responses:
         '200':
           description: Order updated successfully
+          content:
+             application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
         '404':
           $ref: '#/components/responses/NotFound'
     
@@ -743,7 +747,6 @@ paths:
           required: true
           schema:
             type: string
-            format: uuid
       responses:
         '200':
           description: Order deleted successfully
@@ -751,79 +754,29 @@ paths:
           $ref: '#/components/responses/NotFound'
 
   /api/orders/{id}/delivery:
-    get:
-      tags:
-        - Deliveries
-      summary: Get delivery data for an order
-      description: Retrieve all delivery records for a specific order
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-          description: Order UUID
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  count:
-                    type: integer
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/HenDelivery'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    
-    post:
-      tags:
-        - Deliveries
-      summary: Add delivery data to an order
-      description: Record delivery information including payment details
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/HenDeliveryInput'
-            example:
-              henType: BROILER
-              quantity: 100
-              totalWeightKg: 150.5
-              amountReceived: 22575.0
-              paymentMethod: cash
-              deliveryDate: "2024-12-24T10:30:00"
-      responses:
-        '201':
-          description: Delivery data added successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/HenDelivery'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '400':
-          $ref: '#/components/responses/ValidationError'
+     get:
+       tags: 
+         - Orders
+       summary: Get delivery data only
+       description: Retrieve the delivery JSON object for an order
+       parameters:
+         - name: id
+           in: path
+           required: true
+           schema:
+             type: string
+       responses:
+         '200':
+           description: Successful response
+           content:
+             application/json:
+               schema:
+                 type: object
+                 properties:
+                   success:
+                     type: boolean
+                   data:
+                     $ref: '#/components/schemas/DeliveryData'
 
 components:
   parameters:
@@ -841,8 +794,7 @@ components:
       required: true
       schema:
         type: string
-        format: uuid
-      description: Vehicle UUID
+      description: Vehicle ID
     
     PoultryFarmId:
       name: id
@@ -874,36 +826,26 @@ components:
       properties:
         id:
           type: integer
-          example: 1
         username:
           type: string
-          example: johndoe
         firstName:
           type: string
-          example: John
         lastName:
           type: string
-          example: Doe
         fullName:
           type: string
           readOnly: true
-          description: Virtual field computed from firstName and lastName
-          example: John Doe
         email:
           type: string
           format: email
-          example: john@example.com
         phone:
           type: string
-          example: "+91-9999999999"
         role:
           type: string
           enum: [admin, driver, manager, user]
-          example: driver
         status:
           type: string
           enum: [active, inactive, suspended]
-          example: active
         createdAt:
           type: string
           format: date-time
@@ -948,29 +890,19 @@ components:
       properties:
         vehicleId:
           type: string
-          format: uuid
-          example: "67b95a98-5e42-47a3-a0f2-ddef3163a7bd"
+          example: "v001-uuid-1234"
         registrationNumber:
           type: string
-          example: KA-01-AB-1234
         vehicleType:
           type: string
-          enum: [truck, van, pickup, motorcycle]
-          example: truck
         make:
           type: string
-          example: Tata
         model:
           type: string
-          example: Ace
         henCapacity:
           type: integer
-          minimum: 0
-          example: 500
         status:
           type: string
-          enum: [available, in-use, maintenance, retired]
-          example: available
         createdAt:
           type: string
           format: date-time
@@ -985,15 +917,17 @@ components:
     VehicleInput:
       type: object
       required:
+        - vehicleId
         - registrationNumber
         - vehicleType
         - henCapacity
       properties:
+        vehicleId:
+          type: string
         registrationNumber:
           type: string
         vehicleType:
           type: string
-          enum: [truck, van, pickup, motorcycle]
         make:
           type: string
         model:
@@ -1003,8 +937,6 @@ components:
           minimum: 0
         status:
           type: string
-          enum: [available, in-use, maintenance, retired]
-          default: available
 
     PoultryFarm:
       type: object
@@ -1013,16 +945,12 @@ components:
           type: integer
         code:
           type: string
-          example: PF001
         name:
           type: string
-          example: Green Valley Farms
         location:
           type: string
-          example: Bangalore Rural
         owner:
           type: string
-          example: Ramesh Reddy
         pointOfContactName:
           type: string
         pointOfContactPhone:
@@ -1031,7 +959,6 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive]
         createdAt:
           type: string
           format: date-time
@@ -1061,7 +988,6 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive]
           default: active
 
     HenType:
@@ -1071,13 +997,10 @@ components:
           type: integer
         code:
           type: string
-          example: BROILER
         name:
           type: string
-          example: Broiler
         description:
           type: string
-          example: Fast-growing chickens raised for meat production
         createdAt:
           type: string
           format: date-time
@@ -1105,22 +1028,16 @@ components:
           type: integer
         code:
           type: string
-          example: SH001
         name:
           type: string
-          example: City Fresh Mart
         owner:
           type: string
-          example: Anand Krishnan
         phoneNumber:
           type: string
-          example: "+91-9900112233"
         location:
           type: string
-          example: Jayanagar, Bangalore
         status:
           type: string
-          enum: [active, inactive, suspended]
         createdAt:
           type: string
           format: date-time
@@ -1150,103 +1067,85 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive, suspended]
           default: active
 
     ShopOrder:
       type: object
       properties:
-        orderId:
+        orderID:
           type: string
-          format: uuid
+          example: "GF001-1"
         shopName:
           type: string
         shopCode:
           type: string
         status:
           type: string
-          enum: [pending, scheduled, in-transit, delivered, cancelled]
         orderDate:
           type: string
           format: date-time
         scheduledDeliveryDate:
           type: string
-          format: date
+          format: date-time
         assignedVehicleId:
           type: string
-          format: uuid
-          nullable: true
-        shopId:
-          type: integer
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        deletedAt:
-          type: string
-          format: date-time
           nullable: true
 
     ShopOrderInput:
       type: object
       required:
+        - orderID
         - shopName
         - shopCode
-        - shopId
       properties:
+        orderID:
+          type: string
         shopName:
           type: string
         shopCode:
           type: string
-        shopId:
-          type: integer
         status:
           type: string
-          enum: [pending, scheduled, in-transit, delivered, cancelled]
-          default: pending
         orderDate:
           type: string
-          format: date
+          format: date-time
         scheduledDeliveryDate:
           type: string
-          format: date
+          format: date-time
         assignedVehicleId:
           type: string
-          format: uuid
-          nullable: true
         orderDetails:
           type: array
           items:
             $ref: '#/components/schemas/ShopOrderDetailInput'
+        deliveryData:
+          $ref: '#/components/schemas/DeliveryData'
+
+    ShopOrderUpdateInput:
+      type: object
+      properties:
+        status:
+          type: string
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
+        assignedVehicleId:
+          type: string
+        deliveryData:
+          $ref: '#/components/schemas/DeliveryData'
 
     ShopOrderDetail:
       type: object
       properties:
-        id:
-          type: integer
-        orderId:
-          type: string
-          format: uuid
         henType:
           type: string
-          example: BROILER
         birdCount:
           type: integer
-          minimum: 0
-          example: 100
+          nullable: true
         weightKg:
           type: number
           format: float
-          minimum: 0
-          example: 150.5
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+          nullable: true
 
     ShopOrderDetailInput:
       type: object
@@ -1257,96 +1156,45 @@ components:
           type: string
         birdCount:
           type: integer
-          minimum: 0
         weightKg:
           type: number
           format: float
-          minimum: 0
+
+    DeliveryData:
+      type: object
+      description: Flexible JSON object storing delivery details
+      properties:
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+                henType: 
+                    type: string
+                quantity:
+                    type: integer
+                totalWeightKg:
+                    type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
 
     ShopOrderWithRelations:
       allOf:
         - $ref: '#/components/schemas/ShopOrder'
         - type: object
           properties:
-            shop:
-              $ref: '#/components/schemas/Shop'
-            vehicle:
-              allOf:
-                - $ref: '#/components/schemas/Vehicle'
-                - nullable: true
             orderDetails:
               type: array
               items:
                 $ref: '#/components/schemas/ShopOrderDetail'
-            deliveries:
-              type: array
-              items:
-                $ref: '#/components/schemas/HenDelivery'
-
-    HenDelivery:
-      type: object
-      properties:
-        id:
-          type: integer
-        orderId:
-          type: string
-          format: uuid
-        henType:
-          type: string
-          example: BROILER
-        quantity:
-          type: integer
-          minimum: 0
-          example: 100
-        totalWeightKg:
-          type: number
-          format: float
-          minimum: 0
-          example: 150.5
-        amountReceived:
-          type: number
-          format: float
-          minimum: 0
-          example: 22575.0
-        paymentMethod:
-          type: string
-          enum: [cash, card, upi, bank-transfer, credit]
-          example: cash
-        deliveryDate:
-          type: string
-          format: date-time
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-
-    HenDeliveryInput:
-      type: object
-      required:
-        - henType
-        - quantity
-      properties:
-        henType:
-          type: string
-        quantity:
-          type: integer
-          minimum: 0
-        totalWeightKg:
-          type: number
-          format: float
-          minimum: 0
-        amountReceived:
-          type: number
-          format: float
-          minimum: 0
-        paymentMethod:
-          type: string
-          enum: [cash, card, upi, bank-transfer, credit]
-        deliveryDate:
-          type: string
-          format: date-time
+            deliveryData:
+              $ref: '#/components/schemas/DeliveryData'
 
     Error:
       type: object

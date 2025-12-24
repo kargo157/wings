@@ -77,24 +77,13 @@ export default function ShopOrdersList() {
     };
 
     const handleFormSubmit = (orderData: ShopOrderInput) => {
-        if (isEditing && selectedOrder?.orderId) {
-            // For update, we might only be allowed to update certain fields.
-            // The form should handle constructing the correct input.
-            // But PutApiOrdersIdBody limits what can be updated.
-            // We'll pass the full input for now, assuming the form limits fields or API ignores extras?
-            // Actually API `putApiOrdersId` takes `PutApiOrdersIdBody`.
-            // `ShopOrderInput` is effectively a superset or different.
-            // We should cast or construct properly.
-            // We will let the Form construct `ShopOrderInput`.
-            // Component using `updateOrder` expects `PutApiOrdersIdBody`.
-            // So we need to map `ShopOrderInput` to `PutApiOrdersIdBody` here or inside Form.
-            // Let's assume Form returns `ShopOrderInput` and we pick allowed fields.
+        if (isEditing && selectedOrder?.orderID) {
             updateOrder({
-                id: selectedOrder.orderId,
+                id: selectedOrder.orderID,
                 data: {
                     status: orderData.status,
                     scheduledDeliveryDate: orderData.scheduledDeliveryDate,
-                    assignedVehicleId: orderData.assignedVehicleId || undefined, // Put body expects string | undefined, not null?
+                    assignedVehicleId: orderData.assignedVehicleId,
                 }
             });
         } else {
@@ -106,8 +95,8 @@ export default function ShopOrdersList() {
     };
 
     const handleConfirmDelete = () => {
-        if (selectedOrder?.orderId) {
-            deleteOrder({ id: selectedOrder.orderId });
+        if (selectedOrder?.orderID) {
+            deleteOrder({ id: selectedOrder.orderID });
             setDeleteOpen(false);
             setSelectedOrder(null);
         }
@@ -115,7 +104,7 @@ export default function ShopOrdersList() {
 
     const columns = useMemo<GridColDef[]>(
         () => [
-            { field: 'orderId', headerName: 'Order ID', width: 220 },
+            { field: 'orderID', headerName: 'Order ID', width: 220 },
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             { field: 'shopCode', headerName: 'Shop Code', width: 130 },
             {
@@ -123,15 +112,15 @@ export default function ShopOrdersList() {
                 headerName: 'Vehicle',
                 width: 180,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const orderId = params.row.orderId;
-                    // If orderId is missing, we can't update.
-                    if (!orderId) return null;
+                    const orderID = params.row.orderID;
+                    // If orderID is missing, we can't update.
+                    if (!orderID) return null;
 
                     const currentVehicleId = params.value || '';
                     return (
                         <Select
                             value={currentVehicleId || ''}
-                            onChange={(e) => handleVehicleChange(orderId, e.target.value)}
+                            onChange={(e) => handleVehicleChange(orderID, e.target.value)}
                             size='small'
                             sx={{ width: '100%' }}
                             displayEmpty
@@ -262,7 +251,7 @@ export default function ShopOrdersList() {
             <DataGrid
                 rows={ordersData?.data ?? []}
                 columns={columns}
-                getRowId={(row) => row.orderId || ''}
+                getRowId={(row) => row.orderID || ''}
                 initialState={{
                     pagination: {
                         paginationModel: {
@@ -293,7 +282,7 @@ export default function ShopOrdersList() {
                     setSelectedOrder(null);
                 }}
                 onConfirm={handleConfirmDelete}
-                orderID={selectedOrder?.orderId || ''}
+                orderID={selectedOrder?.orderID || ''}
             />
         </Box>
     );

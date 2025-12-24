@@ -11,7 +11,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
 import type { ShopOrder } from './shopOrder';
 import type { ShopOrderWithRelationsAllOf } from './shopOrderWithRelationsAllOf';

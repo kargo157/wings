@@ -11,17 +11,16 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
-import type { VehicleInputVehicleType } from './vehicleInputVehicleType';
-import type { VehicleInputStatus } from './vehicleInputStatus';
 
 export interface VehicleInput {
+  vehicleId: string;
   registrationNumber: string;
-  vehicleType: VehicleInputVehicleType;
+  vehicleType: string;
   make?: string;
   model?: string;
   /** @minimum 0 */
   henCapacity: number;
-  status?: VehicleInputStatus;
+  status?: string;
 }

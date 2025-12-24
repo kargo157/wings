@@ -11,9 +11,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
-import type { ShopInputStatus } from './shopInputStatus';
 
 export interface ShopInput {
   code: string;
@@ -21,5 +20,5 @@ export interface ShopInput {
   owner?: string;
   phoneNumber?: string;
   location?: string;
-  status?: ShopInputStatus;
+  status?: string;
 }

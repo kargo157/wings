@@ -11,22 +11,16 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
-import type { HenDeliveryPaymentMethod } from './henDeliveryPaymentMethod';
+import type { DeliveryDataHenDeliveriesItem } from './deliveryDataHenDeliveriesItem';
 
-export interface HenDelivery {
-  id?: number;
-  orderId?: string;
-  henType?: string;
-  /** @minimum 0 */
-  quantity?: number;
-  /** @minimum 0 */
-  totalWeightKg?: number;
-  /** @minimum 0 */
+/**
+ * Flexible JSON object storing delivery details
+ */
+export interface DeliveryData {
+  henDeliveries?: DeliveryDataHenDeliveriesItem[];
   amountReceived?: number;
-  paymentMethod?: HenDeliveryPaymentMethod;
+  paymentMethod?: string;
   deliveryDate?: string;
-  createdAt?: string;
-  updatedAt?: string;
 }

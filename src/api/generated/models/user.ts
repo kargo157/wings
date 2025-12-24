@@ -11,7 +11,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
 import type { UserRole } from './userRole';
 import type { UserStatus } from './userStatus';
@@ -21,7 +21,6 @@ export interface User {
   username?: string;
   firstName?: string;
   lastName?: string;
-  /** Virtual field computed from firstName and lastName */
   readonly fullName?: string;
   email?: string;
   phone?: string;

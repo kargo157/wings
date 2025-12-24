@@ -35,14 +35,14 @@ const emptyOrderDetail: ShopOrderDetailInput = {
 
 // Default initial state
 const defaultFormState: ShopOrderInput = {
+    orderID: '',
     shopName: '',
     shopCode: '',
-    shopId: 0,
     status: 'pending',
     orderDate: new Date().toISOString(),
     scheduledDeliveryDate: '',
     orderDetails: [{ ...emptyOrderDetail }],
-    assignedVehicleId: null,
+    assignedVehicleId: undefined,
 };
 
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
@@ -53,18 +53,17 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     useEffect(() => {
         if (initialData) {
             setFormData({
+                orderID: initialData.orderID || '',
                 shopName: initialData.shopName || '',
                 shopCode: initialData.shopCode || '',
-                shopId: initialData.shopId || 0,
                 status: (initialData.status as ShopOrderInputStatus) || 'pending',
                 orderDate: initialData.orderDate || new Date().toISOString(),
                 scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
-                assignedVehicleId: initialData.assignedVehicleId || null,
-                // We map existing details to input format, though they might not be editable in API
+                assignedVehicleId: initialData.assignedVehicleId || undefined,
                 orderDetails: initialData.orderDetails?.map(d => ({
                     henType: d.henType || 'boiler',
-                    birdCount: d.birdCount,
-                    weightKg: d.weightKg
+                    birdCount: d.birdCount ?? undefined,
+                    weightKg: d.weightKg ?? undefined
                 })) || [{ ...emptyOrderDetail }],
             });
         } else {
@@ -80,7 +79,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         if (selectedShop) {
             setFormData((prev) => ({
                 ...prev,
-                shopId: selectedShop.id || 0,
                 shopName: selectedShop.name || '',
                 shopCode: selectedShop.code || '',
             }));
@@ -113,10 +111,17 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     };
 
     const handleSubmit = () => {
-        if (!formData.shopId) {
+        if (!formData.orderID) {
+            alert('Please enter an Order ID');
+            return;
+        }
+        if (!formData.shopCode) {
             alert('Please select a shop');
             return;
         }
+        // scheduledDeliveryDate might be optional, but strict mode says check metadata.
+        // Let's allow empty if spec implies optional (it has ?).
+        // But logic usually requires it. We'll enforce it.
         if (!formData.scheduledDeliveryDate) {
             alert('Please select a scheduled delivery date');
             return;
@@ -132,6 +137,9 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         return <Dialog open={open} onClose={onClose}><DialogContent><Alert severity="error">Error loading shops</Alert></DialogContent></Dialog>
     }
 
+    // Helper to find selected shop ID from shopCode (since ID is not input param)
+    const selectedShopId = shopsData?.data?.find(s => s.code === formData.shopCode)?.id || '';
+
     return (
         <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
             <DialogTitle>{isEditMode ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
@@ -145,12 +153,42 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                     )}
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
+                        {/* Order ID */}
+                        <TextField
+                            fullWidth
+                            label="Order ID"
+                            value={formData.orderID}
+                            onChange={(e) => setFormData(prev => ({ ...prev, orderID: e.target.value }))}
+                            disabled={isEditMode}
+                            required
+                        />
+
+                        {/* Status */}
+                        <FormControl fullWidth>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={formData.status || 'pending'}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
+                                label='Status'
+                            >
+                                <MenuItem value='pending'>Pending</MenuItem>
+                                <MenuItem value='confirmed'>Confirmed</MenuItem>
+                                <MenuItem value='preparing'>Preparing</MenuItem>
+                                <MenuItem value='delivery_scheduled'>Delivery Scheduled</MenuItem>
+                                <MenuItem value='out_for_delivery'>Out for Delivery</MenuItem>
+                                <MenuItem value='delivered'>Delivered</MenuItem>
+                                <MenuItem value='cancelled'>Cancelled</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
+
+                    <Box sx={{ display: 'flex', gap: 2 }}>
                         {/* Shop Selection */}
                         <FormControl fullWidth disabled={isEditMode} required>
                             <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
                                 labelId='shop-select-label'
-                                value={formData.shopId || ''}
+                                value={selectedShopId}
                                 onChange={(e) => handleShopChange(Number(e.target.value))}
                                 label='Shop Name'
                             >
@@ -182,7 +220,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     orderDate: date?.toISOString() || new Date().toISOString(),
                                 }))
                             }
-                            disabled={isEditMode} // Usually order date shouldn't change, but if needed enable it. Let's disable for logic consistency.
+                            disabled={isEditMode}
                             slotProps={{
                                 textField: {
                                     fullWidth: true,
@@ -207,24 +245,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             }}
                         />
                     </Box>
-
-                    {/* Status */}
-                    <FormControl fullWidth>
-                        <InputLabel>Status</InputLabel>
-                        <Select
-                            value={formData.status || 'pending'}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
-                            label='Status'
-                        >
-                            <MenuItem value='pending'>Pending</MenuItem>
-                            <MenuItem value='confirmed'>Confirmed</MenuItem>
-                            <MenuItem value='preparing'>Preparing</MenuItem>
-                            <MenuItem value='delivery_scheduled'>Delivery Scheduled</MenuItem>
-                            <MenuItem value='out_for_delivery'>Out for Delivery</MenuItem>
-                            <MenuItem value='delivered'>Delivered</MenuItem>
-                            <MenuItem value='cancelled'>Cancelled</MenuItem>
-                        </Select>
-                    </FormControl>
 
                     {/* Order Details */}
                     <Box>

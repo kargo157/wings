@@ -11,17 +11,13 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
+import type { DeliveryData } from './deliveryData';
 
-export type HenDeliveryPaymentMethod = typeof HenDeliveryPaymentMethod[keyof typeof HenDeliveryPaymentMethod];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const HenDeliveryPaymentMethod = {
-  cash: 'cash',
-  card: 'card',
-  upi: 'upi',
-  'bank-transfer': 'bank-transfer',
-  credit: 'credit',
-} as const;
+export interface ShopOrderUpdateInput {
+  status?: string;
+  scheduledDeliveryDate?: string;
+  assignedVehicleId?: string;
+  deliveryData?: DeliveryData;
+}

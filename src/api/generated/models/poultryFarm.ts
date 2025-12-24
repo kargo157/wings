@@ -11,9 +11,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
-import type { PoultryFarmStatus } from './poultryFarmStatus';
 
 export interface PoultryFarm {
   id?: number;
@@ -24,7 +23,7 @@ export interface PoultryFarm {
   pointOfContactName?: string;
   pointOfContactPhone?: string;
   phone?: string;
-  status?: PoultryFarmStatus;
+  status?: string;
   createdAt?: string;
   updatedAt?: string;
 }

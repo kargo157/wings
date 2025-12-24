@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import { useState, type FC, useEffect } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -11,160 +11,213 @@ import {
     InputLabel,
     Select,
     MenuItem,
-    CircularProgress,
-    Alert,
+    Typography,
+    Paper,
+    Divider,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { useGetApiOrders } from '../../api/generated/orders/orders';
-import { usePostApiOrdersIdDelivery } from '../../api/generated/deliveries/deliveries';
-import type { HenDeliveryInput, HenDeliveryInputPaymentMethod } from '../../api/generated/models';
+import { useGetApiOrders, usePutApiOrdersId } from '../../api/generated/orders/orders';
+import type { DeliveryDataHenDeliveriesItem } from '../../api/generated/models';
 
 interface DeliveryFormProps {
     open: boolean;
     onClose: () => void;
-    // Removed onSubmit as we handle it internally with mutation
 }
 
-const defaultFormState: HenDeliveryInput = {
-    henType: 'boiler',
-    quantity: 0,
-    totalWeightKg: 0,
-    amountReceived: 0,
-    paymentMethod: 'Cash',
-    deliveryDate: new Date().toISOString(),
-};
+const HEN_TYPES = ['boiler', 'layer', 'country_hen', 'lingapuram'];
 
 const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
-    const { data: ordersData, isLoading: ordersLoading } = useGetApiOrders();
-    const { mutate: addDelivery, isPending: isSubmitting } = usePostApiOrdersIdDelivery();
+    const { data: ordersData } = useGetApiOrders();
+    const { mutate: updateOrder, isPending: isSubmitting } = usePutApiOrdersId();
 
-    const [orderId, setOrderId] = useState<string>('');
-    const [formData, setFormData] = useState<HenDeliveryInput>(defaultFormState);
+    const [orderID, setOrderID] = useState<string>('');
+    const [deliveryEntries, setDeliveryEntries] = useState<DeliveryDataHenDeliveriesItem[]>(
+        HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 }))
+    );
+    const [financials, setFinancials] = useState({
+        amountReceived: '',
+        paymentMethod: 'cash',
+        deliveryDate: new Date().toISOString(),
+    });
+
+    // Reset when modal opens/closes
+    useEffect(() => {
+        if (!open) {
+            setOrderID('');
+            setDeliveryEntries(HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
+            setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
+        }
+    }, [open]);
+
+    // Populate form when Order ID is selected
+    useEffect(() => {
+        if (orderID && ordersData?.data) {
+            const order = ordersData.data.find(o => o.orderID === orderID);
+            if (order && order.deliveryData) {
+                // Merge existing deliveries with default types
+                const existingDeliveries = order.deliveryData.henDeliveries || [];
+                const mergedEntries = HEN_TYPES.map(type => {
+                    const existing = existingDeliveries.find(d => d.henType === type);
+                    return existing
+                        ? { ...existing, quantity: existing.quantity || 0, totalWeightKg: existing.totalWeightKg || 0 }
+                        : { henType: type, quantity: 0, totalWeightKg: 0 };
+                });
+                // Add any non-standard types that might exist
+                existingDeliveries.forEach(d => {
+                    if (d.henType && !HEN_TYPES.includes(d.henType)) {
+                        mergedEntries.push({ ...d, quantity: d.quantity || 0, totalWeightKg: d.totalWeightKg || 0 });
+                    }
+                });
+
+                setDeliveryEntries(mergedEntries);
+                setFinancials({
+                    amountReceived: order.deliveryData.amountReceived?.toString() || '',
+                    paymentMethod: order.deliveryData.paymentMethod || 'cash',
+                    deliveryDate: order.deliveryData.deliveryDate || new Date().toISOString(),
+                });
+            } else {
+                // Reset if no delivery data exists for this order
+                setDeliveryEntries(HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
+                setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
+            }
+        }
+    }, [orderID, ordersData]);
+
+    const handleEntryChange = (index: number, field: keyof DeliveryDataHenDeliveriesItem, value: any) => {
+        setDeliveryEntries(prev => {
+            const newEntries = [...prev];
+            newEntries[index] = { ...newEntries[index], [field]: value };
+            return newEntries;
+        });
+    };
 
     const handleSubmit = () => {
-        if (!orderId) {
+        if (!orderID) {
             alert('Please select an Order');
             return;
         }
-        if (!formData.henType) {
-            alert('Please select a Hen Type');
+
+        const validDeliveries = deliveryEntries.filter(d => (d.quantity || 0) > 0);
+
+        if (validDeliveries.length === 0) {
+            alert('Please enter quantity for at least one hen type');
             return;
         }
 
-        addDelivery(
-            { id: orderId, data: formData },
+        updateOrder(
+            {
+                id: orderID,
+                data: {
+                    deliveryData: {
+                        henDeliveries: validDeliveries,
+                        amountReceived: Number(financials.amountReceived),
+                        paymentMethod: financials.paymentMethod,
+                        deliveryDate: financials.deliveryDate,
+                    },
+                    status: 'delivered' // Auto-update status
+                }
+            },
             {
                 onSuccess: () => {
                     onClose();
-                    setFormData(defaultFormState);
-                    setOrderId('');
                 },
                 onError: (error) => {
-                    alert('Failed to add delivery' + (error as Error).message);
+                    alert('Failed to save delivery: ' + (error as Error).message);
                 }
             }
         );
     };
 
-    const handleChange = (field: keyof HenDeliveryInput, value: any) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
-    };
-
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
-            <DialogTitle>Add New Delivery</DialogTitle>
+        <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
+            <DialogTitle>Update Delivery Details</DialogTitle>
 
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                    {/* Order Selection */}
                     <FormControl fullWidth required>
                         <InputLabel>Order ID</InputLabel>
                         <Select
-                            value={orderId}
+                            value={orderID}
                             label="Order ID"
-                            onChange={(e) => setOrderId(e.target.value)}
+                            onChange={(e) => setOrderID(e.target.value)}
                         >
-                            {ordersData?.data?.filter(o => o.orderId).map((order) => (
-                                <MenuItem key={order.orderId} value={order.orderId || ''}>
-                                    {order.orderId} - {order.shopName}
+                            {ordersData?.data?.map((order) => (
+                                <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
+                                    {order.orderID} - {order.shopName} {order.status === 'delivered' ? '(Delivered)' : ''}
                                 </MenuItem>
                             ))}
                         </Select>
                     </FormControl>
 
-                    {/* Hen Type */}
-                    <FormControl fullWidth required>
-                        <InputLabel>Hen Type</InputLabel>
-                        <Select
-                            value={formData.henType || 'boiler'}
-                            label="Hen Type"
-                            onChange={(e) => handleChange('henType', e.target.value)}
-                        >
-                            <MenuItem value="boiler">Boiler</MenuItem>
-                            <MenuItem value="layer">Layer</MenuItem>
-                            <MenuItem value="country_hen">Country Hen</MenuItem>
-                            <MenuItem value="lingapuram">Lingapuram</MenuItem>
-                        </Select>
-                    </FormControl>
+                    <Divider textAlign="left">Hen Deliveries</Divider>
+
+                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 }}>
+                        {deliveryEntries.map((entry, index) => (
+                            <Paper key={entry.henType} variant="outlined" sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                <Typography variant="subtitle2" textTransform="capitalize" fontWeight="bold">
+                                    {entry.henType?.replace('_', ' ')}
+                                </Typography>
+                                <TextField
+                                    label="Quantity"
+                                    type="number"
+                                    size="small"
+                                    value={entry.quantity}
+                                    onChange={(e) => handleEntryChange(index, 'quantity', Number(e.target.value))}
+                                    inputProps={{ min: 0 }}
+                                />
+                                <TextField
+                                    label="Weight (kg)"
+                                    type="number"
+                                    size="small"
+                                    value={entry.totalWeightKg}
+                                    onChange={(e) => handleEntryChange(index, 'totalWeightKg', Number(e.target.value))}
+                                    inputProps={{ min: 0, step: 0.1 }}
+                                />
+                            </Paper>
+                        ))}
+                    </Box>
+
+                    <Divider textAlign="left">Financials</Divider>
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <TextField
-                            label='Count (Qty)'
+                            label='Amount Received'
                             type='number'
-                            value={formData.quantity}
-                            onChange={(e) => handleChange('quantity', Number(e.target.value))}
-                            inputProps={{ min: 0 }}
+                            value={financials.amountReceived}
+                            onChange={(e) => setFinancials(prev => ({ ...prev, amountReceived: e.target.value }))}
+                            inputProps={{ min: 0, step: 0.01 }}
                             fullWidth
+                            required
+                            InputProps={{
+                                startAdornment: '₹',
+                            }}
                         />
-                        <TextField
-                            label='Total Weight (kg)'
-                            type='number'
-                            value={formData.totalWeightKg}
-                            onChange={(e) => handleChange('totalWeightKg', Number(e.target.value))}
-                            inputProps={{ min: 0, step: 0.1 }}
-                            fullWidth
+
+                        <FormControl fullWidth required>
+                            <InputLabel>Payment Method</InputLabel>
+                            <Select
+                                value={financials.paymentMethod}
+                                label='Payment Method'
+                                onChange={(e) => setFinancials(prev => ({ ...prev, paymentMethod: e.target.value }))}
+                            >
+                                <MenuItem value='cash'>Cash</MenuItem>
+                                <MenuItem value='bank-transfer'>Bank Transfer</MenuItem>
+                                <MenuItem value='upi'>UPI</MenuItem>
+                                <MenuItem value='credit'>Credit</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        <DatePicker
+                            label='Delivery Date'
+                            value={new Date(financials.deliveryDate)}
+                            onChange={(date) => setFinancials(prev => ({ ...prev, deliveryDate: date?.toISOString() || new Date().toISOString() }))}
+                            slotProps={{
+                                textField: {
+                                    fullWidth: true,
+                                },
+                            }}
                         />
                     </Box>
-
-                    {/* Financials */}
-                    <TextField
-                        label='Amount Received'
-                        type='number'
-                        value={formData.amountReceived}
-                        onChange={(e) => handleChange('amountReceived', Number(e.target.value))}
-                        inputProps={{ min: 0, step: 0.01 }}
-                        fullWidth
-                        slotProps={{
-                            input: {
-                                startAdornment: '₹',
-                            },
-                        }}
-                    />
-
-                    <FormControl fullWidth>
-                        <InputLabel>Payment Method</InputLabel>
-                        <Select
-                            value={formData.paymentMethod || 'Cash'}
-                            label='Payment Method'
-                            onChange={(e) => handleChange('paymentMethod', e.target.value as HenDeliveryInputPaymentMethod)}
-                        >
-                            <MenuItem value='Cash'>Cash</MenuItem>
-                            <MenuItem value='Bank Transfer'>Bank Transfer</MenuItem>
-                            <MenuItem value='Online'>Online</MenuItem>
-                            <MenuItem value='Credit/Pending'>Credit/Pending</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <DatePicker
-                        label='Delivery Date'
-                        value={new Date(formData.deliveryDate || new Date())}
-                        onChange={(date) => handleChange('deliveryDate', date?.toISOString() || new Date().toISOString())}
-                        slotProps={{
-                            textField: {
-                                fullWidth: true,
-                            },
-                        }}
-                    />
                 </Box>
             </DialogContent>
 
@@ -176,9 +229,9 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
                     onClick={handleSubmit}
                     variant='contained'
                     color='success'
-                    disabled={isSubmitting || !orderId}
+                    disabled={isSubmitting || !orderID}
                 >
-                    {isSubmitting ? 'Adding...' : 'Add Delivery'}
+                    {isSubmitting ? 'Saving...' : 'Save Delivery'}
                 </Button>
             </DialogActions>
         </Dialog>

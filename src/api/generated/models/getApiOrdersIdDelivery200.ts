@@ -11,12 +11,11 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.0.0
+ * OpenAPI spec version: 1.2.0
  */
-import type { HenDelivery } from './henDelivery';
+import type { DeliveryData } from './deliveryData';
 
 export type GetApiOrdersIdDelivery200 = {
   success?: boolean;
-  count?: number;
-  data?: HenDelivery[];
+  data?: DeliveryData;
 };
