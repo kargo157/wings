@@ -1,44 +1,34 @@
 import { useState } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
-import { Box, Button, Chip, IconButton, Tooltip } from '@mui/material';
+import { Box, Button, Chip, IconButton, Tooltip, CircularProgress, Alert } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import type { Shop } from '../../types/shop';
-import { shopMockData } from '../../mock/ShopMock';
+import { useGetApiShops } from '../../api/generated/shops/shops';
+import type { Shop } from '../../api/generated/models';
 import AddShop from './AddShop';
 import EditShop from './EditShop';
 import DeleteShop from './DeleteShop';
 
-const statusColors = {
+const statusColors: Record<string, 'success' | 'error' | 'warning' | 'info' | 'default'> = {
     active: 'success',
     inactive: 'error',
     suspended: 'warning',
     pending: 'info',
-} as const;
+};
 
 export default function ShopList(): React.ReactElement {
-    const [shops, setShops] = useState<Shop[]>(shopMockData);
+    const { data: apiResponse, isLoading, error, refetch } = useGetApiShops();
+    const shops = apiResponse?.data || [];
     const [openAdd, setOpenAdd] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
     const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
 
-    const handleAdd = (newShop: Shop) => {
-        setShops([...shops, newShop]);
+    const handleSuccess = () => {
+        refetch();
         setOpenAdd(false);
-    };
-
-    const handleEdit = (updatedShop: Shop) => {
-        setShops(shops.map(shop =>
-            shop.code === updatedShop.code ? updatedShop : shop,
-        ));
         setOpenEdit(false);
-        setSelectedShop(null);
-    };
-
-    const handleDelete = (code: string) => {
-        setShops(shops.filter(shop => shop.code !== code));
         setOpenDelete(false);
         setSelectedShop(null);
     };
@@ -58,8 +48,8 @@ export default function ShopList(): React.ReactElement {
                 if (!params.value) { return null; }
                 return (
                     <Chip
-                        label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
-                        color={statusColors[params.value as keyof typeof statusColors]}
+                        label={params.value ? (params.value.charAt(0).toUpperCase() + params.value.slice(1)) : ''}
+                        color={statusColors[params.value as keyof typeof statusColors] || 'default'}
                         size='small'
                     />
                 );
@@ -102,6 +92,22 @@ export default function ShopList(): React.ReactElement {
         },
     ];
 
+    if (isLoading) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (error) {
+        return (
+            <Alert severity='error' sx={{ mb: 2 }}>
+                Error loading shops
+            </Alert>
+        );
+    }
+
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ mb: 2 }}>
@@ -130,8 +136,7 @@ export default function ShopList(): React.ReactElement {
             <AddShop
                 open={openAdd}
                 onClose={() => setOpenAdd(false)}
-                onAdd={handleAdd}
-                existingCodes={shops.map(shop => shop.code)}
+                onSuccess={handleSuccess}
             />
 
             {selectedShop && (
@@ -142,9 +147,8 @@ export default function ShopList(): React.ReactElement {
                             setOpenEdit(false);
                             setSelectedShop(null);
                         }}
-                        onEdit={handleEdit}
+                        onSuccess={handleSuccess}
                         shop={selectedShop}
-                        existingCodes={shops.map(shop => shop.code)}
                     />
                     <DeleteShop
                         open={openDelete}
@@ -152,7 +156,7 @@ export default function ShopList(): React.ReactElement {
                             setOpenDelete(false);
                             setSelectedShop(null);
                         }}
-                        onDelete={() => handleDelete(selectedShop.code)}
+                        onSuccess={handleSuccess}
                         shop={selectedShop}
                     />
                 </>
