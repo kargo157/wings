@@ -159,7 +159,7 @@ export default function DeliveryList({
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 120,
+                width: 160,
                 sortable: false,
                 filterable: false,
                 renderCell: (params: GridRenderCellParams<Delivery>) => (

@@ -93,7 +93,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, onSubmit, initialD
             amountReceived,
             paymentMethod,
             deliveryDate: initialData?.deliveryDate || new Date().toISOString(),
-            status: initialData?.status || 'In Progress',
+            status: 'Delivered',
         };
 
         onSubmit(delivery);
