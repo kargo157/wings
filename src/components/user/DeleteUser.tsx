@@ -7,13 +7,14 @@ import {
     DialogActions,
     Button,
 } from '@mui/material';
-import type { User } from '../../mock/userMock';
+import type { User } from '../../api/generated/models';
 
 interface DeleteUserProps {
     open: boolean;
     user: User | null;
     onClose: () => void;
-    onConfirm: (user: User) => void;
+    onConfirm: () => void;
+    isDeleting?: boolean;
 }
 
 const DeleteUser: FC<DeleteUserProps> = ({
@@ -21,6 +22,7 @@ const DeleteUser: FC<DeleteUserProps> = ({
     user,
     onClose,
     onConfirm,
+    isDeleting = false,
 }) => {
     if (!user) { return null; }
 
@@ -39,19 +41,17 @@ const DeleteUser: FC<DeleteUserProps> = ({
                 </DialogContentText>
             </DialogContent>
             <DialogActions>
-                <Button onClick={onClose} color='primary'>
+                <Button onClick={onClose} color='primary' disabled={isDeleting}>
                     Cancel
                 </Button>
                 <Button
-                    onClick={() => {
-                        onConfirm(user);
-                        onClose();
-                    }}
+                    onClick={onConfirm}
                     color='error'
                     variant='contained'
                     autoFocus
+                    disabled={isDeleting}
                 >
-                    Delete
+                    {isDeleting ? 'Deleting...' : 'Delete'}
                 </Button>
             </DialogActions>
         </Dialog>

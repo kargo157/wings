@@ -1,44 +1,42 @@
-import { useState, type FC } from 'react';
-import {
-    Box,
-} from '@mui/material';
-import type { User } from '../../mock/userMock';
-import { mockUsers } from '../../mock/userMock';
+import { type FC } from 'react';
+import { Box, CircularProgress, Alert, AlertTitle } from '@mui/material';
+import { useGetApiUsers } from '../../api/generated/users/users';
 import UserList from './UserList';
 
 const UsersDetails: FC = () => {
-    const [users, setUsers] = useState<User[]>(mockUsers);
+    const { data, isLoading, isError, error } = useGetApiUsers();
 
-    const handleAddUser = (userData: Omit<User, 'fullName'>) => {
-        const newUser: User = {
-            ...userData,
-            fullName: `${userData.firstName} ${userData.lastName}`,
-        };
-        setUsers((prev) => [...prev, newUser]);
-    };
-
-    const handleEditUser = (updatedUser: User) => {
-        setUsers((prev) =>
-            prev.map((user) =>
-                user.username === updatedUser.username ? updatedUser : user,
-            ),
+    if (isLoading) {
+        return (
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: 400,
+                }}
+            >
+                <CircularProgress />
+            </Box>
         );
-    };
+    }
 
-    const handleDeleteUser = (userToDelete: User) => {
-        setUsers((prev) =>
-            prev.filter((user) => user.username !== userToDelete.username),
+    if (isError) {
+        return (
+            <Box sx={{ width: '100%' }}>
+                <Alert severity='error'>
+                    <AlertTitle>Error Loading Users</AlertTitle>
+                    {error instanceof Error ? error.message : 'Failed to load users'}
+                </Alert>
+            </Box>
         );
-    };
+    }
+
+    const users = data?.data || [];
 
     return (
         <Box sx={{ width: '100%' }}>
-            <UserList
-                users={users}
-                onAddUser={handleAddUser}
-                onEditUser={handleEditUser}
-                onDeleteUser={handleDeleteUser}
-            />
+            <UserList users={users} />
         </Box>
     );
 };
