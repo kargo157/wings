@@ -26,6 +26,7 @@ import {
     usePostApiDeliveries,
     getGetApiDeliveriesQueryKey
 } from '../../api/generated/deliveries/deliveries';
+import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { DeliveryDataHenDeliveriesItem, DeliveryInput } from '../../api/generated/models';
 
 interface DeliveryFormProps {
@@ -35,11 +36,11 @@ interface DeliveryFormProps {
     initialOrderId?: string;
 }
 
-const HEN_TYPES = ['boiler', 'layer', 'country_hen', 'lingapuram'];
-
 const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initialOrderId }) => {
     const queryClient = useQueryClient();
     const { data: ordersData } = useGetApiOrders();
+    const { data: henTypesData } = useGetApiHenTypes();
+    const henTypeCodes = henTypesData?.data?.map(h => h.code || '') || [];
 
     // Mutations for Deliveries
     const { mutate: updateDelivery, isPending: isUpdating } = usePutApiDeliveriesId();
@@ -48,9 +49,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
     const isSubmitting = isUpdating || isCreating;
 
     const [orderID, setOrderID] = useState<string>('');
-    const [deliveryEntries, setDeliveryEntries] = useState<DeliveryDataHenDeliveriesItem[]>(
-        HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 }))
-    );
+    const [deliveryEntries, setDeliveryEntries] = useState<DeliveryDataHenDeliveriesItem[]>([]);
     const [financials, setFinancials] = useState({
         amountReceived: '',
         paymentMethod: 'cash',
@@ -61,15 +60,19 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
     useEffect(() => {
         if (!open) {
             setOrderID('');
-            setDeliveryEntries(HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
+            setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
             setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
         } else {
             // If creating new/editing, existing logic
             if (initialOrderId) {
                 setOrderID(initialOrderId);
             }
+            // Initialize entries if empty and we have codes
+            if (deliveryEntries.length === 0 && henTypeCodes.length > 0) {
+                setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
+            }
         }
-    }, [open, initialOrderId]);
+    }, [open, initialOrderId, henTypesData]); // Depend on henTypesData (or rather generated codes)
 
     // Populate form data based on editing mode
     useEffect(() => {
@@ -80,10 +83,10 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             // But let's look it up in ordersData since we have it.
             const order = ordersData.data.find(o => o.deliveryData?.id === deliveryId);
 
-            if (order && order.deliveryData) {
+            if (order && order.deliveryData && henTypeCodes.length > 0) {
                 // Populate fields
                 const existingDeliveries = order.deliveryData.henDeliveries || [];
-                const mergedEntries = HEN_TYPES.map(type => {
+                const mergedEntries = henTypeCodes.map(type => {
                     const existing = existingDeliveries.find(d => d.henType === type);
                     return existing
                         ? { ...existing, quantity: existing.quantity || 0, totalWeightKg: existing.totalWeightKg || 0 }
@@ -91,7 +94,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                 });
                 // Add any non-standard types
                 existingDeliveries.forEach(d => {
-                    if (d.henType && !HEN_TYPES.includes(d.henType)) {
+                    if (d.henType && !henTypeCodes.includes(d.henType)) {
                         mergedEntries.push({ ...d, quantity: d.quantity || 0, totalWeightKg: d.totalWeightKg || 0 });
                     }
                 });
@@ -107,8 +110,11 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         } else if (open && !deliveryId && initialOrderId) {
             // New Delivery mode but we might want to pre-fill?
             setOrderID(initialOrderId);
+        } else if (open && !deliveryId && deliveryEntries.length === 0 && henTypeCodes.length > 0) {
+            // New delivery, default entries
+            setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
         }
-    }, [open, deliveryId, ordersData, initialOrderId]);
+    }, [open, deliveryId, ordersData, initialOrderId, henTypesData]);
 
 
     const handleEntryChange = (index: number, field: keyof DeliveryDataHenDeliveriesItem, value: any) => {
@@ -146,8 +152,8 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() }); // Also invalidate deliveries
             onClose();
         };
-        const onError = (error: Error) => {
-            alert('Failed to save delivery: ' + error.message);
+        const onError = (error: any) => {
+            alert('Failed to save delivery: ' + (error.message || 'Unknown error'));
         };
 
         if (deliveryId) {
