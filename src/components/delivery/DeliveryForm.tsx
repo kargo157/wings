@@ -19,22 +19,33 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiOrders,
-    usePutApiOrdersId,
     getGetApiOrdersQueryKey,
 } from '../../api/generated/orders/orders';
-import type { DeliveryDataHenDeliveriesItem } from '../../api/generated/models';
+import {
+    usePutApiDeliveriesId,
+    usePostApiDeliveries,
+    getGetApiDeliveriesQueryKey
+} from '../../api/generated/deliveries/deliveries';
+import type { DeliveryDataHenDeliveriesItem, DeliveryInput } from '../../api/generated/models';
 
 interface DeliveryFormProps {
     open: boolean;
     onClose: () => void;
+    deliveryId?: string | null;
+    initialOrderId?: string;
 }
 
 const HEN_TYPES = ['boiler', 'layer', 'country_hen', 'lingapuram'];
 
-const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
+const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initialOrderId }) => {
     const queryClient = useQueryClient();
     const { data: ordersData } = useGetApiOrders();
-    const { mutate: updateOrder, isPending: isSubmitting } = usePutApiOrdersId();
+
+    // Mutations for Deliveries
+    const { mutate: updateDelivery, isPending: isUpdating } = usePutApiDeliveriesId();
+    const { mutate: createDelivery, isPending: isCreating } = usePostApiDeliveries();
+
+    const isSubmitting = isUpdating || isCreating;
 
     const [orderID, setOrderID] = useState<string>('');
     const [deliveryEntries, setDeliveryEntries] = useState<DeliveryDataHenDeliveriesItem[]>(
@@ -46,21 +57,31 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
         deliveryDate: new Date().toISOString(),
     });
 
-    // Reset when modal opens/closes
+    // Reset when modal opens/closes or deliveryId changes
     useEffect(() => {
         if (!open) {
             setOrderID('');
             setDeliveryEntries(HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
             setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
+        } else {
+            // If creating new/editing, existing logic
+            if (initialOrderId) {
+                setOrderID(initialOrderId);
+            }
         }
-    }, [open]);
+    }, [open, initialOrderId]);
 
-    // Populate form when Order ID is selected
+    // Populate form data based on editing mode
     useEffect(() => {
-        if (orderID && ordersData?.data) {
-            const order = ordersData.data.find(o => o.orderID === orderID);
+        if (open && deliveryId && ordersData?.data) {
+            // Find order that contains this delivery
+            // We use ordersData because we need to find which Order this delivery belongs to (for display or reference)
+            // However, strictly speaking, if deliveryId is passed, we should have the data.
+            // But let's look it up in ordersData since we have it.
+            const order = ordersData.data.find(o => o.deliveryData?.id === deliveryId);
+
             if (order && order.deliveryData) {
-                // Merge existing deliveries with default types
+                // Populate fields
                 const existingDeliveries = order.deliveryData.henDeliveries || [];
                 const mergedEntries = HEN_TYPES.map(type => {
                     const existing = existingDeliveries.find(d => d.henType === type);
@@ -68,7 +89,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
                         ? { ...existing, quantity: existing.quantity || 0, totalWeightKg: existing.totalWeightKg || 0 }
                         : { henType: type, quantity: 0, totalWeightKg: 0 };
                 });
-                // Add any non-standard types that might exist
+                // Add any non-standard types
                 existingDeliveries.forEach(d => {
                     if (d.henType && !HEN_TYPES.includes(d.henType)) {
                         mergedEntries.push({ ...d, quantity: d.quantity || 0, totalWeightKg: d.totalWeightKg || 0 });
@@ -81,13 +102,14 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
                     paymentMethod: order.deliveryData.paymentMethod || 'cash',
                     deliveryDate: order.deliveryData.deliveryDate || new Date().toISOString(),
                 });
-            } else {
-                // Reset if no delivery data exists for this order
-                setDeliveryEntries(HEN_TYPES.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
-                setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
+                setOrderID(order.orderID || '');
             }
+        } else if (open && !deliveryId && initialOrderId) {
+            // New Delivery mode but we might want to pre-fill?
+            setOrderID(initialOrderId);
         }
-    }, [orderID, ordersData]);
+    }, [open, deliveryId, ordersData, initialOrderId]);
+
 
     const handleEntryChange = (index: number, field: keyof DeliveryDataHenDeliveriesItem, value: any) => {
         setDeliveryEntries(prev => {
@@ -98,7 +120,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
     };
 
     const handleSubmit = () => {
-        if (!orderID) {
+        if (!orderID && !deliveryId) {
             alert('Please select an Order');
             return;
         }
@@ -110,38 +132,45 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
             return;
         }
 
-        updateOrder(
-            {
-                id: orderID,
-                data: {
-                    deliveryData: {
-                        henDeliveries: validDeliveries,
-                        amountReceived: Number(financials.amountReceived),
-                        paymentMethod: financials.paymentMethod,
-                        deliveryDate: financials.deliveryDate,
-                    },
-                    status: 'delivered' // Auto-update status
-                }
-            },
-            {
-                onSuccess: () => {
-                    queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
-                    onClose();
-                },
-                onError: (error) => {
-                    alert('Failed to save delivery: ' + (error as Error).message);
-                }
-            }
-        );
+        const payload: DeliveryInput = {
+            henDeliveries: validDeliveries,
+            amountReceived: Number(financials.amountReceived),
+            paymentMethod: financials.paymentMethod,
+            deliveryDate: financials.deliveryDate,
+            status: 'Completed',
+            orderId: orderID // Include orderId, backend should handle if it updates or just ignores
+        };
+
+        const onSuccess = () => {
+            queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+            queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() }); // Also invalidate deliveries
+            onClose();
+        };
+        const onError = (error: Error) => {
+            alert('Failed to save delivery: ' + error.message);
+        };
+
+        if (deliveryId) {
+            // Edit existing
+            updateDelivery({
+                id: deliveryId,
+                data: payload
+            }, { onSuccess, onError });
+        } else {
+            // Create new
+            createDelivery({
+                data: payload
+            }, { onSuccess, onError });
+        }
     };
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
-            <DialogTitle>Update Delivery Details</DialogTitle>
+            <DialogTitle>{deliveryId ? 'Edit Delivery Details' : 'Add Delivery Details'}</DialogTitle>
 
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                    <FormControl fullWidth required>
+                    <FormControl fullWidth required disabled={!!deliveryId}>
                         <InputLabel>Order ID</InputLabel>
                         <Select
                             value={orderID}
@@ -236,7 +265,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose }) => {
                     onClick={handleSubmit}
                     variant='contained'
                     color='success'
-                    disabled={isSubmitting || !orderID}
+                    disabled={isSubmitting || (!orderID && !deliveryId)}
                 >
                     {isSubmitting ? 'Saving...' : 'Save Delivery'}
                 </Button>

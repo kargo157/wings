@@ -17,7 +17,6 @@ import type { ShopOrderDetailInput } from './shopOrderDetailInput';
 import type { DeliveryData } from './deliveryData';
 
 export interface ShopOrderInput {
-  orderID: string;
   shopName: string;
   shopCode: string;
   status?: string;

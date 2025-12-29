@@ -14,14 +14,21 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 
+export * from './deleteApiDeliveriesId200';
 export * from './deleteApiUsersId200';
 export * from './deleteApiVehiclesId200';
+export * from './delivery';
 export * from './deliveryData';
 export * from './deliveryDataHenDeliveriesItem';
+export * from './deliveryHenDeliveriesItem';
+export * from './deliveryInput';
+export * from './deliveryInputHenDeliveriesItem';
 export * from './error';
 export * from './errorErrorsItem';
 export * from './get200';
 export * from './get200Endpoints';
+export * from './getApiDeliveries200';
+export * from './getApiDeliveriesId200';
 export * from './getApiHenTypes200';
 export * from './getApiHenTypesId200';
 export * from './getApiOrders200';
@@ -38,6 +45,7 @@ export * from './getApiVehiclesId200';
 export * from './henType';
 export * from './henTypeInput';
 export * from './notFoundResponse';
+export * from './postApiDeliveries201';
 export * from './postApiHenTypes201';
 export * from './postApiOrders201';
 export * from './postApiOrdersIdDelivery201';
@@ -49,6 +57,7 @@ export * from './poultryFarm';
 export * from './poultryFarmInput';
 export * from './poultryFarmInputStatus';
 export * from './poultryFarmStatus';
+export * from './putApiDeliveriesId200';
 export * from './putApiOrdersId200';
 export * from './putApiOrdersIdBody';
 export * from './putApiOrdersIdBodyStatus';

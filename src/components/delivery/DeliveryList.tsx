@@ -6,8 +6,11 @@ import {
     Typography,
     CircularProgress,
     Alert,
+    IconButton,
+    Tooltip,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 import {
     DataGrid,
     type GridColDef,
@@ -26,12 +29,16 @@ const statusColors = {
     'out_for_delivery': 'info',
     'delivered': 'success',
     'cancelled': 'error',
+    // New status from YAML if any
+    'Completed': 'success'
 } as const;
 
 export default function DeliveryList() {
     const { data: ordersData, isLoading, isError, error } = useGetApiOrders();
     const { data: vehiclesData } = useGetApiVehicles();
     const [openAdd, setOpenAdd] = useState(false);
+    const [editingDeliveryId, setEditingDeliveryId] = useState<string | null>(null);
+    const [editingOrderId, setEditingOrderId] = useState<string | undefined>(undefined);
 
     // Filter orders that have delivery data
     const deliveryRows = useMemo(() => {
@@ -41,6 +48,16 @@ export default function DeliveryList() {
 
     const handleAddClose = () => {
         setOpenAdd(false);
+        setEditingDeliveryId(null);
+        setEditingOrderId(undefined);
+    };
+
+    const handleEdit = (order: ShopOrderWithRelations) => {
+        if (order.deliveryData?.id) {
+            setEditingDeliveryId(order.deliveryData.id);
+            setEditingOrderId(order.orderID);
+            setOpenAdd(true);
+        }
     };
 
     const getVehicleReg = (vehicleId: string | null | undefined) => {
@@ -51,13 +68,13 @@ export default function DeliveryList() {
 
     const columns = useMemo<GridColDef[]>(
         () => [
-            { field: 'orderID', headerName: 'Order ID', width: 220 },
+            { field: 'orderCode', headerName: 'Order Code', width: 100 },
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             {
                 field: 'henDeliveries',
                 headerName: 'Hen Deliveries',
                 flex: 1,
-                minWidth: 300,
+                minWidth: 150,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     // Check nested deliveryData.henDeliveries
                     const deliveries = params.row.deliveryData?.henDeliveries;
@@ -79,7 +96,7 @@ export default function DeliveryList() {
             {
                 field: 'assignedVehicleId',
                 headerName: 'Vehicle',
-                width: 150,
+                width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const reg = getVehicleReg(params.value);
                     if (reg === '-') return '-';
@@ -95,15 +112,16 @@ export default function DeliveryList() {
             {
                 field: 'status',
                 headerName: 'Status',
-                width: 150,
+                width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
                     if (!params.value) { return null; }
-                    const statusValue = params.value as keyof typeof statusColors;
+                    // Fallback for new status values
+                    const statusValue = (params.value as string).toLowerCase().replace(' ', '_') as keyof typeof statusColors;
                     const color = statusColors[statusValue] || 'default';
-                    const label = params.value.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+                    // const label = params.value.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
                     return (
                         <Chip
-                            label={label}
+                            label={params.value}
                             color={color as 'success' | 'error' | 'warning' | 'info' | 'default'}
                             size='small'
                         />
@@ -124,7 +142,7 @@ export default function DeliveryList() {
             {
                 field: 'paymentMethod',
                 headerName: 'Payment Method',
-                width: 150,
+                width: 120,
                 valueGetter: (_value, row: ShopOrderWithRelations) => {
                     return row.deliveryData?.paymentMethod || '-';
                 },
@@ -153,6 +171,21 @@ export default function DeliveryList() {
                     });
                 },
             },
+            {
+                field: 'actions',
+                type: 'actions',
+                headerName: 'Actions',
+                width: 100,
+                getActions: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
+                    return [
+                        <Tooltip title="Edit Delivery" key="edit">
+                            <IconButton onClick={() => handleEdit(params.row)}>
+                                <EditIcon />
+                            </IconButton>
+                        </Tooltip>
+                    ];
+                }
+            }
         ],
         [vehiclesData],
     );
@@ -206,6 +239,8 @@ export default function DeliveryList() {
             <DeliveryForm
                 open={openAdd}
                 onClose={handleAddClose}
+                deliveryId={editingDeliveryId}
+                initialOrderId={editingOrderId}
             />
         </Box>
     );

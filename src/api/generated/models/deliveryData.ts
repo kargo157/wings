@@ -16,7 +16,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 import type { DeliveryDataHenDeliveriesItem } from './deliveryDataHenDeliveriesItem';
 
 /**
- * Flexible JSON object storing delivery details
+ * Flexible JSON object for providing delivery details in requests
  */
 export interface DeliveryData {
   henDeliveries?: DeliveryDataHenDeliveriesItem[];

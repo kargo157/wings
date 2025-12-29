@@ -124,7 +124,7 @@ export default function ShopOrdersList() {
 
     const columns = useMemo<GridColDef[]>(
         () => [
-            { field: 'orderID', headerName: 'Order ID', width: 220 },
+            { field: 'orderCode', headerName: 'Order Code', width: 220 },
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             { field: 'shopCode', headerName: 'Shop Code', width: 130 },
             {

@@ -16,6 +16,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
 export interface ShopOrder {
   orderID?: string;
+  orderCode?: string;
   shopName?: string;
   shopCode?: string;
   status?: string;

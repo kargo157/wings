@@ -14,9 +14,9 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import type { ShopOrderDetail } from './shopOrderDetail';
-import type { DeliveryData } from './deliveryData';
+import type { Delivery } from './delivery';
 
 export type ShopOrderWithRelationsAllOf = {
   orderDetails?: ShopOrderDetail[];
-  deliveryData?: DeliveryData;
+  deliveryData?: Delivery;
 };

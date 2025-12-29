@@ -37,6 +37,8 @@ tags:
     description: Shop/customer management
   - name: Orders
     description: Order management with line items and delivery data
+  - name: Deliveries
+    description: Delivery tracking and management
 
 paths:
   /:
@@ -778,6 +780,162 @@ paths:
                    data:
                      $ref: '#/components/schemas/DeliveryData'
 
+  /api/deliveries:
+    get:
+      tags:
+        - Deliveries
+      summary: Get all deliveries
+      description: Retrieve a list of all deliveries with related order information
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Delivery'
+    
+    post:
+      tags:
+        - Deliveries
+      summary: Create a new delivery
+      description: Create a new delivery record and optionally link it to an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+            examples:
+              deliveryWithOrder:
+                summary: Delivery linked to an order
+                value:
+                  henDeliveries:
+                    - henType: broiler
+                      quantity: 150
+                      totalWeightKg: 450
+                    - henType: layer
+                      quantity: 100
+                      totalWeightKg: 200
+                  amountReceived: 15000
+                  paymentMethod: Cash
+                  deliveryDate: "2025-12-29T10:30:00Z"
+                  status: Completed
+                  orderId: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+      responses:
+        '201':
+          description: Delivery created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/deliveries/{id}:
+    get:
+      tags:
+        - Deliveries
+      summary: Get delivery by ID
+      description: Retrieve a specific delivery with related order information
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Delivery ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Deliveries
+      summary: Update delivery
+      description: Update delivery information
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+      responses:
+        '200':
+          description: Delivery updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+    
+    delete:
+      tags:
+        - Deliveries
+      summary: Delete delivery
+      description: Delete a delivery record (unlinks from orders first)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Delivery deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 components:
   parameters:
     UserId:
@@ -1074,7 +1232,11 @@ components:
       properties:
         orderID:
           type: string
-          example: "GF001-1"
+          format: uuid
+          example: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+        orderCode:
+          type: string
+          example: "TS-1"
         shopName:
           type: string
         shopCode:
@@ -1094,12 +1256,9 @@ components:
     ShopOrderInput:
       type: object
       required:
-        - orderID
         - shopName
         - shopCode
       properties:
-        orderID:
-          type: string
         shopName:
           type: string
         shopCode:
@@ -1160,9 +1319,43 @@ components:
           type: number
           format: float
 
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+                henType: 
+                    type: string
+                quantity:
+                    type: integer
+                totalWeightKg:
+                    type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
     DeliveryData:
       type: object
-      description: Flexible JSON object storing delivery details
+      description: Flexible JSON object for providing delivery details in requests
       properties:
         henDeliveries:
           type: array
@@ -1184,6 +1377,37 @@ components:
           type: string
           format: date-time
 
+    DeliveryInput:
+      type: object
+      description: Input schema for creating or updating delivery records
+      properties:
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+              henType:
+                type: string
+              quantity:
+                type: integer
+              totalWeightKg:
+                type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          default: Completed
+        orderId:
+          type: string
+          format: uuid
+          description: Optional order ID to link this delivery to
+
     ShopOrderWithRelations:
       allOf:
         - $ref: '#/components/schemas/ShopOrder'
@@ -1194,7 +1418,7 @@ components:
               items:
                 $ref: '#/components/schemas/ShopOrderDetail'
             deliveryData:
-              $ref: '#/components/schemas/DeliveryData'
+              $ref: '#/components/schemas/Delivery'
 
     Error:
       type: object
