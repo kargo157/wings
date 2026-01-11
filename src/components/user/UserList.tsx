@@ -9,11 +9,19 @@ import {
 import {
     DataGrid,
     type GridRenderCellParams,
+    type GridColDef,
 } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-import type { User } from '../../mock/userMock';
+import {
+    usePostApiUsers,
+    usePutApiUsersId,
+    useDeleteApiUsersId,
+    getGetApiUsersQueryKey,
+} from '../../api/generated/users/users';
+import type { User, UserInput } from '../../api/generated/models';
+import { useQueryClient } from '@tanstack/react-query';
 import UserForm from './UserForm';
 import DeleteUser from './DeleteUser';
 
@@ -21,32 +29,64 @@ const statusColors = {
     active: 'success',
     inactive: 'error',
     suspended: 'warning',
-    pending: 'info',
 } as const;
 
 const roleColors = {
     admin: 'error',
-    maintainer: 'warning',
     driver: 'info',
+    manager: 'warning',
+    user: 'default',
 } as const;
 
 interface UserListProps {
     users: User[];
-    onAddUser: (user: Omit<User, 'fullName'>) => void;
-    onEditUser: (user: User) => void;
-    onDeleteUser: (user: User) => void;
 }
 
-const UserList: FC<UserListProps> = ({
-    users,
-    onAddUser,
-    onEditUser,
-    onDeleteUser,
-}) => {
+const UserList: FC<UserListProps> = ({ users }) => {
+    const queryClient = useQueryClient();
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+
+    const createMutation = usePostApiUsers({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiUsersQueryKey() });
+                setFormOpen(false);
+            },
+            onError: (error) => {
+                console.error('Failed to create user:', error);
+            },
+        },
+    });
+
+    const updateMutation = usePutApiUsersId({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiUsersQueryKey() });
+                setFormOpen(false);
+                setSelectedUser(null);
+                setIsEditing(false);
+            },
+            onError: (error) => {
+                console.error('Failed to update user:', error);
+            },
+        },
+    });
+
+    const deleteMutation = useDeleteApiUsersId({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiUsersQueryKey() });
+                setDeleteOpen(false);
+                setSelectedUser(null);
+            },
+            onError: (error) => {
+                console.error('Failed to delete user:', error);
+            },
+        },
+    });
 
     const handleAddClick = () => {
         setSelectedUser(null);
@@ -65,113 +105,127 @@ const UserList: FC<UserListProps> = ({
         setDeleteOpen(true);
     };
 
-    const handleFormSubmit = (userData: Omit<User, 'fullName'>) => {
-        if (isEditing && selectedUser) {
-            onEditUser({ ...userData, username: selectedUser.username, fullName: `${userData.firstName} ${userData.lastName}` });
+    const handleFormSubmit = (userData: UserInput) => {
+        if (isEditing && selectedUser?.id) {
+            updateMutation.mutate({
+                id: selectedUser.id,
+                data: userData,
+            });
         } else {
-            onAddUser(userData);
+            createMutation.mutate({
+                data: userData,
+            });
         }
-        setFormOpen(false);
-        setSelectedUser(null);
-        setIsEditing(false);
     };
 
     const handleConfirmDelete = () => {
-        if (selectedUser) {
-            onDeleteUser(selectedUser);
-            setDeleteOpen(false);
-            setSelectedUser(null);
+        if (selectedUser?.id) {
+            deleteMutation.mutate({ id: selectedUser.id });
         }
     };
 
-    const columns = useMemo(() => [
-        {
-            field: 'username',
-            headerName: 'Username',
-            flex: 1,
-            minWidth: 150,
-        },
-        {
-            field: 'fullName',
-            headerName: 'Name',
-            flex: 1,
-            minWidth: 200,
-        },
-        {
-            field: 'email',
-            headerName: 'Email',
-            flex: 1,
-            minWidth: 200,
-        },
-        {
-            field: 'phone',
-            headerName: 'Phone',
-            flex: 1,
-            minWidth: 150,
-        },
-        {
-            field: 'role',
-            headerName: 'Role',
-            flex: 1,
-            minWidth: 120,
-            renderCell: (params: GridRenderCellParams<User, string>) => {
-                if (!params.value) { return null; }
-                return (
-                    <Chip
-                        label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
-                        color={roleColors[params.value as keyof typeof roleColors]}
-                        size='small'
-                        variant='outlined'
-                    />
-                );
+    const columns = useMemo<GridColDef[]>(
+        () => [
+            {
+                field: 'id',
+                headerName: 'ID',
+                width: 80,
             },
-        },
-        {
-            field: 'status',
-            headerName: 'Status',
-            flex: 1,
-            minWidth: 120,
-            renderCell: (params: GridRenderCellParams<User, string>) => {
-                if (!params.value) { return null; }
-                return (
-                    <Chip
-                        label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
-                        color={statusColors[params.value as keyof typeof statusColors]}
-                        size='small'
-                    />
-                );
+            {
+                field: 'username',
+                headerName: 'Username',
+                flex: 1,
+                minWidth: 150,
             },
-        },
-        {
-            field: 'actions',
-            headerName: 'Actions',
-            width: 120,
-            sortable: false,
-            filterable: false,
-            renderCell: (params: GridRenderCellParams<User>) => (
-                <Box>
-                    <Tooltip title='Edit'>
-                        <IconButton
+            {
+                field: 'fullName',
+                headerName: 'Name',
+                flex: 1,
+                minWidth: 200,
+            },
+            {
+                field: 'email',
+                headerName: 'Email',
+                flex: 1,
+                minWidth: 200,
+            },
+            {
+                field: 'phone',
+                headerName: 'Phone',
+                flex: 1,
+                minWidth: 150,
+            },
+            {
+                field: 'role',
+                headerName: 'Role',
+                flex: 1,
+                minWidth: 120,
+                renderCell: (params: GridRenderCellParams<User, string>) => {
+                    if (!params.value) {
+                        return null;
+                    }
+                    return (
+                        <Chip
+                            label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
+                            color={
+                                roleColors[params.value as keyof typeof roleColors] || 'default'
+                            }
                             size='small'
-                            onClick={() => handleEditClick(params.row)}
-                            color='primary'
-                        >
-                            <EditIcon />
-                        </IconButton>
-                    </Tooltip>
-                    <Tooltip title='Delete'>
-                        <IconButton
+                            variant='outlined'
+                        />
+                    );
+                },
+            },
+            {
+                field: 'status',
+                headerName: 'Status',
+                flex: 1,
+                minWidth: 120,
+                renderCell: (params: GridRenderCellParams<User, string>) => {
+                    if (!params.value) {
+                        return null;
+                    }
+                    return (
+                        <Chip
+                            label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
+                            color={statusColors[params.value as keyof typeof statusColors]}
                             size='small'
-                            onClick={() => handleDeleteClick(params.row)}
-                            color='error'
-                        >
-                            <DeleteIcon />
-                        </IconButton>
-                    </Tooltip>
-                </Box>
-            ),
-        },
-    ], []);
+                        />
+                    );
+                },
+            },
+            {
+                field: 'actions',
+                headerName: 'Actions',
+                width: 120,
+                sortable: false,
+                filterable: false,
+                renderCell: (params: GridRenderCellParams<User>) => (
+                    <Box>
+                        <Tooltip title='Edit'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleEditClick(params.row)}
+                                color='primary'
+                            >
+                                <EditIcon />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title='Delete'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleDeleteClick(params.row)}
+                                color='error'
+                            >
+                                <DeleteIcon />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                ),
+            },
+        ],
+        []
+    );
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -180,6 +234,7 @@ const UserList: FC<UserListProps> = ({
                     variant='contained'
                     startIcon={<AddIcon />}
                     onClick={handleAddClick}
+                    disabled={createMutation.isPending}
                 >
                     Add User
                 </Button>
@@ -188,7 +243,7 @@ const UserList: FC<UserListProps> = ({
             <DataGrid
                 rows={users}
                 columns={columns}
-                getRowId={(row: User) => row.username}
+                getRowId={(row: User) => row.id || 0}
                 initialState={{
                     pagination: {
                         paginationModel: { pageSize: 10 },
@@ -207,6 +262,7 @@ const UserList: FC<UserListProps> = ({
                     setIsEditing(false);
                 }}
                 onSubmit={handleFormSubmit}
+                isSubmitting={createMutation.isPending || updateMutation.isPending}
             />
 
             <DeleteUser
@@ -217,6 +273,7 @@ const UserList: FC<UserListProps> = ({
                     setSelectedUser(null);
                 }}
                 onConfirm={handleConfirmDelete}
+                isDeleting={deleteMutation.isPending}
             />
         </Box>
     );

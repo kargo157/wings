@@ -11,17 +11,18 @@ import {
     Select,
     MenuItem,
     Box,
+    type SelectChangeEvent,
 } from '@mui/material';
-import type { Poultry } from '../../types/poultry';
+import type { PoultryFarm, PoultryFarmInput, PoultryFarmInputStatus } from '../../api/generated/models';
 
 interface PoultryFormProps {
     open: boolean;
-    poultry: Poultry | null;
+    poultry: PoultryFarm | null;
     onClose: () => void;
-    onSubmit: (poultry: Poultry) => void;
+    onSubmit: (poultry: PoultryFarmInput) => void;
 }
 
-const initialFormState: Poultry = {
+const initialFormState: PoultryFarmInput = {
     code: '',
     name: '',
     location: '',
@@ -29,7 +30,7 @@ const initialFormState: Poultry = {
     pointOfContactName: '',
     pointOfContactPhone: '',
     phone: '',
-    status: 'pending',
+    status: 'active',
 };
 
 const PoultryForm: FC<PoultryFormProps> = ({
@@ -38,12 +39,21 @@ const PoultryForm: FC<PoultryFormProps> = ({
     onClose,
     onSubmit,
 }) => {
-    const [formData, setFormData] = useState(initialFormState);
+    const [formData, setFormData] = useState<PoultryFarmInput>(initialFormState);
     const isEditMode = Boolean(poultry);
 
     useEffect(() => {
         if (poultry) {
-            setFormData(poultry);
+            setFormData({
+                code: poultry.code || '',
+                name: poultry.name || '',
+                location: poultry.location || '',
+                owner: poultry.owner || '',
+                pointOfContactName: poultry.pointOfContactName || '',
+                pointOfContactPhone: poultry.pointOfContactPhone || '',
+                phone: poultry.phone || '',
+                status: (poultry.status as PoultryFarmInputStatus) || 'active',
+            });
         } else {
             setFormData(initialFormState);
         }
@@ -58,14 +68,20 @@ const PoultryForm: FC<PoultryFormProps> = ({
         onClose();
     };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement> | { target: { name?: string; value: unknown } }) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        if (name) {
-            setFormData((prev) => ({
-                ...prev,
-                [name]: value,
-            }));
-        }
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
+
+    const handleSelectChange = (e: SelectChangeEvent) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
     };
 
     return (
@@ -109,7 +125,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             name='location'
                             label='Location'
                             fullWidth
-                            value={formData.location}
+                            value={formData.location || ''}
                             onChange={handleChange}
                         />
                         <TextField
@@ -117,7 +133,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             name='owner'
                             label='Owner'
                             fullWidth
-                            value={formData.owner}
+                            value={formData.owner || ''}
                             onChange={handleChange}
                         />
                         <TextField
@@ -125,7 +141,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             name='pointOfContactName'
                             label='Point of Contact Name'
                             fullWidth
-                            value={formData.pointOfContactName}
+                            value={formData.pointOfContactName || ''}
                             onChange={handleChange}
                         />
                         <TextField
@@ -133,7 +149,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             name='pointOfContactPhone'
                             label='Point of Contact Phone'
                             fullWidth
-                            value={formData.pointOfContactPhone}
+                            value={formData.pointOfContactPhone || ''}
                             onChange={handleChange}
                             type='tel'
                         />
@@ -150,14 +166,12 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             <Select
                                 labelId='status-label'
                                 name='status'
-                                value={formData.status}
+                                value={formData.status || 'active'}
                                 label='Status'
-                                onChange={handleChange}
+                                onChange={handleSelectChange}
                             >
                                 <MenuItem value='active'>Active</MenuItem>
                                 <MenuItem value='inactive'>Inactive</MenuItem>
-                                <MenuItem value='suspended'>Suspended</MenuItem>
-                                <MenuItem value='pending'>Pending</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>

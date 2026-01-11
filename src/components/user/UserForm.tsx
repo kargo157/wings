@@ -12,23 +12,24 @@ import {
     MenuItem,
     Box,
 } from '@mui/material';
-import type { User } from '../../mock/userMock';
+import type { User, UserInput } from '../../api/generated/models';
 
 interface UserFormProps {
     open: boolean;
     user: User | null;
     onClose: () => void;
-    onSubmit: (user: Omit<User, 'fullName'>) => void;
+    onSubmit: (user: UserInput) => void;
+    isSubmitting?: boolean;
 }
 
-const initialFormState: Omit<User, 'fullName'> = {
+const initialFormState: UserInput = {
     username: '',
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
     role: 'driver',
-    status: 'pending',
+    status: 'active',
 };
 
 const UserForm: FC<UserFormProps> = ({
@@ -36,14 +37,22 @@ const UserForm: FC<UserFormProps> = ({
     user,
     onClose,
     onSubmit,
+    isSubmitting = false,
 }) => {
     const [formData, setFormData] = useState(initialFormState);
     const isEditMode = Boolean(user);
 
     useEffect(() => {
         if (user) {
-            const { fullName: __, ...rest } = user; // eslint-disable-line @typescript-eslint/no-unused-vars
-            setFormData(rest);
+            setFormData({
+                username: user.username || '',
+                firstName: user.firstName || '',
+                lastName: user.lastName || '',
+                email: user.email || '',
+                phone: user.phone || '',
+                role: user.role || 'driver',
+                status: user.status || 'active',
+            });
         } else {
             setFormData(initialFormState);
         }
@@ -141,8 +150,9 @@ const UserForm: FC<UserFormProps> = ({
                                 onChange={handleChange}
                             >
                                 <MenuItem value='admin'>Admin</MenuItem>
-                                <MenuItem value='maintainer'>Maintainer</MenuItem>
+                                <MenuItem value='manager'>Manager</MenuItem>
                                 <MenuItem value='driver'>Driver</MenuItem>
+                                <MenuItem value='user'>User</MenuItem>
                             </Select>
                         </FormControl>
                         <FormControl fullWidth required>
@@ -157,19 +167,19 @@ const UserForm: FC<UserFormProps> = ({
                                 <MenuItem value='active'>Active</MenuItem>
                                 <MenuItem value='inactive'>Inactive</MenuItem>
                                 <MenuItem value='suspended'>Suspended</MenuItem>
-                                <MenuItem value='pending'>Pending</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={onClose}>Cancel</Button>
+                    <Button onClick={onClose} disabled={isSubmitting}>Cancel</Button>
                     <Button
                         type='submit'
                         variant='contained'
                         color='primary'
+                        disabled={isSubmitting}
                     >
-                        {isEditMode ? 'Save Changes' : 'Add User'}
+                        {isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Add User'}
                     </Button>
                 </DialogActions>
             </form>

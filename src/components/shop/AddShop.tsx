@@ -11,37 +11,39 @@ import {
     MenuItem,
     Select,
     TextField,
+    Alert,
 } from '@mui/material';
-import type { Shop } from '../../types/shop';
+import { usePostApiShops } from '../../api/generated/shops/shops';
+import { ShopInputStatus } from '../../api/generated/models';
+import type { Shop, ShopInput } from '../../api/generated/models';
 
 interface AddShopProps {
     open: boolean;
     onClose: () => void;
-    onAdd: (shop: Shop) => void;
-    existingCodes: string[];
+    onSuccess: () => void;
 }
 
-const initialShop: Shop = {
+const initialShop: ShopInput = {
     code: '',
     name: '',
     owner: '',
     phoneNumber: '',
     location: '',
-    status: 'pending',
+    status: ShopInputStatus.active,
 };
 
-const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
-    const [formData, setFormData] = useState<Shop>(initialShop);
-    const [errors, setErrors] = useState<Partial<Record<keyof Shop, string>>>({});
+const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
+    const [formData, setFormData] = useState<ShopInput>(initialShop);
+    const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
+    const { mutate: createShop, isPending, error: apiError } = usePostApiShops();
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof Shop, string>> = {};
 
         if (!formData.code) {
             newErrors.code = 'Code is required';
-        } else if (existingCodes.includes(formData.code)) {
-            newErrors.code = 'Code must be unique';
         }
+        // Uniqueness check is now handled by backend/API
         if (!formData.name) { newErrors.name = 'Name is required'; }
         if (!formData.owner) { newErrors.owner = 'Owner is required'; }
         if (!formData.phoneNumber) { newErrors.phoneNumber = 'Phone number is required'; }
@@ -53,8 +55,12 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
 
     const handleSubmit = () => {
         if (validateForm()) {
-            onAdd(formData);
-            setFormData(initialShop);
+            createShop({ data: formData }, {
+                onSuccess: () => {
+                    setFormData(initialShop);
+                    onSuccess();
+                }
+            });
         }
     };
 
@@ -64,10 +70,10 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
         onClose();
     };
 
-    const handleChange = (field: keyof Shop, value: string) => {
-        setFormData((prev: Shop) => ({ ...prev, [field]: value }));
+    const handleChange = (field: keyof ShopInput, value: string) => {
+        setFormData((prev: ShopInput) => ({ ...prev, [field]: value }));
         if (errors[field]) {
-            setErrors((prev: Partial<Record<keyof Shop, string>>) => ({ ...prev, [field]: '' }));
+            setErrors((prev: Partial<Record<keyof ShopInput, string>>) => ({ ...prev, [field]: '' }));
         }
     };
 
@@ -75,6 +81,11 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
         <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
             <DialogTitle>Add New Shop</DialogTitle>
             <DialogContent>
+                {apiError && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        Failed to create shop: {apiError.message}
+                    </Alert>
+                )}
                 <Box component='form' sx={{ pt: 2 }}>
                     <TextField
                         fullWidth
@@ -124,22 +135,21 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onAdd, existingCodes }) => {
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Status</InputLabel>
                         <Select
-                            value={formData.status}
+                            value={formData.status || ShopInputStatus.active}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
                         >
-                            <MenuItem value='active'>Active</MenuItem>
-                            <MenuItem value='inactive'>Inactive</MenuItem>
-                            <MenuItem value='suspended'>Suspended</MenuItem>
-                            <MenuItem value='pending'>Pending</MenuItem>
+                            <MenuItem value={ShopInputStatus.active}>Active</MenuItem>
+                            <MenuItem value={ShopInputStatus.inactive}>Inactive</MenuItem>
+                            <MenuItem value={ShopInputStatus.suspended}>Suspended</MenuItem>
                         </Select>
                     </FormControl>
                 </Box>
             </DialogContent>
             <DialogActions>
                 <Button onClick={handleClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Add Shop
+                <Button onClick={handleSubmit} variant='contained' disabled={isPending}>
+                    {isPending ? 'Adding...' : 'Add Shop'}
                 </Button>
             </DialogActions>
         </Dialog>

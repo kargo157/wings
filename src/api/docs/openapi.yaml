@@ -1,0 +1,1461 @@
+openapi: 3.0.3
+info:
+  title: Wings API - Poultry Logistics Management System
+  version: 1.2.0
+  description: |
+    A comprehensive REST API for managing poultry logistics operations including
+    users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
+    
+    ## Features
+    - Complete CRUD operations for all entities
+    - Soft deletes for critical entities
+    - Eager loading with associations
+    - Validation and error handling
+    
+  contact:
+    name: Wings API Team
+    email: api@wings.com
+  license:
+    name: ISC
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://api.wings.com
+    description: Production server
+
+tags:
+  - name: Users
+    description: User management operations
+  - name: Vehicles
+    description: Fleet management operations
+  - name: Poultry Farms
+    description: Poultry farm management
+  - name: Hen Types
+    description: Hen breed catalog management
+  - name: Shops
+    description: Shop/customer management
+  - name: Orders
+    description: Order management with line items and delivery data
+  - name: Deliveries
+    description: Delivery tracking and management
+
+paths:
+  /:
+    get:
+      summary: Get API information
+      description: Returns basic information about the API and available endpoints
+      responses:
+        '200':
+          description: API information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  version:
+                    type: string
+                  endpoints:
+                    type: object
+
+  /api/users:
+    get:
+      tags:
+        - Users
+      summary: Get all users
+      description: Retrieve a list of all users
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+    
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      description: Create a new user with provided details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get user by ID
+      description: Retrieve a specific user by their ID
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Users
+      summary: Update user
+      description: Update an existing user's information
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+      responses:
+        '200':
+          description: User updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+    
+    delete:
+      tags:
+        - Users
+      summary: Delete user
+      description: Soft delete a user (paranoid mode)
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: User deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/vehicles:
+    get:
+      tags:
+        - Vehicles
+      summary: Get all vehicles
+      description: Retrieve a list of all vehicles
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Vehicle'
+    
+    post:
+      tags:
+        - Vehicles
+      summary: Create a new vehicle
+      description: Add a new vehicle to the fleet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '201':
+          description: Vehicle created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/vehicles/{id}:
+    get:
+      tags:
+        - Vehicles
+      summary: Get vehicle by ID
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Vehicle'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Vehicles
+      summary: Update vehicle
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehicleInput'
+      responses:
+        '200':
+          description: Vehicle updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Vehicle'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags:
+        - Vehicles
+      summary: Delete vehicle
+      description: Soft delete a vehicle
+      parameters:
+        - $ref: '#/components/parameters/VehicleId'
+      responses:
+        '200':
+          description: Vehicle deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-farms:
+    get:
+      tags:
+        - Poultry Farms
+      summary: Get all poultry farms
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PoultryFarm'
+    
+    post:
+      tags:
+        - Poultry Farms
+      summary: Create a new poultry farm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoultryFarmInput'
+      responses:
+        '201':
+          description: Poultry farm created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/PoultryFarm'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/poultry-farms/{id}:
+    get:
+      tags:
+        - Poultry Farms
+      summary: Get poultry farm by ID
+      parameters:
+        - $ref: '#/components/parameters/PoultryFarmId'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/PoultryFarm'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Poultry Farms
+      summary: Update poultry farm
+      parameters:
+        - $ref: '#/components/parameters/PoultryFarmId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoultryFarmInput'
+      responses:
+        '200':
+          description: Poultry farm updated successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags:
+        - Poultry Farms
+      summary: Delete poultry farm
+      parameters:
+        - $ref: '#/components/parameters/PoultryFarmId'
+      responses:
+        '200':
+          description: Poultry farm deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/hen-types:
+    get:
+      tags:
+        - Hen Types
+      summary: Get all hen types
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HenType'
+    
+    post:
+      tags:
+        - Hen Types
+      summary: Create a new hen type
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HenTypeInput'
+      responses:
+        '201':
+          description: Hen type created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/HenType'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/hen-types/{id}:
+    get:
+      tags:
+        - Hen Types
+      summary: Get hen type by ID
+      parameters:
+        - $ref: '#/components/parameters/HenTypeId'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/HenType'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Hen Types
+      summary: Update hen type
+      parameters:
+        - $ref: '#/components/parameters/HenTypeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HenTypeInput'
+      responses:
+        '200':
+          description: Hen type updated successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags:
+        - Hen Types
+      summary: Delete hen type
+      parameters:
+        - $ref: '#/components/parameters/HenTypeId'
+      responses:
+        '200':
+          description: Hen type deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/shops:
+    get:
+      tags:
+        - Shops
+      summary: Get all shops
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Shop'
+    
+    post:
+      tags:
+        - Shops
+      summary: Create a new shop
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopInput'
+      responses:
+        '201':
+          description: Shop created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Shop'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/shops/{id}:
+    get:
+      tags:
+        - Shops
+      summary: Get shop by ID
+      parameters:
+        - $ref: '#/components/parameters/ShopId'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Shop'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Shops
+      summary: Update shop
+      parameters:
+        - $ref: '#/components/parameters/ShopId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopInput'
+      responses:
+        '200':
+          description: Shop updated successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags:
+        - Shops
+      summary: Delete shop
+      description: Soft delete a shop
+      parameters:
+        - $ref: '#/components/parameters/ShopId'
+      responses:
+        '200':
+          description: Shop deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/orders:
+    get:
+      tags:
+        - Orders
+      summary: Get all orders
+      description: Retrieve all orders with shop, vehicle, order details, and delivery data map
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ShopOrderWithRelations'
+    
+    post:
+      tags:
+        - Orders
+      summary: Create a new order
+      description: Create a new order with order details and optional delivery data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopOrderInput'
+            examples:
+              orderWithDelivery:
+                summary: Order with line items and delivery
+                value:
+                  orderID: GF001-1
+                  shopName: Fresh Market
+                  shopCode: SH001
+                  status: Delivered
+                  orderDate: "2025-12-18T08:00:00Z"
+                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
+                  assignedVehicleId: v001-uuid-1234
+                  orderDetails:
+                    - henType: boiler
+                      birdCount: 150
+                    - henType: lingapuram
+                      weightKg: 200
+                  deliveryData:
+                    henDeliveries:
+                      - henType: broiler
+                        quantity: 150
+                        totalWeightKg: 450
+                      - henType: layer
+                        quantity: 0
+                        totalWeightKg: 0
+                    amountReceived: 15000
+                    paymentMethod: Cash
+                    deliveryDate: "2025-12-19T10:30:00Z"
+      responses:
+        '201':
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/orders/{id}:
+    get:
+      tags:
+        - Orders
+      summary: Get order by ID
+      description: Retrieve a specific order with all related data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Order ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Orders
+      summary: Update order
+      description: Update order status, schedule, assigned vehicle, or delivery data object
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShopOrderUpdateInput'
+      responses:
+        '200':
+          description: Order updated successfully
+          content:
+             application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags:
+        - Orders
+      summary: Delete order
+      description: Soft delete an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/orders/{id}/delivery:
+     get:
+       tags: 
+         - Orders
+       summary: Get delivery data only
+       description: Retrieve the delivery JSON object for an order
+       parameters:
+         - name: id
+           in: path
+           required: true
+           schema:
+             type: string
+       responses:
+         '200':
+           description: Successful response
+           content:
+             application/json:
+               schema:
+                 type: object
+                 properties:
+                   success:
+                     type: boolean
+                   data:
+                     $ref: '#/components/schemas/DeliveryData'
+
+  /api/deliveries:
+    get:
+      tags:
+        - Deliveries
+      summary: Get all deliveries
+      description: Retrieve a list of all deliveries with related order information
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Delivery'
+    
+    post:
+      tags:
+        - Deliveries
+      summary: Create a new delivery
+      description: Create a new delivery record and optionally link it to an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+            examples:
+              deliveryWithOrder:
+                summary: Delivery linked to an order
+                value:
+                  henDeliveries:
+                    - henType: broiler
+                      quantity: 150
+                      totalWeightKg: 450
+                    - henType: layer
+                      quantity: 100
+                      totalWeightKg: 200
+                  amountReceived: 15000
+                  paymentMethod: Cash
+                  deliveryDate: "2025-12-29T10:30:00Z"
+                  status: Completed
+                  orderId: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+      responses:
+        '201':
+          description: Delivery created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/deliveries/{id}:
+    get:
+      tags:
+        - Deliveries
+      summary: Get delivery by ID
+      description: Retrieve a specific delivery with related order information
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Delivery ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags:
+        - Deliveries
+      summary: Update delivery
+      description: Update delivery information
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryInput'
+      responses:
+        '200':
+          description: Delivery updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+    
+    delete:
+      tags:
+        - Deliveries
+      summary: Delete delivery
+      description: Delete a delivery record (unlinks from orders first)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Delivery deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    UserId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: User ID
+    
+    VehicleId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Vehicle ID
+    
+    PoultryFarmId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Poultry farm ID
+    
+    HenTypeId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Hen type ID
+    
+    ShopId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Shop ID
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        fullName:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [admin, driver, manager, user]
+        status:
+          type: string
+          enum: [active, inactive, suspended]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    UserInput:
+      type: object
+      required:
+        - username
+        - firstName
+        - lastName
+        - email
+        - role
+      properties:
+        username:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [admin, driver, manager, user]
+        status:
+          type: string
+          enum: [active, inactive, suspended]
+          default: active
+
+    Vehicle:
+      type: object
+      properties:
+        vehicleId:
+          type: string
+          example: "v001-uuid-1234"
+        registrationNumber:
+          type: string
+        vehicleType:
+          type: string
+        make:
+          type: string
+        model:
+          type: string
+        henCapacity:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    VehicleInput:
+      type: object
+      required:
+        - vehicleId
+        - registrationNumber
+        - vehicleType
+        - henCapacity
+      properties:
+        vehicleId:
+          type: string
+        registrationNumber:
+          type: string
+        vehicleType:
+          type: string
+        make:
+          type: string
+        model:
+          type: string
+        henCapacity:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+
+    PoultryFarm:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        owner:
+          type: string
+        pointOfContactName:
+          type: string
+        pointOfContactPhone:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PoultryFarmInput:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        location:
+          type: string
+        owner:
+          type: string
+        pointOfContactName:
+          type: string
+        pointOfContactPhone:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          default: active
+
+    HenType:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    HenTypeInput:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+
+    Shop:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        owner:
+          type: string
+        phoneNumber:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    ShopInput:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        owner:
+          type: string
+        phoneNumber:
+          type: string
+        location:
+          type: string
+        status:
+          type: string
+          default: active
+
+    ShopOrder:
+      type: object
+      properties:
+        orderID:
+          type: string
+          format: uuid
+          example: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+        orderCode:
+          type: string
+          example: "TS-1"
+        shopName:
+          type: string
+        shopCode:
+          type: string
+        status:
+          type: string
+        orderDate:
+          type: string
+          format: date-time
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
+        assignedVehicleId:
+          type: string
+          nullable: true
+
+    ShopOrderInput:
+      type: object
+      required:
+        - shopName
+        - shopCode
+      properties:
+        shopName:
+          type: string
+        shopCode:
+          type: string
+        status:
+          type: string
+        orderDate:
+          type: string
+          format: date-time
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
+        assignedVehicleId:
+          type: string
+        orderDetails:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShopOrderDetailInput'
+        deliveryData:
+          $ref: '#/components/schemas/DeliveryData'
+
+    ShopOrderUpdateInput:
+      type: object
+      properties:
+        status:
+          type: string
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
+        assignedVehicleId:
+          type: string
+        deliveryData:
+          $ref: '#/components/schemas/DeliveryData'
+
+    ShopOrderDetail:
+      type: object
+      properties:
+        henType:
+          type: string
+        birdCount:
+          type: integer
+          nullable: true
+        weightKg:
+          type: number
+          format: float
+          nullable: true
+
+    ShopOrderDetailInput:
+      type: object
+      required:
+        - henType
+      properties:
+        henType:
+          type: string
+        birdCount:
+          type: integer
+        weightKg:
+          type: number
+          format: float
+
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+                henType: 
+                    type: string
+                quantity:
+                    type: integer
+                totalWeightKg:
+                    type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DeliveryData:
+      type: object
+      description: Flexible JSON object for providing delivery details in requests
+      properties:
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+                henType: 
+                    type: string
+                quantity:
+                    type: integer
+                totalWeightKg:
+                    type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
+
+    DeliveryInput:
+      type: object
+      description: Input schema for creating or updating delivery records
+      properties:
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+              henType:
+                type: string
+              quantity:
+                type: integer
+              totalWeightKg:
+                type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          default: Completed
+        orderId:
+          type: string
+          format: uuid
+          description: Optional order ID to link this delivery to
+
+    ShopOrderWithRelations:
+      allOf:
+        - $ref: '#/components/schemas/ShopOrder'
+        - type: object
+          properties:
+            orderDetails:
+              type: array
+              items:
+                $ref: '#/components/schemas/ShopOrderDetail'
+            deliveryData:
+              $ref: '#/components/schemas/Delivery'
+
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              message:
+                type: string
+                example: Resource not found
+
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

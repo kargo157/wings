@@ -1,40 +1,117 @@
-import { useState, type FC } from 'react';
-import {
-    Box,
-} from '@mui/material';
-import type { Vehicle } from '../../types/vehicle';
-import { vehicleMockData } from '../../mock/VehicleMock';
+import { type FC } from 'react';
+import { Box, CircularProgress, Alert } from '@mui/material';
 import VehicleList from './VehicleList';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+    useGetApiVehicles,
+    usePostApiVehicles,
+    usePutApiVehiclesId,
+    useDeleteApiVehiclesId,
+    getGetApiVehiclesQueryKey,
+} from '../../api/generated/vehicles/vehicles';
+import type { Vehicle, VehicleInput } from '../../api/generated/models';
 
 const VehiclesDetails: FC = () => {
-    const [vehicles, setVehicles] = useState<Vehicle[]>(vehicleMockData);
+    const queryClient = useQueryClient();
+    const { data: vehicles, isLoading, isError, error } = useGetApiVehicles();
+
+    const invalidateVehicles = () => {
+        queryClient.invalidateQueries({ queryKey: getGetApiVehiclesQueryKey() });
+    };
+
+    const { mutate: addVehicle } = usePostApiVehicles({
+        mutation: {
+            onSuccess: invalidateVehicles,
+        },
+    });
+    const { mutate: updateVehicle } = usePutApiVehiclesId({
+        mutation: {
+            onSuccess: invalidateVehicles,
+        },
+    });
+    const { mutate: deleteVehicle } = useDeleteApiVehiclesId({
+        mutation: {
+            onSuccess: invalidateVehicles,
+        },
+    });
 
     const handleAddVehicle = (vehicleData: Omit<Vehicle, 'vehicleId'>) => {
-        const newVehicle: Vehicle = {
-            ...vehicleData,
-            vehicleId: `v-${Date.now()}`,
+        // Validate required fields for VehicleInput
+        if (
+            !vehicleData.registrationNumber ||
+            !vehicleData.vehicleType ||
+            vehicleData.henCapacity === undefined
+        ) {
+            console.error('Missing required fields for creating vehicle');
+            return;
+        }
+
+        const input: VehicleInput = {
+            vehicleId: '',
+            registrationNumber: vehicleData.registrationNumber,
+            vehicleType: vehicleData.vehicleType,
+            henCapacity: vehicleData.henCapacity,
+            make: vehicleData.make,
+            model: vehicleData.model,
+            status: vehicleData.status,
         };
-        setVehicles((prev) => [...prev, newVehicle]);
+
+        addVehicle({ data: input });
     };
 
     const handleEditVehicle = (updatedVehicle: Vehicle) => {
-        setVehicles((prev) =>
-            prev.map((vehicle) =>
-                vehicle.vehicleId === updatedVehicle.vehicleId ? updatedVehicle : vehicle,
-            ),
-        );
+        if (!updatedVehicle.vehicleId) { return; }
+
+        if (
+            !updatedVehicle.registrationNumber ||
+            !updatedVehicle.vehicleType ||
+            updatedVehicle.henCapacity === undefined
+        ) {
+            console.error('Missing required fields for updating vehicle');
+            return;
+        }
+
+        const input: VehicleInput = {
+            vehicleId: updatedVehicle.vehicleId,
+            registrationNumber: updatedVehicle.registrationNumber,
+            vehicleType: updatedVehicle.vehicleType,
+            henCapacity: updatedVehicle.henCapacity,
+            make: updatedVehicle.make,
+            model: updatedVehicle.model,
+            status: updatedVehicle.status,
+        };
+
+        updateVehicle({ id: updatedVehicle.vehicleId, data: input });
     };
 
     const handleDeleteVehicle = (vehicleToDelete: Vehicle) => {
-        setVehicles((prev) =>
-            prev.filter((vehicle) => vehicle.vehicleId !== vehicleToDelete.vehicleId),
-        );
+        if (vehicleToDelete.vehicleId) {
+            deleteVehicle({ id: vehicleToDelete.vehicleId });
+        }
     };
+
+    if (isLoading) {
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+                <CircularProgress />
+            </Box>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Box sx={{ p: 3 }}>
+                <Alert severity='error'>
+                    Error loading vehicles: {(error as Error).message}
+                </Alert>
+            </Box>
+        );
+    }
 
     return (
         <Box sx={{ width: '100%' }}>
             <VehicleList
-                vehicles={vehicles}
+                vehicles={vehicles?.data ?? []}
                 onAddVehicle={handleAddVehicle}
                 onEditVehicle={handleEditVehicle}
                 onDeleteVehicle={handleDeleteVehicle}

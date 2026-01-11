@@ -12,9 +12,9 @@ import {
     InputLabel,
     Box,
     Stack,
+    type SelectChangeEvent,
 } from '@mui/material';
-import { v4 as uuidv4 } from 'uuid';
-import type { Vehicle } from '../../types/vehicle';
+import type { Vehicle, VehicleStatus } from '../../api/generated/models';
 
 interface VehicleFormProps {
     open: boolean;
@@ -24,39 +24,38 @@ interface VehicleFormProps {
 }
 
 const emptyVehicle: Vehicle = {
-    vehicleId: '',
     registrationNumber: '',
     vehicleType: 'truck',
     make: '',
     model: '',
     henCapacity: 0,
-    status: 'pending',
+    status: 'pending' as VehicleStatus,
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
-    const [formData, setFormData] = useState<Vehicle>(initialData || { ...emptyVehicle, vehicleId: uuidv4() });
+    const [formData, setFormData] = useState<Vehicle>(initialData || emptyVehicle);
 
     useEffect(() => {
         if (initialData) {
             setFormData(initialData);
         } else {
-            setFormData({ ...emptyVehicle, vehicleId: uuidv4() });
+            setFormData(emptyVehicle);
         }
     }, [initialData, open]);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | { name?: string; value: unknown }>) => {
-        const { name, value } = e.target as HTMLInputElement;
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
             [name]: name === 'henCapacity' ? Number(value) : value,
         }));
     };
 
-    const handleSelectChange = (e: { target: { name?: string; value: unknown } }) => {
+    const handleSelectChange = (e: SelectChangeEvent) => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name as string]: value,
+            [name]: value,
         }));
     };
 
@@ -74,7 +73,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         fullWidth
                         label='Registration Number'
                         name='registrationNumber'
-                        value={formData.registrationNumber}
+                        value={formData.registrationNumber || ''}
                         onChange={handleInputChange}
                         placeholder='e.g., TN-01-AB-1234'
                     />
@@ -83,14 +82,14 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         <InputLabel>Vehicle Type</InputLabel>
                         <Select
                             name='vehicleType'
-                            value={formData.vehicleType}
+                            value={formData.vehicleType || 'truck'}
                             onChange={handleSelectChange}
                             label='Vehicle Type'
                         >
                             <MenuItem value='truck'>Truck</MenuItem>
                             <MenuItem value='van'>Van</MenuItem>
-                            <MenuItem value='car'>Car</MenuItem>
-                            <MenuItem value='trailer'>Trailer</MenuItem>
+                            <MenuItem value='pickup'>Pickup</MenuItem>
+                            <MenuItem value='motorcycle'>Motorcycle</MenuItem>
                         </Select>
                     </FormControl>
 
@@ -99,7 +98,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             fullWidth
                             label='Make'
                             name='make'
-                            value={formData.make}
+                            value={formData.make || ''}
                             onChange={handleInputChange}
                             placeholder='e.g., Tata'
                         />
@@ -107,7 +106,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             fullWidth
                             label='Model'
                             name='model'
-                            value={formData.model}
+                            value={formData.model || ''}
                             onChange={handleInputChange}
                             placeholder='e.g., 407'
                         />
@@ -118,7 +117,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         label='Hen Capacity (units)'
                         name='henCapacity'
                         type='number'
-                        value={formData.henCapacity}
+                        value={formData.henCapacity || 0}
                         onChange={handleInputChange}
                         inputProps={{ min: 0 }}
                     />
@@ -127,14 +126,14 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         <InputLabel>Status</InputLabel>
                         <Select
                             name='status'
-                            value={formData.status}
+                            value={formData.status || 'available'}
                             onChange={handleSelectChange}
                             label='Status'
                         >
-                            <MenuItem value='active'>Active</MenuItem>
-                            <MenuItem value='inactive'>Inactive</MenuItem>
-                            <MenuItem value='suspended'>Suspended</MenuItem>
-                            <MenuItem value='pending'>Pending</MenuItem>
+                            <MenuItem value='available'>Available</MenuItem>
+                            <MenuItem value='in-use'>In Use</MenuItem>
+                            <MenuItem value='maintenance'>Maintenance</MenuItem>
+                            <MenuItem value='retired'>Retired</MenuItem>
                         </Select>
                     </FormControl>
                 </Stack>

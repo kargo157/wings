@@ -11,23 +11,43 @@ import {
     MenuItem,
     Select,
     TextField,
+    Alert,
 } from '@mui/material';
-import type { Shop } from '../../types/shop';
+import { usePutApiShopsId } from '../../api/generated/shops/shops';
+import { ShopInputStatus } from '../../api/generated/models';
+import type { Shop, ShopInput } from '../../api/generated/models';
 
 interface EditShopProps {
     open: boolean;
     onClose: () => void;
-    onEdit: (shop: Shop) => void;
+    onSuccess: () => void;
     shop: Shop;
-    existingCodes: string[];
 }
 
-const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCodes }) => {
-    const [formData, setFormData] = useState<Shop>(shop);
-    const [errors, setErrors] = useState<Partial<Record<keyof Shop, string>>>({});
+const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
+    // Initialize with partial data if needed, or default values
+    const [formData, setFormData] = useState<ShopInput>({
+        code: shop.code || '',
+        name: shop.name || '',
+        owner: shop.owner || '',
+        phoneNumber: shop.phoneNumber || '',
+        location: shop.location || '',
+        status: (shop.status as ShopInputStatus) || ShopInputStatus.active,
+    });
+    const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
+    const { mutate: updateShop, isPending, error: apiError } = usePutApiShopsId();
 
     useEffect(() => {
-        setFormData(shop);
+        if (shop) {
+            setFormData({
+                code: shop.code || '',
+                name: shop.name || '',
+                owner: shop.owner || '',
+                phoneNumber: shop.phoneNumber || '',
+                location: shop.location || '',
+                status: (shop.status as ShopInputStatus) || ShopInputStatus.active,
+            });
+        }
     }, [shop]);
 
     const validateForm = () => {
@@ -35,9 +55,8 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCode
 
         if (!formData.code) {
             newErrors.code = 'Code is required';
-        } else if (formData.code !== shop.code && existingCodes.includes(formData.code)) {
-            newErrors.code = 'Code must be unique';
         }
+        // Uniqueness handled by backend/API
         if (!formData.name) {
             newErrors.name = 'Name is required';
         }
@@ -56,18 +75,29 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCode
     };
 
     const handleSubmit = () => {
-        if (validateForm()) {
-            onEdit(formData);
+        if (validateForm() && shop.id) {
+            updateShop({ id: shop.id, data: formData }, {
+                onSuccess: () => {
+                    onSuccess();
+                }
+            });
         }
     };
 
     const handleClose = () => {
-        setFormData(shop);
+        setFormData({
+            code: shop.code || '',
+            name: shop.name || '',
+            owner: shop.owner || '',
+            phoneNumber: shop.phoneNumber || '',
+            location: shop.location || '',
+            status: (shop.status as ShopInputStatus) || ShopInputStatus.active,
+        });
         setErrors({});
         onClose();
     };
 
-    const handleChange = (field: keyof Shop, value: string) => {
+    const handleChange = (field: keyof ShopInput, value: string) => {
         setFormData(prev => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }));
@@ -78,6 +108,11 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCode
         <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
             <DialogTitle>Edit Shop</DialogTitle>
             <DialogContent>
+                {apiError && (
+                    <Alert severity="error" sx={{ mb: 2 }}>
+                        Failed to update shop: {apiError.message}
+                    </Alert>
+                )}
                 <Box component='form' sx={{ pt: 2 }}>
                     <TextField
                         fullWidth
@@ -127,22 +162,21 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onEdit, shop, existingCode
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Status</InputLabel>
                         <Select
-                            value={formData.status}
+                            value={formData.status || ShopInputStatus.active}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
                         >
-                            <MenuItem value='active'>Active</MenuItem>
-                            <MenuItem value='inactive'>Inactive</MenuItem>
-                            <MenuItem value='suspended'>Suspended</MenuItem>
-                            <MenuItem value='pending'>Pending</MenuItem>
+                            <MenuItem value={ShopInputStatus.active}>Active</MenuItem>
+                            <MenuItem value={ShopInputStatus.inactive}>Inactive</MenuItem>
+                            <MenuItem value={ShopInputStatus.suspended}>Suspended</MenuItem>
                         </Select>
                     </FormControl>
                 </Box>
             </DialogContent>
             <DialogActions>
                 <Button onClick={handleClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained'>
-                    Save Changes
+                <Button onClick={handleSubmit} variant='contained' disabled={isPending}>
+                    {isPending ? 'Saving...' : 'Save Changes'}
                 </Button>
             </DialogActions>
         </Dialog>

@@ -1,16 +1,16 @@
 import type { FC } from 'react';
-import type { Poultry } from '../../types/poultry';
+import type { PoultryFarm, PoultryFarmInput } from '../../api/generated/models';
 import PoultryForm from './PoultryForm';
 
 interface EditPoultryProps {
     open: boolean;
-    poultry: Poultry;
+    poultry: PoultryFarm;
     onClose: () => void;
-    onSubmit: (poultry: Poultry) => void;
+    onSubmit: (poultry: PoultryFarmInput) => void;
 }
 
 const EditPoultry: FC<EditPoultryProps> = ({ open, poultry, onClose, onSubmit }) => {
-    const handleSubmit = (formData: Poultry) => {
+    const handleSubmit = (formData: PoultryFarmInput) => {
         onSubmit(formData);
     };
 

@@ -7,11 +7,11 @@ import {
     DialogActions,
     Button,
 } from '@mui/material';
-import type { Poultry } from '../../types/poultry';
+import type { PoultryFarm } from '../../api/generated/models';
 
 interface DeletePoultryProps {
     open: boolean;
-    poultry: Poultry;
+    poultry: PoultryFarm;
     onClose: () => void;
     onConfirm: () => void;
 }
@@ -26,7 +26,7 @@ const DeletePoultry: FC<DeletePoultryProps> = ({
         <DialogTitle>Confirm Delete</DialogTitle>
         <DialogContent>
             <DialogContentText>
-                Are you sure you want to delete the poultry ${poultry.name}? This action cannot be undone.
+                Are you sure you want to delete the poultry {poultry.name}? This action cannot be undone.
             </DialogContentText>
         </DialogContent>
         <DialogActions>
