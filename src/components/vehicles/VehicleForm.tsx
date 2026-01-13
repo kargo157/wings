@@ -14,7 +14,7 @@ import {
     Stack,
     type SelectChangeEvent,
 } from '@mui/material';
-import type { Vehicle, VehicleStatus } from '../../api/generated/models';
+import type { Vehicle } from '../../api/generated/models';
 
 interface VehicleFormProps {
     open: boolean;
@@ -29,7 +29,7 @@ const emptyVehicle: Vehicle = {
     make: '',
     model: '',
     henCapacity: 0,
-    status: 'pending' as VehicleStatus,
+    status: 'pending',
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
