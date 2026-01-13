@@ -10,7 +10,6 @@ import Delivery from './pages/Delivery';
 import AppBar from './components/AppBar';
 import './App.css';
 
-console.log('App -v 1.0.0');
 function App() {
 	return (
 		<LocalizationProvider dateAdapter={AdapterDateFns}>

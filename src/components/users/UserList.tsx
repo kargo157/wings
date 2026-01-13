@@ -224,7 +224,7 @@ const UserList: FC<UserListProps> = ({ users }) => {
                 ),
             },
         ],
-        []
+        [],
     );
 
     return (

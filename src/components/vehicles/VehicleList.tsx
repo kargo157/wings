@@ -36,7 +36,6 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [isEditing, setIsEditing] = useState(false);
 
-
     const handleAddClick = () => {
         setSelectedVehicle(null);
         setIsEditing(false);

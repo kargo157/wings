@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import {
   useMutation,
-  useQuery
+  useQuery,
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -29,7 +29,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -41,15 +41,12 @@ import type {
   PutApiOrdersId200,
   ShopOrderInput,
   ShopOrderUpdateInput,
-  ValidationErrorResponse
+  ValidationErrorResponse,
 } from '.././models';
 
 import { customInstance } from '../../../lib/api-client';
 
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 /**
  * Retrieve all orders with shop, vehicle, order details, and delivery data map
@@ -57,47 +54,30 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  */
 export const getApiOrders = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<GetApiOrders200>(
-      {url: `/api/orders`, method: 'GET', signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<GetApiOrders200>(
+      { url: `/api/orders`, method: 'GET', signal,
     },
       options);
-    }
-  
 
-
-
-export const getGetApiOrdersQueryKey = () => {
-    return [
-    `/api/orders`
+export const getGetApiOrdersQueryKey = () => [
+    `/api/orders`,
     ] as const;
-    }
-
     
-export const getGetApiOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiOrdersQueryKey();
 
-  
-
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiOrders>>> = ({ signal }) => getApiOrders(requestOptions, signal);
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+   return  { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
 export type GetApiOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof getApiOrders>>>
 export type GetApiOrdersQueryError = unknown
-
 
 export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>> & Pick<
@@ -129,10 +109,10 @@ export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>
 
 export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
+ , queryClient?: QueryClient, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiOrdersQueryOptions(options)
+  const queryOptions = getGetApiOrdersQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -141,53 +121,38 @@ export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>
   return query;
 }
 
-
-
-
 /**
  * Create a new order with order details and optional delivery data
  * @summary Create a new order
  */
 export const postApiOrders = (
     shopOrderInput: ShopOrderInput,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<PostApiOrders201>(
-      {url: `/api/orders`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: shopOrderInput, signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<PostApiOrders201>(
+      { url: `/api/orders`, method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopOrderInput, signal,
     },
       options);
-    }
-  
-
 
 export const getPostApiOrdersMutationOptions = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiOrders>>, TError,{data: ShopOrderInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiOrders>>, TError,{data: ShopOrderInput}, TContext>, request?: SecondParameter<typeof customInstance>},
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiOrders>>, TError,{data: ShopOrderInput}, TContext> => {
 
 const mutationKey = ['postApiOrders'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const { mutation: mutationOptions, request: requestOptions } = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiOrders>>, {data: ShopOrderInput}> = (props) => {
-          const {data} = props ?? {};
+          const { data } = props ?? {};
 
-          return  postApiOrders(data,requestOptions)
-        }
+          return  postApiOrders(data,requestOptions);
+        };
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { mutationFn, ...mutationOptions };};
 
     export type PostApiOrdersMutationResult = NonNullable<Awaited<ReturnType<typeof postApiOrders>>>
     export type PostApiOrdersMutationBody = ShopOrderInput
@@ -208,54 +173,37 @@ export const usePostApiOrders = <TError = ValidationErrorResponse,
       const mutationOptions = getPostApiOrdersMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    }
+    };
     /**
  * Retrieve a specific order with all related data
  * @summary Get order by ID
  */
 export const getApiOrdersId = (
     id: string,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<GetApiOrdersId200>(
-      {url: `/api/orders/${id}`, method: 'GET', signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<GetApiOrdersId200>(
+      { url: `/api/orders/${id}`, method: 'GET', signal,
     },
       options);
-    }
-  
 
-
-
-export const getGetApiOrdersIdQueryKey = (id?: string,) => {
-    return [
-    `/api/orders/${id}`
+export const getGetApiOrdersIdQueryKey = (id?: string) => [
+    `/api/orders/${id}`,
     ] as const;
-    }
-
     
-export const getGetApiOrdersIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrdersId>>, TError = NotFoundResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiOrdersIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrdersId>>, TError = NotFoundResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiOrdersIdQueryKey(id);
 
-  
-
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiOrdersId>>> = ({ signal }) => getApiOrdersId(id, requestOptions, signal);
 
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
 export type GetApiOrdersIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiOrdersId>>>
 export type GetApiOrdersIdQueryError = NotFoundResponse
-
 
 export function useGetApiOrdersId<TData = Awaited<ReturnType<typeof getApiOrdersId>>, TError = NotFoundResponse>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersId>>, TError, TData>> & Pick<
@@ -287,10 +235,10 @@ export function useGetApiOrdersId<TData = Awaited<ReturnType<typeof getApiOrders
 
 export function useGetApiOrdersId<TData = Awaited<ReturnType<typeof getApiOrdersId>>, TError = NotFoundResponse>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
+ , queryClient?: QueryClient, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiOrdersIdQueryOptions(id,options)
+  const queryOptions = getGetApiOrdersIdQueryOptions(id,options);
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -299,9 +247,6 @@ export function useGetApiOrdersId<TData = Awaited<ReturnType<typeof getApiOrders
   return query;
 }
 
-
-
-
 /**
  * Update order status, schedule, assigned vehicle, or delivery data object
  * @summary Update order
@@ -309,43 +254,31 @@ export function useGetApiOrdersId<TData = Awaited<ReturnType<typeof getApiOrders
 export const putApiOrdersId = (
     id: string,
     shopOrderUpdateInput: ShopOrderUpdateInput,
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<PutApiOrdersId200>(
-      {url: `/api/orders/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: shopOrderUpdateInput
+ options?: SecondParameter<typeof customInstance>) => customInstance<PutApiOrdersId200>(
+      { url: `/api/orders/${id}`, method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: shopOrderUpdateInput,
     },
       options);
-    }
-  
-
 
 export const getPutApiOrdersIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiOrdersId>>, TError,{id: string;data: ShopOrderUpdateInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiOrdersId>>, TError,{id: string;data: ShopOrderUpdateInput}, TContext>, request?: SecondParameter<typeof customInstance>},
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiOrdersId>>, TError,{id: string;data: ShopOrderUpdateInput}, TContext> => {
 
 const mutationKey = ['putApiOrdersId'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const { mutation: mutationOptions, request: requestOptions } = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiOrdersId>>, {id: string;data: ShopOrderUpdateInput}> = (props) => {
-          const {id,data} = props ?? {};
+          const { id,data } = props ?? {};
 
-          return  putApiOrdersId(id,data,requestOptions)
-        }
+          return  putApiOrdersId(id,data,requestOptions);
+        };
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { mutationFn, ...mutationOptions };};
 
     export type PutApiOrdersIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiOrdersId>>>
     export type PutApiOrdersIdMutationBody = ShopOrderUpdateInput
@@ -366,48 +299,36 @@ export const usePutApiOrdersId = <TError = NotFoundResponse,
       const mutationOptions = getPutApiOrdersIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    }
+    };
     /**
  * Soft delete an order
  * @summary Delete order
  */
 export const deleteApiOrdersId = (
     id: string,
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<void>(
-      {url: `/api/orders/${id}`, method: 'DELETE'
+ options?: SecondParameter<typeof customInstance>) => customInstance<void>(
+      { url: `/api/orders/${id}`, method: 'DELETE',
     },
       options);
-    }
-  
-
 
 export const getDeleteApiOrdersIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiOrdersId>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiOrdersId>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>},
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiOrdersId>>, TError,{id: string}, TContext> => {
 
 const mutationKey = ['deleteApiOrdersId'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const { mutation: mutationOptions, request: requestOptions } = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiOrdersId>>, {id: string}> = (props) => {
-          const {id} = props ?? {};
+          const { id } = props ?? {};
 
-          return  deleteApiOrdersId(id,requestOptions)
-        }
+          return  deleteApiOrdersId(id,requestOptions);
+        };
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { mutationFn, ...mutationOptions };};
 
     export type DeleteApiOrdersIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiOrdersId>>>
     
@@ -428,54 +349,37 @@ export const useDeleteApiOrdersId = <TError = NotFoundResponse,
       const mutationOptions = getDeleteApiOrdersIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    }
+    };
     /**
  * Retrieve the delivery JSON object for an order
  * @summary Get delivery data only
  */
 export const getApiOrdersIdDelivery = (
     id: string,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<GetApiOrdersIdDelivery200>(
-      {url: `/api/orders/${id}/delivery`, method: 'GET', signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<GetApiOrdersIdDelivery200>(
+      { url: `/api/orders/${id}/delivery`, method: 'GET', signal,
     },
       options);
-    }
-  
 
-
-
-export const getGetApiOrdersIdDeliveryQueryKey = (id?: string,) => {
-    return [
-    `/api/orders/${id}/delivery`
+export const getGetApiOrdersIdDeliveryQueryKey = (id?: string) => [
+    `/api/orders/${id}/delivery`,
     ] as const;
-    }
-
     
-export const getGetApiOrdersIdDeliveryQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiOrdersIdDeliveryQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiOrdersIdDeliveryQueryKey(id);
 
-  
-
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>> = ({ signal }) => getApiOrdersIdDelivery(id, requestOptions, signal);
 
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
 export type GetApiOrdersIdDeliveryQueryResult = NonNullable<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>>
 export type GetApiOrdersIdDeliveryQueryError = unknown
-
 
 export function useGetApiOrdersIdDelivery<TData = Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError = unknown>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError, TData>> & Pick<
@@ -507,10 +411,10 @@ export function useGetApiOrdersIdDelivery<TData = Awaited<ReturnType<typeof getA
 
 export function useGetApiOrdersIdDelivery<TData = Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError = unknown>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersIdDelivery>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
+ , queryClient?: QueryClient, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiOrdersIdDeliveryQueryOptions(id,options)
+  const queryOptions = getGetApiOrdersIdDeliveryQueryOptions(id,options);
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -518,7 +422,4 @@ export function useGetApiOrdersIdDelivery<TData = Awaited<ReturnType<typeof getA
 
   return query;
 }
-
-
-
 

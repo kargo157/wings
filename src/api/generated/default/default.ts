@@ -14,7 +14,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import {
-  useQuery
+  useQuery,
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -25,19 +25,16 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
-  Get200
+  Get200,
 } from '.././models';
 
 import { customInstance } from '../../../lib/api-client';
 
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 /**
  * Returns basic information about the API and available endpoints
@@ -45,47 +42,30 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  */
 export const get = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<Get200>(
-      {url: `/`, method: 'GET', signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<Get200>(
+      { url: `/`, method: 'GET', signal,
     },
       options);
-    }
-  
 
-
-
-export const getGetQueryKey = () => {
-    return [
-    `/`
+export const getGetQueryKey = () => [
+    `/`,
     ] as const;
-    }
-
     
-export const getGetQueryOptions = <TData = Awaited<ReturnType<typeof get>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetQueryOptions = <TData = Awaited<ReturnType<typeof get>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetQueryKey();
 
-  
-
     const queryFn: QueryFunction<Awaited<ReturnType<typeof get>>> = ({ signal }) => get(requestOptions, signal);
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+   return  { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
 export type GetQueryResult = NonNullable<Awaited<ReturnType<typeof get>>>
 export type GetQueryError = unknown
-
 
 export function useGet<TData = Awaited<ReturnType<typeof get>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>> & Pick<
@@ -117,10 +97,10 @@ export function useGet<TData = Awaited<ReturnType<typeof get>>, TError = unknown
 
 export function useGet<TData = Awaited<ReturnType<typeof get>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof get>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
+ , queryClient?: QueryClient, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetQueryOptions(options)
+  const queryOptions = getGetQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -128,7 +108,4 @@ export function useGet<TData = Awaited<ReturnType<typeof get>>, TError = unknown
 
   return query;
 }
-
-
-
 

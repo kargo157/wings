@@ -30,7 +30,6 @@ interface ShopOrdersFormProps {
     initialData?: ShopOrderWithRelations;
 }
 
-
 // Default initial state
 const defaultFormState: ShopOrderInput = {
     shopName: '',
@@ -49,7 +48,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     // Map API data to format expected by UI
     const henTypesList = henTypesData?.data?.map(ht => ({
         value: ht.code || '',
-        label: ht.name || ''
+        label: ht.name || '',
     })) || [];
     const [formData, setFormData] = useState<ShopOrderInput>(defaultFormState);
     const isEditMode = Boolean(initialData);
@@ -66,7 +65,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 orderDetails: initialData.orderDetails?.map(d => ({
                     henType: d.henType || '',
                     birdCount: d.birdCount ?? undefined,
-                    weightKg: d.weightKg ?? undefined
+                    weightKg: d.weightKg ?? undefined,
                 })) || [],
             });
         } else {
@@ -93,13 +92,13 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             const currentDetails = prev.orderDetails || [];
             const existingIndex = currentDetails.findIndex(d => d.henType === henType);
 
-            let newDetails = [...currentDetails];
+            const newDetails = [...currentDetails];
 
             if (existingIndex >= 0) {
                 // Update existing
                 newDetails[existingIndex] = {
                     ...newDetails[existingIndex],
-                    [field]: value
+                    [field]: value,
                 };
             } else {
                 // Add new
@@ -126,7 +125,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
         // Clean up order details: remove entries with no count and no weight
         const validDetails = formData.orderDetails?.filter(
-            d => (d.birdCount !== undefined && d.birdCount > 0) || (d.weightKg !== undefined && d.weightKg > 0)
+            d => (d.birdCount !== undefined && d.birdCount > 0) || (d.weightKg !== undefined && d.weightKg > 0),
         ) || [];
 
         if (validDetails.length === 0) {
@@ -136,7 +135,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
         onSubmit({
             ...formData,
-            orderDetails: validDetails
+            orderDetails: validDetails,
         });
     };
 
@@ -150,7 +149,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     }
 
     if ((shopsError || henTypesError) && open) {
-        return <Dialog open={open} onClose={onClose}><DialogContent><Alert severity="error">Error loading data</Alert></DialogContent></Dialog>
+        return <Dialog open={open} onClose={onClose}><DialogContent><Alert severity='error'>Error loading data</Alert></DialogContent></Dialog>;
     }
 
     // Helper to find selected shop ID from shopCode (since ID is not input param)
@@ -162,7 +161,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
                     {isEditMode && (
-                        <Alert severity="info">
+                        <Alert severity='info'>
                             In Edit mode, you can only update the Status, Scheduled Delivery Date, and Assigned Vehicle.
                             Shop details and Order Line Items cannot be modified.
                         </Alert>
@@ -173,11 +172,11 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                         {isEditMode && (
                             <TextField
                                 fullWidth
-                                label="Order Code"
+                                label='Order Code'
                                 value={initialData?.orderCode || '-'}
                                 disabled
                                 slotProps={{
-                                    input: { readOnly: true }
+                                    input: { readOnly: true },
                                 }}
                             />
                         )}
@@ -274,15 +273,15 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                         <Grid container spacing={2}>
                             {henTypesList.map((type) => (
                                 <Grid size={{ xs: 12, sm: 6 }} key={type.value}>
-                                    <Paper variant="outlined" sx={{ p: 2 }}>
-                                        <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 'bold' }}>
+                                    <Paper variant='outlined' sx={{ p: 2 }}>
+                                        <Typography variant='subtitle2' gutterBottom sx={{ fontWeight: 'bold' }}>
                                             {type.label}
                                         </Typography>
                                         <Box sx={{ display: 'flex', gap: 2 }}>
                                             <TextField
                                                 label='Bird Count'
                                                 type='number'
-                                                size="small"
+                                                size='small'
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'birdCount')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'birdCount', e.target.value ? Number(e.target.value) : undefined)}
@@ -292,7 +291,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                             <TextField
                                                 label='Weight (Kg)'
                                                 type='number'
-                                                size="small"
+                                                size='small'
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'weightKg')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'weightKg', e.target.value ? Number(e.target.value) : undefined)}

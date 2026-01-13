@@ -1,7 +1,7 @@
 import Axios, { type AxiosRequestConfig } from 'axios';
 
 export const AXIOS_INSTANCE = Axios.create({
-    baseURL: 'http://localhost:3000',
+    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
     timeout: 10000,
     headers: {
         'Content-Type': 'application/json',
@@ -10,20 +10,23 @@ export const AXIOS_INSTANCE = Axios.create({
 
 // Add request interceptor for logging or auth tokens
 AXIOS_INSTANCE.interceptors.request.use(
-    (config) => {
+    (config) =>
         // You can add auth tokens here if needed
         // config.headers.Authorization = `Bearer ${token}`;
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
-    }
+        config
+    ,
+    (error) => Promise.reject(error),
 );
 
 // Add response interceptor for error handling
 AXIOS_INSTANCE.interceptors.response.use(
     (response) => response,
     (error) => {
+        // Do not log cancelled requests
+        if (Axios.isCancel(error)) {
+            return Promise.reject(error);
+        }
+
         // Handle common errors
         if (error.response) {
             // Server responded with error status
@@ -36,13 +39,13 @@ AXIOS_INSTANCE.interceptors.response.use(
             console.error('Error:', error.message);
         }
         return Promise.reject(error);
-    }
+    },
 );
 
 // Custom instance for Orval
 export const customInstance = <T>(
     config: AxiosRequestConfig,
-    options?: AxiosRequestConfig
+    options?: AxiosRequestConfig,
 ): Promise<T> => {
     const source = Axios.CancelToken.source();
     const promise = AXIOS_INSTANCE({
@@ -51,7 +54,7 @@ export const customInstance = <T>(
         cancelToken: source.token,
     }).then(({ data }) => data);
 
-    // @ts-ignore
+    // @ts-expect-error - Adding cancel method to promise for Orval
     promise.cancel = () => {
         source.cancel('Query was cancelled');
     };

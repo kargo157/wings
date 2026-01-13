@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import {
   useMutation,
-  useQuery
+  useQuery,
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -29,7 +29,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -40,15 +40,12 @@ import type {
   PostApiUsers201,
   PutApiUsersId200,
   UserInput,
-  ValidationErrorResponse
+  ValidationErrorResponse,
 } from '.././models';
 
 import { customInstance } from '../../../lib/api-client';
 
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 /**
  * Retrieve a list of all users
@@ -56,47 +53,30 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  */
 export const getApiUsers = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<GetApiUsers200>(
-      {url: `/api/users`, method: 'GET', signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<GetApiUsers200>(
+      { url: `/api/users`, method: 'GET', signal,
     },
       options);
-    }
-  
 
-
-
-export const getGetApiUsersQueryKey = () => {
-    return [
-    `/api/users`
+export const getGetApiUsersQueryKey = () => [
+    `/api/users`,
     ] as const;
-    }
-
     
-export const getGetApiUsersQueryOptions = <TData = Awaited<ReturnType<typeof getApiUsers>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiUsersQueryOptions = <TData = Awaited<ReturnType<typeof getApiUsers>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiUsersQueryKey();
 
-  
-
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiUsers>>> = ({ signal }) => getApiUsers(requestOptions, signal);
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+   return  { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
 export type GetApiUsersQueryResult = NonNullable<Awaited<ReturnType<typeof getApiUsers>>>
 export type GetApiUsersQueryError = unknown
-
 
 export function useGetApiUsers<TData = Awaited<ReturnType<typeof getApiUsers>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsers>>, TError, TData>> & Pick<
@@ -128,10 +108,10 @@ export function useGetApiUsers<TData = Awaited<ReturnType<typeof getApiUsers>>, 
 
 export function useGetApiUsers<TData = Awaited<ReturnType<typeof getApiUsers>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsers>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
+ , queryClient?: QueryClient, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiUsersQueryOptions(options)
+  const queryOptions = getGetApiUsersQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -140,53 +120,38 @@ export function useGetApiUsers<TData = Awaited<ReturnType<typeof getApiUsers>>, 
   return query;
 }
 
-
-
-
 /**
  * Create a new user with provided details
  * @summary Create a new user
  */
 export const postApiUsers = (
     userInput: UserInput,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<PostApiUsers201>(
-      {url: `/api/users`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: userInput, signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<PostApiUsers201>(
+      { url: `/api/users`, method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: userInput, signal,
     },
       options);
-    }
-  
-
 
 export const getPostApiUsersMutationOptions = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiUsers>>, TError,{data: UserInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiUsers>>, TError,{data: UserInput}, TContext>, request?: SecondParameter<typeof customInstance>},
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiUsers>>, TError,{data: UserInput}, TContext> => {
 
 const mutationKey = ['postApiUsers'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const { mutation: mutationOptions, request: requestOptions } = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiUsers>>, {data: UserInput}> = (props) => {
-          const {data} = props ?? {};
+          const { data } = props ?? {};
 
-          return  postApiUsers(data,requestOptions)
-        }
+          return  postApiUsers(data,requestOptions);
+        };
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { mutationFn, ...mutationOptions };};
 
     export type PostApiUsersMutationResult = NonNullable<Awaited<ReturnType<typeof postApiUsers>>>
     export type PostApiUsersMutationBody = UserInput
@@ -207,54 +172,37 @@ export const usePostApiUsers = <TError = ValidationErrorResponse,
       const mutationOptions = getPostApiUsersMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    }
+    };
     /**
  * Retrieve a specific user by their ID
  * @summary Get user by ID
  */
 export const getApiUsersId = (
     id: number,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
-) => {
-      
-      
-      return customInstance<GetApiUsersId200>(
-      {url: `/api/users/${id}`, method: 'GET', signal
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
+) => customInstance<GetApiUsersId200>(
+      { url: `/api/users/${id}`, method: 'GET', signal,
     },
       options);
-    }
-  
 
-
-
-export const getGetApiUsersIdQueryKey = (id?: number,) => {
-    return [
-    `/api/users/${id}`
+export const getGetApiUsersIdQueryKey = (id?: number) => [
+    `/api/users/${id}`,
     ] as const;
-    }
-
     
-export const getGetApiUsersIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiUsersId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsersId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiUsersIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiUsersId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsersId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
 ) => {
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+const { query: queryOptions, request: requestOptions } = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiUsersIdQueryKey(id);
 
-  
-
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiUsersId>>> = ({ signal }) => getApiUsersId(id, requestOptions, signal);
 
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiUsersId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiUsersId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
 export type GetApiUsersIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiUsersId>>>
 export type GetApiUsersIdQueryError = NotFoundResponse
-
 
 export function useGetApiUsersId<TData = Awaited<ReturnType<typeof getApiUsersId>>, TError = NotFoundResponse>(
  id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsersId>>, TError, TData>> & Pick<
@@ -286,10 +234,10 @@ export function useGetApiUsersId<TData = Awaited<ReturnType<typeof getApiUsersId
 
 export function useGetApiUsersId<TData = Awaited<ReturnType<typeof getApiUsersId>>, TError = NotFoundResponse>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiUsersId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient 
+ , queryClient?: QueryClient, 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiUsersIdQueryOptions(id,options)
+  const queryOptions = getGetApiUsersIdQueryOptions(id,options);
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -298,9 +246,6 @@ export function useGetApiUsersId<TData = Awaited<ReturnType<typeof getApiUsersId
   return query;
 }
 
-
-
-
 /**
  * Update an existing user's information
  * @summary Update user
@@ -308,43 +253,31 @@ export function useGetApiUsersId<TData = Awaited<ReturnType<typeof getApiUsersId
 export const putApiUsersId = (
     id: number,
     userInput: UserInput,
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<PutApiUsersId200>(
-      {url: `/api/users/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: userInput
+ options?: SecondParameter<typeof customInstance>) => customInstance<PutApiUsersId200>(
+      { url: `/api/users/${id}`, method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      data: userInput,
     },
       options);
-    }
-  
-
 
 export const getPutApiUsersIdMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiUsersId>>, TError,{id: number;data: UserInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiUsersId>>, TError,{id: number;data: UserInput}, TContext>, request?: SecondParameter<typeof customInstance>},
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiUsersId>>, TError,{id: number;data: UserInput}, TContext> => {
 
 const mutationKey = ['putApiUsersId'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const { mutation: mutationOptions, request: requestOptions } = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiUsersId>>, {id: number;data: UserInput}> = (props) => {
-          const {id,data} = props ?? {};
+          const { id,data } = props ?? {};
 
-          return  putApiUsersId(id,data,requestOptions)
-        }
+          return  putApiUsersId(id,data,requestOptions);
+        };
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { mutationFn, ...mutationOptions };};
 
     export type PutApiUsersIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiUsersId>>>
     export type PutApiUsersIdMutationBody = UserInput
@@ -365,48 +298,36 @@ export const usePutApiUsersId = <TError = ValidationErrorResponse | NotFoundResp
       const mutationOptions = getPutApiUsersIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    }
+    };
     /**
  * Soft delete a user (paranoid mode)
  * @summary Delete user
  */
 export const deleteApiUsersId = (
     id: number,
- options?: SecondParameter<typeof customInstance>,) => {
-      
-      
-      return customInstance<DeleteApiUsersId200>(
-      {url: `/api/users/${id}`, method: 'DELETE'
+ options?: SecondParameter<typeof customInstance>) => customInstance<DeleteApiUsersId200>(
+      { url: `/api/users/${id}`, method: 'DELETE',
     },
       options);
-    }
-  
-
 
 export const getDeleteApiUsersIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiUsersId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiUsersId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>},
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiUsersId>>, TError,{id: number}, TContext> => {
 
 const mutationKey = ['deleteApiUsersId'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
+const { mutation: mutationOptions, request: requestOptions } = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+      : { mutation: { mutationKey }, request: undefined };
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiUsersId>>, {id: number}> = (props) => {
-          const {id} = props ?? {};
+          const { id } = props ?? {};
 
-          return  deleteApiUsersId(id,requestOptions)
-        }
+          return  deleteApiUsersId(id,requestOptions);
+        };
 
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
+  return  { mutationFn, ...mutationOptions };};
 
     export type DeleteApiUsersIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiUsersId>>>
     
@@ -427,5 +348,5 @@ export const useDeleteApiUsersId = <TError = NotFoundResponse,
       const mutationOptions = getDeleteApiUsersIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    }
+    };
     

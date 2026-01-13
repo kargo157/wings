@@ -13,15 +13,19 @@ import {
 import { Link } from 'react-router-dom';
 import Settings from '@mui/icons-material/Settings';
 
-// Mock user data - replace with actual user data from your auth system
-const currentUser = {
-    name: 'John Doe',
-    avatar: '', // Add avatar URL if available
-};
+import { useGetApiUsersId } from '../api/generated/users/users';
 
 export default function AppBar() {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
+
+    // Fetch user with ID 1 as a placeholder for current authenticated user
+    const { data: userData } = useGetApiUsersId(1, { query: { retry: false } });
+
+    const currentUser = {
+        name: userData?.data?.fullName || userData?.data?.username || 'Guest',
+        avatar: '',
+    };
 
     const handleSettingsClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);

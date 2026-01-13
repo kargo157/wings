@@ -1,4 +1,4 @@
-import UsersDetails from '../components/user/UsersDetails';
+import UsersDetails from '../components/users/UsersDetails';
 import { Container, Typography } from '@mui/material';
 
 const Users = () => (

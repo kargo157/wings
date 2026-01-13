@@ -30,7 +30,7 @@ const statusColors = {
     'delivered': 'success',
     'cancelled': 'error',
     // New status from YAML if any
-    'Completed': 'success'
+    'Completed': 'success',
 } as const;
 
 export default function DeliveryList() {
@@ -42,7 +42,7 @@ export default function DeliveryList() {
 
     // Filter orders that have delivery data
     const deliveryRows = useMemo(() => {
-        if (!ordersData?.data) return [];
+        if (!ordersData?.data) {return [];}
         return ordersData.data.filter(order => order.deliveryData);
     }, [ordersData]);
 
@@ -61,7 +61,7 @@ export default function DeliveryList() {
     };
 
     const getVehicleReg = (vehicleId: string | null | undefined) => {
-        if (!vehicleId) return '-';
+        if (!vehicleId) {return '-';}
         const v = vehiclesData?.data?.find(veh => veh.vehicleId === vehicleId);
         return v ? v.registrationNumber : vehicleId;
     };
@@ -99,7 +99,7 @@ export default function DeliveryList() {
                 width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const reg = getVehicleReg(params.value);
-                    if (reg === '-') return '-';
+                    if (reg === '-') {return '-';}
                     return (
                         <Chip
                             label={reg}
@@ -132,31 +132,21 @@ export default function DeliveryList() {
                 field: 'amountReceived',
                 headerName: 'Amount Received',
                 width: 160,
-                valueGetter: (_value, row: ShopOrderWithRelations) => {
-                    return row.deliveryData?.amountReceived || 0;
-                },
-                renderCell: (params: GridRenderCellParams) => {
-                    return `₹${(params.value as number).toLocaleString('en-IN')}`;
-                },
+                valueGetter: (_value, row: ShopOrderWithRelations) => row.deliveryData?.amountReceived || 0,
+                renderCell: (params: GridRenderCellParams) => `₹${(params.value as number).toLocaleString('en-IN')}`,
             },
             {
                 field: 'paymentMethod',
                 headerName: 'Payment Method',
                 width: 120,
-                valueGetter: (_value, row: ShopOrderWithRelations) => {
-                    return row.deliveryData?.paymentMethod || '-';
-                },
-                renderCell: (params: GridRenderCellParams) => {
-                    return <Typography variant="body2" sx={{ textTransform: 'capitalize' }}>{params.value}</Typography>;
-                }
+                valueGetter: (_value, row: ShopOrderWithRelations) => row.deliveryData?.paymentMethod || '-',
+                renderCell: (params: GridRenderCellParams) => <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>{params.value}</Typography>,
             },
             {
                 field: 'deliveryDate',
                 headerName: 'Delivery Date',
                 width: 180,
-                valueGetter: (_value, row: ShopOrderWithRelations) => {
-                    return row.deliveryData?.deliveryDate || null;
-                },
+                valueGetter: (_value, row: ShopOrderWithRelations) => row.deliveryData?.deliveryDate || null,
                 renderCell: (params: GridRenderCellParams) => {
                     if (!params.value) {
                         return '-';
@@ -176,16 +166,14 @@ export default function DeliveryList() {
                 type: 'actions',
                 headerName: 'Actions',
                 width: 100,
-                getActions: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    return [
-                        <Tooltip title="Edit Delivery" key="edit">
+                getActions: (params: GridRenderCellParams<ShopOrderWithRelations>) => [
+                        <Tooltip title='Edit Delivery' key='edit'>
                             <IconButton onClick={() => handleEdit(params.row)}>
                                 <EditIcon />
                             </IconButton>
-                        </Tooltip>
-                    ];
-                }
-            }
+                        </Tooltip>,
+                    ],
+            },
         ],
         [vehiclesData],
     );

@@ -4,12 +4,10 @@ import {
 } from '@mui/material';
 import ShopOrdersList from './ShopOrdersList';
 
-const ShopOrdersDetails: FC = () => {
-    return (
+const ShopOrdersDetails: FC = () => (
         <Box sx={{ width: '100%' }}>
             <ShopOrdersList />
         </Box>
     );
-};
 
 export default ShopOrdersDetails;

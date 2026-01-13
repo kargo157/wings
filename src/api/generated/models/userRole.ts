@@ -15,9 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 export type UserRole = typeof UserRole[keyof typeof UserRole];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
+ 
 export const UserRole = {
   admin: 'admin',
   driver: 'driver',

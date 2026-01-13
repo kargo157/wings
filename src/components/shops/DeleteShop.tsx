@@ -26,7 +26,7 @@ const DeleteShop: FC<DeleteShopProps> = ({ open, onClose, onSuccess, shop }): Re
             deleteShop({ id: shop.id }, {
                 onSuccess: () => {
                     onSuccess();
-                }
+                },
             });
         }
     };
@@ -36,7 +36,7 @@ const DeleteShop: FC<DeleteShopProps> = ({ open, onClose, onSuccess, shop }): Re
             <DialogTitle>Delete Shop</DialogTitle>
             <DialogContent>
                 {error && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
+                    <Alert severity='error' sx={{ mb: 2 }}>
                         Failed to delete shop: {error.message}
                     </Alert>
                 )}

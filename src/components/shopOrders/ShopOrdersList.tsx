@@ -104,7 +104,7 @@ export default function ShopOrdersList() {
                     status: orderData.status,
                     scheduledDeliveryDate: orderData.scheduledDeliveryDate,
                     assignedVehicleId: orderData.assignedVehicleId,
-                }
+                },
             });
         } else {
             addOrder({ data: orderData });
@@ -134,7 +134,7 @@ export default function ShopOrdersList() {
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const orderID = params.row.orderID;
                     // If orderID is missing, we can't update.
-                    if (!orderID) return null;
+                    if (!orderID) {return null;}
 
                     const currentVehicleId = params.value || '';
                     return (
