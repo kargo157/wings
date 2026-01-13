@@ -15,9 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 export type UserStatus = typeof UserStatus[keyof typeof UserStatus];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
+ 
 export const UserStatus = {
   active: 'active',
   inactive: 'inactive',

@@ -1,4 +1,4 @@
-import ShopList from '../components/shop/ShopList';
+import ShopList from '../components/shops/ShopList';
 import { Container, Typography } from '@mui/material';
 
 const Shops = () => (

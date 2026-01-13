@@ -24,7 +24,7 @@ import {
 import {
     usePutApiDeliveriesId,
     usePostApiDeliveries,
-    getGetApiDeliveriesQueryKey
+    getGetApiDeliveriesQueryKey,
 } from '../../api/generated/deliveries/deliveries';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { DeliveryDataHenDeliveriesItem, DeliveryInput } from '../../api/generated/models';
@@ -116,8 +116,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         }
     }, [open, deliveryId, ordersData, initialOrderId, henTypesData]);
 
-
-    const handleEntryChange = (index: number, field: keyof DeliveryDataHenDeliveriesItem, value: any) => {
+    const handleEntryChange = (index: number, field: keyof DeliveryDataHenDeliveriesItem, value: string | number) => {
         setDeliveryEntries(prev => {
             const newEntries = [...prev];
             newEntries[index] = { ...newEntries[index], [field]: value };
@@ -144,7 +143,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             paymentMethod: financials.paymentMethod,
             deliveryDate: financials.deliveryDate,
             status: 'Completed',
-            orderId: orderID // Include orderId, backend should handle if it updates or just ignores
+            orderId: orderID, // Include orderId, backend should handle if it updates or just ignores
         };
 
         const onSuccess = () => {
@@ -152,7 +151,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() }); // Also invalidate deliveries
             onClose();
         };
-        const onError = (error: any) => {
+        const onError = (error: { message?: string }) => {
             alert('Failed to save delivery: ' + (error.message || 'Unknown error'));
         };
 
@@ -160,12 +159,12 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             // Edit existing
             updateDelivery({
                 id: deliveryId,
-                data: payload
+                data: payload,
             }, { onSuccess, onError });
         } else {
             // Create new
             createDelivery({
-                data: payload
+                data: payload,
             }, { onSuccess, onError });
         }
     };
@@ -180,7 +179,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                         <InputLabel>Order ID</InputLabel>
                         <Select
                             value={orderID}
-                            label="Order ID"
+                            label='Order ID'
                             onChange={(e) => setOrderID(e.target.value)}
                         >
                             {ordersData?.data?.map((order) => (
@@ -191,26 +190,26 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                         </Select>
                     </FormControl>
 
-                    <Divider textAlign="left">Hen Deliveries</Divider>
+                    <Divider textAlign='left'>Hen Deliveries</Divider>
 
                     <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 }}>
                         {deliveryEntries.map((entry, index) => (
-                            <Paper key={entry.henType} variant="outlined" sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                <Typography variant="subtitle2" textTransform="capitalize" fontWeight="bold">
+                            <Paper key={entry.henType} variant='outlined' sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                                <Typography variant='subtitle2' textTransform='capitalize' fontWeight='bold'>
                                     {entry.henType?.replace('_', ' ')}
                                 </Typography>
                                 <TextField
-                                    label="Quantity"
-                                    type="number"
-                                    size="small"
+                                    label='Quantity'
+                                    type='number'
+                                    size='small'
                                     value={entry.quantity}
                                     onChange={(e) => handleEntryChange(index, 'quantity', Number(e.target.value))}
                                     inputProps={{ min: 0 }}
                                 />
                                 <TextField
-                                    label="Weight (kg)"
-                                    type="number"
-                                    size="small"
+                                    label='Weight (kg)'
+                                    type='number'
+                                    size='small'
                                     value={entry.totalWeightKg}
                                     onChange={(e) => handleEntryChange(index, 'totalWeightKg', Number(e.target.value))}
                                     inputProps={{ min: 0, step: 0.1 }}
@@ -219,7 +218,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                         ))}
                     </Box>
 
-                    <Divider textAlign="left">Financials</Divider>
+                    <Divider textAlign='left'>Financials</Divider>
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <TextField

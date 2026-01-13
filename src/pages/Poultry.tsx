@@ -1,5 +1,5 @@
 import { Container, Typography } from '@mui/material';
-import PoultryList from '../components/poultry/PoultryList';
+import PoultryList from '../components/poultryFarms/PoultryList';
 
 const Poultry = () => (
     <Container maxWidth='xl'>

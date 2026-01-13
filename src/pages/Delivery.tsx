@@ -1,4 +1,4 @@
-import DeliveryDetails from '../components/delivery/DeliveryDetails';
+import DeliveryDetails from '../components/deliveries/DeliveryDetails';
 import { Container, Typography } from '@mui/material';
 
 const Delivery = () => (
