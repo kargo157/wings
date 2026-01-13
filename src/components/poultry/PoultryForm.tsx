@@ -13,7 +13,7 @@ import {
     Box,
     type SelectChangeEvent,
 } from '@mui/material';
-import type { PoultryFarm, PoultryFarmInput, PoultryFarmInputStatus } from '../../api/generated/models';
+import type { PoultryFarm, PoultryFarmInput } from '../../api/generated/models';
 
 interface PoultryFormProps {
     open: boolean;
@@ -52,7 +52,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                 pointOfContactName: poultry.pointOfContactName || '',
                 pointOfContactPhone: poultry.pointOfContactPhone || '',
                 phone: poultry.phone || '',
-                status: (poultry.status as PoultryFarmInputStatus) || 'active',
+                status: poultry.status || 'active',
             });
         } else {
             setFormData(initialFormState);

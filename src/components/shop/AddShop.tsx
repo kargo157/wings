@@ -14,7 +14,6 @@ import {
     Alert,
 } from '@mui/material';
 import { usePostApiShops } from '../../api/generated/shops/shops';
-import { ShopInputStatus } from '../../api/generated/models';
 import type { Shop, ShopInput } from '../../api/generated/models';
 
 interface AddShopProps {
@@ -29,7 +28,7 @@ const initialShop: ShopInput = {
     owner: '',
     phoneNumber: '',
     location: '',
-    status: ShopInputStatus.active,
+    status: 'active',
 };
 
 const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
@@ -135,13 +134,13 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Status</InputLabel>
                         <Select
-                            value={formData.status || ShopInputStatus.active}
+                            value={formData.status || 'active'}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
                         >
-                            <MenuItem value={ShopInputStatus.active}>Active</MenuItem>
-                            <MenuItem value={ShopInputStatus.inactive}>Inactive</MenuItem>
-                            <MenuItem value={ShopInputStatus.suspended}>Suspended</MenuItem>
+                            <MenuItem value='active'>Active</MenuItem>
+                            <MenuItem value='inactive'>Inactive</MenuItem>
+                            <MenuItem value='suspended'>Suspended</MenuItem>
                         </Select>
                     </FormControl>
                 </Box>

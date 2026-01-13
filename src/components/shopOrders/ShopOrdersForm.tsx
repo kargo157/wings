@@ -20,7 +20,7 @@ import {
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
-import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderDetailInput, ShopOrderInputStatus } from '../../api/generated/models';
+import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderDetailInput } from '../../api/generated/models';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 
 interface ShopOrdersFormProps {
@@ -30,11 +30,6 @@ interface ShopOrdersFormProps {
     initialData?: ShopOrderWithRelations;
 }
 
-const emptyOrderDetail: ShopOrderDetailInput = {
-    henType: '',
-    birdCount: undefined,
-    weightKg: undefined,
-};
 
 // Default initial state
 const defaultFormState: ShopOrderInput = {
@@ -64,7 +59,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             setFormData({
                 shopName: initialData.shopName || '',
                 shopCode: initialData.shopCode || '',
-                status: (initialData.status as ShopOrderInputStatus) || 'pending',
+                status: initialData.status || 'pending',
                 orderDate: initialData.orderDate || new Date().toISOString(),
                 scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
                 assignedVehicleId: initialData.assignedVehicleId || undefined,
@@ -192,7 +187,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             <InputLabel>Status</InputLabel>
                             <Select
                                 value={formData.status || 'pending'}
-                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
                                 label='Status'
                             >
                                 <MenuItem value='pending'>Pending</MenuItem>

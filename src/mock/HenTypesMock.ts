@@ -1,4 +1,4 @@
-import type { HenType } from '../types/delivery';
+import type { HenType } from '../api/generated/models';
 
 export const henTypesMock: HenType[] = [
     {
