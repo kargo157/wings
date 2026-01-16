@@ -21,7 +21,7 @@ info:
 servers:
   - url: http://localhost:3000
     description: Development server
-  - url: http://3.110.107.31:3000
+  - url: http://3.110.107.31
     description: EC2 Production server
   - url: https://api.wings.com
     description: Production server (Domain)
