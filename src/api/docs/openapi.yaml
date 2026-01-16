@@ -22,9 +22,7 @@ servers:
   - url: http://localhost:3000
     description: Development server
   - url: https://wings-api.yellanti.in
-    description: Production Server (New Domain)
-  - url: https://api.wings.com
-    description: Production server (Old Domain)
+    description: Production Server
 
 tags:
   - name: Users
