@@ -12,7 +12,7 @@ import {
     MenuItem,
     Box,
 } from '@mui/material';
-import type { User, UserInput } from '../../api/generated/models';
+import type { User, UserInput, UserInputStatus } from '../../api/generated/models';
 
 interface UserFormProps {
     open: boolean;
@@ -29,7 +29,7 @@ const initialFormState: UserInput = {
     email: '',
     phone: '',
     role: 'driver',
-    status: 'active',
+    status: 'Active',
 };
 
 const UserForm: FC<UserFormProps> = ({
@@ -51,7 +51,7 @@ const UserForm: FC<UserFormProps> = ({
                 email: user.email || '',
                 phone: user.phone || '',
                 role: user.role || 'driver',
-                status: user.status || 'active',
+                status: user.status as UserInputStatus || 'Active',
             });
         } else {
             setFormData(initialFormState);
@@ -160,13 +160,12 @@ const UserForm: FC<UserFormProps> = ({
                             <Select
                                 labelId='status-label'
                                 name='status'
-                                value={formData.status}
+                                value={formData.status || 'Active'}
                                 label='Status'
                                 onChange={handleChange}
                             >
-                                <MenuItem value='active'>Active</MenuItem>
-                                <MenuItem value='inactive'>Inactive</MenuItem>
-                                <MenuItem value='suspended'>Suspended</MenuItem>
+                                <MenuItem value='Active'>Active</MenuItem>
+                                <MenuItem value='Inactive'>Inactive</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>

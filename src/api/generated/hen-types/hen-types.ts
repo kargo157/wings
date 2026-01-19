@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import {
   useMutation,
-  useQuery,
+  useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -29,7 +29,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -38,42 +38,62 @@ import type {
   HenTypeInput,
   NotFoundResponse,
   PostApiHenTypes201,
-  ValidationErrorResponse,
+  ValidationErrorResponse
 } from '.././models';
 
 import { customInstance } from '../../../lib/api-client';
 
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 /**
  * @summary Get all hen types
  */
 export const getApiHenTypes = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<GetApiHenTypes200>(
-      { url: `/api/hen-types`, method: 'GET', signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiHenTypes200>(
+      {url: `/api/hen-types`, method: 'GET', signal
     },
       options);
+    }
+  
 
-export const getGetApiHenTypesQueryKey = () => [
-    `/api/hen-types`,
+
+
+export const getGetApiHenTypesQueryKey = () => {
+    return [
+    `/api/hen-types`
     ] as const;
+    }
+
     
-export const getGetApiHenTypesQueryOptions = <TData = Awaited<ReturnType<typeof getApiHenTypes>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
+export const getGetApiHenTypesQueryOptions = <TData = Awaited<ReturnType<typeof getApiHenTypes>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiHenTypesQueryKey();
 
+  
+
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiHenTypes>>> = ({ signal }) => getApiHenTypes(requestOptions, signal);
 
-   return  { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
 export type GetApiHenTypesQueryResult = NonNullable<Awaited<ReturnType<typeof getApiHenTypes>>>
 export type GetApiHenTypesQueryError = unknown
+
 
 export function useGetApiHenTypes<TData = Awaited<ReturnType<typeof getApiHenTypes>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypes>>, TError, TData>> & Pick<
@@ -105,10 +125,10 @@ export function useGetApiHenTypes<TData = Awaited<ReturnType<typeof getApiHenTyp
 
 export function useGetApiHenTypes<TData = Awaited<ReturnType<typeof getApiHenTypes>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypes>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient, 
+ , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiHenTypesQueryOptions(options);
+  const queryOptions = getGetApiHenTypesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -117,37 +137,52 @@ export function useGetApiHenTypes<TData = Awaited<ReturnType<typeof getApiHenTyp
   return query;
 }
 
+
+
+
 /**
  * @summary Create a new hen type
  */
 export const postApiHenTypes = (
     henTypeInput: HenTypeInput,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<PostApiHenTypes201>(
-      { url: `/api/hen-types`, method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: henTypeInput, signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiHenTypes201>(
+      {url: `/api/hen-types`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: henTypeInput, signal
     },
       options);
+    }
+  
+
 
 export const getPostApiHenTypesMutationOptions = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiHenTypes>>, TError,{data: HenTypeInput}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiHenTypes>>, TError,{data: HenTypeInput}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiHenTypes>>, TError,{data: HenTypeInput}, TContext> => {
 
 const mutationKey = ['postApiHenTypes'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiHenTypes>>, {data: HenTypeInput}> = (props) => {
-          const { data } = props ?? {};
+          const {data} = props ?? {};
 
-          return  postApiHenTypes(data,requestOptions);
-        };
+          return  postApiHenTypes(data,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type PostApiHenTypesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiHenTypes>>>
     export type PostApiHenTypesMutationBody = HenTypeInput
@@ -168,36 +203,53 @@ export const usePostApiHenTypes = <TError = ValidationErrorResponse,
       const mutationOptions = getPostApiHenTypesMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     /**
  * @summary Get hen type by ID
  */
 export const getApiHenTypesId = (
     id: number,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<GetApiHenTypesId200>(
-      { url: `/api/hen-types/${id}`, method: 'GET', signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiHenTypesId200>(
+      {url: `/api/hen-types/${id}`, method: 'GET', signal
     },
       options);
+    }
+  
 
-export const getGetApiHenTypesIdQueryKey = (id?: number) => [
-    `/api/hen-types/${id}`,
+
+
+export const getGetApiHenTypesIdQueryKey = (id?: number,) => {
+    return [
+    `/api/hen-types/${id}`
     ] as const;
+    }
+
     
-export const getGetApiHenTypesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiHenTypesId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
+export const getGetApiHenTypesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiHenTypesId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiHenTypesIdQueryKey(id);
 
+  
+
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiHenTypesId>>> = ({ signal }) => getApiHenTypesId(id, requestOptions, signal);
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
 export type GetApiHenTypesIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiHenTypesId>>>
 export type GetApiHenTypesIdQueryError = NotFoundResponse
+
 
 export function useGetApiHenTypesId<TData = Awaited<ReturnType<typeof getApiHenTypesId>>, TError = NotFoundResponse>(
  id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypesId>>, TError, TData>> & Pick<
@@ -229,10 +281,10 @@ export function useGetApiHenTypesId<TData = Awaited<ReturnType<typeof getApiHenT
 
 export function useGetApiHenTypesId<TData = Awaited<ReturnType<typeof getApiHenTypesId>>, TError = NotFoundResponse>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiHenTypesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient, 
+ , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiHenTypesIdQueryOptions(id,options);
+  const queryOptions = getGetApiHenTypesIdQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -241,37 +293,52 @@ export function useGetApiHenTypesId<TData = Awaited<ReturnType<typeof getApiHenT
   return query;
 }
 
+
+
+
 /**
  * @summary Update hen type
  */
 export const putApiHenTypesId = (
     id: number,
     henTypeInput: HenTypeInput,
- options?: SecondParameter<typeof customInstance>) => customInstance<void>(
-      { url: `/api/hen-types/${id}`, method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: henTypeInput,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/hen-types/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: henTypeInput
     },
       options);
+    }
+  
+
 
 export const getPutApiHenTypesIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiHenTypesId>>, TError,{id: number;data: HenTypeInput}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiHenTypesId>>, TError,{id: number;data: HenTypeInput}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiHenTypesId>>, TError,{id: number;data: HenTypeInput}, TContext> => {
 
 const mutationKey = ['putApiHenTypesId'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiHenTypesId>>, {id: number;data: HenTypeInput}> = (props) => {
-          const { id,data } = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  putApiHenTypesId(id,data,requestOptions);
-        };
+          return  putApiHenTypesId(id,data,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type PutApiHenTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiHenTypesId>>>
     export type PutApiHenTypesIdMutationBody = HenTypeInput
@@ -292,35 +359,47 @@ export const usePutApiHenTypesId = <TError = NotFoundResponse,
       const mutationOptions = getPutApiHenTypesIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     /**
  * @summary Delete hen type
  */
 export const deleteApiHenTypesId = (
     id: number,
- options?: SecondParameter<typeof customInstance>) => customInstance<void>(
-      { url: `/api/hen-types/${id}`, method: 'DELETE',
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/hen-types/${id}`, method: 'DELETE'
     },
       options);
+    }
+  
+
 
 export const getDeleteApiHenTypesIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiHenTypesId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiHenTypesId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiHenTypesId>>, TError,{id: number}, TContext> => {
 
 const mutationKey = ['deleteApiHenTypesId'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiHenTypesId>>, {id: number}> = (props) => {
-          const { id } = props ?? {};
+          const {id} = props ?? {};
 
-          return  deleteApiHenTypesId(id,requestOptions);
-        };
+          return  deleteApiHenTypesId(id,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type DeleteApiHenTypesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiHenTypesId>>>
     
@@ -341,5 +420,5 @@ export const useDeleteApiHenTypesId = <TError = NotFoundResponse,
       const mutationOptions = getDeleteApiHenTypesIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     

@@ -13,6 +13,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { PoultryFarmInputStatus } from './poultryFarmInputStatus';
 
 export interface PoultryFarmInput {
   code: string;
@@ -22,5 +23,5 @@ export interface PoultryFarmInput {
   pointOfContactName?: string;
   pointOfContactPhone?: string;
   phone?: string;
-  status?: string;
+  status?: PoultryFarmInputStatus;
 }

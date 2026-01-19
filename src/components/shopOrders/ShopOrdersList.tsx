@@ -29,15 +29,12 @@ import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
 
-const statusColors = {
-    'pending': 'info',
-    'confirmed': 'info',
-    'preparing': 'warning',
-    'delivery_scheduled': 'warning',
-    'out_for_delivery': 'info',
-    'delivered': 'success',
-    'cancelled': 'error',
-} as const;
+const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
+    'Ordered': 'info',
+    'Out For Delivery': 'warning',
+    'Delivered': 'success',
+    'Cancelled': 'error',
+};
 
 export default function ShopOrdersList() {
     const queryClient = useQueryClient();
@@ -69,12 +66,12 @@ export default function ShopOrdersList() {
     const [selectedOrder, setSelectedOrder] = useState<ShopOrderWithRelations | null>(null);
     const [isEditing, setIsEditing] = useState(false);
 
-    const handleVehicleChange = (orderId: string, vehicleId: string) => {
+    const handleVehicleChange = (orderId: string, vehicleId: number | string) => {
         updateOrder({
             id: orderId,
             data: {
                 // We only update the assignedVehicleId
-                assignedVehicleId: vehicleId || undefined,
+                assignedVehicleId: vehicleId === '' ? undefined : Number(vehicleId),
             },
         });
     };
@@ -134,7 +131,7 @@ export default function ShopOrdersList() {
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const orderID = params.row.orderID;
                     // If orderID is missing, we can't update.
-                    if (!orderID) {return null;}
+                    if (!orderID) { return null; }
 
                     const currentVehicleId = params.value || '';
                     return (
@@ -149,7 +146,7 @@ export default function ShopOrdersList() {
                                 <em>No Vehicle</em>
                             </MenuItem>
                             {vehiclesData?.data?.map((vehicle) => (
-                                <MenuItem key={vehicle.vehicleId} value={vehicle.vehicleId}>
+                                <MenuItem key={vehicle.id} value={vehicle.id}>
                                     {vehicle.registrationNumber}
                                 </MenuItem>
                             ))}
@@ -163,9 +160,9 @@ export default function ShopOrdersList() {
                 width: 150,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
                     if (!params.value) { return null; }
-                    const statusValue = params.value as keyof typeof statusColors;
-                    const color = statusColors[statusValue] || 'default';
-                    const label = params.value.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+                    const color = statusColors[params.value] || 'default';
+                    // No need for complex replacement since values are already clean
+                    const label = params.value;
                     return (
                         <Chip
                             label={label}

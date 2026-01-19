@@ -20,7 +20,7 @@ import {
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
-import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderDetailInput } from '../../api/generated/models';
+import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderInputOrderDetailsItem, ShopOrderInputStatus } from '../../api/generated/models';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 
 interface ShopOrdersFormProps {
@@ -34,7 +34,7 @@ interface ShopOrdersFormProps {
 const defaultFormState: ShopOrderInput = {
     shopName: '',
     shopCode: '',
-    status: 'pending',
+    status: 'Ordered',
     orderDate: new Date().toISOString(),
     scheduledDeliveryDate: '',
     orderDetails: [],
@@ -58,7 +58,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             setFormData({
                 shopName: initialData.shopName || '',
                 shopCode: initialData.shopCode || '',
-                status: initialData.status || 'pending',
+                status: initialData.status as ShopOrderInputStatus || 'Ordered',
                 orderDate: initialData.orderDate || new Date().toISOString(),
                 scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
                 assignedVehicleId: initialData.assignedVehicleId || undefined,
@@ -87,7 +87,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         }
     };
 
-    const handleOrderDetailChange = (henType: string, field: keyof ShopOrderDetailInput, value: string | number | undefined) => {
+    const handleOrderDetailChange = (henType: string, field: keyof ShopOrderInputOrderDetailsItem, value: string | number | undefined) => {
         setFormData((prev) => {
             const currentDetails = prev.orderDetails || [];
             const existingIndex = currentDetails.findIndex(d => d.henType === henType);
@@ -185,17 +185,14 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                         <FormControl fullWidth>
                             <InputLabel>Status</InputLabel>
                             <Select
-                                value={formData.status || 'pending'}
-                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
+                                value={formData.status || 'Ordered'}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
                                 label='Status'
                             >
-                                <MenuItem value='pending'>Pending</MenuItem>
-                                <MenuItem value='confirmed'>Confirmed</MenuItem>
-                                <MenuItem value='preparing'>Preparing</MenuItem>
-                                <MenuItem value='delivery_scheduled'>Delivery Scheduled</MenuItem>
-                                <MenuItem value='out_for_delivery'>Out for Delivery</MenuItem>
-                                <MenuItem value='delivered'>Delivered</MenuItem>
-                                <MenuItem value='cancelled'>Cancelled</MenuItem>
+                                <MenuItem value='Ordered'>Ordered</MenuItem>
+                                <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
+                                <MenuItem value='Delivered'>Delivered</MenuItem>
+                                <MenuItem value='Cancelled'>Cancelled</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>

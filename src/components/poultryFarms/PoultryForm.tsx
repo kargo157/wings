@@ -30,7 +30,7 @@ const initialFormState: PoultryFarmInput = {
     pointOfContactName: '',
     pointOfContactPhone: '',
     phone: '',
-    status: 'active',
+    status: 'Active',
 };
 
 const PoultryForm: FC<PoultryFormProps> = ({
@@ -52,7 +52,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                 pointOfContactName: poultry.pointOfContactName || '',
                 pointOfContactPhone: poultry.pointOfContactPhone || '',
                 phone: poultry.phone || '',
-                status: poultry.status || 'active',
+                status: poultry.status || 'Active',
             });
         } else {
             setFormData(initialFormState);
@@ -170,8 +170,8 @@ const PoultryForm: FC<PoultryFormProps> = ({
                                 label='Status'
                                 onChange={handleSelectChange}
                             >
-                                <MenuItem value='active'>Active</MenuItem>
-                                <MenuItem value='inactive'>Inactive</MenuItem>
+                                <MenuItem value='Active'>Active</MenuItem>
+                                <MenuItem value='Inactive'>Inactive</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>

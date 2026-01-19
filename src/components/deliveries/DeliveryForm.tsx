@@ -184,7 +184,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                         >
                             {ordersData?.data?.map((order) => (
                                 <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
-                                    {order.orderID} - {order.shopName} {order.status === 'delivered' ? '(Delivered)' : ''}
+                                    {order.orderID} - {order.shopName} {order.status === 'Delivered' ? '(Delivered)' : ''}
                                 </MenuItem>
                             ))}
                         </Select>

@@ -28,7 +28,7 @@ const initialShop: ShopInput = {
     owner: '',
     phoneNumber: '',
     location: '',
-    status: 'active',
+    status: 'Active',
 };
 
 const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
@@ -134,13 +134,12 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Status</InputLabel>
                         <Select
-                            value={formData.status || 'active'}
+                            value={formData.status || 'Active'}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
                         >
-                            <MenuItem value='active'>Active</MenuItem>
-                            <MenuItem value='inactive'>Inactive</MenuItem>
-                            <MenuItem value='suspended'>Suspended</MenuItem>
+                            <MenuItem value='Active'>Active</MenuItem>
+                            <MenuItem value='Inactive'>Inactive</MenuItem>
                         </Select>
                     </FormControl>
                 </Box>

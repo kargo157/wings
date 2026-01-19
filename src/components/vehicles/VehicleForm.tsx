@@ -29,7 +29,7 @@ const emptyVehicle: Vehicle = {
     make: '',
     model: '',
     henCapacity: 0,
-    status: 'pending',
+    status: 'Active',
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
@@ -126,14 +126,13 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         <InputLabel>Status</InputLabel>
                         <Select
                             name='status'
-                            value={formData.status || 'available'}
+                            value={formData.status || 'Active'}
                             onChange={handleSelectChange}
                             label='Status'
                         >
-                            <MenuItem value='available'>Available</MenuItem>
-                            <MenuItem value='in-use'>In Use</MenuItem>
-                            <MenuItem value='maintenance'>Maintenance</MenuItem>
-                            <MenuItem value='retired'>Retired</MenuItem>
+                            <MenuItem value='Active'>Active</MenuItem>
+                            <MenuItem value='Inactive'>Inactive</MenuItem>
+                            <MenuItem value='Maintenance'>Maintenance</MenuItem>
                         </Select>
                     </FormControl>
                 </Stack>

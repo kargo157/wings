@@ -35,7 +35,7 @@ const VehiclesDetails: FC = () => {
         },
     });
 
-    const handleAddVehicle = (vehicleData: Omit<Vehicle, 'vehicleId'>) => {
+    const handleAddVehicle = (vehicleData: Omit<Vehicle, 'id'>) => {
         // Validate required fields for VehicleInput
         if (
             !vehicleData.registrationNumber ||
@@ -47,7 +47,6 @@ const VehiclesDetails: FC = () => {
         }
 
         const input: VehicleInput = {
-            vehicleId: '',
             registrationNumber: vehicleData.registrationNumber,
             vehicleType: vehicleData.vehicleType,
             henCapacity: vehicleData.henCapacity,
@@ -60,7 +59,7 @@ const VehiclesDetails: FC = () => {
     };
 
     const handleEditVehicle = (updatedVehicle: Vehicle) => {
-        if (!updatedVehicle.vehicleId) { return; }
+        if (!updatedVehicle.id) { return; }
 
         if (
             !updatedVehicle.registrationNumber ||
@@ -72,7 +71,6 @@ const VehiclesDetails: FC = () => {
         }
 
         const input: VehicleInput = {
-            vehicleId: updatedVehicle.vehicleId,
             registrationNumber: updatedVehicle.registrationNumber,
             vehicleType: updatedVehicle.vehicleType,
             henCapacity: updatedVehicle.henCapacity,
@@ -81,12 +79,12 @@ const VehiclesDetails: FC = () => {
             status: updatedVehicle.status,
         };
 
-        updateVehicle({ id: updatedVehicle.vehicleId, data: input });
+        updateVehicle({ id: updatedVehicle.id, data: input });
     };
 
     const handleDeleteVehicle = (vehicleToDelete: Vehicle) => {
-        if (vehicleToDelete.vehicleId) {
-            deleteVehicle({ id: vehicleToDelete.vehicleId });
+        if (vehicleToDelete.id) {
+            deleteVehicle({ id: vehicleToDelete.id });
         }
     };
 

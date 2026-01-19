@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import {
   useMutation,
-  useQuery,
+  useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -29,7 +29,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -38,42 +38,62 @@ import type {
   NotFoundResponse,
   PostApiPoultryFarms201,
   PoultryFarmInput,
-  ValidationErrorResponse,
+  ValidationErrorResponse
 } from '.././models';
 
 import { customInstance } from '../../../lib/api-client';
 
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 /**
  * @summary Get all poultry farms
  */
 export const getApiPoultryFarms = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<GetApiPoultryFarms200>(
-      { url: `/api/poultry-farms`, method: 'GET', signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiPoultryFarms200>(
+      {url: `/api/poultry-farms`, method: 'GET', signal
     },
       options);
+    }
+  
 
-export const getGetApiPoultryFarmsQueryKey = () => [
-    `/api/poultry-farms`,
+
+
+export const getGetApiPoultryFarmsQueryKey = () => {
+    return [
+    `/api/poultry-farms`
     ] as const;
+    }
+
     
-export const getGetApiPoultryFarmsQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryFarms>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarms>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
+export const getGetApiPoultryFarmsQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryFarms>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarms>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiPoultryFarmsQueryKey();
 
+  
+
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiPoultryFarms>>> = ({ signal }) => getApiPoultryFarms(requestOptions, signal);
 
-   return  { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
 export type GetApiPoultryFarmsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiPoultryFarms>>>
 export type GetApiPoultryFarmsQueryError = unknown
+
 
 export function useGetApiPoultryFarms<TData = Awaited<ReturnType<typeof getApiPoultryFarms>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarms>>, TError, TData>> & Pick<
@@ -105,10 +125,10 @@ export function useGetApiPoultryFarms<TData = Awaited<ReturnType<typeof getApiPo
 
 export function useGetApiPoultryFarms<TData = Awaited<ReturnType<typeof getApiPoultryFarms>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarms>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient, 
+ , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiPoultryFarmsQueryOptions(options);
+  const queryOptions = getGetApiPoultryFarmsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -117,37 +137,52 @@ export function useGetApiPoultryFarms<TData = Awaited<ReturnType<typeof getApiPo
   return query;
 }
 
+
+
+
 /**
  * @summary Create a new poultry farm
  */
 export const postApiPoultryFarms = (
     poultryFarmInput: PoultryFarmInput,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<PostApiPoultryFarms201>(
-      { url: `/api/poultry-farms`, method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: poultryFarmInput, signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiPoultryFarms201>(
+      {url: `/api/poultry-farms`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: poultryFarmInput, signal
     },
       options);
+    }
+  
+
 
 export const getPostApiPoultryFarmsMutationOptions = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryFarms>>, TError,{data: PoultryFarmInput}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryFarms>>, TError,{data: PoultryFarmInput}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryFarms>>, TError,{data: PoultryFarmInput}, TContext> => {
 
 const mutationKey = ['postApiPoultryFarms'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiPoultryFarms>>, {data: PoultryFarmInput}> = (props) => {
-          const { data } = props ?? {};
+          const {data} = props ?? {};
 
-          return  postApiPoultryFarms(data,requestOptions);
-        };
+          return  postApiPoultryFarms(data,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type PostApiPoultryFarmsMutationResult = NonNullable<Awaited<ReturnType<typeof postApiPoultryFarms>>>
     export type PostApiPoultryFarmsMutationBody = PoultryFarmInput
@@ -168,36 +203,53 @@ export const usePostApiPoultryFarms = <TError = ValidationErrorResponse,
       const mutationOptions = getPostApiPoultryFarmsMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     /**
  * @summary Get poultry farm by ID
  */
 export const getApiPoultryFarmsId = (
     id: number,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<GetApiPoultryFarmsId200>(
-      { url: `/api/poultry-farms/${id}`, method: 'GET', signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiPoultryFarmsId200>(
+      {url: `/api/poultry-farms/${id}`, method: 'GET', signal
     },
       options);
+    }
+  
 
-export const getGetApiPoultryFarmsIdQueryKey = (id?: number) => [
-    `/api/poultry-farms/${id}`,
+
+
+export const getGetApiPoultryFarmsIdQueryKey = (id?: number,) => {
+    return [
+    `/api/poultry-farms/${id}`
     ] as const;
+    }
+
     
-export const getGetApiPoultryFarmsIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
+export const getGetApiPoultryFarmsIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiPoultryFarmsIdQueryKey(id);
 
+  
+
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiPoultryFarmsId>>> = ({ signal }) => getApiPoultryFarmsId(id, requestOptions, signal);
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
 export type GetApiPoultryFarmsIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiPoultryFarmsId>>>
 export type GetApiPoultryFarmsIdQueryError = NotFoundResponse
+
 
 export function useGetApiPoultryFarmsId<TData = Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError = NotFoundResponse>(
  id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError, TData>> & Pick<
@@ -229,10 +281,10 @@ export function useGetApiPoultryFarmsId<TData = Awaited<ReturnType<typeof getApi
 
 export function useGetApiPoultryFarmsId<TData = Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError = NotFoundResponse>(
  id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryFarmsId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient, 
+ , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiPoultryFarmsIdQueryOptions(id,options);
+  const queryOptions = getGetApiPoultryFarmsIdQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -241,37 +293,52 @@ export function useGetApiPoultryFarmsId<TData = Awaited<ReturnType<typeof getApi
   return query;
 }
 
+
+
+
 /**
  * @summary Update poultry farm
  */
 export const putApiPoultryFarmsId = (
     id: number,
     poultryFarmInput: PoultryFarmInput,
- options?: SecondParameter<typeof customInstance>) => customInstance<void>(
-      { url: `/api/poultry-farms/${id}`, method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: poultryFarmInput,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/poultry-farms/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: poultryFarmInput
     },
       options);
+    }
+  
+
 
 export const getPutApiPoultryFarmsIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiPoultryFarmsId>>, TError,{id: number;data: PoultryFarmInput}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiPoultryFarmsId>>, TError,{id: number;data: PoultryFarmInput}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiPoultryFarmsId>>, TError,{id: number;data: PoultryFarmInput}, TContext> => {
 
 const mutationKey = ['putApiPoultryFarmsId'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiPoultryFarmsId>>, {id: number;data: PoultryFarmInput}> = (props) => {
-          const { id,data } = props ?? {};
+          const {id,data} = props ?? {};
 
-          return  putApiPoultryFarmsId(id,data,requestOptions);
-        };
+          return  putApiPoultryFarmsId(id,data,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type PutApiPoultryFarmsIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiPoultryFarmsId>>>
     export type PutApiPoultryFarmsIdMutationBody = PoultryFarmInput
@@ -292,35 +359,47 @@ export const usePutApiPoultryFarmsId = <TError = NotFoundResponse,
       const mutationOptions = getPutApiPoultryFarmsIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     /**
  * @summary Delete poultry farm
  */
 export const deleteApiPoultryFarmsId = (
     id: number,
- options?: SecondParameter<typeof customInstance>) => customInstance<void>(
-      { url: `/api/poultry-farms/${id}`, method: 'DELETE',
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<void>(
+      {url: `/api/poultry-farms/${id}`, method: 'DELETE'
     },
       options);
+    }
+  
+
 
 export const getDeleteApiPoultryFarmsIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiPoultryFarmsId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiPoultryFarmsId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiPoultryFarmsId>>, TError,{id: number}, TContext> => {
 
 const mutationKey = ['deleteApiPoultryFarmsId'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiPoultryFarmsId>>, {id: number}> = (props) => {
-          const { id } = props ?? {};
+          const {id} = props ?? {};
 
-          return  deleteApiPoultryFarmsId(id,requestOptions);
-        };
+          return  deleteApiPoultryFarmsId(id,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type DeleteApiPoultryFarmsIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiPoultryFarmsId>>>
     
@@ -341,5 +420,5 @@ export const useDeleteApiPoultryFarmsId = <TError = NotFoundResponse,
       const mutationOptions = getDeleteApiPoultryFarmsIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     
