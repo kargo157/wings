@@ -11,7 +11,7 @@ interface DeleteVehicleProps {
     open: boolean;
     onClose: () => void;
     onConfirm: () => void;
-    vehicleId: string;
+    vehicleId: number;
 }
 
 export default function DeleteVehicle({ open, onClose, onConfirm }: DeleteVehicleProps) {

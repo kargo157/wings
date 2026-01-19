@@ -14,8 +14,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 
-export interface ShopOrderDetailInput {
-  henType: string;
+export type ShopOrderOrderDetailsItem = {
+  henType?: string;
   birdCount?: number;
   weightKg?: number;
-}
+};

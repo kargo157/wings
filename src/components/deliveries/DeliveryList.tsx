@@ -42,7 +42,7 @@ export default function DeliveryList() {
 
     // Filter orders that have delivery data
     const deliveryRows = useMemo(() => {
-        if (!ordersData?.data) {return [];}
+        if (!ordersData?.data) { return []; }
         return ordersData.data.filter(order => order.deliveryData);
     }, [ordersData]);
 
@@ -60,10 +60,10 @@ export default function DeliveryList() {
         }
     };
 
-    const getVehicleReg = (vehicleId: string | null | undefined) => {
-        if (!vehicleId) {return '-';}
-        const v = vehiclesData?.data?.find(veh => veh.vehicleId === vehicleId);
-        return v ? v.registrationNumber : vehicleId;
+    const getVehicleReg = (vehicleId: number | null | undefined) => {
+        if (!vehicleId) { return '-'; }
+        const v = vehiclesData?.data?.find(veh => veh.id === vehicleId);
+        return v ? v.registrationNumber : String(vehicleId);
     };
 
     const columns = useMemo<GridColDef[]>(
@@ -99,7 +99,7 @@ export default function DeliveryList() {
                 width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const reg = getVehicleReg(params.value);
-                    if (reg === '-') {return '-';}
+                    if (reg === '-') { return '-'; }
                     return (
                         <Chip
                             label={reg}
@@ -167,12 +167,12 @@ export default function DeliveryList() {
                 headerName: 'Actions',
                 width: 100,
                 getActions: (params: GridRenderCellParams<ShopOrderWithRelations>) => [
-                        <Tooltip title='Edit Delivery' key='edit'>
-                            <IconButton onClick={() => handleEdit(params.row)}>
-                                <EditIcon />
-                            </IconButton>
-                        </Tooltip>,
-                    ],
+                    <Tooltip title='Edit Delivery' key='edit'>
+                        <IconButton onClick={() => handleEdit(params.row)}>
+                            <EditIcon />
+                        </IconButton>
+                    </Tooltip>,
+                ],
             },
         ],
         [vehiclesData],

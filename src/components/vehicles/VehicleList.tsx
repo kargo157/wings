@@ -18,17 +18,16 @@ import DeleteVehicle from './DeleteVehicle';
 
 interface VehicleListProps {
     vehicles: Vehicle[];
-    onAddVehicle: (vehicle: Omit<Vehicle, 'vehicleId'>) => void;
+    onAddVehicle: (vehicle: Omit<Vehicle, 'id'>) => void;
     onEditVehicle: (vehicle: Vehicle) => void;
     onDeleteVehicle: (vehicle: Vehicle) => void;
 }
 
-const statusColors = {
-    available: 'success',
-    'in-use': 'info',
-    maintenance: 'warning',
-    retired: 'error',
-} as const;
+const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'default'> = {
+    'Active': 'success',
+    'Inactive': 'error',
+    'Maintenance': 'warning',
+};
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
     const [formOpen, setFormOpen] = useState(false);
@@ -58,7 +57,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             onEditVehicle(vehicleData);
         } else {
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const { vehicleId, ...rest } = vehicleData;
+            const { id, ...rest } = vehicleData;
             onAddVehicle(rest);
         }
         setFormOpen(false);
@@ -113,7 +112,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 minWidth: 120,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
                     if (!params.value) { return null; }
-                    const color = statusColors[params.value as keyof typeof statusColors] || 'default';
+                    const color = statusColors[params.value] || 'default';
                     return (
                         <Chip
                             label={params.value.charAt(0).toUpperCase() + params.value.slice(1)}
@@ -172,7 +171,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             <DataGrid
                 rows={vehicles}
                 columns={columns}
-                getRowId={(row: Vehicle) => row.vehicleId || ''}
+                getRowId={(row: Vehicle) => row.id || 0}
                 initialState={{
                     pagination: {
                         paginationModel: { pageSize: 10 },
@@ -200,7 +199,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                     setSelectedVehicle(null);
                 }}
                 onConfirm={handleConfirmDelete}
-                vehicleId={selectedVehicle?.vehicleId || ''}
+                vehicleId={selectedVehicle?.id || 0}
             />
         </Box>
     );

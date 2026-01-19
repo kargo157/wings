@@ -13,14 +13,16 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { VehicleInputVehicleType } from './vehicleInputVehicleType';
+import type { VehicleInputStatus } from './vehicleInputStatus';
 
 export interface VehicleInput {
-  vehicleId: string;
   registrationNumber: string;
-  vehicleType: string;
+  vehicleType: VehicleInputVehicleType;
   make?: string;
   model?: string;
+  year?: number;
   /** @minimum 0 */
   henCapacity: number;
-  status?: string;
+  status?: VehicleInputStatus;
 }

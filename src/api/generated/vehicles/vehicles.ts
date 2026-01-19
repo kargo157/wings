@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import {
   useMutation,
-  useQuery,
+  useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
@@ -29,7 +29,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -40,12 +40,15 @@ import type {
   PostApiVehicles201,
   PutApiVehiclesId200,
   ValidationErrorResponse,
-  VehicleInput,
+  VehicleInput
 } from '.././models';
 
 import { customInstance } from '../../../lib/api-client';
 
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 /**
  * Retrieve a list of all vehicles
@@ -53,30 +56,47 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
  */
 export const getApiVehicles = (
     
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<GetApiVehicles200>(
-      { url: `/api/vehicles`, method: 'GET', signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiVehicles200>(
+      {url: `/api/vehicles`, method: 'GET', signal
     },
       options);
+    }
+  
 
-export const getGetApiVehiclesQueryKey = () => [
-    `/api/vehicles`,
+
+
+export const getGetApiVehiclesQueryKey = () => {
+    return [
+    `/api/vehicles`
     ] as const;
+    }
+
     
-export const getGetApiVehiclesQueryOptions = <TData = Awaited<ReturnType<typeof getApiVehicles>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehicles>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
+export const getGetApiVehiclesQueryOptions = <TData = Awaited<ReturnType<typeof getApiVehicles>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehicles>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiVehiclesQueryKey();
 
+  
+
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiVehicles>>> = ({ signal }) => getApiVehicles(requestOptions, signal);
 
-   return  { queryKey, queryFn, ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiVehicles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiVehicles>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
 export type GetApiVehiclesQueryResult = NonNullable<Awaited<ReturnType<typeof getApiVehicles>>>
 export type GetApiVehiclesQueryError = unknown
+
 
 export function useGetApiVehicles<TData = Awaited<ReturnType<typeof getApiVehicles>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehicles>>, TError, TData>> & Pick<
@@ -108,10 +128,10 @@ export function useGetApiVehicles<TData = Awaited<ReturnType<typeof getApiVehicl
 
 export function useGetApiVehicles<TData = Awaited<ReturnType<typeof getApiVehicles>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehicles>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient, 
+ , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiVehiclesQueryOptions(options);
+  const queryOptions = getGetApiVehiclesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -120,38 +140,53 @@ export function useGetApiVehicles<TData = Awaited<ReturnType<typeof getApiVehicl
   return query;
 }
 
+
+
+
 /**
  * Add a new vehicle to the fleet
  * @summary Create a new vehicle
  */
 export const postApiVehicles = (
     vehicleInput: VehicleInput,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<PostApiVehicles201>(
-      { url: `/api/vehicles`, method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      data: vehicleInput, signal,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiVehicles201>(
+      {url: `/api/vehicles`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: vehicleInput, signal
     },
       options);
+    }
+  
+
 
 export const getPostApiVehiclesMutationOptions = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiVehicles>>, TError,{data: VehicleInput}, TContext>, request?: SecondParameter<typeof customInstance>},
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiVehicles>>, TError,{data: VehicleInput}, TContext>, request?: SecondParameter<typeof customInstance>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postApiVehicles>>, TError,{data: VehicleInput}, TContext> => {
 
 const mutationKey = ['postApiVehicles'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiVehicles>>, {data: VehicleInput}> = (props) => {
-          const { data } = props ?? {};
+          const {data} = props ?? {};
 
-          return  postApiVehicles(data,requestOptions);
-        };
+          return  postApiVehicles(data,requestOptions)
+        }
 
-  return  { mutationFn, ...mutationOptions };};
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type PostApiVehiclesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiVehicles>>>
     export type PostApiVehiclesMutationBody = VehicleInput
@@ -172,39 +207,56 @@ export const usePostApiVehicles = <TError = ValidationErrorResponse,
       const mutationOptions = getPostApiVehiclesMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     /**
  * @summary Get vehicle by ID
  */
 export const getApiVehiclesId = (
-    id: string,
- options?: SecondParameter<typeof customInstance>,signal?: AbortSignal,
-) => customInstance<GetApiVehiclesId200>(
-      { url: `/api/vehicles/${id}`, method: 'GET', signal,
+    id: number,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiVehiclesId200>(
+      {url: `/api/vehicles/${id}`, method: 'GET', signal
     },
       options);
+    }
+  
 
-export const getGetApiVehiclesIdQueryKey = (id?: string) => [
-    `/api/vehicles/${id}`,
+
+
+export const getGetApiVehiclesIdQueryKey = (id?: number,) => {
+    return [
+    `/api/vehicles/${id}`
     ] as const;
+    }
+
     
-export const getGetApiVehiclesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiVehiclesId>>, TError = NotFoundResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>},
+export const getGetApiVehiclesIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiVehiclesId>>, TError = NotFoundResponse>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
-const { query: queryOptions, request: requestOptions } = options ?? {};
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
   const queryKey =  queryOptions?.queryKey ?? getGetApiVehiclesIdQueryKey(id);
 
+  
+
     const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiVehiclesId>>> = ({ signal }) => getApiVehiclesId(id, requestOptions, signal);
 
-   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions } as UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
 export type GetApiVehiclesIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiVehiclesId>>>
 export type GetApiVehiclesIdQueryError = NotFoundResponse
 
+
 export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehiclesId>>, TError = NotFoundResponse>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>> & Pick<
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiVehiclesId>>,
           TError,
@@ -214,7 +266,7 @@ export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehi
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehiclesId>>, TError = NotFoundResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>> & Pick<
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiVehiclesId>>,
           TError,
@@ -224,7 +276,7 @@ export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehiclesId>>, TError = NotFoundResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -232,11 +284,11 @@ export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehi
  */
 
 export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehiclesId>>, TError = NotFoundResponse>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
- , queryClient?: QueryClient, 
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesId>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiVehiclesIdQueryOptions(id,options);
+  const queryOptions = getGetApiVehiclesIdQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -245,37 +297,52 @@ export function useGetApiVehiclesId<TData = Awaited<ReturnType<typeof getApiVehi
   return query;
 }
 
+
+
+
 /**
  * @summary Update vehicle
  */
 export const putApiVehiclesId = (
-    id: string,
+    id: number,
     vehicleInput: VehicleInput,
- options?: SecondParameter<typeof customInstance>) => customInstance<PutApiVehiclesId200>(
-      { url: `/api/vehicles/${id}`, method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      data: vehicleInput,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PutApiVehiclesId200>(
+      {url: `/api/vehicles/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: vehicleInput
     },
       options);
+    }
+  
+
 
 export const getPutApiVehiclesIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiVehiclesId>>, TError,{id: string;data: VehicleInput}, TContext>, request?: SecondParameter<typeof customInstance>},
-): UseMutationOptions<Awaited<ReturnType<typeof putApiVehiclesId>>, TError,{id: string;data: VehicleInput}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiVehiclesId>>, TError,{id: number;data: VehicleInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiVehiclesId>>, TError,{id: number;data: VehicleInput}, TContext> => {
 
 const mutationKey = ['putApiVehiclesId'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiVehiclesId>>, {id: string;data: VehicleInput}> = (props) => {
-          const { id,data } = props ?? {};
+      
 
-          return  putApiVehiclesId(id,data,requestOptions);
-        };
 
-  return  { mutationFn, ...mutationOptions };};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiVehiclesId>>, {id: number;data: VehicleInput}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putApiVehiclesId(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type PutApiVehiclesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiVehiclesId>>>
     export type PutApiVehiclesIdMutationBody = VehicleInput
@@ -285,47 +352,59 @@ const { mutation: mutationOptions, request: requestOptions } = options ?
  * @summary Update vehicle
  */
 export const usePutApiVehiclesId = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiVehiclesId>>, TError,{id: string;data: VehicleInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiVehiclesId>>, TError,{id: number;data: VehicleInput}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof putApiVehiclesId>>,
         TError,
-        {id: string;data: VehicleInput},
+        {id: number;data: VehicleInput},
         TContext
       > => {
 
       const mutationOptions = getPutApiVehiclesIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     /**
  * Soft delete a vehicle
  * @summary Delete vehicle
  */
 export const deleteApiVehiclesId = (
-    id: string,
- options?: SecondParameter<typeof customInstance>) => customInstance<DeleteApiVehiclesId200>(
-      { url: `/api/vehicles/${id}`, method: 'DELETE',
+    id: number,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<DeleteApiVehiclesId200>(
+      {url: `/api/vehicles/${id}`, method: 'DELETE'
     },
       options);
+    }
+  
+
 
 export const getDeleteApiVehiclesIdMutationOptions = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiVehiclesId>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>},
-): UseMutationOptions<Awaited<ReturnType<typeof deleteApiVehiclesId>>, TError,{id: string}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiVehiclesId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApiVehiclesId>>, TError,{id: number}, TContext> => {
 
 const mutationKey = ['deleteApiVehiclesId'];
-const { mutation: mutationOptions, request: requestOptions } = options ?
+const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-      : { mutation: { mutationKey }, request: undefined };
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiVehiclesId>>, {id: string}> = (props) => {
-          const { id } = props ?? {};
+      
 
-          return  deleteApiVehiclesId(id,requestOptions);
-        };
 
-  return  { mutationFn, ...mutationOptions };};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiVehiclesId>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteApiVehiclesId(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
 
     export type DeleteApiVehiclesIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiVehiclesId>>>
     
@@ -335,16 +414,16 @@ const { mutation: mutationOptions, request: requestOptions } = options ?
  * @summary Delete vehicle
  */
 export const useDeleteApiVehiclesId = <TError = NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiVehiclesId>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiVehiclesId>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteApiVehiclesId>>,
         TError,
-        {id: string},
+        {id: number},
         TContext
       > => {
 
       const mutationOptions = getDeleteApiVehiclesIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
-    };
+    }
     

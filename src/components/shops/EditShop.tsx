@@ -14,7 +14,7 @@ import {
     Alert,
 } from '@mui/material';
 import { usePutApiShopsId } from '../../api/generated/shops/shops';
-import type { Shop, ShopInput } from '../../api/generated/models';
+import type { Shop, ShopInput, ShopInputStatus } from '../../api/generated/models';
 
 interface EditShopProps {
     open: boolean;
@@ -31,7 +31,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         owner: shop.owner || '',
         phoneNumber: shop.phoneNumber || '',
         location: shop.location || '',
-        status: shop.status || 'active',
+        status: shop.status as ShopInputStatus || 'Active',
     });
     const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
     const { mutate: updateShop, isPending, error: apiError } = usePutApiShopsId();
@@ -44,7 +44,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                 owner: shop.owner || '',
                 phoneNumber: shop.phoneNumber || '',
                 location: shop.location || '',
-                status: (shop.status) || 'active',
+                status: (shop.status as ShopInputStatus) || 'Active',
             });
         }
     }, [shop]);
@@ -90,7 +90,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
             owner: shop.owner || '',
             phoneNumber: shop.phoneNumber || '',
             location: shop.location || '',
-            status: shop.status || 'active',
+            status: shop.status as ShopInputStatus || 'Active',
         });
         setErrors({});
         onClose();
@@ -161,13 +161,12 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Status</InputLabel>
                         <Select
-                            value={formData.status || 'active'}
+                            value={formData.status || 'Active'}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
                         >
-                            <MenuItem value='active'>Active</MenuItem>
-                            <MenuItem value='inactive'>Inactive</MenuItem>
-                            <MenuItem value='suspended'>Suspended</MenuItem>
+                            <MenuItem value='Active'>Active</MenuItem>
+                            <MenuItem value='Inactive'>Inactive</MenuItem>
                         </Select>
                     </FormControl>
                 </Box>

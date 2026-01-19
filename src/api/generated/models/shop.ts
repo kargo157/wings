@@ -13,6 +13,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { ShopStatus } from './shopStatus';
 
 export interface Shop {
   id?: number;
@@ -21,7 +22,7 @@ export interface Shop {
   owner?: string;
   phoneNumber?: string;
   location?: string;
-  status?: string;
+  status?: ShopStatus;
   createdAt?: string;
   updatedAt?: string;
   /** @nullable */

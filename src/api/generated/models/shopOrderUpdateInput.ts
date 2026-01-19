@@ -13,11 +13,12 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { ShopOrderUpdateInputStatus } from './shopOrderUpdateInputStatus';
 import type { DeliveryData } from './deliveryData';
 
 export interface ShopOrderUpdateInput {
-  status?: string;
+  status?: ShopOrderUpdateInputStatus;
   scheduledDeliveryDate?: string;
-  assignedVehicleId?: string;
+  assignedVehicleId?: number;
   deliveryData?: DeliveryData;
 }
