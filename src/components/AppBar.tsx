@@ -9,15 +9,30 @@ import {
     Menu,
     MenuItem,
     Avatar,
+    ListItemIcon,
+    ListItemText,
+    useTheme,
 } from '@mui/material';
 import { Link } from 'react-router-dom';
 import Settings from '@mui/icons-material/Settings';
+import MenuIcon from '@mui/icons-material/Menu';
+import PeopleIcon from '@mui/icons-material/People';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import EggIcon from '@mui/icons-material/Egg';
+import StoreIcon from '@mui/icons-material/Store';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
+import { useColorMode } from '../context/ColorModeContext';
 
 export default function AppBar() {
-    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-    const open = Boolean(anchorEl);
+    const theme = useTheme();
+    const { toggleColorMode, mode } = useColorMode();
+    const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null);
+    const [configAnchorEl, setConfigAnchorEl] = useState<null | HTMLElement>(null);
+    const settingsOpen = Boolean(settingsAnchorEl);
+    const configOpen = Boolean(configAnchorEl);
 
     // Fetch user with ID 1 as a placeholder for current authenticated user
     const { data: userData } = useGetApiUsersId(1, { query: { retry: false } });
@@ -28,21 +43,102 @@ export default function AppBar() {
     };
 
     const handleSettingsClick = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
+        setSettingsAnchorEl(event.currentTarget);
     };
 
-    const handleClose = () => {
-        setAnchorEl(null);
+    const handleConfigClick = (event: React.MouseEvent<HTMLElement>) => {
+        setConfigAnchorEl(event.currentTarget);
+    };
+
+    const handleSettingsClose = () => {
+        setSettingsAnchorEl(null);
+    };
+
+    const handleConfigClose = () => {
+        setConfigAnchorEl(null);
     };
 
     const handleLogout = () => {
         // Add your logout logic here
-        handleClose();
+        handleSettingsClose();
     };
 
     return (
         <MuiAppBar position='static'>
             <Toolbar>
+
+                {/* Configuration Menu Icon */}
+                <IconButton
+                    color='inherit'
+                    onClick={handleConfigClick}
+                    aria-controls={configOpen ? 'config-menu' : undefined}
+                    aria-haspopup='true'
+                    aria-expanded={configOpen ? 'true' : undefined}
+                    sx={{ mr: 2 }}
+                >
+                    <MenuIcon />
+                </IconButton>
+
+                {/* Configuration Menu */}
+                <Menu
+                    id='config-menu'
+                    anchorEl={configAnchorEl}
+                    open={configOpen}
+                    onClose={handleConfigClose}
+                    MenuListProps={{
+                        'aria-labelledby': 'config-button',
+                    }}
+                    anchorOrigin={{
+                        vertical: 'bottom',
+                        horizontal: 'left',
+                    }}
+                    transformOrigin={{
+                        vertical: 'top',
+                        horizontal: 'left',
+                    }}
+                >
+                    <MenuItem
+                        component={Link}
+                        to='/users'
+                        onClick={handleConfigClose}
+                    >
+                        <ListItemIcon>
+                            <PeopleIcon fontSize='small' />
+                        </ListItemIcon>
+                        <ListItemText>Users</ListItemText>
+                    </MenuItem>
+                    <MenuItem
+                        component={Link}
+                        to='/vehicles'
+                        onClick={handleConfigClose}
+                    >
+                        <ListItemIcon>
+                            <DirectionsCarIcon fontSize='small' />
+                        </ListItemIcon>
+                        <ListItemText>Vehicles</ListItemText>
+                    </MenuItem>
+                    <MenuItem
+                        component={Link}
+                        to='/poultry'
+                        onClick={handleConfigClose}
+                    >
+                        <ListItemIcon>
+                            <EggIcon fontSize='small' />
+                        </ListItemIcon>
+                        <ListItemText>Poultry</ListItemText>
+                    </MenuItem>
+                    <MenuItem
+                        component={Link}
+                        to='/shops'
+                        onClick={handleConfigClose}
+                    >
+                        <ListItemIcon>
+                            <StoreIcon fontSize='small' />
+                        </ListItemIcon>
+                        <ListItemText>Shops</ListItemText>
+                    </MenuItem>
+                </Menu>
+
                 {/* Brand */}
                 <Typography
                     variant='h6'
@@ -60,38 +156,6 @@ export default function AppBar() {
 
                 {/* Navigation Links */}
                 <Box sx={{ flexGrow: 1 }}>
-                    <Button
-                        color='inherit'
-                        component={Link}
-                        to='/users'
-                        sx={{ mr: 2 }}
-                    >
-                        Users
-                    </Button>
-                    <Button
-                        color='inherit'
-                        component={Link}
-                        to='/poultry'
-                        sx={{ mr: 2 }}
-                    >
-                        Poultry
-                    </Button>
-                    <Button
-                        color='inherit'
-                        component={Link}
-                        to='/shops'
-                        sx={{ mr: 2 }}
-                    >
-                        Shops
-                    </Button>
-                    <Button
-                        color='inherit'
-                        component={Link}
-                        to='/vehicles'
-                        sx={{ mr: 2 }}
-                    >
-                        Vehicles
-                    </Button>
                     <Button
                         color='inherit'
                         component={Link}
@@ -117,38 +181,41 @@ export default function AppBar() {
                     </Button>
                 </Box>
 
-                {/* User Info and Settings */}
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Typography variant='body1' sx={{ mr: 2 }}>
                         {currentUser.name}
                     </Typography>
-                    {currentUser.avatar ? (
-                        <Avatar
-                            src={currentUser.avatar}
-                            sx={{ width: 32, height: 32, mr: 2 }}
-                        />
-                    ) : (
-                        <Avatar sx={{ width: 32, height: 32, mr: 2 }}>
-                            {currentUser.name.charAt(0)}
-                        </Avatar>
-                    )}
                     <IconButton
-                        color='inherit'
                         onClick={handleSettingsClick}
-                        aria-controls={open ? 'settings-menu' : undefined}
-                        aria-haspopup='true'
-                        aria-expanded={open ? 'true' : undefined}
+                        size="small"
+                        sx={{ mr: 2 }}
+                        aria-controls={settingsOpen ? 'settings-menu' : undefined}
+                        aria-haspopup="true"
+                        aria-expanded={settingsOpen ? 'true' : undefined}
                     >
-                        <Settings />
+                        {currentUser.avatar ? (
+                            <Avatar
+                                src={currentUser.avatar}
+                                sx={{ width: 32, height: 32 }}
+                            />
+                        ) : (
+                            <Avatar sx={{ width: 32, height: 32 }}>
+                                {currentUser.name.charAt(0)}
+                            </Avatar>
+                        )}
+                    </IconButton>
+                    {/* Theme Toggle & User Info */}
+                    <IconButton sx={{ mr: 2 }} onClick={toggleColorMode} color="inherit">
+                        {theme.palette.mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
                     </IconButton>
                 </Box>
 
                 {/* Settings Menu */}
                 <Menu
                     id='settings-menu'
-                    anchorEl={anchorEl}
-                    open={open}
-                    onClose={handleClose}
+                    anchorEl={settingsAnchorEl}
+                    open={settingsOpen}
+                    onClose={handleSettingsClose}
                     MenuListProps={{
                         'aria-labelledby': 'settings-button',
                     }}
@@ -161,7 +228,7 @@ export default function AppBar() {
                         horizontal: 'right',
                     }}
                 >
-                    <MenuItem onClick={handleClose}>Profile</MenuItem>
+                    <MenuItem onClick={handleSettingsClose}>Profile</MenuItem>
                     <MenuItem onClick={handleLogout}>Logout</MenuItem>
                 </Menu>
             </Toolbar>
