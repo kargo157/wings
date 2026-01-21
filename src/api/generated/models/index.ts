@@ -15,6 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 export * from './deleteApiDeliveriesId200';
+export * from './deleteApiPoultryOrdersId200';
 export * from './deleteApiUsersId200';
 export * from './deleteApiVehiclesId200';
 export * from './delivery';
@@ -36,6 +37,8 @@ export * from './getApiOrdersId200';
 export * from './getApiOrdersIdDelivery200';
 export * from './getApiPoultryFarms200';
 export * from './getApiPoultryFarmsId200';
+export * from './getApiPoultryOrders200';
+export * from './getApiPoultryOrdersId200';
 export * from './getApiShops200';
 export * from './getApiShopsId200';
 export * from './getApiUsers200';
@@ -49,6 +52,7 @@ export * from './postApiDeliveries201';
 export * from './postApiHenTypes201';
 export * from './postApiOrders201';
 export * from './postApiPoultryFarms201';
+export * from './postApiPoultryOrders201';
 export * from './postApiShops201';
 export * from './postApiUsers201';
 export * from './postApiVehicles201';
@@ -56,8 +60,11 @@ export * from './poultryFarm';
 export * from './poultryFarmInput';
 export * from './poultryFarmInputStatus';
 export * from './poultryFarmStatus';
+export * from './poultryOrder';
+export * from './poultryOrderInput';
 export * from './putApiDeliveriesId200';
 export * from './putApiOrdersId200';
+export * from './putApiPoultryOrdersId200';
 export * from './putApiUsersId200';
 export * from './putApiVehiclesId200';
 export * from './shop';

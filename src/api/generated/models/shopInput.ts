@@ -22,4 +22,5 @@ export interface ShopInput {
   phoneNumber?: string;
   location?: string;
   status?: ShopInputStatus;
+  discountPrice?: number;
 }
