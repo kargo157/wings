@@ -23,6 +23,7 @@ export interface Shop {
   phoneNumber?: string;
   location?: string;
   status?: ShopStatus;
+  discountPrice?: number;
   createdAt?: string;
   updatedAt?: string;
   /** @nullable */

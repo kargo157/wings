@@ -7,6 +7,7 @@ import Poultry from './pages/Poultry';
 import Vehicles from './pages/Vehicles';
 import ShopOrders from './pages/ShopOrders';
 import Delivery from './pages/Delivery';
+import PoultryOrders from './pages/PoultryOrders';
 import AppBar from './components/AppBar';
 import './App.css';
 
@@ -22,6 +23,7 @@ function App() {
 					<Route path='/vehicles' element={<Vehicles />} />
 					<Route path='/shoporders' element={<ShopOrders />} />
 					<Route path='/delivery' element={<Delivery />} />
+					<Route path='/poultryorders' element={<PoultryOrders />} />
 				</Routes>
 			</div>
 		</LocalizationProvider>
