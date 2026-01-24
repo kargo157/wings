@@ -5,278 +5,177 @@ import {
     DialogContent,
     DialogActions,
     Button,
-    TextField,
-    Box,
     FormControl,
     InputLabel,
     Select,
     MenuItem,
-    Typography,
-    Paper,
-    Divider,
+    Box,
 } from '@mui/material';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiOrders,
     getGetApiOrdersQueryKey,
 } from '../../api/generated/orders/orders';
 import {
-    usePutApiDeliveriesId,
     usePostApiDeliveries,
+    usePutApiDeliveriesId,
     getGetApiDeliveriesQueryKey,
 } from '../../api/generated/deliveries/deliveries';
-import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
-import type { DeliveryDataHenDeliveriesItem, DeliveryInput } from '../../api/generated/models';
+import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
+import { useGetApiUsersId } from '../../api/generated/users/users';
+import type { Delivery } from '../../api/generated/models';
 
 interface DeliveryFormProps {
     open: boolean;
     onClose: () => void;
-    deliveryId?: string | null;
-    initialOrderId?: string;
+    delivery?: Delivery | null;
 }
 
-const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initialOrderId }) => {
+const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, delivery }) => {
     const queryClient = useQueryClient();
+    const isEdit = !!delivery;
+
     const { data: ordersData } = useGetApiOrders();
-    const { data: henTypesData } = useGetApiHenTypes();
-    const henTypeCodes = henTypesData?.data?.map(h => h.code || '') || [];
+    const { data: vehiclesData } = useGetApiVehicles();
+    const { data: userDataResponse } = useGetApiUsersId(1, { query: { retry: false } });
 
-    // Mutations for Deliveries
-    const { mutate: updateDelivery, isPending: isUpdating } = usePutApiDeliveriesId();
-    const { mutate: createDelivery, isPending: isCreating } = usePostApiDeliveries();
+    const [vehicleId, setVehicleId] = useState<string>('');
+    const [driverId, setDriverId] = useState<string>('');
+    const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
 
-    const isSubmitting = isUpdating || isCreating;
-
-    const [orderID, setOrderID] = useState<string>('');
-    const [deliveryEntries, setDeliveryEntries] = useState<DeliveryDataHenDeliveriesItem[]>([]);
-    const [financials, setFinancials] = useState({
-        amountReceived: '',
-        paymentMethod: 'cash',
-        deliveryDate: new Date().toISOString(),
+    const { mutate: createDelivery, isPending: isCreating } = usePostApiDeliveries({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+                onClose();
+                resetForm();
+            },
+        },
     });
 
-    // Reset when modal opens/closes or deliveryId changes
-    useEffect(() => {
-        if (!open) {
-            setOrderID('');
-            setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
-            setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
-        } else {
-            // If creating new/editing, existing logic
-            if (initialOrderId) {
-                setOrderID(initialOrderId);
-            }
-            // Initialize entries if empty and we have codes
-            if (deliveryEntries.length === 0 && henTypeCodes.length > 0) {
-                setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
-            }
-        }
-    }, [open, initialOrderId, henTypesData]); // Depend on henTypesData (or rather generated codes)
+    const { mutate: updateDelivery, isPending: isUpdating } = usePutApiDeliveriesId({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+                onClose();
+                resetForm();
+            },
+        },
+    });
 
-    // Populate form data based on editing mode
-    useEffect(() => {
-        if (open && deliveryId && ordersData?.data) {
-            // Find order that contains this delivery
-            // We use ordersData because we need to find which Order this delivery belongs to (for display or reference)
-            // However, strictly speaking, if deliveryId is passed, we should have the data.
-            // But let's look it up in ordersData since we have it.
-            const order = ordersData.data.find(o => o.deliveryData?.id === deliveryId);
+    const isPending = isCreating || isUpdating;
 
-            if (order && order.deliveryData && henTypeCodes.length > 0) {
-                // Populate fields
-                const existingDeliveries = order.deliveryData.henDeliveries || [];
-                const mergedEntries = henTypeCodes.map(type => {
-                    const existing = existingDeliveries.find(d => d.henType === type);
-                    return existing
-                        ? { ...existing, quantity: existing.quantity || 0, totalWeightKg: existing.totalWeightKg || 0 }
-                        : { henType: type, quantity: 0, totalWeightKg: 0 };
-                });
-                // Add any non-standard types
-                existingDeliveries.forEach(d => {
-                    if (d.henType && !henTypeCodes.includes(d.henType)) {
-                        mergedEntries.push({ ...d, quantity: d.quantity || 0, totalWeightKg: d.totalWeightKg || 0 });
-                    }
-                });
-
-                setDeliveryEntries(mergedEntries);
-                setFinancials({
-                    amountReceived: order.deliveryData.amountReceived?.toString() || '',
-                    paymentMethod: order.deliveryData.paymentMethod || 'cash',
-                    deliveryDate: order.deliveryData.deliveryDate || new Date().toISOString(),
-                });
-                setOrderID(order.orderID || '');
-            }
-        } else if (open && !deliveryId && initialOrderId) {
-            // New Delivery mode but we might want to pre-fill?
-            setOrderID(initialOrderId);
-        } else if (open && !deliveryId && deliveryEntries.length === 0 && henTypeCodes.length > 0) {
-            // New delivery, default entries
-            setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
-        }
-    }, [open, deliveryId, ordersData, initialOrderId, henTypesData]);
-
-    const handleEntryChange = (index: number, field: keyof DeliveryDataHenDeliveriesItem, value: string | number) => {
-        setDeliveryEntries(prev => {
-            const newEntries = [...prev];
-            newEntries[index] = { ...newEntries[index], [field]: value };
-            return newEntries;
-        });
+    const resetForm = () => {
+        setVehicleId('');
+        setDriverId('');
+        setSelectedOrderIds([]);
     };
 
-    const handleSubmit = () => {
-        if (!orderID && !deliveryId) {
-            alert('Please select an Order');
+    useEffect(() => {
+        if (open && delivery) {
+            setVehicleId(delivery.vehicleId ? String(delivery.vehicleId) : '');
+            setDriverId(delivery.driverId ? String(delivery.driverId) : '');
+            setSelectedOrderIds(delivery.totalShopOrderIds || []);
+        } else if (!open) {
+            resetForm();
+        }
+    }, [open, delivery]);
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!vehicleId || !driverId || selectedOrderIds.length === 0) {
+            alert('Please fill in all fields');
             return;
         }
 
-        const validDeliveries = deliveryEntries.filter(d => (d.quantity || 0) > 0);
-
-        if (validDeliveries.length === 0) {
-            alert('Please enter quantity for at least one hen type');
-            return;
-        }
-
-        const payload: DeliveryInput = {
-            henDeliveries: validDeliveries,
-            amountReceived: Number(financials.amountReceived),
-            paymentMethod: financials.paymentMethod,
-            deliveryDate: financials.deliveryDate,
-            status: 'Completed',
-            orderId: orderID, // Include orderId, backend should handle if it updates or just ignores
+        const data = {
+            vehicleId: vehicleId,
+            driverId: driverId,
+            shopOrderIds: selectedOrderIds,
         };
 
-        const onSuccess = () => {
-            queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
-            queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() }); // Also invalidate deliveries
-            onClose();
-        };
-        const onError = (error: { message?: string }) => {
-            alert('Failed to save delivery: ' + (error.message || 'Unknown error'));
-        };
-
-        if (deliveryId) {
-            // Edit existing
+        if (isEdit && delivery?.id) {
             updateDelivery({
-                id: deliveryId,
-                data: payload,
-            }, { onSuccess, onError });
+                id: delivery.id,
+                data,
+            });
         } else {
-            // Create new
             createDelivery({
-                data: payload,
-            }, { onSuccess, onError });
+                data,
+            });
         }
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
-            <DialogTitle>{deliveryId ? 'Edit Delivery Details' : 'Add Delivery Details'}</DialogTitle>
-
-            <DialogContent sx={{ pt: 2 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                    <FormControl fullWidth required disabled={!!deliveryId}>
-                        <InputLabel>Order ID</InputLabel>
-                        <Select
-                            value={orderID}
-                            label='Order ID'
-                            onChange={(e) => setOrderID(e.target.value)}
-                        >
-                            {ordersData?.data?.map((order) => (
-                                <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
-                                    {order.orderID} - {order.shopName} {order.status === 'Delivered' ? '(Delivered)' : ''}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-
-                    <Divider textAlign='left'>Hen Deliveries</Divider>
-
-                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 2 }}>
-                        {deliveryEntries.map((entry, index) => (
-                            <Paper key={entry.henType} variant='outlined' sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                                <Typography variant='subtitle2' textTransform='capitalize' fontWeight='bold'>
-                                    {entry.henType?.replace('_', ' ')}
-                                </Typography>
-                                <TextField
-                                    label='Quantity'
-                                    type='number'
-                                    size='small'
-                                    value={entry.quantity}
-                                    onChange={(e) => handleEntryChange(index, 'quantity', Number(e.target.value))}
-                                    inputProps={{ min: 0 }}
-                                />
-                                <TextField
-                                    label='Weight (kg)'
-                                    type='number'
-                                    size='small'
-                                    value={entry.totalWeightKg}
-                                    onChange={(e) => handleEntryChange(index, 'totalWeightKg', Number(e.target.value))}
-                                    inputProps={{ min: 0, step: 0.1 }}
-                                />
-                            </Paper>
-                        ))}
-                    </Box>
-
-                    <Divider textAlign='left'>Financials</Divider>
-
-                    <Box sx={{ display: 'flex', gap: 2 }}>
-                        <TextField
-                            label='Amount Received'
-                            type='number'
-                            value={financials.amountReceived}
-                            onChange={(e) => setFinancials(prev => ({ ...prev, amountReceived: e.target.value }))}
-                            inputProps={{ min: 0, step: 0.01 }}
-                            fullWidth
-                            required
-                            InputProps={{
-                                startAdornment: '₹',
-                            }}
-                        />
-
+        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
+            <form onSubmit={handleSubmit}>
+                <DialogTitle>{isEdit ? 'Edit Delivery Route' : 'Create New Delivery Route'}</DialogTitle>
+                <DialogContent>
+                    <Box sx={{ display: 'grid', gap: 2, py: 2 }}>
                         <FormControl fullWidth required>
-                            <InputLabel>Payment Method</InputLabel>
+                            <InputLabel>Vehicle</InputLabel>
                             <Select
-                                value={financials.paymentMethod}
-                                label='Payment Method'
-                                onChange={(e) => setFinancials(prev => ({ ...prev, paymentMethod: e.target.value }))}
+                                value={vehicleId}
+                                label='Vehicle'
+                                onChange={(e) => setVehicleId(e.target.value)}
                             >
-                                <MenuItem value='cash'>Cash</MenuItem>
-                                <MenuItem value='bank-transfer'>Bank Transfer</MenuItem>
-                                <MenuItem value='upi'>UPI</MenuItem>
-                                <MenuItem value='credit'>Credit</MenuItem>
+                                {vehiclesData?.data?.map((v) => (
+                                    <MenuItem key={v.id} value={String(v.id)}>
+                                        {v.registrationNumber} - {v.vehicleType}
+                                    </MenuItem>
+                                ))}
                             </Select>
                         </FormControl>
-
-                        <DatePicker
-                            label='Delivery Date'
-                            value={new Date(financials.deliveryDate)}
-                            onChange={(date) => setFinancials(prev => ({ ...prev, deliveryDate: date?.toISOString() || new Date().toISOString() }))}
-                            slotProps={{
-                                textField: {
-                                    fullWidth: true,
-                                },
-                            }}
-                        />
+                        <FormControl fullWidth required>
+                            <InputLabel>Driver</InputLabel>
+                            <Select
+                                value={driverId}
+                                label='Driver'
+                                onChange={(e) => setDriverId(e.target.value)}
+                            >
+                                {userDataResponse?.data && (
+                                    <MenuItem value={String(userDataResponse.data.id)}>
+                                        {userDataResponse.data.fullName || userDataResponse.data.username}
+                                    </MenuItem>
+                                )}
+                            </Select>
+                        </FormControl>
+                        <FormControl fullWidth required>
+                            <InputLabel>Shop Orders</InputLabel>
+                            <Select
+                                multiple
+                                value={selectedOrderIds}
+                                label='Shop Orders'
+                                onChange={(e) => setSelectedOrderIds(typeof e.target.value === 'string' ? [e.target.value] : e.target.value)}
+                            >
+                                {ordersData?.data?.map((o) => (
+                                    <MenuItem key={o.orderID} value={o.orderID || ''}>
+                                        {o.orderCode} - {o.shopName}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
                     </Box>
-                </Box>
-            </DialogContent>
-
-            <DialogActions sx={{ p: 2 }}>
-                <Button onClick={onClose} variant='outlined'>
-                    Cancel
-                </Button>
-                <Button
-                    onClick={handleSubmit}
-                    variant='contained'
-                    color='success'
-                    disabled={isSubmitting || (!orderID && !deliveryId)}
-                >
-                    {isSubmitting ? 'Saving...' : 'Save Delivery'}
-                </Button>
-            </DialogActions>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={onClose} disabled={isPending}>
+                        Cancel
+                    </Button>
+                    <Button
+                        type='submit'
+                        variant='contained'
+                        color='primary'
+                        disabled={isPending}
+                    >
+                        {isPending ? (isEdit ? 'Updating...' : 'Creating...') : (isEdit ? 'Update Delivery' : 'Create Delivery')}
+                    </Button>
+                </DialogActions>
+            </form>
         </Dialog>
     );
 };
 
 export default DeliveryForm;
+

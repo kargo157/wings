@@ -36,8 +36,14 @@ import type {
   DeleteApiPoultryOrdersId200,
   GetApiPoultryOrders200,
   GetApiPoultryOrdersId200,
+  GetApiPoultryOrdersIdDistributionSummary200,
   NotFoundResponse,
   PostApiPoultryOrders201,
+  PostApiPoultryOrdersIdCompleteCollection200,
+  PostApiPoultryOrdersIdCompleteCollectionBody,
+  PostApiPoultryOrdersIdSchedulePickup200,
+  PostApiPoultryOrdersIdSchedulePickupBody,
+  PostApiPoultryOrdersIdStartCollection200,
   PoultryOrderInput,
   PutApiPoultryOrdersId200,
   ValidationErrorResponse
@@ -428,4 +434,291 @@ export const useDeleteApiPoultryOrdersId = <TError = NotFoundResponse,
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Schedule vehicle for collection, transition from Created to Scheduled
+ * @summary Schedule pickup from farm
+ */
+export const postApiPoultryOrdersIdSchedulePickup = (
+    id: string,
+    postApiPoultryOrdersIdSchedulePickupBody: PostApiPoultryOrdersIdSchedulePickupBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiPoultryOrdersIdSchedulePickup200>(
+      {url: `/api/poultry-orders/${id}/schedule-pickup`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postApiPoultryOrdersIdSchedulePickupBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostApiPoultryOrdersIdSchedulePickupMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdSchedulePickup>>, TError,{id: string;data: PostApiPoultryOrdersIdSchedulePickupBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdSchedulePickup>>, TError,{id: string;data: PostApiPoultryOrdersIdSchedulePickupBody}, TContext> => {
+
+const mutationKey = ['postApiPoultryOrdersIdSchedulePickup'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiPoultryOrdersIdSchedulePickup>>, {id: string;data: PostApiPoultryOrdersIdSchedulePickupBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postApiPoultryOrdersIdSchedulePickup(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiPoultryOrdersIdSchedulePickupMutationResult = NonNullable<Awaited<ReturnType<typeof postApiPoultryOrdersIdSchedulePickup>>>
+    export type PostApiPoultryOrdersIdSchedulePickupMutationBody = PostApiPoultryOrdersIdSchedulePickupBody
+    export type PostApiPoultryOrdersIdSchedulePickupMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Schedule pickup from farm
+ */
+export const usePostApiPoultryOrdersIdSchedulePickup = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdSchedulePickup>>, TError,{id: string;data: PostApiPoultryOrdersIdSchedulePickupBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiPoultryOrdersIdSchedulePickup>>,
+        TError,
+        {id: string;data: PostApiPoultryOrdersIdSchedulePickupBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiPoultryOrdersIdSchedulePickupMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Begin collection of hens from farm, transition from Scheduled to InTransit
+ * @summary Start collection from farm
+ */
+export const postApiPoultryOrdersIdStartCollection = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiPoultryOrdersIdStartCollection200>(
+      {url: `/api/poultry-orders/${id}/start-collection`, method: 'POST', signal
+    },
+      options);
+    }
+  
+
+
+export const getPostApiPoultryOrdersIdStartCollectionMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdStartCollection>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdStartCollection>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['postApiPoultryOrdersIdStartCollection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiPoultryOrdersIdStartCollection>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  postApiPoultryOrdersIdStartCollection(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiPoultryOrdersIdStartCollectionMutationResult = NonNullable<Awaited<ReturnType<typeof postApiPoultryOrdersIdStartCollection>>>
     
+    export type PostApiPoultryOrdersIdStartCollectionMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Start collection from farm
+ */
+export const usePostApiPoultryOrdersIdStartCollection = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdStartCollection>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiPoultryOrdersIdStartCollection>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiPoultryOrdersIdStartCollectionMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Record actual collected weight, validate against planned, transition to Delivered
+ * @summary Complete collection from farm
+ */
+export const postApiPoultryOrdersIdCompleteCollection = (
+    id: string,
+    postApiPoultryOrdersIdCompleteCollectionBody: PostApiPoultryOrdersIdCompleteCollectionBody,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiPoultryOrdersIdCompleteCollection200>(
+      {url: `/api/poultry-orders/${id}/complete-collection`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: postApiPoultryOrdersIdCompleteCollectionBody, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostApiPoultryOrdersIdCompleteCollectionMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdCompleteCollection>>, TError,{id: string;data: PostApiPoultryOrdersIdCompleteCollectionBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdCompleteCollection>>, TError,{id: string;data: PostApiPoultryOrdersIdCompleteCollectionBody}, TContext> => {
+
+const mutationKey = ['postApiPoultryOrdersIdCompleteCollection'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiPoultryOrdersIdCompleteCollection>>, {id: string;data: PostApiPoultryOrdersIdCompleteCollectionBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postApiPoultryOrdersIdCompleteCollection(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiPoultryOrdersIdCompleteCollectionMutationResult = NonNullable<Awaited<ReturnType<typeof postApiPoultryOrdersIdCompleteCollection>>>
+    export type PostApiPoultryOrdersIdCompleteCollectionMutationBody = PostApiPoultryOrdersIdCompleteCollectionBody
+    export type PostApiPoultryOrdersIdCompleteCollectionMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Complete collection from farm
+ */
+export const usePostApiPoultryOrdersIdCompleteCollection = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiPoultryOrdersIdCompleteCollection>>, TError,{id: string;data: PostApiPoultryOrdersIdCompleteCollectionBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiPoultryOrdersIdCompleteCollection>>,
+        TError,
+        {id: string;data: PostApiPoultryOrdersIdCompleteCollectionBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiPoultryOrdersIdCompleteCollectionMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Get aggregated delivery information across all shops receiving from this farm order
+ * @summary Get distribution summary
+ */
+export const getApiPoultryOrdersIdDistributionSummary = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiPoultryOrdersIdDistributionSummary200>(
+      {url: `/api/poultry-orders/${id}/distribution-summary`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiPoultryOrdersIdDistributionSummaryQueryKey = (id?: string,) => {
+    return [
+    `/api/poultry-orders/${id}/distribution-summary`
+    ] as const;
+    }
+
+    
+export const getGetApiPoultryOrdersIdDistributionSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError = NotFoundResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiPoultryOrdersIdDistributionSummaryQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>> = ({ signal }) => getApiPoultryOrdersIdDistributionSummary(id, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiPoultryOrdersIdDistributionSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>>
+export type GetApiPoultryOrdersIdDistributionSummaryQueryError = NotFoundResponse
+
+
+export function useGetApiPoultryOrdersIdDistributionSummary<TData = Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError = NotFoundResponse>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiPoultryOrdersIdDistributionSummary<TData = Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError = NotFoundResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiPoultryOrdersIdDistributionSummary<TData = Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError = NotFoundResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get distribution summary
+ */
+
+export function useGetApiPoultryOrdersIdDistributionSummary<TData = Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError = NotFoundResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersIdDistributionSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiPoultryOrdersIdDistributionSummaryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+

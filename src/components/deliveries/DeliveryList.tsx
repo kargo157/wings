@@ -9,173 +9,291 @@ import {
     IconButton,
     Tooltip,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
 import {
     DataGrid,
     type GridColDef,
     type GridRenderCellParams,
+    GridActionsCellItem,
 } from '@mui/x-data-grid';
-import { useGetApiOrders } from '../../api/generated/orders/orders';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+    useGetApiDeliveries,
+    useDeleteApiDeliveriesId,
+    getGetApiDeliveriesQueryKey
+} from '../../api/generated/deliveries/deliveries';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
-import type { ShopOrderWithRelations, DeliveryDataHenDeliveriesItem } from '../../api/generated/models';
+import { useGetApiUsers } from '../../api/generated/users/users';
+import type { Delivery } from '../../api/generated/models';
 import DeliveryForm from './DeliveryForm';
-
-const statusColors = {
-    'pending': 'info',
-    'confirmed': 'info',
-    'preparing': 'warning',
-    'delivery_scheduled': 'warning',
-    'out_for_delivery': 'info',
-    'delivered': 'success',
-    'cancelled': 'error',
-    // New status from YAML if any
-    'Completed': 'success',
-} as const;
+import {
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogContentText,
+    DialogActions
+} from '@mui/material';
+import { getGetApiOrdersQueryKey } from '../../api/generated/orders/orders';
+import { formatDateTime } from '../../utils/dateFormat';
+import { getDeliveryStatusColor } from '../../utils/statusColors';
 
 export default function DeliveryList() {
-    const { data: ordersData, isLoading, isError, error } = useGetApiOrders();
+    const queryClient = useQueryClient();
+    const { data: deliveriesData, isLoading, isError, error } = useGetApiDeliveries();
     const { data: vehiclesData } = useGetApiVehicles();
-    const [openAdd, setOpenAdd] = useState(false);
-    const [editingDeliveryId, setEditingDeliveryId] = useState<string | null>(null);
-    const [editingOrderId, setEditingOrderId] = useState<string | undefined>(undefined);
+    const { data: usersData } = useGetApiUsers();
 
-    // Filter orders that have delivery data
-    const deliveryRows = useMemo(() => {
-        if (!ordersData?.data) { return []; }
-        return ordersData.data.filter(order => order.deliveryData);
-    }, [ordersData]);
+    const [openForm, setOpenForm] = useState(false);
+    const [selectedDelivery, setSelectedDelivery] = useState<Delivery | null>(null);
+    const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+    const [deliveryToDelete, setDeliveryToDelete] = useState<Delivery | null>(null);
 
-    const handleAddClose = () => {
-        setOpenAdd(false);
-        setEditingDeliveryId(null);
-        setEditingOrderId(undefined);
+    const { mutate: deleteDelivery, isPending: isDeleting } = useDeleteApiDeliveriesId({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+                setDeleteConfirmOpen(false);
+                setDeliveryToDelete(null);
+            },
+        },
+    });
+
+    const deliveryRows = useMemo(() => deliveriesData?.data || [], [deliveriesData]);
+
+    const handleAddClick = () => {
+        setSelectedDelivery(null);
+        setOpenForm(true);
     };
 
-    const handleEdit = (order: ShopOrderWithRelations) => {
-        if (order.deliveryData?.id) {
-            setEditingDeliveryId(order.deliveryData.id);
-            setEditingOrderId(order.orderID);
-            setOpenAdd(true);
+    const handleEditClick = (delivery: Delivery) => {
+        setSelectedDelivery(delivery);
+        setOpenForm(true);
+    };
+
+    const handleDeleteClick = (delivery: Delivery) => {
+        setDeliveryToDelete(delivery);
+        setDeleteConfirmOpen(true);
+    };
+
+    const handleFormClose = () => {
+        setOpenForm(false);
+        setSelectedDelivery(null);
+    };
+
+    const confirmDelete = () => {
+        if (deliveryToDelete?.id) {
+            deleteDelivery({ id: deliveryToDelete.id });
         }
     };
 
     const getVehicleReg = (vehicleId: number | null | undefined) => {
         if (!vehicleId) { return '-'; }
-        const v = vehiclesData?.data?.find(veh => veh.id === vehicleId);
-        return v ? v.registrationNumber : String(vehicleId);
+        const vehicle = vehiclesData?.data?.find((v) => v.id === vehicleId);
+        return vehicle ? vehicle.registrationNumber : String(vehicleId);
+    };
+
+    const getDriverName = (driverId: number | null | undefined) => {
+        if (!driverId) { return '-'; }
+        const driver = usersData?.data?.find((u) => u.id === driverId);
+        return driver ? `${driver.firstName} ${driver.lastName}` : String(driverId);
     };
 
     const columns = useMemo<GridColDef[]>(
         () => [
-            { field: 'orderCode', headerName: 'Order Code', width: 100 },
-            { field: 'shopName', headerName: 'Shop Name', width: 180 },
             {
-                field: 'henDeliveries',
-                headerName: 'Hen Deliveries',
-                flex: 1,
-                minWidth: 150,
-                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    // Check nested deliveryData.henDeliveries
-                    const deliveries = params.row.deliveryData?.henDeliveries;
-                    if (!deliveries || deliveries.length === 0) {
-                        return '-';
-                    }
-
+                field: 'id',
+                headerName: 'Delivery ID',
+                width: 120,
+                renderCell: (params: GridRenderCellParams<Delivery>) => (
+                    <Typography variant='body2' sx={{ fontFamily: 'monospace' }}>
+                        {params.value?.slice(0, 8)}...
+                    </Typography>
+                ),
+            },
+            {
+                field: 'status',
+                headerName: 'Status',
+                width: 150,
+                renderCell: (params: GridRenderCellParams<Delivery>) => {
+                    if (!params.value) { return null; }
                     return (
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
-                            {deliveries.map((delivery: DeliveryDataHenDeliveriesItem, index: number) => (
-                                <Typography key={index} variant='body2' sx={{ whiteSpace: 'nowrap' }}>
-                                    {`${delivery.henType}: ${delivery.quantity} qty, ${delivery.totalWeightKg}kg`}
-                                </Typography>
-                            ))}
-                        </Box>
+                        <Chip
+                            label={params.value}
+                            color={getDeliveryStatusColor(params.value as string)}
+                            size='small'
+                        />
                     );
                 },
             },
             {
-                field: 'assignedVehicleId',
+                field: 'vehicleId',
                 headerName: 'Vehicle',
-                width: 120,
-                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const reg = getVehicleReg(params.value);
+                width: 130,
+                renderCell: (params: GridRenderCellParams<Delivery>) => {
+                    const reg = getVehicleReg(params.value as number);
                     if (reg === '-') { return '-'; }
                     return (
                         <Chip
                             label={reg}
                             size='small'
                             variant='outlined'
+                            color='primary'
                         />
                     );
                 },
             },
             {
-                field: 'status',
-                headerName: 'Status',
+                field: 'driverId',
+                headerName: 'Driver',
+                width: 150,
+                renderCell: (params: GridRenderCellParams<Delivery>) => {
+                    const name = getDriverName(params.value as number);
+                    return <Typography variant='body2'>{name}</Typography>;
+                },
+            },
+            {
+                field: 'deliveryDate',
+                headerName: 'Delivery Date',
+                width: 130,
+                valueFormatter: (value) => {
+                    if (!value) { return '-'; }
+                    const date = new Date(value as string);
+                    return date.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                    });
+                },
+            },
+            {
+                field: 'totalPlannedHens',
+                headerName: 'Planned Hens',
                 width: 120,
-                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
-                    if (!params.value) { return null; }
-                    // Fallback for new status values
-                    const statusValue = (params.value as string).toLowerCase().replace(' ', '_') as keyof typeof statusColors;
-                    const color = statusColors[statusValue] || 'default';
-                    // const label = params.value.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+                type: 'number',
+                valueFormatter: (value) => value || '-',
+            },
+            {
+                field: 'totalDeliveredHens',
+                headerName: 'Delivered Hens',
+                width: 130,
+                type: 'number',
+                renderCell: (params: GridRenderCellParams<Delivery>) => {
+                    const planned = params.row.totalPlannedHens || 0;
+                    const delivered = params.value || 0;
+                    if (!delivered) { return '-'; }
+
+                    const color = delivered >= planned ? 'success' : 'warning';
                     return (
                         <Chip
-                            label={params.value}
-                            color={color as 'success' | 'error' | 'warning' | 'info' | 'default'}
+                            label={`${delivered} / ${planned}`}
+                            color={color}
                             size='small'
                         />
                     );
                 },
             },
             {
+                field: 'totalPlannedWeight',
+                headerName: 'Planned Weight',
+                width: 140,
+                valueFormatter: (value) => value ? `${value} kg` : '-',
+            },
+            {
+                field: 'totalActualWeight',
+                headerName: 'Actual Weight',
+                width: 140,
+                renderCell: (params: GridRenderCellParams<Delivery>) => {
+                    const planned = params.row.totalPlannedWeight || 0;
+                    const actual = params.value || 0;
+                    if (!actual) { return '-'; }
+
+                    const variance = ((actual - planned) / planned) * 100;
+                    const color = variance >= -5 ? 'success' : 'warning';
+
+                    return (
+                        <Tooltip title={`Variance: ${variance.toFixed(1)}%`}>
+                            <Chip
+                                label={`${actual} kg`}
+                                color={color}
+                                size='small'
+                            />
+                        </Tooltip>
+                    );
+                },
+            },
+            {
                 field: 'amountReceived',
                 headerName: 'Amount Received',
-                width: 160,
-                valueGetter: (_value, row: ShopOrderWithRelations) => row.deliveryData?.amountReceived || 0,
-                renderCell: (params: GridRenderCellParams) => `₹${(params.value as number).toLocaleString('en-IN')}`,
+                width: 150,
+                valueFormatter: (value) => value ? `₹${(value as number).toLocaleString('en-IN')}` : '-',
             },
             {
                 field: 'paymentMethod',
                 headerName: 'Payment Method',
-                width: 120,
-                valueGetter: (_value, row: ShopOrderWithRelations) => row.deliveryData?.paymentMethod || '-',
-                renderCell: (params: GridRenderCellParams) => <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>{params.value}</Typography>,
+                width: 130,
+                renderCell: (params: GridRenderCellParams<Delivery>) => (
+                    <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
+                        {params.value || '-'}
+                    </Typography>
+                ),
             },
             {
-                field: 'deliveryDate',
-                headerName: 'Delivery Date',
-                width: 180,
-                valueGetter: (_value, row: ShopOrderWithRelations) => row.deliveryData?.deliveryDate || null,
-                renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) {
-                        return '-';
-                    }
-                    const date = new Date(params.value as string);
-                    return date.toLocaleString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    });
-                },
+                field: 'startedAt',
+                headerName: 'Started At',
+                width: 160,
+                valueFormatter: (value) => formatDateTime(value as string),
+            },
+            {
+                field: 'completedAt',
+                headerName: 'Completed At',
+                width: 160,
+                valueFormatter: (value) => formatDateTime(value as string),
             },
             {
                 field: 'actions',
                 type: 'actions',
                 headerName: 'Actions',
-                width: 100,
-                getActions: (params: GridRenderCellParams<ShopOrderWithRelations>) => [
-                    <Tooltip title='Edit Delivery' key='edit'>
-                        <IconButton onClick={() => handleEdit(params.row)}>
-                            <EditIcon />
-                        </IconButton>
-                    </Tooltip>,
-                ],
+                width: 150,
+                getActions: (params: GridRenderCellParams<Delivery>) => {
+                    const actions = [
+                        <GridActionsCellItem
+                            key='view'
+                            icon={<VisibilityIcon />}
+                            label='View Details'
+                            onClick={() => { }}
+                            showInMenu={false}
+                        />,
+                    ];
+
+                    if (params.row.status === 'Planned') {
+                        actions.push(
+                            <GridActionsCellItem
+                                key='edit'
+                                icon={<EditIcon />}
+                                label='Edit'
+                                onClick={() => handleEditClick(params.row)}
+                                showInMenu={false}
+                            />,
+                            <GridActionsCellItem
+                                key='delete'
+                                icon={<DeleteIcon />}
+                                label='Delete'
+                                onClick={() => handleDeleteClick(params.row)}
+                                color='error'
+                                showInMenu={false}
+                            />,
+                        );
+                    }
+
+                    return actions;
+                },
             },
         ],
-        [vehiclesData],
+        [vehiclesData, usersData],
     );
 
     if (isLoading) {
@@ -198,11 +316,14 @@ export default function DeliveryList() {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ mb: 2 }}>
+            <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant='h5' component='h1'>
+                    Deliveries
+                </Typography>
                 <Button
                     variant='contained'
                     startIcon={<AddIcon />}
-                    onClick={() => setOpenAdd(true)}
+                    onClick={handleAddClick}
                 >
                     Add Delivery
                 </Button>
@@ -211,7 +332,7 @@ export default function DeliveryList() {
             <DataGrid
                 rows={deliveryRows}
                 columns={columns}
-                getRowId={(row) => row.orderID || ''}
+                getRowId={(row) => row.id || ''}
                 initialState={{
                     pagination: {
                         paginationModel: {
@@ -219,17 +340,43 @@ export default function DeliveryList() {
                         },
                     },
                 }}
-                pageSizeOptions={[5, 10, 25]}
+                pageSizeOptions={[5, 10, 25, 50]}
                 disableRowSelectionOnClick
                 autoHeight
+                sx={{
+                    '& .MuiDataGrid-cell': {
+                        py: 1,
+                    },
+                }}
             />
 
             <DeliveryForm
-                open={openAdd}
-                onClose={handleAddClose}
-                deliveryId={editingDeliveryId}
-                initialOrderId={editingOrderId}
+                open={openForm}
+                onClose={handleFormClose}
+                delivery={selectedDelivery}
             />
+
+            <Dialog
+                open={deleteConfirmOpen}
+                onClose={() => !isDeleting && setDeleteConfirmOpen(false)}
+            >
+                <DialogTitle>Delete Delivery Route?</DialogTitle>
+                <DialogContent>
+                    <DialogContentText>
+                        Are you sure you want to delete this delivery route?
+                        This will revert all associated shop orders back to 'Ordered' status.
+                        This action cannot be undone.
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setDeleteConfirmOpen(false)} disabled={isDeleting}>
+                        Cancel
+                    </Button>
+                    <Button onClick={confirmDelete} color='error' variant='contained' disabled={isDeleting}>
+                        {isDeleting ? 'Deleting...' : 'Delete'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

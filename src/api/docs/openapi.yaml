@@ -36,11 +36,16 @@ tags:
   - name: Shops
     description: Shop/customer management
   - name: Orders
-    description: Order management with line items and delivery data
+    description: Order management with demand tracking and delivery confirmation
   - name: Deliveries
-    description: Delivery tracking and management
+    description: Delivery route management and tracking
   - name: Poultry Orders
-    description: Poultry farm order management with pricing and bird tracking
+    description: Poultry farm order management with supply lifecycle
+  - name: Reports
+    description: Business analytics and reporting endpoints
+
+  - name: Delivery Line Items
+    description: individual delivery stops management
 
 paths:
   /:
@@ -48,7 +53,7 @@ paths:
       summary: Get API information
       description: Returns basic information about the API and available endpoints
       responses:
-        "200":
+        '200':
           description: API information
           content:
             application/json:
@@ -69,7 +74,7 @@ paths:
       summary: Get all users
       description: Retrieve a list of all users
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -83,7 +88,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/User"
+                      $ref: '#/components/schemas/User'
 
     post:
       tags:
@@ -95,9 +100,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserInput"
+              $ref: '#/components/schemas/UserInput'
       responses:
-        "201":
+        '201':
           description: User created successfully
           content:
             application/json:
@@ -107,9 +112,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/User"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/users/{id}:
     get:
@@ -118,9 +123,9 @@ paths:
       summary: Get user by ID
       description: Retrieve a specific user by their ID
       parameters:
-        - $ref: "#/components/parameters/UserId"
+        - $ref: '#/components/parameters/UserId'
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -130,9 +135,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/User"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
@@ -140,15 +145,15 @@ paths:
       summary: Update user
       description: Update an existing user's information
       parameters:
-        - $ref: "#/components/parameters/UserId"
+        - $ref: '#/components/parameters/UserId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserInput"
+              $ref: '#/components/schemas/UserInput'
       responses:
-        "200":
+        '200':
           description: User updated successfully
           content:
             application/json:
@@ -158,11 +163,11 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/User"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
     delete:
       tags:
@@ -170,9 +175,9 @@ paths:
       summary: Delete user
       description: Soft delete a user (paranoid mode)
       parameters:
-        - $ref: "#/components/parameters/UserId"
+        - $ref: '#/components/parameters/UserId'
       responses:
-        "200":
+        '200':
           description: User deleted successfully
           content:
             application/json:
@@ -183,8 +188,8 @@ paths:
                     type: boolean
                   message:
                     type: string
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/vehicles:
     get:
@@ -193,7 +198,7 @@ paths:
       summary: Get all vehicles
       description: Retrieve a list of all vehicles
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -207,7 +212,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Vehicle"
+                      $ref: '#/components/schemas/Vehicle'
 
     post:
       tags:
@@ -219,9 +224,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VehicleInput"
+              $ref: '#/components/schemas/VehicleInput'
       responses:
-        "201":
+        '201':
           description: Vehicle created successfully
           content:
             application/json:
@@ -231,9 +236,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/Vehicle"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/vehicles/{id}:
     get:
@@ -241,9 +246,9 @@ paths:
         - Vehicles
       summary: Get vehicle by ID
       parameters:
-        - $ref: "#/components/parameters/VehicleId"
+        - $ref: '#/components/parameters/VehicleId'
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -253,24 +258,24 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/Vehicle"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/Vehicle'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
         - Vehicles
       summary: Update vehicle
       parameters:
-        - $ref: "#/components/parameters/VehicleId"
+        - $ref: '#/components/parameters/VehicleId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/VehicleInput"
+              $ref: '#/components/schemas/VehicleInput'
       responses:
-        "200":
+        '200':
           description: Vehicle updated successfully
           content:
             application/json:
@@ -280,9 +285,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/Vehicle"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/Vehicle'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
@@ -290,9 +295,9 @@ paths:
       summary: Delete vehicle
       description: Soft delete a vehicle
       parameters:
-        - $ref: "#/components/parameters/VehicleId"
+        - $ref: '#/components/parameters/VehicleId'
       responses:
-        "200":
+        '200':
           description: Vehicle deleted successfully
           content:
             application/json:
@@ -303,8 +308,8 @@ paths:
                     type: boolean
                   message:
                     type: string
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/poultry-farms:
     get:
@@ -312,7 +317,7 @@ paths:
         - Poultry Farms
       summary: Get all poultry farms
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -326,7 +331,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PoultryFarm"
+                      $ref: '#/components/schemas/PoultryFarm'
 
     post:
       tags:
@@ -337,9 +342,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PoultryFarmInput"
+              $ref: '#/components/schemas/PoultryFarmInput'
       responses:
-        "201":
+        '201':
           description: Poultry farm created successfully
           content:
             application/json:
@@ -349,9 +354,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/PoultryFarm"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/PoultryFarm'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/poultry-farms/{id}:
     get:
@@ -359,9 +364,9 @@ paths:
         - Poultry Farms
       summary: Get poultry farm by ID
       parameters:
-        - $ref: "#/components/parameters/PoultryFarmId"
+        - $ref: '#/components/parameters/PoultryFarmId'
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -371,39 +376,39 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/PoultryFarm"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/PoultryFarm'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
         - Poultry Farms
       summary: Update poultry farm
       parameters:
-        - $ref: "#/components/parameters/PoultryFarmId"
+        - $ref: '#/components/parameters/PoultryFarmId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PoultryFarmInput"
+              $ref: '#/components/schemas/PoultryFarmInput'
       responses:
-        "200":
+        '200':
           description: Poultry farm updated successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
         - Poultry Farms
       summary: Delete poultry farm
       parameters:
-        - $ref: "#/components/parameters/PoultryFarmId"
+        - $ref: '#/components/parameters/PoultryFarmId'
       responses:
-        "200":
+        '200':
           description: Poultry farm deleted successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/hen-types:
     get:
@@ -411,7 +416,7 @@ paths:
         - Hen Types
       summary: Get all hen types
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -425,7 +430,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/HenType"
+                      $ref: '#/components/schemas/HenType'
 
     post:
       tags:
@@ -436,9 +441,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/HenTypeInput"
+              $ref: '#/components/schemas/HenTypeInput'
       responses:
-        "201":
+        '201':
           description: Hen type created successfully
           content:
             application/json:
@@ -448,9 +453,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/HenType"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/HenType'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/hen-types/{id}:
     get:
@@ -458,9 +463,9 @@ paths:
         - Hen Types
       summary: Get hen type by ID
       parameters:
-        - $ref: "#/components/parameters/HenTypeId"
+        - $ref: '#/components/parameters/HenTypeId'
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -470,39 +475,39 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/HenType"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/HenType'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
         - Hen Types
       summary: Update hen type
       parameters:
-        - $ref: "#/components/parameters/HenTypeId"
+        - $ref: '#/components/parameters/HenTypeId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/HenTypeInput"
+              $ref: '#/components/schemas/HenTypeInput'
       responses:
-        "200":
+        '200':
           description: Hen type updated successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
         - Hen Types
       summary: Delete hen type
       parameters:
-        - $ref: "#/components/parameters/HenTypeId"
+        - $ref: '#/components/parameters/HenTypeId'
       responses:
-        "200":
+        '200':
           description: Hen type deleted successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/shops:
     get:
@@ -510,7 +515,7 @@ paths:
         - Shops
       summary: Get all shops
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -524,7 +529,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Shop"
+                      $ref: '#/components/schemas/Shop'
 
     post:
       tags:
@@ -535,9 +540,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ShopInput"
+              $ref: '#/components/schemas/ShopInput'
       responses:
-        "201":
+        '201':
           description: Shop created successfully
           content:
             application/json:
@@ -547,9 +552,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/Shop"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/Shop'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/shops/{id}:
     get:
@@ -557,9 +562,9 @@ paths:
         - Shops
       summary: Get shop by ID
       parameters:
-        - $ref: "#/components/parameters/ShopId"
+        - $ref: '#/components/parameters/ShopId'
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -569,27 +574,27 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/Shop"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/Shop'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
         - Shops
       summary: Update shop
       parameters:
-        - $ref: "#/components/parameters/ShopId"
+        - $ref: '#/components/parameters/ShopId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ShopInput"
+              $ref: '#/components/schemas/ShopInput'
       responses:
-        "200":
+        '200':
           description: Shop updated successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
@@ -597,12 +602,12 @@ paths:
       summary: Delete shop
       description: Soft delete a shop
       parameters:
-        - $ref: "#/components/parameters/ShopId"
+        - $ref: '#/components/parameters/ShopId'
       responses:
-        "200":
+        '200':
           description: Shop deleted successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/orders:
     get:
@@ -611,7 +616,7 @@ paths:
       summary: Get all orders
       description: Retrieve all orders with shop, vehicle, order details, and delivery data map
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -625,7 +630,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/ShopOrderWithRelations"
+                      $ref: '#/components/schemas/ShopOrderWithRelations'
 
     post:
       tags:
@@ -637,7 +642,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ShopOrderInput"
+              $ref: '#/components/schemas/ShopOrderInput'
             examples:
               orderWithDelivery:
                 summary: Order with line items and delivery
@@ -646,8 +651,8 @@ paths:
                   shopName: Fresh Market
                   shopCode: SH001
                   status: Delivered
-                  orderDate: "2025-12-18T08:00:00Z"
-                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
+                  orderDate: '2025-12-18T08:00:00Z'
+                  scheduledDeliveryDate: '2025-12-19T10:00:00Z'
                   assignedVehicleId: v001-uuid-1234
                   orderDetails:
                     - henType: boiler
@@ -664,9 +669,9 @@ paths:
                         totalWeightKg: 0
                     amountReceived: 15000
                     paymentMethod: Cash
-                    deliveryDate: "2025-12-19T10:30:00Z"
+                    deliveryDate: '2025-12-19T10:30:00Z'
       responses:
-        "201":
+        '201':
           description: Order created successfully
           content:
             application/json:
@@ -676,9 +681,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/ShopOrderWithRelations"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/orders/{id}:
     get:
@@ -694,7 +699,7 @@ paths:
             type: string
           description: Order ID
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -704,9 +709,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/ShopOrderWithRelations"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
@@ -724,9 +729,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/ShopOrderUpdateInput"
+              $ref: '#/components/schemas/ShopOrderUpdateInput'
       responses:
-        "200":
+        '200':
           description: Order updated successfully
           content:
             application/json:
@@ -736,9 +741,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/ShopOrderWithRelations"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/ShopOrderWithRelations'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
@@ -752,10 +757,95 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Order deleted successfully
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/orders/report/aggregation:
+    get:
+      tags:
+        - Orders
+      summary: Get demand aggregation report
+      description: Get total demand across all shop orders vs available supply
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      totalDemandHens:
+                        type: integer
+                      totalDemandWeight:
+                        type: number
+                        format: float
+                      orderCount:
+                        type: integer
+                      status:
+                        type: string
+
+  /api/orders/{id}/confirm-delivery:
+    post:
+      tags:
+        - Orders
+      summary: Confirm delivery at shop
+      description: Record actual weight and quantity delivered to a shop, update order status to Delivered
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Shop Order ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deliveredQuantity:
+                  type: integer
+                  minimum: 0
+                  description: Number of hens actually delivered
+                deliveredWeight:
+                  type: number
+                  format: float
+                  minimum: 0
+                  description: Actual weight delivered (kg)
+                handledByUserId:
+                  type: string
+                  format: uuid
+                  description: User confirming delivery
+              required:
+                - deliveredQuantity
+                - deliveredWeight
+                - handledByUserId
+      responses:
+        '200':
+          description: Delivery confirmed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ShopOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/orders/{id}/delivery:
     get:
@@ -770,7 +860,7 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -780,7 +870,42 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/DeliveryData"
+                    $ref: '#/components/schemas/DeliveryData'
+
+    post:
+      tags:
+        - Orders
+      summary: Add delivery data to order
+      description: Attach delivery metadata and payment information to a shop order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Shop Order ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryData'
+      responses:
+        '200':
+          description: Delivery data added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/ShopOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/deliveries:
     get:
@@ -789,7 +914,7 @@ paths:
       summary: Get all deliveries
       description: Retrieve a list of all deliveries with related order information
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -803,38 +928,41 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/Delivery"
+                      $ref: '#/components/schemas/Delivery'
 
     post:
       tags:
         - Deliveries
-      summary: Create a new delivery
-      description: Create a new delivery record and optionally link it to an order
+      summary: Create a new delivery route
+      description: Create a delivery route with multiple shop stops and assign vehicle/driver
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DeliveryInput"
-            examples:
-              deliveryWithOrder:
-                summary: Delivery linked to an order
-                value:
-                  henDeliveries:
-                    - henType: broiler
-                      quantity: 150
-                      totalWeightKg: 450
-                    - henType: layer
-                      quantity: 100
-                      totalWeightKg: 200
-                  amountReceived: 15000
-                  paymentMethod: Cash
-                  deliveryDate: "2025-12-29T10:30:00Z"
-                  status: Completed
-                  orderId: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+              type: object
+              properties:
+                vehicleId:
+                  type: string
+                  format: uuid
+                  description: Vehicle assigned to this route
+                driverId:
+                  type: string
+                  format: uuid
+                  description: Driver assigned to this route
+                shopOrderIds:
+                  type: array
+                  description: Array of shop order IDs in this route
+                  items:
+                    type: string
+                    format: uuid
+              required:
+                - vehicleId
+                - driverId
+                - shopOrderIds
       responses:
-        "201":
-          description: Delivery created successfully
+        '201':
+          description: Delivery route created successfully
           content:
             application/json:
               schema:
@@ -842,10 +970,12 @@ paths:
                 properties:
                   success:
                     type: boolean
+                  message:
+                    type: string
                   data:
-                    $ref: "#/components/schemas/Delivery"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/deliveries/{id}:
     get:
@@ -862,7 +992,7 @@ paths:
             format: uuid
           description: Delivery ID
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -872,15 +1002,15 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/Delivery"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/Delivery'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
         - Deliveries
-      summary: Update delivery
-      description: Update delivery information
+      summary: Update delivery route
+      description: Update vehicle, driver, or shop orders in a delivery route (only if status is Planned)
       parameters:
         - name: id
           in: path
@@ -893,9 +1023,21 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/DeliveryInput"
+              type: object
+              properties:
+                vehicleId:
+                  type: string
+                  format: uuid
+                driverId:
+                  type: string
+                  format: uuid
+                shopOrderIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
       responses:
-        "200":
+        '200':
           description: Delivery updated successfully
           content:
             application/json:
@@ -904,18 +1046,20 @@ paths:
                 properties:
                   success:
                     type: boolean
+                  message:
+                    type: string
                   data:
-                    $ref: "#/components/schemas/Delivery"
-        "404":
-          $ref: "#/components/responses/NotFound"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
         - Deliveries
       summary: Delete delivery
-      description: Delete a delivery record (unlinks from orders first)
+      description: Delete a delivery route (only if status is Planned)
       parameters:
         - name: id
           in: path
@@ -924,7 +1068,7 @@ paths:
             type: string
             format: uuid
       responses:
-        "200":
+        '200':
           description: Delivery deleted successfully
           content:
             application/json:
@@ -935,8 +1079,227 @@ paths:
                     type: boolean
                   message:
                     type: string
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/deliveries/{id}/start:
+    put:
+      tags:
+        - Deliveries
+      summary: Start delivery route
+      description: Transition delivery from Planned to OutForDelivery status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Delivery route started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/deliveries/{id}/complete-stop/{lineItemId}:
+    put:
+      tags:
+        - Deliveries
+      summary: Complete a delivery stop
+      description: Record actual weight/quantity delivered at a specific shop stop
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Delivery ID
+        - name: lineItemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Delivery Line Item ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                actualHenCount:
+                  type: integer
+                  minimum: 0
+                  description: Actual number of hens delivered
+                actualWeight:
+                  type: number
+                  format: float
+                  minimum: 0
+                  description: Actual weight delivered (kg)
+              required:
+                - actualHenCount
+                - actualWeight
+      responses:
+        '200':
+          description: Delivery stop completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/DeliveryLineItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/deliveries/{id}/complete:
+    put:
+      tags:
+        - Deliveries
+      summary: Complete delivery route
+      description: Transition delivery to Completed status (all stops must be delivered)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Delivery completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/deliveries/{id}/record-payment:
+    put:
+      tags:
+        - Deliveries
+      summary: Record delivery payment
+      description: Record payment received for a completed delivery
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amountReceived:
+                  type: number
+                  format: float
+                  minimum: 0
+                  description: Amount received in payment
+                paymentMethod:
+                  type: string
+                  description: Payment method (Cash, UPI, Bank Transfer, etc.)
+              required:
+                - amountReceived
+                - paymentMethod
+      responses:
+        '200':
+          description: Payment recorded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Delivery'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/deliveries/{id}/summary:
+    get:
+      tags:
+        - Deliveries
+      summary: Get delivery performance summary
+      description: Get complete performance metrics for a delivery route
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      delivery:
+                        $ref: '#/components/schemas/Delivery'
+                      summary:
+                        type: object
+                        properties:
+                          totalPlannedHens:
+                            type: integer
+                          totalDeliveredHens:
+                            type: integer
+                          totalPlannedWeight:
+                            type: number
+                          totalActualWeight:
+                            type: number
+                          totalSinkageWeight:
+                            type: number
+                          totalSinkagePercent:
+                            type: number
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /api/poultry-orders:
     get:
@@ -945,7 +1308,7 @@ paths:
       summary: Get all poultry orders
       description: Retrieve all poultry orders with denormalized farm and vehicle data
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -959,7 +1322,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PoultryOrder"
+                      $ref: '#/components/schemas/PoultryOrder'
 
     post:
       tags:
@@ -971,9 +1334,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PoultryOrderInput"
+              $ref: '#/components/schemas/PoultryOrderInput'
       responses:
-        "201":
+        '201':
           description: Poultry order created successfully
           content:
             application/json:
@@ -983,9 +1346,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/PoultryOrder"
-        "400":
-          $ref: "#/components/responses/ValidationError"
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
 
   /api/poultry-orders/{id}:
     get:
@@ -1001,7 +1364,7 @@ paths:
             type: integer
           description: Poultry order ID
       responses:
-        "200":
+        '200':
           description: Successful response
           content:
             application/json:
@@ -1011,9 +1374,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/PoultryOrder"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/PoultryOrder'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     put:
       tags:
@@ -1031,9 +1394,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PoultryOrderInput"
+              $ref: '#/components/schemas/PoultryOrderInput'
       responses:
-        "200":
+        '200':
           description: Poultry order updated successfully
           content:
             application/json:
@@ -1043,9 +1406,9 @@ paths:
                   success:
                     type: boolean
                   data:
-                    $ref: "#/components/schemas/PoultryOrder"
-        "404":
-          $ref: "#/components/responses/NotFound"
+                    $ref: '#/components/schemas/PoultryOrder'
+        '404':
+          $ref: '#/components/responses/NotFound'
 
     delete:
       tags:
@@ -1058,8 +1421,9 @@ paths:
           required: true
           schema:
             type: integer
+          description: Poultry order ID
       responses:
-        "200":
+        '200':
           description: Poultry order deleted successfully
           content:
             application/json:
@@ -1070,8 +1434,505 @@ paths:
                     type: boolean
                   message:
                     type: string
-        "404":
-          $ref: "#/components/responses/NotFound"
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/schedule-pickup:
+    post:
+      tags:
+        - Poultry Orders
+      summary: Schedule pickup from farm
+      description: Schedule vehicle for collection, transition from Created to Scheduled
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vehicleId:
+                  type: string
+                  format: uuid
+                  description: Vehicle to use for collection
+              required:
+                - vehicleId
+      responses:
+        '200':
+          description: Pickup scheduled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/start-collection:
+    post:
+      tags:
+        - Poultry Orders
+      summary: Start collection from farm
+      description: Begin collection of hens from farm, transition from Scheduled to InTransit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Collection started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/complete-collection:
+    post:
+      tags:
+        - Poultry Orders
+      summary: Complete collection from farm
+      description: Record actual collected weight, validate against planned, transition to Delivered
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                actualWeight:
+                  type: number
+                  format: float
+                  minimum: 0
+                  description: Actual weight collected (kg)
+              required:
+                - actualWeight
+      responses:
+        '200':
+          description: Collection completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/distribution-summary:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Get distribution summary
+      description: Get aggregated delivery information across all shops receiving from this farm order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      poultryOrderId:
+                        type: string
+                      totalCollected:
+                        type: number
+                      shopDeliveries:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            shopOrderId:
+                              type: string
+                            quantity:
+                              type: integer
+                            weight:
+                              type: number
+                      totalDelivered:
+                        type: number
+                      sinkageWeight:
+                        type: number
+                      sinkagePercent:
+                        type: number
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/reports/demand-vs-supply:
+    get:
+      tags:
+        - Reports
+      summary: Get demand vs supply report
+      description: Analyze total shop demand against total farm supply
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start date for report
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End date for report
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      summary:
+                        type: object
+                        properties:
+                          totalHensOrdered:
+                            type: integer
+                          totalHensAvailable:
+                            type: integer
+                          supplyShortage:
+                            type: integer
+                          fulfillmentRate:
+                            type: number
+                      demandByShop:
+                        type: array
+                        items:
+                          type: object
+                      supplyByFarm:
+                        type: array
+                        items:
+                          type: object
+
+  /api/reports/delivery-performance:
+    get:
+      tags:
+        - Reports
+      summary: Get delivery performance report
+      description: Analyze completion rates, sinkage percentages, and on-time delivery metrics
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Planned, Out For Delivery, Completed, Cancelled]
+          description: Filter by delivery status
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start date for report
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End date for report
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      summary:
+                        type: object
+                        properties:
+                          totalDeliveries:
+                            type: integer
+                          completedDeliveries:
+                            type: integer
+                          completionRate:
+                            type: number
+                          overallSinkagePercent:
+                            type: number
+                      deliveryDetails:
+                        type: array
+                        items:
+                          type: object
+
+  /api/reports/shop-fulfillment:
+    get:
+      tags:
+        - Reports
+      summary: Get shop fulfillment report
+      description: Track fulfillment rates and delivery performance by shop
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start date for report
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End date for report
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      totalShops:
+                        type: integer
+                      shopReports:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            shopId:
+                              type: string
+                            shopName:
+                              type: string
+                            totalOrders:
+                              type: integer
+                            deliveredOrders:
+                              type: integer
+                            fulfillmentRate:
+                              type: number
+
+  /api/reports/farm-production:
+    get:
+      tags:
+        - Reports
+      summary: Get farm production report
+      description: Track supply performance and sinkage by farm
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start date for report
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End date for report
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      totalFarms:
+                        type: integer
+                      farmReports:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            farmId:
+                              type: string
+                            farmName:
+                              type: string
+                            totalOrders:
+                              type: integer
+                            collectionRate:
+                              type: number
+                            sinkagePercent:
+                              type: number
+
+  /api/delivery-line-items:
+    get:
+      tags:
+        - Delivery Line Items
+      summary: Get all delivery line items
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DeliveryLineItem'
+
+    post:
+      tags:
+        - Delivery Line Items
+      summary: Create a delivery line item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryLineItemInput'
+      responses:
+        '201':
+          description: Created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/DeliveryLineItem'
+
+  /api/delivery-line-items/{id}:
+    get:
+      tags:
+        - Delivery Line Items
+      summary: Get delivery line item by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/DeliveryLineItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Delivery Line Items
+      summary: Update delivery line item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryLineItemInput'
+      responses:
+        '200':
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/DeliveryLineItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Delivery Line Items
+      summary: Delete delivery line item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
 
 components:
   parameters:
@@ -1383,10 +2244,10 @@ components:
         orderID:
           type: string
           format: uuid
-          example: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+          example: '742e3c2b-434c-4e83-9c74-11d556d3cfa5'
         orderCode:
           type: string
-          example: "TS-1"
+          example: 'TS-1'
         shopName:
           type: string
         shopCode:
@@ -1422,6 +2283,27 @@ components:
               weightKg:
                 type: number
                 format: float
+        henQuantity:
+          type: integer
+          default: 1
+        deliveredQuantity:
+          type: integer
+          nullable: true
+        deliveredWeight:
+          type: number
+          format: float
+          nullable: true
+        poultryOrderIds:
+          type: array
+          items:
+            type: string
+        handledByUserId:
+          type: integer
+          nullable: true
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
         deletedAt:
           type: string
           format: date-time
@@ -1440,7 +2322,7 @@ components:
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
-          default: Ordered
+          default: 'Ordered'
         orderDate:
           type: string
           format: date-time
@@ -1464,7 +2346,7 @@ components:
                 type: number
                 format: float
         deliveryData:
-          $ref: "#/components/schemas/DeliveryData"
+          $ref: '#/components/schemas/DeliveryData'
 
     ShopOrderUpdateInput:
       type: object
@@ -1478,41 +2360,7 @@ components:
         assignedVehicleId:
           type: integer
         deliveryData:
-          $ref: "#/components/schemas/DeliveryData"
-
-    Delivery:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        henDeliveries:
-          type: array
-          items:
-            type: object
-            properties:
-              henType:
-                type: string
-              quantity:
-                type: integer
-              totalWeightKg:
-                type: number
-        amountReceived:
-          type: number
-          format: float
-        paymentMethod:
-          type: string
-        deliveryDate:
-          type: string
-          format: date-time
-        status:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
+          $ref: '#/components/schemas/DeliveryData'
 
     DeliveryData:
       type: object
@@ -1571,11 +2419,11 @@ components:
 
     ShopOrderWithRelations:
       allOf:
-        - $ref: "#/components/schemas/ShopOrder"
+        - $ref: '#/components/schemas/ShopOrder'
         - type: object
           properties:
             deliveryData:
-              $ref: "#/components/schemas/Delivery"
+              $ref: '#/components/schemas/Delivery'
 
     PoultryOrder:
       type: object
@@ -1585,7 +2433,7 @@ components:
         poultryOrderCode:
           type: string
           description: Auto-generated order code format {poultryCode}-{DDMMYY}-{orderCount}
-          example: "PF001-200126-1"
+          example: 'PF001-200126-1'
         date:
           type: string
           format: date-time
@@ -1654,6 +2502,30 @@ components:
           format: float
           readOnly: true
           description: Calculated as billingAmount - tentativeAmount
+        status:
+          type: string
+          enum: [Created, Scheduled, In Transit, Delivered, Settled, Cancelled]
+          default: Created
+        deliveryId:
+          type: string
+          format: uuid
+          nullable: true
+        collectionStartedAt:
+          type: string
+          format: date-time
+          nullable: true
+        collectionCompletedAt:
+          type: string
+          format: date-time
+          nullable: true
+        deliveryStartedAt:
+          type: string
+          format: date-time
+          nullable: true
+        deliveryCompletedAt:
+          type: string
+          format: date-time
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -1666,7 +2538,7 @@ components:
       required:
         - poultryFarmId
         - birds
-        - kg
+        - totalWeight
         - tentativePrice
         - billingPrice
       properties:
@@ -1701,6 +2573,180 @@ components:
           type: number
           format: float
           minimum: 0
+        status:
+          type: string
+          enum: [Created, Scheduled, In Transit, Delivered, Settled, Cancelled]
+          default: Created
+
+    DeliveryLineItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Unique delivery line item ID (Primary Key)
+        deliveryId:
+          type: string
+          format: uuid
+          description: Parent delivery ID
+        shopOrderId:
+          type: string
+          format: uuid
+          description: Shop order being delivered in this stop
+        stopSequence:
+          type: integer
+          description: Order of this stop in the route
+          minimum: 1
+        plannedHenCount:
+          type: integer
+          description: Planned number of hens for this stop
+          minimum: 0
+        plannedWeight:
+          type: number
+          format: float
+          description: Planned weight (kg) for this stop
+          minimum: 0
+        actualHenCount:
+          type: integer
+          description: Actual number of hens delivered at this stop
+          minimum: 0
+        actualWeight:
+          type: number
+          format: float
+          description: Actual weight (kg) delivered at this stop
+          minimum: 0
+        deliveredAt:
+          type: string
+          format: date-time
+          description: Timestamp when stop was completed
+        status:
+          type: string
+          enum: [Pending, In Transit, Delivered, Returned]
+          description: Status of this delivery stop
+        weightVariance:
+          type: number
+          format: float
+          description: Virtual - difference between actual and planned weight
+        weightVariancePercent:
+          type: number
+          format: float
+          description: Virtual - weight variance as percentage
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DeliveryLineItemInput:
+      type: object
+      properties:
+        deliveryId:
+          type: string
+          format: uuid
+        shopOrderId:
+          type: string
+          format: uuid
+        stopSequence:
+          type: integer
+        plannedHenCount:
+          type: integer
+        plannedWeight:
+          type: number
+          format: float
+        actualHenCount:
+          type: integer
+        actualWeight:
+          type: number
+          format: float
+        status:
+          type: string
+          enum: [Pending, In Transit, Delivered, Returned]
+      required:
+        - deliveryId
+        - shopOrderId
+        - stopSequence
+        - plannedHenCount
+        - plannedWeight
+
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [Planned, Out For Delivery, Completed, Cancelled]
+          description: Delivery route status
+        vehicleId:
+          type: string
+          format: uuid
+          description: Vehicle assigned to route
+        driverId:
+          type: string
+          format: uuid
+          description: Driver assigned to route
+        totalShopOrderIds:
+          type: array
+          description: All shop orders in this route
+          items:
+            type: string
+            format: uuid
+        totalPoultryOrderIds:
+          type: array
+          description: All farm orders supplying this route
+          items:
+            type: string
+            format: uuid
+        totalPlannedHens:
+          type: integer
+          description: Total hens planned for route
+          minimum: 0
+        totalDeliveredHens:
+          type: integer
+          description: Total hens actually delivered
+          minimum: 0
+        totalPlannedWeight:
+          type: number
+          format: float
+          description: Total planned weight (kg)
+          minimum: 0
+        totalActualWeight:
+          type: number
+          format: float
+          description: Total actual weight delivered (kg)
+          minimum: 0
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        amountReceived:
+          type: number
+          format: float
+          description: Total payment received
+          minimum: 0
+        paymentMethod:
+          type: string
+          description: Payment method used
+        paymentDate:
+          type: string
+          format: date-time
+        totalSinkageWeight:
+          type: number
+          format: float
+          description: Virtual - total weight lost in route
+        totalSinkagePercent:
+          type: number
+          format: float
+          description: Virtual - sinkage as percentage
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
 
     Error:
       type: object
@@ -1740,4 +2786,4 @@ components:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/Error"
+            $ref: '#/components/schemas/Error'

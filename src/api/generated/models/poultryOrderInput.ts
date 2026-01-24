@@ -13,6 +13,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { PoultryOrderInputStatus } from './poultryOrderInputStatus';
 
 export interface PoultryOrderInput {
   poultryFarmId: number;
@@ -29,7 +30,7 @@ export interface PoultryOrderInput {
    * Total weight of birds in kg
    * @minimum 0.01
    */
-  totalWeight?: number;
+  totalWeight: number;
   /**
    * Delivered weight of birds in kg (optional, used for sinkage calculation)
    * @nullable
@@ -39,4 +40,5 @@ export interface PoultryOrderInput {
   tentativePrice: number;
   /** @minimum 0 */
   billingPrice: number;
+  status?: PoultryOrderInputStatus;
 }

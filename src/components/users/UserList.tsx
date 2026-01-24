@@ -25,10 +25,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import UserForm from './UserForm';
 import DeleteUser from './DeleteUser';
 
-const statusColors = {
-    active: 'success',
-    inactive: 'error',
-    suspended: 'warning',
+const statusColors: Record<string, 'success' | 'error' | 'warning' | 'default'> = {
+    'Active': 'success',
+    'Inactive': 'error',
+    'active': 'success',
+    'inactive': 'error',
+    'suspended': 'warning',
 } as const;
 
 const roleColors = {

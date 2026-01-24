@@ -189,6 +189,53 @@ export default function ShopOrdersList() {
                 },
             },
             {
+                field: 'henQuantity',
+                headerName: 'Ordered Qty',
+                width: 120,
+                type: 'number',
+                valueFormatter: (value) => value || '-',
+            },
+            {
+                field: 'deliveredQuantity',
+                headerName: 'Delivered Qty',
+                width: 140,
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
+                    const ordered = (params.row as any).henQuantity || 0;
+                    const delivered = params.value || 0;
+                    if (!delivered) {return '-';}
+
+                    const color = delivered >= ordered ? 'success' : 'warning';
+                    return (
+                        <Chip
+                            label={`${delivered} / ${ordered}`}
+                            color={color}
+                            size='small'
+                        />
+                    );
+                },
+            },
+            {
+                field: 'deliveredWeight',
+                headerName: 'Delivered Weight',
+                width: 150,
+                valueFormatter: (value) => value ? `${value} kg` : '-',
+            },
+            {
+                field: 'deliveredAt',
+                headerName: 'Delivered At',
+                width: 180,
+                renderCell: (params: GridRenderCellParams) => {
+                    if (!params.value) {return '-';}
+                    const date = new Date(params.value as string);
+                    return date.toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                    });
+                },
+            },
+            {
                 field: 'orderDetails',
                 headerName: 'Order Details',
                 width: 250,

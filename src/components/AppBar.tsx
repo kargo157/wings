@@ -14,12 +14,14 @@ import {
     useTheme,
 } from '@mui/material';
 import { Link } from 'react-router-dom';
-import Settings from '@mui/icons-material/Settings';
 import MenuIcon from '@mui/icons-material/Menu';
 import PeopleIcon from '@mui/icons-material/People';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import EggIcon from '@mui/icons-material/Egg';
 import StoreIcon from '@mui/icons-material/Store';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import RouteIcon from '@mui/icons-material/Route';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 
@@ -28,7 +30,7 @@ import { useColorMode } from '../context/ColorModeContext';
 
 export default function AppBar() {
     const theme = useTheme();
-    const { toggleColorMode, mode } = useColorMode();
+    const { toggleColorMode } = useColorMode();
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null);
     const [configAnchorEl, setConfigAnchorEl] = useState<null | HTMLElement>(null);
     const settingsOpen = Boolean(settingsAnchorEl);
@@ -137,6 +139,16 @@ export default function AppBar() {
                         </ListItemIcon>
                         <ListItemText>Shops</ListItemText>
                     </MenuItem>
+                    <MenuItem
+                        component={Link}
+                        to='/hen-types'
+                        onClick={handleConfigClose}
+                    >
+                        <ListItemIcon>
+                            <EggIcon fontSize='small' />
+                        </ListItemIcon>
+                        <ListItemText>Hen Types</ListItemText>
+                    </MenuItem>
                 </Menu>
 
                 {/* Brand */}
@@ -161,6 +173,7 @@ export default function AppBar() {
                         component={Link}
                         to='/poultryorders'
                         sx={{ mr: 2 }}
+                        startIcon={<EggIcon />}
                     >
                         Poultry Orders
                     </Button>
@@ -169,6 +182,7 @@ export default function AppBar() {
                         component={Link}
                         to='/shoporders'
                         sx={{ mr: 2 }}
+                        startIcon={<ShoppingCartIcon />}
                     >
                         Shop Orders
                     </Button>
@@ -176,8 +190,18 @@ export default function AppBar() {
                         color='inherit'
                         component={Link}
                         to='/delivery'
+                        sx={{ mr: 2 }}
+                        startIcon={<LocalShippingIcon />}
                     >
-                        Delivery
+                        Deliveries
+                    </Button>
+                    <Button
+                        color='inherit'
+                        component={Link}
+                        to='/delivery-line-items'
+                        startIcon={<RouteIcon />}
+                    >
+                        Delivery Stops
                     </Button>
                 </Box>
 
@@ -187,10 +211,10 @@ export default function AppBar() {
                     </Typography>
                     <IconButton
                         onClick={handleSettingsClick}
-                        size="small"
+                        size='small'
                         sx={{ mr: 2 }}
                         aria-controls={settingsOpen ? 'settings-menu' : undefined}
-                        aria-haspopup="true"
+                        aria-haspopup='true'
                         aria-expanded={settingsOpen ? 'true' : undefined}
                     >
                         {currentUser.avatar ? (
@@ -205,7 +229,7 @@ export default function AppBar() {
                         )}
                     </IconButton>
                     {/* Theme Toggle & User Info */}
-                    <IconButton sx={{ mr: 2 }} onClick={toggleColorMode} color="inherit">
+                    <IconButton sx={{ mr: 2 }} onClick={toggleColorMode} color='inherit'>
                         {theme.palette.mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
                     </IconButton>
                 </Box>

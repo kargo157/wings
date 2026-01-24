@@ -23,7 +23,7 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
             },
             mode,
         }),
-        [mode]
+        [mode],
     );
 
     const theme = useMemo(
@@ -54,7 +54,7 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
                         }),
                 },
             }),
-        [mode]
+        [mode],
     );
 
     return (

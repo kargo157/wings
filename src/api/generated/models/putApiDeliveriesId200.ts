@@ -17,5 +17,6 @@ import type { Delivery } from './delivery';
 
 export type PutApiDeliveriesId200 = {
   success?: boolean;
+  message?: string;
   data?: Delivery;
 };

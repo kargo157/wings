@@ -2,6 +2,7 @@ import { useState, useMemo, type FC } from 'react';
 import {
     Box,
     Button,
+    Chip,
     IconButton,
     Tooltip,
 } from '@mui/material';
@@ -23,6 +24,8 @@ import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models
 import { useQueryClient } from '@tanstack/react-query';
 import PoultryOrderForm from './PoultryOrderForm';
 import DeletePoultryOrder from './DeletePoultryOrder';
+import { formatDateTime } from '../../utils/dateFormat';
+import { getPoultryOrderStatusColor } from '../../utils/statusColors';
 
 interface PoultryOrderListProps {
     poultryOrders: PoultryOrder[];
@@ -139,6 +142,33 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     const year = date.getFullYear().toString().slice(-2);
                     return `${day}/${month}/${year}`;
                 },
+            },
+            {
+                field: 'status',
+                headerName: 'Status',
+                width: 140,
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    if (!params.value) {return null;}
+                    return (
+                        <Chip
+                            label={params.value}
+                            color={getPoultryOrderStatusColor(params.value as string)}
+                            size='small'
+                        />
+                    );
+                },
+            },
+            {
+                field: 'collectionStartedAt',
+                headerName: 'Collection Started',
+                width: 160,
+                valueFormatter: (value) => formatDateTime(value),
+            },
+            {
+                field: 'deliveryStartedAt',
+                headerName: 'Delivery Started',
+                width: 160,
+                valueFormatter: (value) => formatDateTime(value),
             },
             {
                 field: 'registrationNumber',

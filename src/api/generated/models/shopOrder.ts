@@ -31,6 +31,16 @@ export interface ShopOrder {
   /** @nullable */
   deliveryId?: string | null;
   orderDetails?: ShopOrderOrderDetailsItem[];
+  henQuantity?: number;
+  /** @nullable */
+  deliveredQuantity?: number | null;
+  /** @nullable */
+  deliveredWeight?: number | null;
+  poultryOrderIds?: string[];
+  /** @nullable */
+  handledByUserId?: number | null;
+  /** @nullable */
+  deliveredAt?: string | null;
   /** @nullable */
   deletedAt?: string | null;
 }

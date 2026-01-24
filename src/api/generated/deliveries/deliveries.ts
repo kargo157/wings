@@ -34,12 +34,20 @@ import type {
 
 import type {
   DeleteApiDeliveriesId200,
-  DeliveryInput,
   GetApiDeliveries200,
   GetApiDeliveriesId200,
+  GetApiDeliveriesIdSummary200,
   NotFoundResponse,
   PostApiDeliveries201,
+  PostApiDeliveriesBody,
   PutApiDeliveriesId200,
+  PutApiDeliveriesIdBody,
+  PutApiDeliveriesIdComplete200,
+  PutApiDeliveriesIdCompleteStopLineItemId200,
+  PutApiDeliveriesIdCompleteStopLineItemIdBody,
+  PutApiDeliveriesIdRecordPayment200,
+  PutApiDeliveriesIdRecordPaymentBody,
+  PutApiDeliveriesIdStart200,
   ValidationErrorResponse
 } from '.././models';
 
@@ -144,11 +152,11 @@ export function useGetApiDeliveries<TData = Awaited<ReturnType<typeof getApiDeli
 
 
 /**
- * Create a new delivery record and optionally link it to an order
- * @summary Create a new delivery
+ * Create a delivery route with multiple shop stops and assign vehicle/driver
+ * @summary Create a new delivery route
  */
 export const postApiDeliveries = (
-    deliveryInput: DeliveryInput,
+    postApiDeliveriesBody: PostApiDeliveriesBody,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
@@ -156,7 +164,7 @@ export const postApiDeliveries = (
       return customInstance<PostApiDeliveries201>(
       {url: `/api/deliveries`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: deliveryInput, signal
+      data: postApiDeliveriesBody, signal
     },
       options);
     }
@@ -164,8 +172,8 @@ export const postApiDeliveries = (
 
 
 export const getPostApiDeliveriesMutationOptions = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiDeliveries>>, TError,{data: DeliveryInput}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiDeliveries>>, TError,{data: DeliveryInput}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiDeliveries>>, TError,{data: PostApiDeliveriesBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiDeliveries>>, TError,{data: PostApiDeliveriesBody}, TContext> => {
 
 const mutationKey = ['postApiDeliveries'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -177,7 +185,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiDeliveries>>, {data: DeliveryInput}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiDeliveries>>, {data: PostApiDeliveriesBody}> = (props) => {
           const {data} = props ?? {};
 
           return  postApiDeliveries(data,requestOptions)
@@ -189,18 +197,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostApiDeliveriesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiDeliveries>>>
-    export type PostApiDeliveriesMutationBody = DeliveryInput
+    export type PostApiDeliveriesMutationBody = PostApiDeliveriesBody
     export type PostApiDeliveriesMutationError = ValidationErrorResponse
 
     /**
- * @summary Create a new delivery
+ * @summary Create a new delivery route
  */
 export const usePostApiDeliveries = <TError = ValidationErrorResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiDeliveries>>, TError,{data: DeliveryInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiDeliveries>>, TError,{data: PostApiDeliveriesBody}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiDeliveries>>,
         TError,
-        {data: DeliveryInput},
+        {data: PostApiDeliveriesBody},
         TContext
       > => {
 
@@ -302,19 +310,19 @@ export function useGetApiDeliveriesId<TData = Awaited<ReturnType<typeof getApiDe
 
 
 /**
- * Update delivery information
- * @summary Update delivery
+ * Update vehicle, driver, or shop orders in a delivery route (only if status is Planned)
+ * @summary Update delivery route
  */
 export const putApiDeliveriesId = (
     id: string,
-    deliveryInput: DeliveryInput,
+    putApiDeliveriesIdBody: PutApiDeliveriesIdBody,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
       return customInstance<PutApiDeliveriesId200>(
       {url: `/api/deliveries/${id}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
-      data: deliveryInput
+      data: putApiDeliveriesIdBody
     },
       options);
     }
@@ -322,8 +330,8 @@ export const putApiDeliveriesId = (
 
 
 export const getPutApiDeliveriesIdMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesId>>, TError,{id: string;data: DeliveryInput}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesId>>, TError,{id: string;data: DeliveryInput}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesId>>, TError,{id: string;data: PutApiDeliveriesIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesId>>, TError,{id: string;data: PutApiDeliveriesIdBody}, TContext> => {
 
 const mutationKey = ['putApiDeliveriesId'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -335,7 +343,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesId>>, {id: string;data: DeliveryInput}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesId>>, {id: string;data: PutApiDeliveriesIdBody}> = (props) => {
           const {id,data} = props ?? {};
 
           return  putApiDeliveriesId(id,data,requestOptions)
@@ -347,18 +355,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PutApiDeliveriesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesId>>>
-    export type PutApiDeliveriesIdMutationBody = DeliveryInput
+    export type PutApiDeliveriesIdMutationBody = PutApiDeliveriesIdBody
     export type PutApiDeliveriesIdMutationError = ValidationErrorResponse | NotFoundResponse
 
     /**
- * @summary Update delivery
+ * @summary Update delivery route
  */
 export const usePutApiDeliveriesId = <TError = ValidationErrorResponse | NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesId>>, TError,{id: string;data: DeliveryInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesId>>, TError,{id: string;data: PutApiDeliveriesIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof putApiDeliveriesId>>,
         TError,
-        {id: string;data: DeliveryInput},
+        {id: string;data: PutApiDeliveriesIdBody},
         TContext
       > => {
 
@@ -367,7 +375,7 @@ export const usePutApiDeliveriesId = <TError = ValidationErrorResponse | NotFoun
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Delete a delivery record (unlinks from orders first)
+ * Delete a delivery route (only if status is Planned)
  * @summary Delete delivery
  */
 export const deleteApiDeliveriesId = (
@@ -428,4 +436,351 @@ export const useDeleteApiDeliveriesId = <TError = NotFoundResponse,
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Transition delivery from Planned to OutForDelivery status
+ * @summary Start delivery route
+ */
+export const putApiDeliveriesIdStart = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PutApiDeliveriesIdStart200>(
+      {url: `/api/deliveries/${id}/start`, method: 'PUT'
+    },
+      options);
+    }
+  
+
+
+export const getPutApiDeliveriesIdStartMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdStart>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdStart>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['putApiDeliveriesIdStart'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesIdStart>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  putApiDeliveriesIdStart(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiDeliveriesIdStartMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesIdStart>>>
     
+    export type PutApiDeliveriesIdStartMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Start delivery route
+ */
+export const usePutApiDeliveriesIdStart = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdStart>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiDeliveriesIdStart>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getPutApiDeliveriesIdStartMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Record actual weight/quantity delivered at a specific shop stop
+ * @summary Complete a delivery stop
+ */
+export const putApiDeliveriesIdCompleteStopLineItemId = (
+    id: string,
+    lineItemId: string,
+    putApiDeliveriesIdCompleteStopLineItemIdBody: PutApiDeliveriesIdCompleteStopLineItemIdBody,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PutApiDeliveriesIdCompleteStopLineItemId200>(
+      {url: `/api/deliveries/${id}/complete-stop/${lineItemId}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: putApiDeliveriesIdCompleteStopLineItemIdBody
+    },
+      options);
+    }
+  
+
+
+export const getPutApiDeliveriesIdCompleteStopLineItemIdMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, TError,{id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, TError,{id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}, TContext> => {
+
+const mutationKey = ['putApiDeliveriesIdCompleteStopLineItemId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, {id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}> = (props) => {
+          const {id,lineItemId,data} = props ?? {};
+
+          return  putApiDeliveriesIdCompleteStopLineItemId(id,lineItemId,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiDeliveriesIdCompleteStopLineItemIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>>
+    export type PutApiDeliveriesIdCompleteStopLineItemIdMutationBody = PutApiDeliveriesIdCompleteStopLineItemIdBody
+    export type PutApiDeliveriesIdCompleteStopLineItemIdMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Complete a delivery stop
+ */
+export const usePutApiDeliveriesIdCompleteStopLineItemId = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, TError,{id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>,
+        TError,
+        {id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPutApiDeliveriesIdCompleteStopLineItemIdMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Transition delivery to Completed status (all stops must be delivered)
+ * @summary Complete delivery route
+ */
+export const putApiDeliveriesIdComplete = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PutApiDeliveriesIdComplete200>(
+      {url: `/api/deliveries/${id}/complete`, method: 'PUT'
+    },
+      options);
+    }
+  
+
+
+export const getPutApiDeliveriesIdCompleteMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdComplete>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdComplete>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['putApiDeliveriesIdComplete'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesIdComplete>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  putApiDeliveriesIdComplete(id,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiDeliveriesIdCompleteMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesIdComplete>>>
+    
+    export type PutApiDeliveriesIdCompleteMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Complete delivery route
+ */
+export const usePutApiDeliveriesIdComplete = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdComplete>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiDeliveriesIdComplete>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+
+      const mutationOptions = getPutApiDeliveriesIdCompleteMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Record payment received for a completed delivery
+ * @summary Record delivery payment
+ */
+export const putApiDeliveriesIdRecordPayment = (
+    id: string,
+    putApiDeliveriesIdRecordPaymentBody: PutApiDeliveriesIdRecordPaymentBody,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PutApiDeliveriesIdRecordPayment200>(
+      {url: `/api/deliveries/${id}/record-payment`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: putApiDeliveriesIdRecordPaymentBody
+    },
+      options);
+    }
+  
+
+
+export const getPutApiDeliveriesIdRecordPaymentMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdRecordPayment>>, TError,{id: string;data: PutApiDeliveriesIdRecordPaymentBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdRecordPayment>>, TError,{id: string;data: PutApiDeliveriesIdRecordPaymentBody}, TContext> => {
+
+const mutationKey = ['putApiDeliveriesIdRecordPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesIdRecordPayment>>, {id: string;data: PutApiDeliveriesIdRecordPaymentBody}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putApiDeliveriesIdRecordPayment(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiDeliveriesIdRecordPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesIdRecordPayment>>>
+    export type PutApiDeliveriesIdRecordPaymentMutationBody = PutApiDeliveriesIdRecordPaymentBody
+    export type PutApiDeliveriesIdRecordPaymentMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Record delivery payment
+ */
+export const usePutApiDeliveriesIdRecordPayment = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdRecordPayment>>, TError,{id: string;data: PutApiDeliveriesIdRecordPaymentBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiDeliveriesIdRecordPayment>>,
+        TError,
+        {id: string;data: PutApiDeliveriesIdRecordPaymentBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPutApiDeliveriesIdRecordPaymentMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Get complete performance metrics for a delivery route
+ * @summary Get delivery performance summary
+ */
+export const getApiDeliveriesIdSummary = (
+    id: string,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiDeliveriesIdSummary200>(
+      {url: `/api/deliveries/${id}/summary`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiDeliveriesIdSummaryQueryKey = (id?: string,) => {
+    return [
+    `/api/deliveries/${id}/summary`
+    ] as const;
+    }
+
+    
+export const getGetApiDeliveriesIdSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError = NotFoundResponse>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiDeliveriesIdSummaryQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>> = ({ signal }) => getApiDeliveriesIdSummary(id, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiDeliveriesIdSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>>
+export type GetApiDeliveriesIdSummaryQueryError = NotFoundResponse
+
+
+export function useGetApiDeliveriesIdSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError = NotFoundResponse>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiDeliveriesIdSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError = NotFoundResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiDeliveriesIdSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError = NotFoundResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get delivery performance summary
+ */
+
+export function useGetApiDeliveriesIdSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError = NotFoundResponse>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesIdSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiDeliveriesIdSummaryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+

@@ -13,6 +13,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { PoultryOrderStatus } from './poultryOrderStatus';
 
 export interface PoultryOrder {
   id?: number;
@@ -65,6 +66,17 @@ export interface PoultryOrder {
   readonly billingAmount?: number;
   /** Calculated as billingAmount - tentativeAmount */
   readonly difference?: number;
+  status?: PoultryOrderStatus;
+  /** @nullable */
+  deliveryId?: string | null;
+  /** @nullable */
+  collectionStartedAt?: string | null;
+  /** @nullable */
+  collectionCompletedAt?: string | null;
+  /** @nullable */
+  deliveryStartedAt?: string | null;
+  /** @nullable */
+  deliveryCompletedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

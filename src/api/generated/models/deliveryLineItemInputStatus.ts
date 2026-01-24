@@ -14,8 +14,13 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 
-export type DeliveryHenDeliveriesItem = {
-  henType?: string;
-  quantity?: number;
-  totalWeightKg?: number;
-};
+export type DeliveryLineItemInputStatus = typeof DeliveryLineItemInputStatus[keyof typeof DeliveryLineItemInputStatus];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const DeliveryLineItemInputStatus = {
+  Pending: 'Pending',
+  In_Transit: 'In Transit',
+  Delivered: 'Delivered',
+  Returned: 'Returned',
+} as const;
