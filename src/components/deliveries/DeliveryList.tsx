@@ -269,25 +269,22 @@ export default function DeliveryList() {
                         />,
                     ];
 
-                    if (params.row.status === 'Planned') {
-                        actions.push(
-                            <GridActionsCellItem
-                                key='edit'
-                                icon={<EditIcon />}
-                                label='Edit'
-                                onClick={() => handleEditClick(params.row)}
-                                showInMenu={false}
-                            />,
-                            <GridActionsCellItem
-                                key='delete'
-                                icon={<DeleteIcon />}
-                                label='Delete'
-                                onClick={() => handleDeleteClick(params.row)}
-                                color='error'
-                                showInMenu={false}
-                            />,
-                        );
-                    }
+                    actions.push(
+                        <GridActionsCellItem
+                            key='edit'
+                            icon={<EditIcon />}
+                            label='Edit'
+                            onClick={() => handleEditClick(params.row)}
+                            showInMenu={false}
+                        />,
+                        <GridActionsCellItem
+                            key='delete'
+                            icon={<DeleteIcon color='error' />}
+                            label='Delete'
+                            onClick={() => handleDeleteClick(params.row)}
+                            showInMenu={false}
+                        />,
+                    );
 
                     return actions;
                 },
