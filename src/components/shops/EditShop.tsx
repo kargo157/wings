@@ -32,6 +32,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         phoneNumber: shop.phoneNumber || '',
         location: shop.location || '',
         status: shop.status as ShopInputStatus || 'Active',
+        discountPrice: shop.discountPrice || 0,
     });
     const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
     const { mutate: updateShop, isPending, error: apiError } = usePutApiShopsId();
@@ -45,6 +46,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                 phoneNumber: shop.phoneNumber || '',
                 location: shop.location || '',
                 status: (shop.status as ShopInputStatus) || 'Active',
+                discountPrice: shop.discountPrice || 0,
             });
         }
     }, [shop]);
@@ -91,14 +93,15 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
             phoneNumber: shop.phoneNumber || '',
             location: shop.location || '',
             status: shop.status as ShopInputStatus || 'Active',
+            discountPrice: shop.discountPrice || 0,
         });
         setErrors({});
         onClose();
     };
 
-    const handleChange = (field: keyof ShopInput, value: string) => {
+    const handleChange = (field: keyof ShopInput, value: string | number) => {
         setFormData(prev => ({ ...prev, [field]: value }));
-        if (errors[field]) {
+        if (errors[field as keyof ShopInput]) {
             setErrors(prev => ({ ...prev, [field]: '' }));
         }
     };
@@ -156,6 +159,14 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                         onChange={(e) => handleChange('location', e.target.value)}
                         error={!!errors.location}
                         helperText={errors.location}
+                        margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        label='Discount Price (₹)'
+                        type='number'
+                        value={formData.discountPrice}
+                        onChange={(e) => handleChange('discountPrice', parseFloat(e.target.value))}
                         margin='normal'
                     />
                     <FormControl fullWidth margin='normal'>

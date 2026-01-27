@@ -34,6 +34,7 @@ const initialFormState: PoultryOrderInput = {
     deliveredWeight: null,
     tentativePrice: 0,
     billingPrice: 0,
+    status: 'Created',
 };
 
 const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
@@ -64,6 +65,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                 deliveredWeight: poultryOrder.deliveredWeight || null,
                 tentativePrice: poultryOrder.tentativePrice || 0,
                 billingPrice: poultryOrder.billingPrice || 0,
+                status: (poultryOrder.status as any) || 'Created',
             });
         } else {
             setFormData(initialFormState);
@@ -233,7 +235,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 inputProps={{ min: 0, step: 0.01 }}
                                 helperText='Price per kg'
                             />
-
                             <TextField
                                 name='billingPrice'
                                 label='Billing Price (₹/kg)'
@@ -244,6 +245,23 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 inputProps={{ min: 0, step: 0.01 }}
                                 helperText='Optional - Final price per kg'
                             />
+                            <FormControl fullWidth required>
+                                <InputLabel id='status-label'>Status</InputLabel>
+                                <Select
+                                    labelId='status-label'
+                                    name='status'
+                                    value={formData.status || 'Created'}
+                                    label='Status'
+                                    onChange={handleChange}
+                                >
+                                    <MenuItem value='Created'>Created</MenuItem>
+                                    <MenuItem value='Scheduled'>Scheduled</MenuItem>
+                                    <MenuItem value='In Transit'>In Transit</MenuItem>
+                                    <MenuItem value='Delivered'>Delivered</MenuItem>
+                                    <MenuItem value='Settled'>Settled</MenuItem>
+                                    <MenuItem value='Cancelled'>Cancelled</MenuItem>
+                                </Select>
+                            </FormControl>
                         </Box>
                     )}
                 </DialogContent>

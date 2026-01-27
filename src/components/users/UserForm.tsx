@@ -153,6 +153,7 @@ const UserForm: FC<UserFormProps> = ({
                                 <MenuItem value='manager'>Manager</MenuItem>
                                 <MenuItem value='driver'>Driver</MenuItem>
                                 <MenuItem value='user'>User</MenuItem>
+                                <MenuItem value='handler'>Handler</MenuItem>
                             </Select>
                         </FormControl>
                         <FormControl fullWidth required>

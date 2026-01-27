@@ -15,6 +15,6 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 export type PostApiPoultryOrdersIdSchedulePickupBody = {
-  /** Vehicle to use for collection */
-  vehicleId: string;
+  /** ID of the vehicle to assign */
+  vehicleId: number;
 };

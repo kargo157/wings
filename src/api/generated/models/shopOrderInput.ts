@@ -25,5 +25,7 @@ export interface ShopOrderInput {
   scheduledDeliveryDate?: string;
   assignedVehicleId?: number;
   orderDetails?: ShopOrderInputOrderDetailsItem[];
+  henQuantity?: number;
+  plannedWeight?: number;
   deliveryData?: DeliveryData;
 }

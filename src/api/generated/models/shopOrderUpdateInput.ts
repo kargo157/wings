@@ -20,5 +20,6 @@ export interface ShopOrderUpdateInput {
   status?: ShopOrderUpdateInputStatus;
   scheduledDeliveryDate?: string;
   assignedVehicleId?: number;
+  plannedWeight?: number;
   deliveryData?: DeliveryData;
 }

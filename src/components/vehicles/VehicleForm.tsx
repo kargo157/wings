@@ -28,6 +28,7 @@ const emptyVehicle: Vehicle = {
     vehicleType: 'truck',
     make: '',
     model: '',
+    year: new Date().getFullYear(),
     henCapacity: 0,
     status: 'Active',
 };
@@ -47,7 +48,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name]: name === 'henCapacity' ? Number(value) : value,
+            [name]: (name === 'henCapacity' || name === 'year') ? Number(value) : value,
         }));
     };
 
@@ -89,7 +90,6 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             <MenuItem value='truck'>Truck</MenuItem>
                             <MenuItem value='van'>Van</MenuItem>
                             <MenuItem value='pickup'>Pickup</MenuItem>
-                            <MenuItem value='motorcycle'>Motorcycle</MenuItem>
                         </Select>
                     </FormControl>
 
@@ -109,6 +109,14 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             value={formData.model || ''}
                             onChange={handleInputChange}
                             placeholder='e.g., 407'
+                        />
+                        <TextField
+                            fullWidth
+                            label='Year'
+                            name='year'
+                            type='number'
+                            value={formData.year || ''}
+                            onChange={handleInputChange}
                         />
                     </Box>
 

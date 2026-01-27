@@ -32,6 +32,8 @@ export interface ShopOrder {
   deliveryId?: string | null;
   orderDetails?: ShopOrderOrderDetailsItem[];
   henQuantity?: number;
+  /** Planned weight (kg) for the order */
+  plannedWeight?: number;
   /** @nullable */
   deliveredQuantity?: number | null;
   /** @nullable */
@@ -41,6 +43,11 @@ export interface ShopOrder {
   handledByUserId?: number | null;
   /** @nullable */
   deliveredAt?: string | null;
+  /**
+   * Calculated as deliveredWeight / deliveredQuantity
+   * @nullable
+   */
+  readonly averageHenWeight?: string | null;
   /** @nullable */
   deletedAt?: string | null;
 }

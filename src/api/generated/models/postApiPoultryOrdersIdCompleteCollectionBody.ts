@@ -16,8 +16,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
 export type PostApiPoultryOrdersIdCompleteCollectionBody = {
   /**
-   * Actual weight collected (kg)
+   * Actual weight delivered (kg)
    * @minimum 0
    */
-  actualWeight: number;
+  deliveredWeight: number;
 };

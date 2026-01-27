@@ -24,6 +24,7 @@ import RouteIcon from '@mui/icons-material/Route';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
@@ -199,9 +200,18 @@ export default function AppBar() {
                         color='inherit'
                         component={Link}
                         to='/delivery-line-items'
+                        sx={{ mr: 2 }}
                         startIcon={<RouteIcon />}
                     >
                         Delivery Stops
+                    </Button>
+                    <Button
+                        color='inherit'
+                        component={Link}
+                        to='/reports'
+                        startIcon={<AssessmentIcon />}
+                    >
+                        Reports
                     </Button>
                 </Box>
 

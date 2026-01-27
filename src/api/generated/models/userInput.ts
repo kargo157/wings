@@ -23,5 +23,6 @@ export interface UserInput {
   email: string;
   phone?: string;
   role: UserInputRole;
+  password?: string;
   status?: UserInputStatus;
 }

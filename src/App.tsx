@@ -17,6 +17,7 @@ const Delivery = lazy(() => import('./pages/Delivery'));
 const PoultryOrders = lazy(() => import('./pages/PoultryOrders'));
 const DeliveryLineItems = lazy(() => import('./pages/DeliveryLineItems'));
 const HenTypes = lazy(() => import('./pages/HenTypes'));
+const Reports = lazy(() => import('./pages/Reports'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -49,6 +50,7 @@ function App() {
 							<Route path='/poultryorders' element={<PoultryOrders />} />
 							<Route path='/delivery-line-items' element={<DeliveryLineItems />} />
 							<Route path='/hen-types' element={<HenTypes />} />
+							<Route path='/reports' element={<Reports />} />
 						</Routes>
 					</Suspense>
 				</div>

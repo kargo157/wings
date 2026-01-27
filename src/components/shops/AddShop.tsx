@@ -29,6 +29,7 @@ const initialShop: ShopInput = {
     phoneNumber: '',
     location: '',
     status: 'Active',
+    discountPrice: 0,
 };
 
 const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
@@ -69,9 +70,9 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
         onClose();
     };
 
-    const handleChange = (field: keyof ShopInput, value: string) => {
+    const handleChange = (field: keyof ShopInput, value: string | number) => {
         setFormData((prev: ShopInput) => ({ ...prev, [field]: value }));
-        if (errors[field]) {
+        if (errors[field as keyof ShopInput]) {
             setErrors((prev: Partial<Record<keyof ShopInput, string>>) => ({ ...prev, [field]: '' }));
         }
     };
@@ -129,6 +130,14 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         onChange={(e) => handleChange('location', e.target.value)}
                         error={!!errors.location}
                         helperText={errors.location}
+                        margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        label='Discount Price (₹)'
+                        type='number'
+                        value={formData.discountPrice}
+                        onChange={(e) => handleChange('discountPrice', parseFloat(e.target.value))}
                         margin='normal'
                     />
                     <FormControl fullWidth margin='normal'>

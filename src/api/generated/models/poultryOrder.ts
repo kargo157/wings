@@ -66,6 +66,16 @@ export interface PoultryOrder {
   readonly billingAmount?: number;
   /** Calculated as billingAmount - tentativeAmount */
   readonly difference?: number;
+  /**
+   * Calculated as totalWeight - deliveredWeight
+   * @nullable
+   */
+  readonly actualSinkageWeight?: number | null;
+  /**
+   * Calculated as ((totalWeight - deliveredWeight) / totalWeight) * 100
+   * @nullable
+   */
+  readonly actualSinkagePercent?: number | null;
   status?: PoultryOrderStatus;
   /** @nullable */
   deliveryId?: string | null;

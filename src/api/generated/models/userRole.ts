@@ -23,4 +23,5 @@ export const UserRole = {
   driver: 'driver',
   manager: 'manager',
   user: 'user',
+  handler: 'handler',
 } as const;

@@ -22,12 +22,15 @@ import {
     usePostApiOrders,
     usePutApiOrdersId,
     useDeleteApiOrdersId,
+    usePostApiOrdersIdConfirmDelivery,
     getGetApiOrdersQueryKey,
 } from '../../api/generated/orders/orders';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated/models';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
+import { CheckCircle as ConfirmIcon } from '@mui/icons-material';
+import { Tooltip } from '@mui/material';
 
 const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
     'Ordered': 'info',
@@ -60,6 +63,11 @@ export default function ShopOrdersList() {
             onSuccess: invalidateOrders,
         },
     });
+    const { mutate: confirmDelivery } = usePostApiOrdersIdConfirmDelivery({
+        mutation: {
+            onSuccess: invalidateOrders,
+        },
+    });
 
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
@@ -70,10 +78,26 @@ export default function ShopOrdersList() {
         updateOrder({
             id: orderId,
             data: {
-                // We only update the assignedVehicleId
                 assignedVehicleId: vehicleId === '' ? undefined : Number(vehicleId),
             },
         });
+    };
+
+    const handleConfirmDelivery = (order: ShopOrderWithRelations) => {
+        if (!order.orderID) return;
+        const qty = prompt('Enter delivered quantity:', String(order.henQuantity));
+        const weight = prompt('Enter delivered weight (kg):', String(order.plannedWeight || 0));
+
+        if (qty && weight) {
+            confirmDelivery({
+                id: order.orderID,
+                data: {
+                    deliveredQuantity: parseInt(qty),
+                    deliveredWeight: parseFloat(weight),
+                    handledByUserId: '00000000-0000-0000-0000-000000000000' // Placeholder UUID
+                }
+            });
+        }
     };
 
     const handleAddClick = () => {
@@ -130,7 +154,6 @@ export default function ShopOrdersList() {
                 width: 180,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const orderID = params.row.orderID;
-                    // If orderID is missing, we can't update.
                     if (!orderID) { return null; }
 
                     const currentVehicleId = params.value || '';
@@ -161,7 +184,6 @@ export default function ShopOrdersList() {
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
                     if (!params.value) { return null; }
                     const color = statusColors[params.value] || 'default';
-                    // No need for complex replacement since values are already clean
                     const label = params.value;
                     return (
                         <Chip
@@ -202,7 +224,7 @@ export default function ShopOrdersList() {
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const ordered = (params.row as any).henQuantity || 0;
                     const delivered = params.value || 0;
-                    if (!delivered) {return '-';}
+                    if (!delivered) { return '-'; }
 
                     const color = delivered >= ordered ? 'success' : 'warning';
                     return (
@@ -219,21 +241,6 @@ export default function ShopOrdersList() {
                 headerName: 'Delivered Weight',
                 width: 150,
                 valueFormatter: (value) => value ? `${value} kg` : '-',
-            },
-            {
-                field: 'deliveredAt',
-                headerName: 'Delivered At',
-                width: 180,
-                renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) {return '-';}
-                    const date = new Date(params.value as string);
-                    return date.toLocaleString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    });
-                },
             },
             {
                 field: 'orderDetails',
@@ -259,9 +266,20 @@ export default function ShopOrdersList() {
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 120,
-                renderCell: (params: GridRenderCellParams) => (
+                width: 160,
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => (
                     <Box>
+                        {params.row.status === 'Out For Delivery' && (
+                            <Tooltip title='Confirm Delivery'>
+                                <IconButton
+                                    onClick={() => handleConfirmDelivery(params.row)}
+                                    color='success'
+                                    size='small'
+                                >
+                                    <ConfirmIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                         <IconButton
                             onClick={() => handleEditClick(params.row)}
                             color='primary'

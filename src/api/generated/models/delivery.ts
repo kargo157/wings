@@ -14,19 +14,23 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import type { DeliveryStatus } from './deliveryStatus';
+import type { DeliveryHenDeliveriesItem } from './deliveryHenDeliveriesItem';
+import type { DeliveryLineItem } from './deliveryLineItem';
+import type { Vehicle } from './vehicle';
+import type { User } from './user';
 
 export interface Delivery {
   id?: string;
   /** Delivery route status */
   status?: DeliveryStatus;
   /** Vehicle assigned to route */
-  vehicleId?: string;
+  vehicleId?: number;
   /** Driver assigned to route */
-  driverId?: string;
+  driverId?: number;
   /** All shop orders in this route */
   totalShopOrderIds?: string[];
   /** All farm orders supplying this route */
-  totalPoultryOrderIds?: string[];
+  totalPoultryOrderIds?: number[];
   /**
    * Total hens planned for route
    * @minimum 0
@@ -61,6 +65,11 @@ export interface Delivery {
   totalSinkageWeight?: number;
   /** Virtual - sinkage as percentage */
   totalSinkagePercent?: number;
+  deliveryDate?: string;
+  henDeliveries?: DeliveryHenDeliveriesItem[];
+  lineItems?: DeliveryLineItem[];
+  vehicle?: Vehicle;
+  driver?: User;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -18,6 +18,9 @@ import {
     usePostApiPoultryOrders,
     usePutApiPoultryOrdersId,
     useDeleteApiPoultryOrdersId,
+    usePostApiPoultryOrdersIdSchedulePickup,
+    usePostApiPoultryOrdersIdStartCollection,
+    usePostApiPoultryOrdersIdCompleteCollection,
     getGetApiPoultryOrdersQueryKey,
 } from '../../api/generated/poultry-orders/poultry-orders';
 import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models';
@@ -26,6 +29,9 @@ import PoultryOrderForm from './PoultryOrderForm';
 import DeletePoultryOrder from './DeletePoultryOrder';
 import { formatDateTime } from '../../utils/dateFormat';
 import { getPoultryOrderStatusColor } from '../../utils/statusColors';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 interface PoultryOrderListProps {
     poultryOrders: PoultryOrder[];
@@ -38,10 +44,14 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const [selectedOrder, setSelectedOrder] = useState<PoultryOrder | null>(null);
     const [isEditing, setIsEditing] = useState(false);
 
+    const invalidate = () => {
+        queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+    };
+
     const createMutation = usePostApiPoultryOrders({
         mutation: {
             onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+                invalidate();
                 setFormOpen(false);
             },
             onError: (error) => {
@@ -53,7 +63,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const updateMutation = usePutApiPoultryOrdersId({
         mutation: {
             onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+                invalidate();
                 setFormOpen(false);
                 setSelectedOrder(null);
                 setIsEditing(false);
@@ -67,13 +77,31 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const deleteMutation = useDeleteApiPoultryOrdersId({
         mutation: {
             onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+                invalidate();
                 setDeleteOpen(false);
                 setSelectedOrder(null);
             },
             onError: (error) => {
                 console.error('Failed to delete poultry order:', error);
             },
+        },
+    });
+
+    const schedulePickupMutation = usePostApiPoultryOrdersIdSchedulePickup({
+        mutation: {
+            onSuccess: invalidate,
+        },
+    });
+
+    const startCollectionMutation = usePostApiPoultryOrdersIdStartCollection({
+        mutation: {
+            onSuccess: invalidate,
+        },
+    });
+
+    const completeCollectionMutation = usePostApiPoultryOrdersIdCompleteCollection({
+        mutation: {
+            onSuccess: invalidate,
         },
     });
 
@@ -92,6 +120,35 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const handleDeleteClick = (order: PoultryOrder) => {
         setSelectedOrder(order);
         setDeleteOpen(true);
+    };
+
+    const handleSchedulePickup = (order: PoultryOrder) => {
+        if (order.id && order.vehicleId) {
+            schedulePickupMutation.mutate({
+                id: order.id,
+                data: { vehicleId: order.vehicleId }
+            });
+        } else {
+            alert('Please assign a vehicle before scheduling pickup.');
+        }
+    };
+
+    const handleStartCollection = (order: PoultryOrder) => {
+        if (order.id) {
+            startCollectionMutation.mutate({ id: order.id });
+        }
+    };
+
+    const handleCompleteCollection = (order: PoultryOrder) => {
+        if (order.id) {
+            const weight = prompt('Enter actual delivered weight (kg):', String(order.totalWeight));
+            if (weight) {
+                completeCollectionMutation.mutate({
+                    id: order.id,
+                    data: { deliveredWeight: parseFloat(weight) }
+                });
+            }
+        }
     };
 
     const handleFormSubmit = (orderData: PoultryOrderInput) => {
@@ -148,7 +205,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 headerName: 'Status',
                 width: 140,
                 renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
-                    if (!params.value) {return null;}
+                    if (!params.value) { return null; }
                     return (
                         <Chip
                             label={params.value}
@@ -157,18 +214,6 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         />
                     );
                 },
-            },
-            {
-                field: 'collectionStartedAt',
-                headerName: 'Collection Started',
-                width: 160,
-                valueFormatter: (value) => formatDateTime(value),
-            },
-            {
-                field: 'deliveryStartedAt',
-                headerName: 'Delivery Started',
-                width: 160,
-                valueFormatter: (value) => formatDateTime(value),
             },
             {
                 field: 'registrationNumber',
@@ -197,33 +242,6 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 valueFormatter: (value: number | undefined) => value ?? 0,
             },
             {
-                field: 'tentativePrice',
-                headerName: 'Tentative Price',
-                width: 140,
-                type: 'number',
-                valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
-            },
-            {
-                field: 'tentativeAmount',
-                headerName: 'Tentative Amount',
-                width: 140,
-                type: 'number',
-                valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
-            },
-            {
-                field: 'billingPrice',
-                headerName: 'Billing Price',
-                width: 120,
-                type: 'number',
-                valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
-            },
-            {
-                field: 'billingAmount',
-                headerName: 'Billing Amount',
-                width: 140,
-                type: 'number',
-                valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
-            }, {
                 field: 'deliveredWeight',
                 headerName: 'Delivered (kg)',
                 width: 130,
@@ -238,27 +256,53 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 valueFormatter: (value: number | undefined | null) => value ? `${value}%` : 'N/A',
             },
             {
-                field: 'sinkageAmount',
-                headerName: 'Sinkage ₹',
-                width: 120,
-                type: 'number',
-                valueFormatter: (value: number | undefined | null) => value ? `${value}` : 'N/A',
-            },
-            {
-                field: 'difference',
-                headerName: 'Difference',
-                width: 130,
+                field: 'billingAmount',
+                headerName: 'Billing Amount (₹)',
+                width: 150,
                 type: 'number',
                 valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
             },
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 120,
+                width: 220,
                 sortable: false,
                 filterable: false,
                 renderCell: (params: GridRenderCellParams<PoultryOrder>) => (
                     <Box>
+                        {params.row.status === 'Created' && (
+                            <Tooltip title='Schedule Pickup'>
+                                <IconButton
+                                    size='small'
+                                    onClick={() => handleSchedulePickup(params.row)}
+                                    color='info'
+                                >
+                                    <ScheduleIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                        {params.row.status === 'Scheduled' && (
+                            <Tooltip title='Start Collection'>
+                                <IconButton
+                                    size='small'
+                                    onClick={() => handleStartCollection(params.row)}
+                                    color='primary'
+                                >
+                                    <PlayArrowIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                        {params.row.status === 'In Transit' && (
+                            <Tooltip title='Complete Collection'>
+                                <IconButton
+                                    size='small'
+                                    onClick={() => handleCompleteCollection(params.row)}
+                                    color='success'
+                                >
+                                    <CheckCircleIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                         <Tooltip title='Edit'>
                             <IconButton
                                 size='small'

@@ -13,13 +13,10 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
-import type { GetApiPoultryOrdersIdDistributionSummary200DataShopDeliveriesItem } from './getApiPoultryOrdersIdDistributionSummary200DataShopDeliveriesItem';
+import type { PoultryOrder } from './poultryOrder';
+import type { GetApiPoultryOrdersIdDistributionSummary200DataDistributionDetailsItem } from './getApiPoultryOrdersIdDistributionSummary200DataDistributionDetailsItem';
 
 export type GetApiPoultryOrdersIdDistributionSummary200Data = {
-  poultryOrderId?: string;
-  totalCollected?: number;
-  shopDeliveries?: GetApiPoultryOrdersIdDistributionSummary200DataShopDeliveriesItem[];
-  totalDelivered?: number;
-  sinkageWeight?: number;
-  sinkagePercent?: number;
+  poultryOrder?: PoultryOrder;
+  distributionDetails?: GetApiPoultryOrdersIdDistributionSummary200DataDistributionDetailsItem[];
 };

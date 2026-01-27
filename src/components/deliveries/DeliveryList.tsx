@@ -13,15 +13,16 @@ import {
     DataGrid,
     type GridColDef,
     type GridRenderCellParams,
-    GridActionsCellItem,
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import VisibilityIcon from '@mui/icons-material/Visibility';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiDeliveries,
+    usePutApiDeliveriesIdStart,
+    usePutApiDeliveriesIdComplete,
+    usePutApiDeliveriesIdRecordPayment,
     useDeleteApiDeliveriesId,
     getGetApiDeliveriesQueryKey
 } from '../../api/generated/deliveries/deliveries';
@@ -39,6 +40,9 @@ import {
 import { getGetApiOrdersQueryKey } from '../../api/generated/orders/orders';
 import { formatDateTime } from '../../utils/dateFormat';
 import { getDeliveryStatusColor } from '../../utils/statusColors';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import PaymentsIcon from '@mui/icons-material/Payments';
 
 export default function DeliveryList() {
     const queryClient = useQueryClient();
@@ -51,15 +55,31 @@ export default function DeliveryList() {
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
     const [deliveryToDelete, setDeliveryToDelete] = useState<Delivery | null>(null);
 
+    const invalidate = () => {
+        queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+    };
+
     const { mutate: deleteDelivery, isPending: isDeleting } = useDeleteApiDeliveriesId({
         mutation: {
             onSuccess: () => {
-                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
-                queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+                invalidate();
                 setDeleteConfirmOpen(false);
                 setDeliveryToDelete(null);
             },
         },
+    });
+
+    const { mutate: startRoute } = usePutApiDeliveriesIdStart({
+        mutation: { onSuccess: invalidate },
+    });
+
+    const { mutate: completeRoute } = usePutApiDeliveriesIdComplete({
+        mutation: { onSuccess: invalidate },
+    });
+
+    const { mutate: recordPayment } = usePutApiDeliveriesIdRecordPayment({
+        mutation: { onSuccess: invalidate },
     });
 
     const deliveryRows = useMemo(() => deliveriesData?.data || [], [deliveriesData]);
@@ -100,6 +120,28 @@ export default function DeliveryList() {
         if (!driverId) { return '-'; }
         const driver = usersData?.data?.find((u) => u.id === driverId);
         return driver ? `${driver.firstName} ${driver.lastName}` : String(driverId);
+    };
+
+    const handleStartRoute = (id: string) => {
+        startRoute({ id });
+    };
+
+    const handleCompleteRoute = (id: string) => {
+        completeRoute({ id });
+    };
+
+    const handleRecordPayment = (id: string) => {
+        const amount = prompt('Enter payment amount received:');
+        const method = prompt('Enter payment method (Cash/Online/Cheque):', 'Cash');
+        if (amount && method) {
+            recordPayment({
+                id,
+                data: {
+                    amountReceived: parseFloat(amount),
+                    paymentMethod: method
+                }
+            });
+        }
     };
 
     const columns = useMemo<GridColDef[]>(
@@ -232,62 +274,64 @@ export default function DeliveryList() {
                 valueFormatter: (value) => value ? `₹${(value as number).toLocaleString('en-IN')}` : '-',
             },
             {
-                field: 'paymentMethod',
-                headerName: 'Payment Method',
-                width: 130,
-                renderCell: (params: GridRenderCellParams<Delivery>) => (
-                    <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
-                        {params.value || '-'}
-                    </Typography>
-                ),
-            },
-            {
-                field: 'startedAt',
-                headerName: 'Started At',
-                width: 160,
-                valueFormatter: (value) => formatDateTime(value as string),
-            },
-            {
-                field: 'completedAt',
-                headerName: 'Completed At',
-                width: 160,
-                valueFormatter: (value) => formatDateTime(value as string),
-            },
-            {
                 field: 'actions',
-                type: 'actions',
                 headerName: 'Actions',
-                width: 150,
-                getActions: (params: GridRenderCellParams<Delivery>) => {
-                    const actions = [
-                        <GridActionsCellItem
-                            key='view'
-                            icon={<VisibilityIcon />}
-                            label='View Details'
-                            onClick={() => { }}
-                            showInMenu={false}
-                        />,
-                    ];
-
-                    actions.push(
-                        <GridActionsCellItem
-                            key='edit'
-                            icon={<EditIcon />}
-                            label='Edit'
+                width: 200,
+                renderCell: (params: GridRenderCellParams<Delivery>) => (
+                    <Box>
+                        {params.row.id && (
+                            <>
+                                {params.row.status === 'Planned' && (
+                                    <Tooltip title='Start Route'>
+                                        <IconButton
+                                            onClick={() => handleStartRoute(params.row.id!)}
+                                            color='info'
+                                            size='small'
+                                        >
+                                            <PlayArrowIcon />
+                                        </IconButton>
+                                    </Tooltip>
+                                )}
+                                {params.row.status === 'Out For Delivery' && (
+                                    <Tooltip title='Complete Route'>
+                                        <IconButton
+                                            onClick={() => handleCompleteRoute(params.row.id!)}
+                                            color='success'
+                                            size='small'
+                                        >
+                                            <CheckCircleIcon />
+                                        </IconButton>
+                                    </Tooltip>
+                                )}
+                                {params.row.status === 'Completed' && !params.row.amountReceived && (
+                                    <Tooltip title='Record Payment'>
+                                        <IconButton
+                                            onClick={() => handleRecordPayment(params.row.id!)}
+                                            color='warning'
+                                            size='small'
+                                        >
+                                            <PaymentsIcon />
+                                        </IconButton>
+                                    </Tooltip>
+                                )}
+                            </>
+                        )}
+                        <IconButton
                             onClick={() => handleEditClick(params.row)}
-                            showInMenu={false}
-                        />,
-                        <GridActionsCellItem
-                            key='delete'
-                            icon={<DeleteIcon color='error' />}
-                            label='Delete'
+                            color='primary'
+                            size='small'
+                        >
+                            <EditIcon />
+                        </IconButton>
+                        <IconButton
                             onClick={() => handleDeleteClick(params.row)}
-                            showInMenu={false}
-                        />,
-                    );
-
-                    return actions;
-                },
+                            color='error'
+                            size='small'
+                        >
+                            <DeleteIcon />
+                        </IconButton>
+                    </Box>
+                ),
             },
         ],
         [vehiclesData, usersData],

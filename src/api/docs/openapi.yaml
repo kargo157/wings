@@ -907,6 +907,296 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /api/poultry-orders:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Get all poultry orders
+      description: Retrieve a list of all poultry orders from farms
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PoultryOrder'
+
+    post:
+      tags:
+        - Poultry Orders
+      summary: Create a new poultry order
+      description: Create a new poultry order from a farm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoultryOrderInput'
+      responses:
+        '201':
+          description: Poultry order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/poultry-orders/{id}:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Get poultry order by ID
+      description: Retrieve a specific poultry order by its ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Poultry order ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Poultry Orders
+      summary: Update poultry order
+      description: Update an existing poultry order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PoultryOrderInput'
+      responses:
+        '200':
+          description: Poultry order updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Poultry Orders
+      summary: Delete poultry order
+      description: Delete a poultry order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Poultry order deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/schedule-pickup:
+    post:
+      tags:
+        - Poultry Orders
+      summary: Schedule pickup for poultry order
+      description: Schedule a vehicle and update status to Scheduled
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vehicleId:
+                  type: integer
+                  description: ID of the vehicle to assign
+              required:
+                - vehicleId
+      responses:
+        '200':
+          description: Pickup scheduled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/start-collection:
+    post:
+      tags:
+        - Poultry Orders
+      summary: Start collection for poultry order
+      description: Mark collection as started and update status to In Transit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Collection started successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/complete-collection:
+    post:
+      tags:
+        - Poultry Orders
+      summary: Complete collection for poultry order
+      description: Mark collection as completed and update status to Delivered
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deliveredWeight:
+                  type: number
+                  format: float
+                  minimum: 0
+                  description: Actual weight delivered (kg)
+              required:
+                - deliveredWeight
+      responses:
+        '200':
+          description: Collection completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/PoultryOrder'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/poultry-orders/{id}/distribution-summary:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Get distribution summary for poultry order
+      description: Get summary of how the poultry order was distributed across shop orders
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      poultryOrder:
+                        $ref: '#/components/schemas/PoultryOrder'
+                      distributionDetails:
+                        type: array
+                        items:
+                          type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /api/deliveries:
     get:
       tags:
@@ -1301,315 +1591,6 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/poultry-orders:
-    get:
-      tags:
-        - Poultry Orders
-      summary: Get all poultry orders
-      description: Retrieve all poultry orders with denormalized farm and vehicle data
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  count:
-                    type: integer
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/PoultryOrder'
-
-    post:
-      tags:
-        - Poultry Orders
-      summary: Create a new poultry order
-      description: Create a new poultry order with auto-generated order code
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PoultryOrderInput'
-      responses:
-        '201':
-          description: Poultry order created successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/PoultryOrder'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-
-  /api/poultry-orders/{id}:
-    get:
-      tags:
-        - Poultry Orders
-      summary: Get poultry order by ID
-      description: Retrieve a specific poultry order with denormalized farm and vehicle data
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-          description: Poultry order ID
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/PoultryOrder'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    put:
-      tags:
-        - Poultry Orders
-      summary: Update poultry order
-      description: Update an existing poultry order
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PoultryOrderInput'
-      responses:
-        '200':
-          description: Poultry order updated successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/PoultryOrder'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - Poultry Orders
-      summary: Delete poultry order
-      description: Delete a poultry order
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-          description: Poultry order ID
-      responses:
-        '200':
-          description: Poultry order deleted successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/poultry-orders/{id}/schedule-pickup:
-    post:
-      tags:
-        - Poultry Orders
-      summary: Schedule pickup from farm
-      description: Schedule vehicle for collection, transition from Created to Scheduled
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                vehicleId:
-                  type: string
-                  format: uuid
-                  description: Vehicle to use for collection
-              required:
-                - vehicleId
-      responses:
-        '200':
-          description: Pickup scheduled successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  data:
-                    $ref: '#/components/schemas/PoultryOrder'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/poultry-orders/{id}/start-collection:
-    post:
-      tags:
-        - Poultry Orders
-      summary: Start collection from farm
-      description: Begin collection of hens from farm, transition from Scheduled to InTransit
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Collection started successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  data:
-                    $ref: '#/components/schemas/PoultryOrder'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/poultry-orders/{id}/complete-collection:
-    post:
-      tags:
-        - Poultry Orders
-      summary: Complete collection from farm
-      description: Record actual collected weight, validate against planned, transition to Delivered
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                actualWeight:
-                  type: number
-                  format: float
-                  minimum: 0
-                  description: Actual weight collected (kg)
-              required:
-                - actualWeight
-      responses:
-        '200':
-          description: Collection completed successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-                  data:
-                    $ref: '#/components/schemas/PoultryOrder'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/poultry-orders/{id}/distribution-summary:
-    get:
-      tags:
-        - Poultry Orders
-      summary: Get distribution summary
-      description: Get aggregated delivery information across all shops receiving from this farm order
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    type: object
-                    properties:
-                      poultryOrderId:
-                        type: string
-                      totalCollected:
-                        type: number
-                      shopDeliveries:
-                        type: array
-                        items:
-                          type: object
-                          properties:
-                            shopOrderId:
-                              type: string
-                            quantity:
-                              type: integer
-                            weight:
-                              type: number
-                      totalDelivered:
-                        type: number
-                      sinkageWeight:
-                        type: number
-                      sinkagePercent:
-                        type: number
-        '404':
-          $ref: '#/components/responses/NotFound'
-
   /api/reports/demand-vs-supply:
     get:
       tags:
@@ -1998,7 +1979,7 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, driver, manager, user]
+          enum: [admin, driver, manager, user, handler]
         status:
           type: string
           enum: [Active, Inactive]
@@ -2035,7 +2016,10 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, driver, manager, user]
+          enum: [admin, driver, manager, user, handler]
+        password:
+          type: string
+          writeOnly: true
         status:
           type: string
           enum: [Active, Inactive]
@@ -2286,6 +2270,10 @@ components:
         henQuantity:
           type: integer
           default: 1
+        plannedWeight:
+          type: number
+          format: float
+          description: Planned weight (kg) for the order
         deliveredQuantity:
           type: integer
           nullable: true
@@ -2304,6 +2292,11 @@ components:
           type: string
           format: date-time
           nullable: true
+        averageHenWeight:
+          type: string
+          readOnly: true
+          nullable: true
+          description: Calculated as deliveredWeight / deliveredQuantity
         deletedAt:
           type: string
           format: date-time
@@ -2345,6 +2338,12 @@ components:
               weightKg:
                 type: number
                 format: float
+        henQuantity:
+          type: integer
+          default: 1
+        plannedWeight:
+          type: number
+          format: float
         deliveryData:
           $ref: '#/components/schemas/DeliveryData'
 
@@ -2359,6 +2358,9 @@ components:
           format: date-time
         assignedVehicleId:
           type: integer
+        plannedWeight:
+          type: number
+          format: float
         deliveryData:
           $ref: '#/components/schemas/DeliveryData'
 
@@ -2502,6 +2504,18 @@ components:
           format: float
           readOnly: true
           description: Calculated as billingAmount - tentativeAmount
+        actualSinkageWeight:
+          type: number
+          format: float
+          readOnly: true
+          nullable: true
+          description: Calculated as totalWeight - deliveredWeight
+        actualSinkagePercent:
+          type: number
+          format: float
+          readOnly: true
+          nullable: true
+          description: Calculated as ((totalWeight - deliveredWeight) / totalWeight) * 100
         status:
           type: string
           enum: [Created, Scheduled, In Transit, Delivered, Settled, Cancelled]
@@ -2679,12 +2693,10 @@ components:
           enum: [Planned, Out For Delivery, Completed, Cancelled]
           description: Delivery route status
         vehicleId:
-          type: string
-          format: uuid
+          type: integer
           description: Vehicle assigned to route
         driverId:
-          type: string
-          format: uuid
+          type: integer
           description: Driver assigned to route
         totalShopOrderIds:
           type: array
@@ -2696,8 +2708,7 @@ components:
           type: array
           description: All farm orders supplying this route
           items:
-            type: string
-            format: uuid
+            type: integer
         totalPlannedHens:
           type: integer
           description: Total hens planned for route
@@ -2741,6 +2752,28 @@ components:
           type: number
           format: float
           description: Virtual - sinkage as percentage
+        deliveryDate:
+          type: string
+          format: date-time
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+              henType:
+                type: string
+              quantity:
+                type: integer
+              totalWeightKg:
+                type: number
+        lineItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryLineItem'
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
+        driver:
+          $ref: '#/components/schemas/User'
         createdAt:
           type: string
           format: date-time
