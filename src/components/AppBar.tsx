@@ -199,15 +199,6 @@ export default function AppBar() {
                     <Button
                         color='inherit'
                         component={Link}
-                        to='/delivery-line-items'
-                        sx={{ mr: 2 }}
-                        startIcon={<RouteIcon />}
-                    >
-                        Delivery Stops
-                    </Button>
-                    <Button
-                        color='inherit'
-                        component={Link}
                         to='/reports'
                         startIcon={<AssessmentIcon />}
                     >

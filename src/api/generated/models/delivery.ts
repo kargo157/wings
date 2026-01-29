@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import type { DeliveryStatus } from './deliveryStatus';
 import type { DeliveryHenDeliveriesItem } from './deliveryHenDeliveriesItem';
-import type { DeliveryLineItem } from './deliveryLineItem';
+import type { ShopOrder } from './shopOrder';
 import type { Vehicle } from './vehicle';
 import type { User } from './user';
 
@@ -67,7 +67,7 @@ export interface Delivery {
   totalSinkagePercent?: number;
   deliveryDate?: string;
   henDeliveries?: DeliveryHenDeliveriesItem[];
-  lineItems?: DeliveryLineItem[];
+  shopOrders?: ShopOrder[];
   vehicle?: Vehicle;
   driver?: User;
   createdAt?: string;

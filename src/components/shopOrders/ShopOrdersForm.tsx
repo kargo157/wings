@@ -160,12 +160,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogTitle>{isEditMode ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
-                    {isEditMode && (
-                        <Alert severity='info'>
-                            In Edit mode, you can only update the Status, Scheduled Delivery Date, and Assigned Vehicle.
-                            Shop details and Order Line Items cannot be modified.
-                        </Alert>
-                    )}
+                    {/* Alert removed */}
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         {/* Order Code (Read-only for Edit) */}
@@ -199,7 +194,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         {/* Shop Selection */}
-                        <FormControl fullWidth disabled={isEditMode} required>
+                        <FormControl fullWidth required>
                             <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
                                 labelId='shop-select-label'
@@ -235,7 +230,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     orderDate: date?.toISOString() || new Date().toISOString(),
                                 }))
                             }
-                            disabled={isEditMode}
                             slotProps={{
                                 textField: {
                                     fullWidth: true,
@@ -282,7 +276,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'birdCount')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'birdCount', e.target.value ? Number(e.target.value) : undefined)}
-                                                disabled={isEditMode}
                                                 inputProps={{ min: 0 }}
                                             />
                                             <TextField
@@ -292,7 +285,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'weightKg')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'weightKg', e.target.value ? Number(e.target.value) : undefined)}
-                                                disabled={isEditMode}
                                                 inputProps={{ min: 0, step: 0.1 }}
                                             />
                                         </Box>

@@ -116,6 +116,8 @@ export * from './putApiDeliveriesIdBody';
 export * from './putApiDeliveriesIdComplete200';
 export * from './putApiDeliveriesIdCompleteStopLineItemId200';
 export * from './putApiDeliveriesIdCompleteStopLineItemIdBody';
+export * from './putApiDeliveriesIdCompleteStopShopOrderId200';
+export * from './putApiDeliveriesIdCompleteStopShopOrderIdBody';
 export * from './putApiDeliveriesIdRecordPayment200';
 export * from './putApiDeliveriesIdRecordPaymentBody';
 export * from './putApiDeliveriesIdStart200';

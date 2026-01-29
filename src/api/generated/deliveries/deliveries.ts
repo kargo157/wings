@@ -43,8 +43,8 @@ import type {
   PutApiDeliveriesId200,
   PutApiDeliveriesIdBody,
   PutApiDeliveriesIdComplete200,
-  PutApiDeliveriesIdCompleteStopLineItemId200,
-  PutApiDeliveriesIdCompleteStopLineItemIdBody,
+  PutApiDeliveriesIdCompleteStopShopOrderId200,
+  PutApiDeliveriesIdCompleteStopShopOrderIdBody,
   PutApiDeliveriesIdRecordPayment200,
   PutApiDeliveriesIdRecordPaymentBody,
   PutApiDeliveriesIdStart200,
@@ -502,28 +502,28 @@ export const usePutApiDeliveriesIdStart = <TError = ValidationErrorResponse | No
  * Record actual weight/quantity delivered at a specific shop stop
  * @summary Complete a delivery stop
  */
-export const putApiDeliveriesIdCompleteStopLineItemId = (
+export const putApiDeliveriesIdCompleteStopShopOrderId = (
     id: string,
-    lineItemId: string,
-    putApiDeliveriesIdCompleteStopLineItemIdBody: PutApiDeliveriesIdCompleteStopLineItemIdBody,
+    shopOrderId: string,
+    putApiDeliveriesIdCompleteStopShopOrderIdBody: PutApiDeliveriesIdCompleteStopShopOrderIdBody,
  options?: SecondParameter<typeof customInstance>,) => {
       
       
-      return customInstance<PutApiDeliveriesIdCompleteStopLineItemId200>(
-      {url: `/api/deliveries/${id}/complete-stop/${lineItemId}`, method: 'PUT',
+      return customInstance<PutApiDeliveriesIdCompleteStopShopOrderId200>(
+      {url: `/api/deliveries/${id}/complete-stop/${shopOrderId}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
-      data: putApiDeliveriesIdCompleteStopLineItemIdBody
+      data: putApiDeliveriesIdCompleteStopShopOrderIdBody
     },
       options);
     }
   
 
 
-export const getPutApiDeliveriesIdCompleteStopLineItemIdMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, TError,{id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
-): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, TError,{id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}, TContext> => {
+export const getPutApiDeliveriesIdCompleteStopShopOrderIdMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopShopOrderId>>, TError,{id: string;shopOrderId: string;data: PutApiDeliveriesIdCompleteStopShopOrderIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopShopOrderId>>, TError,{id: string;shopOrderId: string;data: PutApiDeliveriesIdCompleteStopShopOrderIdBody}, TContext> => {
 
-const mutationKey = ['putApiDeliveriesIdCompleteStopLineItemId'];
+const mutationKey = ['putApiDeliveriesIdCompleteStopShopOrderId'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -533,10 +533,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, {id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}> = (props) => {
-          const {id,lineItemId,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopShopOrderId>>, {id: string;shopOrderId: string;data: PutApiDeliveriesIdCompleteStopShopOrderIdBody}> = (props) => {
+          const {id,shopOrderId,data} = props ?? {};
 
-          return  putApiDeliveriesIdCompleteStopLineItemId(id,lineItemId,data,requestOptions)
+          return  putApiDeliveriesIdCompleteStopShopOrderId(id,shopOrderId,data,requestOptions)
         }
 
         
@@ -544,23 +544,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type PutApiDeliveriesIdCompleteStopLineItemIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>>
-    export type PutApiDeliveriesIdCompleteStopLineItemIdMutationBody = PutApiDeliveriesIdCompleteStopLineItemIdBody
-    export type PutApiDeliveriesIdCompleteStopLineItemIdMutationError = ValidationErrorResponse | NotFoundResponse
+    export type PutApiDeliveriesIdCompleteStopShopOrderIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopShopOrderId>>>
+    export type PutApiDeliveriesIdCompleteStopShopOrderIdMutationBody = PutApiDeliveriesIdCompleteStopShopOrderIdBody
+    export type PutApiDeliveriesIdCompleteStopShopOrderIdMutationError = ValidationErrorResponse | NotFoundResponse
 
     /**
  * @summary Complete a delivery stop
  */
-export const usePutApiDeliveriesIdCompleteStopLineItemId = <TError = ValidationErrorResponse | NotFoundResponse,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>, TError,{id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+export const usePutApiDeliveriesIdCompleteStopShopOrderId = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopShopOrderId>>, TError,{id: string;shopOrderId: string;data: PutApiDeliveriesIdCompleteStopShopOrderIdBody}, TContext>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopLineItemId>>,
+        Awaited<ReturnType<typeof putApiDeliveriesIdCompleteStopShopOrderId>>,
         TError,
-        {id: string;lineItemId: string;data: PutApiDeliveriesIdCompleteStopLineItemIdBody},
+        {id: string;shopOrderId: string;data: PutApiDeliveriesIdCompleteStopShopOrderIdBody},
         TContext
       > => {
 
-      const mutationOptions = getPutApiDeliveriesIdCompleteStopLineItemIdMutationOptions(options);
+      const mutationOptions = getPutApiDeliveriesIdCompleteStopShopOrderIdMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }

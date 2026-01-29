@@ -44,8 +44,7 @@ tags:
   - name: Reports
     description: Business analytics and reporting endpoints
 
-  - name: Delivery Line Items
-    description: individual delivery stops management
+
 
 paths:
   /:
@@ -1404,7 +1403,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
-  /api/deliveries/{id}/complete-stop/{lineItemId}:
+  /api/deliveries/{id}/complete-stop/{shopOrderId}:
     put:
       tags:
         - Deliveries
@@ -1418,13 +1417,13 @@ paths:
             type: string
             format: uuid
           description: Delivery ID
-        - name: lineItemId
+        - name: shopOrderId
           in: path
           required: true
           schema:
             type: string
             format: uuid
-          description: Delivery Line Item ID
+          description: Shop Order ID
       requestBody:
         required: true
         content:
@@ -1457,7 +1456,7 @@ paths:
                   message:
                     type: string
                   data:
-                    $ref: '#/components/schemas/DeliveryLineItem'
+                    $ref: '#/components/schemas/ShopOrder'
         '400':
           $ref: '#/components/responses/ValidationError'
         '404':
@@ -1797,123 +1796,6 @@ paths:
                             sinkagePercent:
                               type: number
 
-  /api/delivery-line-items:
-    get:
-      tags:
-        - Delivery Line Items
-      summary: Get all delivery line items
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  count:
-                    type: integer
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/DeliveryLineItem'
-
-    post:
-      tags:
-        - Delivery Line Items
-      summary: Create a delivery line item
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DeliveryLineItemInput'
-      responses:
-        '201':
-          description: Created successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/DeliveryLineItem'
-
-  /api/delivery-line-items/{id}:
-    get:
-      tags:
-        - Delivery Line Items
-      summary: Get delivery line item by ID
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Successful response
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/DeliveryLineItem'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    put:
-      tags:
-        - Delivery Line Items
-      summary: Update delivery line item
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/DeliveryLineItemInput'
-      responses:
-        '200':
-          description: Updated successfully
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/DeliveryLineItem'
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-    delete:
-      tags:
-        - Delivery Line Items
-      summary: Delete delivery line item
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: Deleted successfully
-        '404':
-          $ref: '#/components/responses/NotFound'
 
 components:
   parameters:
@@ -2592,95 +2474,7 @@ components:
           enum: [Created, Scheduled, In Transit, Delivered, Settled, Cancelled]
           default: Created
 
-    DeliveryLineItem:
-      type: object
-      properties:
-        id:
-          type: integer
-          description: Unique delivery line item ID (Primary Key)
-        deliveryId:
-          type: string
-          format: uuid
-          description: Parent delivery ID
-        shopOrderId:
-          type: string
-          format: uuid
-          description: Shop order being delivered in this stop
-        stopSequence:
-          type: integer
-          description: Order of this stop in the route
-          minimum: 1
-        plannedHenCount:
-          type: integer
-          description: Planned number of hens for this stop
-          minimum: 0
-        plannedWeight:
-          type: number
-          format: float
-          description: Planned weight (kg) for this stop
-          minimum: 0
-        actualHenCount:
-          type: integer
-          description: Actual number of hens delivered at this stop
-          minimum: 0
-        actualWeight:
-          type: number
-          format: float
-          description: Actual weight (kg) delivered at this stop
-          minimum: 0
-        deliveredAt:
-          type: string
-          format: date-time
-          description: Timestamp when stop was completed
-        status:
-          type: string
-          enum: [Pending, In Transit, Delivered, Returned]
-          description: Status of this delivery stop
-        weightVariance:
-          type: number
-          format: float
-          description: Virtual - difference between actual and planned weight
-        weightVariancePercent:
-          type: number
-          format: float
-          description: Virtual - weight variance as percentage
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
 
-    DeliveryLineItemInput:
-      type: object
-      properties:
-        deliveryId:
-          type: string
-          format: uuid
-        shopOrderId:
-          type: string
-          format: uuid
-        stopSequence:
-          type: integer
-        plannedHenCount:
-          type: integer
-        plannedWeight:
-          type: number
-          format: float
-        actualHenCount:
-          type: integer
-        actualWeight:
-          type: number
-          format: float
-        status:
-          type: string
-          enum: [Pending, In Transit, Delivered, Returned]
-      required:
-        - deliveryId
-        - shopOrderId
-        - stopSequence
-        - plannedHenCount
-        - plannedWeight
 
     Delivery:
       type: object
@@ -2766,10 +2560,10 @@ components:
                 type: integer
               totalWeightKg:
                 type: number
-        lineItems:
+        shopOrders:
           type: array
           items:
-            $ref: '#/components/schemas/DeliveryLineItem'
+            $ref: '#/components/schemas/ShopOrder'
         vehicle:
           $ref: '#/components/schemas/Vehicle'
         driver:

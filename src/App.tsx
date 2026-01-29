@@ -15,7 +15,7 @@ const Vehicles = lazy(() => import('./pages/Vehicles'));
 const ShopOrders = lazy(() => import('./pages/ShopOrders'));
 const Delivery = lazy(() => import('./pages/Delivery'));
 const PoultryOrders = lazy(() => import('./pages/PoultryOrders'));
-const DeliveryLineItems = lazy(() => import('./pages/DeliveryLineItems'));
+
 const HenTypes = lazy(() => import('./pages/HenTypes'));
 const Reports = lazy(() => import('./pages/Reports'));
 
@@ -48,7 +48,7 @@ function App() {
 							<Route path='/shoporders' element={<ShopOrders />} />
 							<Route path='/delivery' element={<Delivery />} />
 							<Route path='/poultryorders' element={<PoultryOrders />} />
-							<Route path='/delivery-line-items' element={<DeliveryLineItems />} />
+
 							<Route path='/hen-types' element={<HenTypes />} />
 							<Route path='/reports' element={<Reports />} />
 						</Routes>
