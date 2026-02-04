@@ -1,4 +1,4 @@
-import { useState, type FC, useEffect } from 'react';
+import { useState, type FC, useEffect, useMemo } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -26,6 +26,7 @@ import {
     usePostApiDeliveries,
     getGetApiDeliveriesQueryKey,
 } from '../../api/generated/deliveries/deliveries';
+import { getGetApiPoultryOrdersQueryKey } from '../../api/generated/poultry-orders/poultry-orders';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { DeliveryDataHenDeliveriesItem, DeliveryInput } from '../../api/generated/models';
 
@@ -41,6 +42,18 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
     const { data: ordersData } = useGetApiOrders();
     const { data: henTypesData } = useGetApiHenTypes();
     const henTypeCodes = henTypesData?.data?.map(h => h.code || '') || [];
+
+    const availableOrders = useMemo(() => {
+        if (!ordersData?.data) return [];
+        return ordersData.data.filter(order => {
+            // Include if this is the order currently being edited
+            if (deliveryId && order.deliveryData?.id === deliveryId) {
+                return true;
+            }
+            // Include if it has no delivery data (not delivered yet)
+            return !order.deliveryData;
+        });
+    }, [ordersData, deliveryId]);
 
     // Mutations for Deliveries
     const { mutate: updateDelivery, isPending: isUpdating } = usePutApiDeliveriesId();
@@ -149,6 +162,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         const onSuccess = () => {
             queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
             queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() }); // Also invalidate deliveries
+            queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
             onClose();
         };
         const onError = (error: { message?: string }) => {
@@ -182,9 +196,9 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                             label='Order ID'
                             onChange={(e) => setOrderID(e.target.value)}
                         >
-                            {ordersData?.data?.map((order) => (
+                            {availableOrders.map((order) => (
                                 <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
-                                    {order.orderID} - {order.shopName} {order.status === 'Delivered' ? '(Delivered)' : ''}
+                                    {order.shopName} - {order.orderCode} - {`(${order.status})`}
                                 </MenuItem>
                             ))}
                         </Select>

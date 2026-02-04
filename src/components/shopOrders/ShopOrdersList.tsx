@@ -25,6 +25,10 @@ import {
     getGetApiOrdersQueryKey,
 } from '../../api/generated/orders/orders';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
+import {
+    useGetApiPoultryOrders,
+    getGetApiPoultryOrdersQueryKey,
+} from '../../api/generated/poultry-orders/poultry-orders';
 import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated/models';
 import ShopOrdersForm from './ShopOrdersForm';
 import DeleteShopOrders from './DeleteShopOrders';
@@ -40,9 +44,11 @@ export default function ShopOrdersList() {
     const queryClient = useQueryClient();
     const { data: ordersData, isLoading, isError, error } = useGetApiOrders();
     const { data: vehiclesData } = useGetApiVehicles();
+    const { data: poultryOrdersData } = useGetApiPoultryOrders();
 
     const invalidateOrders = () => {
         queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
     };
 
     const { mutate: addOrder } = usePostApiOrders({
@@ -66,12 +72,11 @@ export default function ShopOrdersList() {
     const [selectedOrder, setSelectedOrder] = useState<ShopOrderWithRelations | null>(null);
     const [isEditing, setIsEditing] = useState(false);
 
-    const handleVehicleChange = (orderId: string, vehicleId: number | string) => {
+    const handlePoultryOrderChange = (orderId: string, code: string) => {
         updateOrder({
             id: orderId,
             data: {
-                // We only update the assignedVehicleId
-                assignedVehicleId: vehicleId === '' ? undefined : Number(vehicleId),
+                poultryOrderCode: code === '' ? null : code,
             },
         });
     };
@@ -125,32 +130,45 @@ export default function ShopOrdersList() {
             { field: 'shopName', headerName: 'Shop Name', width: 180 },
             { field: 'shopCode', headerName: 'Shop Code', width: 130 },
             {
-                field: 'assignedVehicleId',
-                headerName: 'Vehicle',
-                width: 180,
+                field: 'poultryOrderCode',
+                headerName: 'Poultry Order',
+                width: 200,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const orderID = params.row.orderID;
-                    // If orderID is missing, we can't update.
                     if (!orderID) { return null; }
 
-                    const currentVehicleId = params.value || '';
+                    const currentCode = params.value || '';
                     return (
                         <Select
-                            value={currentVehicleId || ''}
-                            onChange={(e) => handleVehicleChange(orderID, e.target.value)}
+                            value={currentCode || ''}
+                            onChange={(e) => handlePoultryOrderChange(orderID, e.target.value)}
                             size='small'
                             sx={{ width: '100%' }}
                             displayEmpty
                         >
                             <MenuItem value=''>
-                                <em>No Vehicle</em>
+                                <em>None</em>
                             </MenuItem>
-                            {vehiclesData?.data?.map((vehicle) => (
-                                <MenuItem key={vehicle.id} value={vehicle.id}>
-                                    {vehicle.registrationNumber}
+                            {poultryOrdersData?.data?.map((po) => (
+                                <MenuItem key={po.id} value={po.poultryOrderCode}>
+                                    {po.poultryOrderCode}
                                 </MenuItem>
                             ))}
                         </Select>
+                    );
+                },
+            },
+            {
+                field: 'assignedVehicleId',
+                headerName: 'Vehicle',
+                width: 180,
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
+                    const vehicleId = params.value;
+                    const vehicle = vehiclesData?.data?.find(v => v.id === vehicleId);
+                    return (
+                        <Typography variant="body2">
+                            {vehicle?.registrationNumber || '-'}
+                        </Typography>
                     );
                 },
             },
@@ -233,7 +251,7 @@ export default function ShopOrdersList() {
                 ),
             },
         ],
-        [vehiclesData],
+        [vehiclesData, poultryOrdersData],
     );
 
     if (isLoading) {

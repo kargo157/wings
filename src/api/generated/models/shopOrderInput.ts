@@ -18,6 +18,11 @@ import type { ShopOrderInputOrderDetailsItem } from './shopOrderInputOrderDetail
 import type { DeliveryData } from './deliveryData';
 
 export interface ShopOrderInput {
+  /**
+   * Optional code to link vehicle from PoultryOrder
+   * @nullable
+   */
+  poultryOrderCode?: string | null;
   shopName: string;
   shopCode: string;
   status?: ShopOrderInputStatus;

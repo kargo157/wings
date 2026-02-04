@@ -17,6 +17,8 @@ import type { ShopOrderUpdateInputStatus } from './shopOrderUpdateInputStatus';
 import type { DeliveryData } from './deliveryData';
 
 export interface ShopOrderUpdateInput {
+  /** @nullable */
+  poultryOrderCode?: string | null;
   status?: ShopOrderUpdateInputStatus;
   scheduledDeliveryDate?: string;
   assignedVehicleId?: number;
