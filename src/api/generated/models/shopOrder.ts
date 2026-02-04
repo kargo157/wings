@@ -19,6 +19,8 @@ import type { ShopOrderOrderDetailsItem } from './shopOrderOrderDetailsItem';
 export interface ShopOrder {
   orderID?: string;
   orderCode?: string;
+  /** @nullable */
+  poultryOrderCode?: string | null;
   shopName?: string;
   shopCode?: string;
   status?: ShopOrderStatus;

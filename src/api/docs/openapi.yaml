@@ -1387,6 +1387,10 @@ components:
         orderCode:
           type: string
           example: "TS-1"
+        poultryOrderCode:
+          type: string
+          nullable: true
+          example: "PF001-200126-1"
         shopName:
           type: string
         shopCode:
@@ -1433,6 +1437,10 @@ components:
         - shopName
         - shopCode
       properties:
+        poultryOrderCode:
+          type: string
+          nullable: true
+          description: Optional code to link vehicle from PoultryOrder
         shopName:
           type: string
         shopCode:
@@ -1469,6 +1477,9 @@ components:
     ShopOrderUpdateInput:
       type: object
       properties:
+        poultryOrderCode:
+          type: string
+          nullable: true
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
