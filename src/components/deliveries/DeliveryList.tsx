@@ -28,15 +28,10 @@ import DeliveryForm from './DeliveryForm';
 import DeleteDelivery from './DeleteDelivery';
 
 const statusColors = {
-    'pending': 'info',
-    'confirmed': 'info',
-    'preparing': 'warning',
-    'delivery_scheduled': 'warning',
-    'out_for_delivery': 'info',
+    'ordered': 'info',
+    'out_for_delivery': 'warning',
     'delivered': 'success',
     'cancelled': 'error',
-    // New status from YAML if any
-    'Completed': 'success',
 } as const;
 
 interface DeliveryListProps {

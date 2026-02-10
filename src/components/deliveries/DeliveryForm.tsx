@@ -67,6 +67,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         amountReceived: '',
         paymentMethod: 'cash',
         deliveryDate: new Date().toISOString(),
+        status: 'Ordered',
     });
 
     // Reset when modal opens/closes or deliveryId changes
@@ -74,7 +75,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         if (!open) {
             setOrderID('');
             setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
-            setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
+            setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString(), status: 'Ordered' });
         } else {
             // If creating new/editing, existing logic
             if (initialOrderId) {
@@ -117,6 +118,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                     amountReceived: order.delivery.amountReceived?.toString() || '',
                     paymentMethod: order.delivery.paymentMethod || 'cash',
                     deliveryDate: order.delivery.deliveryDate || new Date().toISOString(),
+                    status: order.delivery.status || 'Ordered',
                 });
                 setOrderID(order.orderID || '');
             }
@@ -155,7 +157,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             amountReceived: Number(financials.amountReceived),
             paymentMethod: financials.paymentMethod,
             deliveryDate: financials.deliveryDate,
-            status: 'Completed',
+            status: financials.status,
             orderId: orderID, // Include orderId, backend should handle if it updates or just ignores
         };
 
@@ -189,20 +191,36 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
 
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                    <FormControl fullWidth required disabled={!!deliveryId}>
-                        <InputLabel>Order ID</InputLabel>
-                        <Select
-                            value={orderID}
-                            label='Order ID'
-                            onChange={(e) => setOrderID(e.target.value)}
-                        >
-                            {availableOrders.map((order) => (
-                                <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
-                                    {order.shopName} - {order.orderCode}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                        <FormControl fullWidth required disabled={!!deliveryId}>
+                            <InputLabel>Order ID</InputLabel>
+                            <Select
+                                value={orderID}
+                                label='Order ID'
+                                onChange={(e) => setOrderID(e.target.value)}
+                            >
+                                {availableOrders.map((order) => (
+                                    <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
+                                        {order.shopName} - {order.orderCode}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+
+                        <FormControl fullWidth required>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={financials.status}
+                                label='Status'
+                                onChange={(e) => setFinancials(prev => ({ ...prev, status: e.target.value }))}
+                            >
+                                <MenuItem value='Ordered'>Ordered</MenuItem>
+                                <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
+                                <MenuItem value='Delivered'>Delivered</MenuItem>
+                                <MenuItem value='Cancelled'>Cancelled</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
 
                     <Divider textAlign='left'>Hen Deliveries</Divider>
 
