@@ -14,7 +14,7 @@ import {
     useTheme,
 } from '@mui/material';
 import { Link } from 'react-router-dom';
-import Settings from '@mui/icons-material/Settings';
+
 import MenuIcon from '@mui/icons-material/Menu';
 import PeopleIcon from '@mui/icons-material/People';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
@@ -28,7 +28,7 @@ import { useColorMode } from '../context/ColorModeContext';
 
 export default function AppBar() {
     const theme = useTheme();
-    const { toggleColorMode, mode } = useColorMode();
+    const { toggleColorMode } = useColorMode();
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null);
     const [configAnchorEl, setConfigAnchorEl] = useState<null | HTMLElement>(null);
     const settingsOpen = Boolean(settingsAnchorEl);

@@ -47,11 +47,11 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         if (!ordersData?.data) return [];
         return ordersData.data.filter(order => {
             // Include if this is the order currently being edited
-            if (deliveryId && order.deliveryData?.id === deliveryId) {
+            if (deliveryId && order.delivery?.id === deliveryId) {
                 return true;
             }
             // Include if it has no delivery data (not delivered yet)
-            return !order.deliveryData;
+            return !order.delivery;
         });
     }, [ordersData, deliveryId]);
 
@@ -94,11 +94,11 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             // We use ordersData because we need to find which Order this delivery belongs to (for display or reference)
             // However, strictly speaking, if deliveryId is passed, we should have the data.
             // But let's look it up in ordersData since we have it.
-            const order = ordersData.data.find(o => o.deliveryData?.id === deliveryId);
+            const order = ordersData.data.find(o => o.delivery?.id === deliveryId);
 
-            if (order && order.deliveryData && henTypeCodes.length > 0) {
+            if (order && order.delivery && henTypeCodes.length > 0) {
                 // Populate fields
-                const existingDeliveries = order.deliveryData.henDeliveries || [];
+                const existingDeliveries = order.delivery.henDeliveries || [];
                 const mergedEntries = henTypeCodes.map(type => {
                     const existing = existingDeliveries.find(d => d.henType === type);
                     return existing
@@ -114,9 +114,9 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
 
                 setDeliveryEntries(mergedEntries);
                 setFinancials({
-                    amountReceived: order.deliveryData.amountReceived?.toString() || '',
-                    paymentMethod: order.deliveryData.paymentMethod || 'cash',
-                    deliveryDate: order.deliveryData.deliveryDate || new Date().toISOString(),
+                    amountReceived: order.delivery.amountReceived?.toString() || '',
+                    paymentMethod: order.delivery.paymentMethod || 'cash',
+                    deliveryDate: order.delivery.deliveryDate || new Date().toISOString(),
                 });
                 setOrderID(order.orderID || '');
             }
@@ -198,7 +198,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                         >
                             {availableOrders.map((order) => (
                                 <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
-                                    {order.shopName} - {order.orderCode} - {`(${order.status})`}
+                                    {order.shopName} - {order.orderCode}
                                 </MenuItem>
                             ))}
                         </Select>

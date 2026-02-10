@@ -38,6 +38,8 @@ const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error'
     'Out For Delivery': 'warning',
     'Delivered': 'success',
     'Cancelled': 'error',
+    // Delivery focused status
+    'Completed': 'success',
 };
 
 export default function ShopOrdersList() {
@@ -106,6 +108,7 @@ export default function ShopOrdersList() {
                     status: orderData.status,
                     scheduledDeliveryDate: orderData.scheduledDeliveryDate,
                     assignedVehicleId: orderData.assignedVehicleId,
+                    poultryOrderCode: orderData.poultryOrderCode,
                 },
             });
         } else {
@@ -159,17 +162,25 @@ export default function ShopOrdersList() {
                 },
             },
             {
-                field: 'assignedVehicleId',
+                field: 'assignedVehicleNo',
                 headerName: 'Vehicle',
                 width: 180,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const vehicleId = params.value;
-                    const vehicle = vehiclesData?.data?.find(v => v.id === vehicleId);
-                    return (
-                        <Typography variant="body2">
-                            {vehicle?.registrationNumber || '-'}
-                        </Typography>
-                    );
+                    // Try to get from direct field first
+                    if (params.value) {
+                        return <Typography variant="body2">{params.value}</Typography>;
+                    }
+
+                    // Fallback: Try to look up using ID if available in row
+                    const vehicleId = params.row.assignedVehicleId;
+                    if (vehicleId && vehiclesData?.data) {
+                        const vehicle = vehiclesData.data.find(v => v.id === vehicleId);
+                        if (vehicle) {
+                            return <Typography variant="body2">{vehicle.registrationNumber}</Typography>;
+                        }
+                    }
+
+                    return <Typography variant="body2">-</Typography>;
                 },
             },
             {
@@ -177,16 +188,31 @@ export default function ShopOrdersList() {
                 headerName: 'Status',
                 width: 150,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
-                    if (!params.value) { return null; }
-                    const color = statusColors[params.value] || 'default';
-                    // No need for complex replacement since values are already clean
-                    const label = params.value;
+                    // Prefer delivery status if available
+                    const status = params.row.delivery?.status || params.value;
+                    if (!status) { return null; }
+
+                    const color = statusColors[status] || 'default';
                     return (
                         <Chip
-                            label={label}
+                            label={status}
                             color={color as 'success' | 'error' | 'warning' | 'info' | 'default'}
                             size='small'
                         />
+                    );
+                },
+            },
+            {
+                field: 'amount',
+                headerName: 'Amount',
+                width: 120,
+                renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
+                    const amount = params.value;
+                    if (amount == null) return '-';
+                    return (
+                        <Typography variant="body2">
+                            ₹{Number(amount).toLocaleString('en-IN')}
+                        </Typography>
                     );
                 },
             },

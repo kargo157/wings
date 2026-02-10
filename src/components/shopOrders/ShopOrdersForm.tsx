@@ -22,6 +22,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
 import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderInputOrderDetailsItem, ShopOrderInputStatus } from '../../api/generated/models';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
+import { useGetApiPoultryOrders } from '../../api/generated/poultry-orders/poultry-orders';
 
 interface ShopOrdersFormProps {
     open: boolean;
@@ -39,11 +40,13 @@ const defaultFormState: ShopOrderInput = {
     scheduledDeliveryDate: '',
     orderDetails: [],
     assignedVehicleId: undefined,
+    poultryOrderCode: undefined,
 };
 
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
     const { data: shopsData, isLoading: shopsLoading, isError: shopsError } = useGetApiShops();
     const { data: henTypesData, isLoading: henTypesLoading, isError: henTypesError } = useGetApiHenTypes();
+    const { data: poultryOrdersData } = useGetApiPoultryOrders();
 
     // Map API data to format expected by UI
     const henTypesList = henTypesData?.data?.map(ht => ({
@@ -62,6 +65,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 orderDate: initialData.orderDate || new Date().toISOString(),
                 scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
                 assignedVehicleId: initialData.assignedVehicleId || undefined,
+                poultryOrderCode: initialData.poultryOrderCode || undefined,
                 orderDetails: initialData.orderDetails?.map(d => ({
                     henType: d.henType || '',
                     birdCount: d.birdCount ?? undefined,
@@ -193,6 +197,26 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                 <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
                                 <MenuItem value='Delivered'>Delivered</MenuItem>
                                 <MenuItem value='Cancelled'>Cancelled</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        {/* Poultry Order Code */}
+                        <FormControl fullWidth>
+                            <InputLabel id="poultry-order-label">Poultry Order</InputLabel>
+                            <Select
+                                labelId="poultry-order-label"
+                                value={formData.poultryOrderCode || ''}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, poultryOrderCode: e.target.value || null }))}
+                                label='Poultry Order'
+                            >
+                                <MenuItem value=''>
+                                    <em>None</em>
+                                </MenuItem>
+                                {poultryOrdersData?.data?.map((po) => (
+                                    <MenuItem key={po.id} value={po.poultryOrderCode}>
+                                        {po.poultryOrderCode}
+                                    </MenuItem>
+                                ))}
                             </Select>
                         </FormControl>
                     </Box>

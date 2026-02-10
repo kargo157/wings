@@ -77,7 +77,7 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
     };
 
     const handleEdit = (delivery: Delivery) => {
-        const order = orders.find(o => o.deliveryData?.id === delivery.id);
+        const order = orders.find(o => o.delivery?.id === delivery.id);
         setEditingDeliveryId(delivery.id || null);
         setEditingOrderId(order?.orderID);
         setOpenAdd(true);
@@ -103,7 +103,7 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
     // Helper to find order for a delivery
     const getOrderForDelivery = (deliveryId: string | undefined) => {
         if (!deliveryId) return undefined;
-        return orders.find(o => o.deliveryData?.id === deliveryId);
+        return orders.find(o => o.delivery?.id === deliveryId);
     };
 
     const columns = useMemo<GridColDef[]>(
