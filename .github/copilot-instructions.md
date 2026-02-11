@@ -1,58 +1,68 @@
 <!-- .github/copilot-instructions.md - guidance for AI coding agents working on the WINGS app -->
-# Quick context (what this repo is)
-- Tech stack: React + TypeScript + Vite (see `package.json`).
-- UI library: MUI v7 + MUI X (data-grid & date-pickers). Date handling uses `date-fns`.
-- Routing: `react-router-dom` with routes mounted in `src/App.tsx`.
-- No backend integration in this repo: sample/mock data lives in `src/mock/*.ts` and is the primary data source for components.
 
-# Big-picture architecture (short)
-- Single-page React app bootstrapped by Vite (`src/main.tsx`). `App.tsx` composes the `LocalizationProvider` and main `Routes`.
-- Features are organized by domain under `src/components/{user,shop,poultry,shopOrders}` with a standard pattern: `List`, `Form`, `Add`, `Edit`, `Delete` components for each domain.
-- Shared types live in `src/types/*` (e.g. `src/types/shop.ts`, `src/types/order.ts`, `src/types/poultry.ts`). Use them when creating or modifying components.
+# Quick context (what is WINGS)
+- **Poultry Logistics Management System** — React SPA for managing shops, poultry farms, vehicles, users, deliveries, and orders.
+- **Tech stack**: React 19 + TypeScript 5.8 (strict mode) + Vite 7. UI: MUI v7 + MUI X (DataGrid, DatePickers). State: TanStack React Query v5. Router: react-router-dom v7.
+- **API integration**: Orval-generated hooks (`src/api/generated/*`) from OpenAPI spec (`src/api/docs/openapi.yaml`). Custom Axios client with interceptors in `src/lib/api-client.ts`. Query client config in `src/lib/query-client.ts`.
+- **Styling**: MUI theme with dark/light mode toggle (`ColorModeContext`). Global CSS in `src/index.css` and `src/App.css`. Component-level styling via MUI `sx` prop.
 
-# Developer workflows (essential commands)
-- Start dev server (HMR): npm run dev  (runs `vite`).
-- Build: npm run build (runs `tsc -b && vite build`). Note: repo uses strict TypeScript (`tsconfig.json`) and build runs `tsc -b` before Vite build.
-- Preview production build: npm run preview
-- Lint: npm run lint (eslint configured in repo root: `eslint.config.js`).
+# Big-picture architecture
+1. **Entry point**: `src/main.tsx` bootstraps React; `src/App.tsx` wraps app with `ColorModeProvider` → `LocalizationProvider` (date-fns) → `Routes`.
+2. **Pages** (`src/pages/*.tsx`): Thin wrappers around domain components, wrapped in `Container` with typography headers. Registered as lazy routes in `src/App.tsx`.
+3. **Domain organization** (`src/components/{shops,users,vehicles,poultryFarms,deliveries,poultryorders,shopOrders}`): Each domain has:
+   - `*List.tsx` — DataGrid with CRUD action buttons (Edit/Delete modals)
+   - `*Form.tsx` (or inline forms) — reusable form logic, validation, field layout
+   - `Add*.tsx` / `Edit*.tsx` — mutation wrappers, dialog containers, success/error handling
+   - `Delete*.tsx` — confirmation dialog + delete mutation
+   - `*Details.tsx` — detail/modal views (optional)
+4. **API layer**: Orval generates hooks (e.g., `usePostApiShops`, `useGetApiShops`) into `src/api/generated/`. Custom instance (`customInstance`) in `src/lib/api-client.ts` feeds auth + error handling to queries.
+5. **State management**: React Query for server state (queries auto-refetch on window focus; mutations with `onSuccess` invalidate related queries). Local state via `useState` for form dialogs.
+6. **Theme/Context**: `ColorModeContext.tsx` provides `useColorMode()` hook for toggling dark/light mode. Consumed by `AppBar.tsx`.
 
-# Project-specific patterns & conventions (do not invent)
-- Component layout: domain folders contain small, focused components. Example: `src/components/shop/ShopList.tsx` and `src/components/shop/AddShop.tsx`.
-- Forms: There's a shared pattern where `*Form.tsx` implements the reusable form, and `Add*`/`Edit*` wrap the form and handle create/update flows. See `src/components/poultry/PoultryForm.tsx` and `src/components/poultry/AddPoultry.tsx`.
-- Mock data: Feature UIs should read/mock from `src/mock/*.ts`. When adding examples or tests, prefer using these mocks rather than inventing network layers.
-- Types: Use types from `src/types` (strict TS enabled). Example: `src/mock/ShopMock.ts` imports `Shop` from `src/types/shop`.
-- Routing: Add new pages by editing `src/pages/*` and registering the route in `src/App.tsx`.
-- Styling: global styles in `src/index.css` and `src/App.css`. Components use MUI sx props—follow that pattern.
+# Developer workflows
+- **Start**: `npm run dev` (Vite HMR on `http://localhost:5173`). Requires API running at `VITE_API_URL` (env var, defaults to `http://localhost:3000`).
+- **Build**: `npm run build` (runs `tsc -b` for type-checking, then Vite build). **Do not skip `tsc`**—strict TS catches errors Vite misses.
+- **Preview**: `npm run preview` (serves prod build locally).
+- **Lint**: `npm run lint` (ESLint via `eslint.config.js`). Run before committing.
+- **Generate API**: `npm run generate:api` (Orval regenerates hooks from OpenAPI spec in `src/api/docs/openapi.yaml`).
 
-# Integration & dependencies
-- Primary external libs to be aware of:
-  - @mui/material, @mui/icons-material, @mui/x-data-grid, @mui/x-date-pickers
-  - react-router-dom for navigation (routes in `src/App.tsx`)
-  - date-fns for date adapter in `src/App.tsx`
-- There is currently no remote API integration in this repo. Introduce network layers only if required; keep mocked sources in `src/mock` for UI work.
+# Key conventions & patterns
+- **Component naming**: `ShopList` (list with DataGrid), `AddShop` (create dialog), `EditShop` (edit dialog), `DeleteShop` (delete confirmation).
+- **Forms & dialogs**: Add/Edit components own state and mutations. Forms validate on submit, show validation errors as red tooltips. Confirm delete with dialog before calling mutate.
+- **API hooks**: All generated hooks follow React Query pattern: `usePostApiShops()`, `useGetApiShops()`, `useGetApiShopsId(id)`, etc. Hooks accept a second `options` param for `useQueryOptions` or `useMutationOptions`.
+- **Query invalidation**: After successful mutations (create/update/delete), invalidate the query: `queryClient.invalidateQueries({ queryKey: getGetApiShopsQueryKey() })`. This refetches the list.
+- **Keyboard shortcuts**: `theme.palette.mode` from MUI theme; use `useTheme()` hook if you need colors at runtime.
+- **Responsive**: MUI `Container`, `Box`, `Grid` + `sx` prop. No custom CSS needed for layouts—MUI handles breakpoints.
+- **Icons**: Use `@mui/icons-material`. Examples in `AppBar.tsx`: `PeopleIcon`, `DirectionsCarIcon`, `StoreIcon`.
 
-# Helpful file pointers (examples to inspect)
-- Entry point: `src/main.tsx`
-- App composition and routes: `src/App.tsx`
-- Top navigation: `src/components/AppBar.tsx` (uses react-router Link + MUI)
-- Mock data: `src/mock/*.ts` (userMock.ts, ShopMock.ts, PoultryMock.ts, ShopOrdersMock.ts)
-- Types: `src/types/*.ts` (models used across components)
-- Domain components: `src/components/{user,shop,poultry,shopOrders}` — follow the Add/Edit/List/Delete pattern.
+# File reference map
+- **Entry & config**: `src/main.tsx`, `src/App.tsx`, `vite.config.ts`, `tsconfig.json`, `orval.config.ts`
+- **Lib (client setup)**: `src/lib/api-client.ts` (Axios + interceptors), `src/lib/query-client.ts` (React Query defaults)
+- **Context & theme**: `src/context/ColorModeContext.tsx`
+- **Pages (route views)**: `src/pages/Shops.tsx`, `src/pages/Users.tsx`, etc.
+- **Components (CRUD domains)**: `src/components/{shops,users,vehicles,poultryFarms,deliveries,poultryorders,shopOrders}/`
+- **API (generated)**: `src/api/generated/shops/shops.ts`, `src/api/generated/models/` (auto-generated by Orval)
+- **OpenAPI spec**: `src/api/docs/openapi.yaml` (source of truth for API contract)
 
-# What an AI should do (concrete steps)
-1. When modifying UI, run `npm run dev` locally to verify hot-reload and visual changes.
-2. Prefer editing or adding domain components under `src/components/<domain>` and types under `src/types`.
-3. If you need sample data, reuse `src/mock/*` rather than inventing new fixtures.
-4. For date UI, use `@mui/x-date-pickers` and the `LocalizationProvider` pattern already present in `src/App.tsx`.
-5. Keep TypeScript types strict. Use existing types; add new ones in `src/types` and update mocks accordingly.
+# What to do when implementing features
+1. **If adding a new CRUD domain**: Create folder `src/components/myDomain/`, add `MyDomainList.tsx`, `AddMyDomain.tsx`, `EditMyDomain.tsx`, `DeleteMyDomain.tsx`. Create page in `src/pages/MyDomain.tsx`. Register route in `src/App.tsx`.
+2. **If modifying an existing domain**: Edit the relevant component in `src/components/<domain>/`. Update form validation, field layout, or mutation logic as needed.
+3. **If form validation or error handling changes**: Adjust the validation logic inside `*Form.tsx` or `Add*.tsx` components. Show errors as `<Alert severity='error'>` or field-level feedback.
+4. **If API contract changes**: Regenerate hooks via `npm run generate:api` (Orval reads OpenAPI spec). All generated types update automatically.
+5. **Before committing**: Run `npm run lint` and ensure `npm run build` passes. Check that page loads in dev (`npm run dev`).
 
-# Do not assume
-- No auth or backend exists here: avoid adding production API calls without coordinating (tests and mocks must be added).
-- Do not change build scripts unless necessary; `npm run build` relies on `tsc -b`.
+# Cautions
+- **Do not manually edit** `src/api/generated/*` files—they are auto-generated by Orval. Edit the OpenAPI spec instead.
+- **Do not skip TypeScript checks**: Strict mode is intentional. If `tsc` fails, fix it before Vite build.
+- **Do not add global state libraries** (Redux, Zustand) unless necessary—React Query + Context cover most needs.
+- **API token/auth**: Currently not implemented. If adding auth, use Axios interceptor in `src/lib/api-client.ts` (see `TODO` comment in request interceptor).
+- **Mocking**: The old `/src/mock/*.ts` files may be outdated. Prefer real API endpoints. If you need fixtures for tests, create new ones under `src/mock/` and document their purpose.
 
-# If you are unsure / need more context
-- Inspect `src/mock` and `src/types` first to understand expected shapes.
-- Check `package.json` scripts and `tsconfig.json` for build/lint expectations.
-
----
-If anything is missing or you want me to expand a specific section (e.g., patterns for forms, recommended test harness, or example PR description), tell me which area to expand.
+# Example: adding a new feature to existing domain
+**Scenario**: Add a "Status History" column to ShopList.
+1. Open `src/components/shops/ShopList.tsx`, find the `columns` array.
+2. Add a new column def: `{ field: 'statusHistory', headerName: 'Status History', width: 200, ... }`.
+3. If the field isn't on `Shop` model, check `src/api/generated/models/` for the correct type, or regenerate API if OpenAPI spec changed.
+4. Update form validation in `AddShop.tsx` / edit dialog if needed.
+5. Test: `npm run dev`, click Shops page, verify column appears.
+6. Run `npm run lint` and `npm run build` before committing.
