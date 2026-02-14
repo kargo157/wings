@@ -22,6 +22,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
 import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderInputOrderDetailsItem, ShopOrderInputStatus } from '../../api/generated/models';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
+import { useGetApiPoultryOrders } from '../../api/generated/poultry-orders/poultry-orders';
 
 interface ShopOrdersFormProps {
     open: boolean;
@@ -39,11 +40,13 @@ const defaultFormState: ShopOrderInput = {
     scheduledDeliveryDate: '',
     orderDetails: [],
     assignedVehicleId: undefined,
+    poultryOrderCode: undefined,
 };
 
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
     const { data: shopsData, isLoading: shopsLoading, isError: shopsError } = useGetApiShops();
     const { data: henTypesData, isLoading: henTypesLoading, isError: henTypesError } = useGetApiHenTypes();
+    const { data: poultryOrdersData } = useGetApiPoultryOrders();
 
     // Map API data to format expected by UI
     const henTypesList = henTypesData?.data?.map(ht => ({
@@ -62,6 +65,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 orderDate: initialData.orderDate || new Date().toISOString(),
                 scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
                 assignedVehicleId: initialData.assignedVehicleId || undefined,
+                poultryOrderCode: initialData.poultryOrderCode || undefined,
                 orderDetails: initialData.orderDetails?.map(d => ({
                     henType: d.henType || '',
                     birdCount: d.birdCount ?? undefined,
@@ -160,26 +164,19 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogTitle>{isEditMode ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
-                    {isEditMode && (
-                        <Alert severity='info'>
-                            In Edit mode, you can only update the Status, Scheduled Delivery Date, and Assigned Vehicle.
-                            Shop details and Order Line Items cannot be modified.
-                        </Alert>
-                    )}
+
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
-                        {/* Order Code (Read-only for Edit) */}
-                        {isEditMode && (
-                            <TextField
-                                fullWidth
-                                label='Order Code'
-                                value={initialData?.orderCode || '-'}
-                                disabled
-                                slotProps={{
-                                    input: { readOnly: true },
-                                }}
-                            />
-                        )}
+                        {/* Order Code */}
+                        <TextField
+                            fullWidth
+                            label='Order Code'
+                            value={initialData?.orderCode || '-'}
+                            disabled={!isEditMode} // Only enabled in edit mode if system generated
+                            slotProps={{
+                                input: { readOnly: !isEditMode },
+                            }}
+                        />
 
                         {/* Status */}
                         <FormControl fullWidth>
@@ -195,11 +192,31 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                 <MenuItem value='Cancelled'>Cancelled</MenuItem>
                             </Select>
                         </FormControl>
+
+                        {/* Poultry Order Code */}
+                        <FormControl fullWidth>
+                            <InputLabel id="poultry-order-label">Poultry Order</InputLabel>
+                            <Select
+                                labelId="poultry-order-label"
+                                value={formData.poultryOrderCode || ''}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, poultryOrderCode: e.target.value || null }))}
+                                label='Poultry Order'
+                            >
+                                <MenuItem value=''>
+                                    <em>None</em>
+                                </MenuItem>
+                                {poultryOrdersData?.data?.map((po) => (
+                                    <MenuItem key={po.id} value={po.poultryOrderCode}>
+                                        {po.poultryOrderCode}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
                     </Box>
 
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         {/* Shop Selection */}
-                        <FormControl fullWidth disabled={isEditMode} required>
+                        <FormControl fullWidth required>
                             <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
                                 labelId='shop-select-label'
@@ -215,12 +232,12 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             </Select>
                         </FormControl>
 
-                        {/* Shop Code (Read-only) */}
+                        {/* Shop Code */}
                         <TextField
                             fullWidth
                             label='Shop Code'
                             value={formData.shopCode}
-                            disabled
+                            disabled={false}
                         />
                     </Box>
 
@@ -235,7 +252,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     orderDate: date?.toISOString() || new Date().toISOString(),
                                 }))
                             }
-                            disabled={isEditMode}
+                            disabled={false}
                             slotProps={{
                                 textField: {
                                     fullWidth: true,
@@ -282,7 +299,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'birdCount')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'birdCount', e.target.value ? Number(e.target.value) : undefined)}
-                                                disabled={isEditMode}
+                                                disabled={false}
                                                 inputProps={{ min: 0 }}
                                             />
                                             <TextField
@@ -292,7 +309,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'weightKg')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'weightKg', e.target.value ? Number(e.target.value) : undefined)}
-                                                disabled={isEditMode}
+                                                disabled={false}
                                                 inputProps={{ min: 0, step: 0.1 }}
                                             />
                                         </Box>

@@ -13,8 +13,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
-import type { Delivery } from './delivery';
 
 export type ShopOrderWithRelationsAllOf = {
-  deliveryData?: Delivery;
+  /** @nullable */
+  assignedVehicleNo?: string | null;
 };

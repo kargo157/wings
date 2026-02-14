@@ -47,11 +47,11 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         if (!ordersData?.data) return [];
         return ordersData.data.filter(order => {
             // Include if this is the order currently being edited
-            if (deliveryId && order.deliveryData?.id === deliveryId) {
+            if (deliveryId && order.delivery?.id === deliveryId) {
                 return true;
             }
             // Include if it has no delivery data (not delivered yet)
-            return !order.deliveryData;
+            return !order.delivery;
         });
     }, [ordersData, deliveryId]);
 
@@ -67,6 +67,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         amountReceived: '',
         paymentMethod: 'cash',
         deliveryDate: new Date().toISOString(),
+        status: 'Ordered',
     });
 
     // Reset when modal opens/closes or deliveryId changes
@@ -74,7 +75,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
         if (!open) {
             setOrderID('');
             setDeliveryEntries(henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })));
-            setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString() });
+            setFinancials({ amountReceived: '', paymentMethod: 'cash', deliveryDate: new Date().toISOString(), status: 'Ordered' });
         } else {
             // If creating new/editing, existing logic
             if (initialOrderId) {
@@ -94,11 +95,11 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             // We use ordersData because we need to find which Order this delivery belongs to (for display or reference)
             // However, strictly speaking, if deliveryId is passed, we should have the data.
             // But let's look it up in ordersData since we have it.
-            const order = ordersData.data.find(o => o.deliveryData?.id === deliveryId);
+            const order = ordersData.data.find(o => o.delivery?.id === deliveryId);
 
-            if (order && order.deliveryData && henTypeCodes.length > 0) {
+            if (order && order.delivery && henTypeCodes.length > 0) {
                 // Populate fields
-                const existingDeliveries = order.deliveryData.henDeliveries || [];
+                const existingDeliveries = order.delivery.henDeliveries || [];
                 const mergedEntries = henTypeCodes.map(type => {
                     const existing = existingDeliveries.find(d => d.henType === type);
                     return existing
@@ -114,9 +115,10 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
 
                 setDeliveryEntries(mergedEntries);
                 setFinancials({
-                    amountReceived: order.deliveryData.amountReceived?.toString() || '',
-                    paymentMethod: order.deliveryData.paymentMethod || 'cash',
-                    deliveryDate: order.deliveryData.deliveryDate || new Date().toISOString(),
+                    amountReceived: order.delivery.amountReceived?.toString() || '',
+                    paymentMethod: order.delivery.paymentMethod || 'cash',
+                    deliveryDate: order.delivery.deliveryDate || new Date().toISOString(),
+                    status: order.delivery.status || 'Ordered',
                 });
                 setOrderID(order.orderID || '');
             }
@@ -155,7 +157,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
             amountReceived: Number(financials.amountReceived),
             paymentMethod: financials.paymentMethod,
             deliveryDate: financials.deliveryDate,
-            status: 'Completed',
+            status: financials.status,
             orderId: orderID, // Include orderId, backend should handle if it updates or just ignores
         };
 
@@ -189,20 +191,36 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
 
             <DialogContent sx={{ pt: 2 }}>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-                    <FormControl fullWidth required disabled={!!deliveryId}>
-                        <InputLabel>Order ID</InputLabel>
-                        <Select
-                            value={orderID}
-                            label='Order ID'
-                            onChange={(e) => setOrderID(e.target.value)}
-                        >
-                            {availableOrders.map((order) => (
-                                <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
-                                    {order.shopName} - {order.orderCode} - {`(${order.status})`}
-                                </MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                        <FormControl fullWidth required disabled={!!deliveryId}>
+                            <InputLabel>Order ID</InputLabel>
+                            <Select
+                                value={orderID}
+                                label='Order ID'
+                                onChange={(e) => setOrderID(e.target.value)}
+                            >
+                                {availableOrders.map((order) => (
+                                    <MenuItem key={order.orderID || Math.random()} value={order.orderID || ''}>
+                                        {order.shopName} - {order.orderCode}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+
+                        <FormControl fullWidth required>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={financials.status}
+                                label='Status'
+                                onChange={(e) => setFinancials(prev => ({ ...prev, status: e.target.value }))}
+                            >
+                                <MenuItem value='Ordered'>Ordered</MenuItem>
+                                <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
+                                <MenuItem value='Delivered'>Delivered</MenuItem>
+                                <MenuItem value='Cancelled'>Cancelled</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
 
                     <Divider textAlign='left'>Hen Deliveries</Divider>
 
@@ -273,8 +291,8 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                             }}
                         />
                     </Box>
-                </Box>
-            </DialogContent>
+                </Box >
+            </DialogContent >
 
             <DialogActions sx={{ p: 2 }}>
                 <Button onClick={onClose} variant='outlined'>
@@ -289,7 +307,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                     {isSubmitting ? 'Saving...' : 'Save Delivery'}
                 </Button>
             </DialogActions>
-        </Dialog>
+        </Dialog >
     );
 };
 

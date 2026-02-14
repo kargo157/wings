@@ -28,15 +28,10 @@ import DeliveryForm from './DeliveryForm';
 import DeleteDelivery from './DeleteDelivery';
 
 const statusColors = {
-    'pending': 'info',
-    'confirmed': 'info',
-    'preparing': 'warning',
-    'delivery_scheduled': 'warning',
-    'out_for_delivery': 'info',
+    'ordered': 'info',
+    'out_for_delivery': 'warning',
     'delivered': 'success',
     'cancelled': 'error',
-    // New status from YAML if any
-    'Completed': 'success',
 } as const;
 
 interface DeliveryListProps {
@@ -77,7 +72,7 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
     };
 
     const handleEdit = (delivery: Delivery) => {
-        const order = orders.find(o => o.deliveryData?.id === delivery.id);
+        const order = orders.find(o => o.delivery?.id === delivery.id);
         setEditingDeliveryId(delivery.id || null);
         setEditingOrderId(order?.orderID);
         setOpenAdd(true);
@@ -103,7 +98,7 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
     // Helper to find order for a delivery
     const getOrderForDelivery = (deliveryId: string | undefined) => {
         if (!deliveryId) return undefined;
-        return orders.find(o => o.deliveryData?.id === deliveryId);
+        return orders.find(o => o.delivery?.id === deliveryId);
     };
 
     const columns = useMemo<GridColDef[]>(

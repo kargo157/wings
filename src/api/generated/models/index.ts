@@ -71,6 +71,7 @@ export * from './shop';
 export * from './shopInput';
 export * from './shopInputStatus';
 export * from './shopOrder';
+export * from './shopOrderDelivery';
 export * from './shopOrderInput';
 export * from './shopOrderInputOrderDetailsItem';
 export * from './shopOrderInputStatus';
