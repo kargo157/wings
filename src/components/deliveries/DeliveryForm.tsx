@@ -291,8 +291,8 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                             }}
                         />
                     </Box>
-                </Box>
-            </DialogContent>
+                </Box >
+            </DialogContent >
 
             <DialogActions sx={{ p: 2 }}>
                 <Button onClick={onClose} variant='outlined'>
@@ -307,7 +307,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({ open, onClose, deliveryId, initia
                     {isSubmitting ? 'Saving...' : 'Save Delivery'}
                 </Button>
             </DialogActions>
-        </Dialog>
+        </Dialog >
     );
 };
 
