@@ -1,23 +1,29 @@
 import { type FC } from 'react';
 import { Box, CircularProgress, Alert, AlertTitle } from '@mui/material';
-import { useGetApiDeliveries } from '../../api/generated/deliveries/deliveries';
+import { useGetApiDeliveryRoutesByVehicle } from '../../api/generated/delivery-routes/delivery-routes';
 import { useGetApiOrders } from '../../api/generated/orders/orders';
-import DeliveryList from './DeliveryList';
+import VehicleDeliveryDashboard from './VehicleDeliveryDashboard';
 
 const DeliveryDetails: FC = () => {
+    // Always re-fetch the by-vehicle data when the user navigates to this page,
+    // and whenever the data becomes stale (30s per query-client config).
     const {
-        data: deliveriesData,
-        isLoading: isDeliveriesLoading,
-        isError: isDeliveriesError,
-        error: deliveriesError
-    } = useGetApiDeliveries();
+        data: byVehicleData,
+        isLoading: isByVehicleLoading,
+        isError: isByVehicleError,
+        error: byVehicleError,
+    } = useGetApiDeliveryRoutesByVehicle({
+        query: { refetchOnMount: 'always' },
+    });
 
     const {
         data: ordersData,
-        isLoading: isOrdersLoading
-    } = useGetApiOrders();
+        isLoading: isOrdersLoading,
+    } = useGetApiOrders({
+        query: { refetchOnMount: 'always' },
+    });
 
-    const isLoading = isDeliveriesLoading || isOrdersLoading;
+    const isLoading = isByVehicleLoading || isOrdersLoading;
 
     if (isLoading) {
         return (
@@ -34,23 +40,28 @@ const DeliveryDetails: FC = () => {
         );
     }
 
-    if (isDeliveriesError) {
+    if (isByVehicleError) {
         return (
             <Box sx={{ width: '100%' }}>
                 <Alert severity='error'>
-                    <AlertTitle>Error Loading Deliveries</AlertTitle>
-                    {deliveriesError instanceof Error ? deliveriesError.message : 'Failed to load deliveries'}
+                    <AlertTitle>Error Loading Delivery Data</AlertTitle>
+                    {byVehicleError instanceof Error
+                        ? byVehicleError.message
+                        : 'Failed to load delivery data'}
                 </Alert>
             </Box>
         );
     }
 
-    const deliveries = deliveriesData?.data || [];
+    const vehicleGroups = (byVehicleData as any)?.data || [];
     const orders = ordersData?.data || [];
 
     return (
         <Box sx={{ width: '100%' }}>
-            <DeliveryList deliveries={deliveries} orders={orders} />
+            <VehicleDeliveryDashboard
+                vehicleGroups={vehicleGroups}
+                orders={orders}
+            />
         </Box>
     );
 };

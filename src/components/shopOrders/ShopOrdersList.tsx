@@ -300,13 +300,24 @@ export default function ShopOrdersList() {
 
     return (
         <Box sx={{ width: '100%' }}>
+            {/* Workflow Guidance */}
+            <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                <Typography variant='h5' gutterBottom>
+                    Shop Orders
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                    <strong>Step 1:</strong> Create shop orders here. Then proceed to <strong>Poultry Orders</strong> to assign vehicles,
+                    followed by <strong>Delivery Routes</strong> to plan deliveries.
+                </Typography>
+            </Box>
+
             <Box sx={{ mb: 2 }}>
                 <Button
                     variant='contained'
                     startIcon={<AddIcon />}
                     onClick={handleAddClick}
                 >
-                    Add Order
+                    Add Shop Order
                 </Button>
             </Box>
             <DataGrid

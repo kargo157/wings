@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type FC } from 'react';
 import {
     Box,
     Button,
@@ -7,23 +7,25 @@ import {
     IconButton,
     Tooltip,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
 import {
     DataGrid,
     type GridColDef,
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useQueryClient } from '@tanstack/react-query';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 import {
+    usePostApiDeliveries,
+    usePutApiDeliveriesId,
     useDeleteApiDeliveriesId,
-    getGetApiDeliveriesQueryKey
+    getGetApiDeliveriesQueryKey,
 } from '../../api/generated/deliveries/deliveries';
 import { getGetApiOrdersQueryKey } from '../../api/generated/orders/orders';
 import { getGetApiPoultryOrdersQueryKey } from '../../api/generated/poultry-orders/poultry-orders';
-import type { Delivery, ShopOrderWithRelations, DeliveryHenDeliveriesItem } from '../../api/generated/models';
+import type { Delivery, ShopOrderWithRelations, DeliveryHenDeliveriesItem, DeliveryInput } from '../../api/generated/models';
 import DeliveryForm from './DeliveryForm';
 import DeleteDelivery from './DeleteDelivery';
 
@@ -39,16 +41,44 @@ interface DeliveryListProps {
     orders: ShopOrderWithRelations[];
 }
 
-export default function DeliveryList({ deliveries, orders }: DeliveryListProps) {
+const DeliveryList: FC<DeliveryListProps> = ({ deliveries, orders }) => {
     const queryClient = useQueryClient();
     const { data: vehiclesData } = useGetApiVehicles();
 
-    const [openAdd, setOpenAdd] = useState(false);
-    const [editingDeliveryId, setEditingDeliveryId] = useState<string | null>(null);
-    const [editingOrderId, setEditingOrderId] = useState<string | undefined>(undefined);
-
+    const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedDelivery, setSelectedDelivery] = useState<Delivery | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+
+    const createMutation = usePostApiDeliveries({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+                setFormOpen(false);
+            },
+            onError: (error) => {
+                console.error('Failed to create delivery:', error);
+            },
+        },
+    });
+
+    const updateMutation = usePutApiDeliveriesId({
+        mutation: {
+            onSuccess: () => {
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+                setFormOpen(false);
+                setSelectedDelivery(null);
+                setIsEditing(false);
+            },
+            onError: (error) => {
+                console.error('Failed to update delivery:', error);
+            },
+        },
+    });
 
     const deleteMutation = useDeleteApiDeliveriesId({
         mutation: {
@@ -65,22 +95,34 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
         },
     });
 
-    const handleAddClose = () => {
-        setOpenAdd(false);
-        setEditingDeliveryId(null);
-        setEditingOrderId(undefined);
+    const handleAddClick = () => {
+        setSelectedDelivery(null);
+        setIsEditing(false);
+        setFormOpen(true);
     };
 
-    const handleEdit = (delivery: Delivery) => {
-        const order = orders.find(o => o.delivery?.id === delivery.id);
-        setEditingDeliveryId(delivery.id || null);
-        setEditingOrderId(order?.orderID);
-        setOpenAdd(true);
+    const handleEditClick = (delivery: Delivery) => {
+        setSelectedDelivery(delivery);
+        setIsEditing(true);
+        setFormOpen(true);
     };
 
     const handleDeleteClick = (delivery: Delivery) => {
         setSelectedDelivery(delivery);
         setDeleteOpen(true);
+    };
+
+    const handleFormSubmit = (deliveryData: DeliveryInput) => {
+        if (isEditing && selectedDelivery?.id) {
+            updateMutation.mutate({
+                id: selectedDelivery.id,
+                data: deliveryData,
+            });
+        } else {
+            createMutation.mutate({
+                data: deliveryData,
+            });
+        }
     };
 
     const handleConfirmDelete = () => {
@@ -90,12 +132,11 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
     };
 
     const getVehicleReg = (vehicleId: number | null | undefined) => {
-        if (!vehicleId) { return '-'; }
-        const v = vehiclesData?.data?.find(veh => veh.id === vehicleId);
-        return v ? v.registrationNumber : String(vehicleId);
+        if (!vehicleId) return '-';
+        const vehicle = vehiclesData?.data?.find(v => v.id === vehicleId);
+        return vehicle?.registrationNumber || String(vehicleId);
     };
 
-    // Helper to find order for a delivery
     const getOrderForDelivery = (deliveryId: string | undefined) => {
         if (!deliveryId) return undefined;
         return orders.find(o => o.delivery?.id === deliveryId);
@@ -104,22 +145,29 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
     const columns = useMemo<GridColDef[]>(
         () => [
             {
+                field: 'id',
+                headerName: 'ID',
+                width: 100,
+                valueFormatter: (value: string | undefined) => value ? value.substring(0, 8) : '-',
+            },
+            {
                 field: 'orderCode',
                 headerName: 'Order Code',
-                width: 120,
+                width: 130,
                 renderCell: (params: GridRenderCellParams<Delivery>) => {
                     const order = getOrderForDelivery(params.row.id);
                     return order?.orderCode || '-';
-                }
+                },
             },
             {
                 field: 'shopName',
                 headerName: 'Shop Name',
-                width: 180,
+                flex: 1,
+                minWidth: 180,
                 renderCell: (params: GridRenderCellParams<Delivery>) => {
                     const order = getOrderForDelivery(params.row.id);
                     return order?.shopName || '-';
-                }
+                },
             },
             {
                 field: 'henDeliveries',
@@ -131,7 +179,6 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
                     if (!deliveries || deliveries.length === 0) {
                         return '-';
                     }
-
                     return (
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
                             {deliveries.map((delivery: DeliveryHenDeliveriesItem, index: number) => (
@@ -150,7 +197,7 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
                 renderCell: (params: GridRenderCellParams<Delivery>) => {
                     const order = getOrderForDelivery(params.row.id);
                     const reg = getVehicleReg(order?.assignedVehicleId);
-                    if (reg === '-') { return '-'; }
+                    if (reg === '-') return '-';
                     return (
                         <Chip
                             label={reg}
@@ -163,10 +210,9 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
             {
                 field: 'status',
                 headerName: 'Status',
-                width: 120,
+                width: 150,
                 renderCell: (params: GridRenderCellParams<Delivery, string>) => {
-                    if (!params.value) { return null; }
-                    // Fallback for new status values
+                    if (!params.value) return null;
                     const statusValue = (params.value as string).toLowerCase().replace(' ', '_') as keyof typeof statusColors;
                     const color = statusColors[statusValue] || 'default';
                     return (
@@ -187,19 +233,19 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
             {
                 field: 'paymentMethod',
                 headerName: 'Payment Method',
-                width: 120,
-                valueFormatter: (value: string | undefined) => value || '-',
-                renderCell: (params: GridRenderCellParams) => <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>{params.value}</Typography>,
+                width: 140,
+                renderCell: (params: GridRenderCellParams) => (
+                    <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
+                        {params.value || '-'}
+                    </Typography>
+                ),
             },
             {
                 field: 'deliveryDate',
                 headerName: 'Delivery Date',
                 width: 180,
-                valueFormatter: (value: string | undefined) => value || '',
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) {
-                        return '-';
-                    }
+                    if (!params.value) return '-';
                     const date = new Date(params.value as string);
                     return date.toLocaleString('en-US', {
                         year: 'numeric',
@@ -212,21 +258,32 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
             },
             {
                 field: 'actions',
-                type: 'actions',
                 headerName: 'Actions',
-                width: 100,
-                getActions: (params: GridRenderCellParams<Delivery>) => [
-                    <Tooltip title='Edit Delivery' key='edit'>
-                        <IconButton onClick={() => handleEdit(params.row)}>
-                            <EditIcon />
-                        </IconButton>
-                    </Tooltip>,
-                    <Tooltip title='Delete Delivery' key='delete'>
-                        <IconButton onClick={() => handleDeleteClick(params.row)} color='error'>
-                            <DeleteIcon />
-                        </IconButton>
-                    </Tooltip>,
-                ],
+                width: 120,
+                sortable: false,
+                filterable: false,
+                renderCell: (params: GridRenderCellParams<Delivery>) => (
+                    <Box>
+                        <Tooltip title='Edit'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleEditClick(params.row)}
+                                color='primary'
+                            >
+                                <EditIcon />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title='Delete'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleDeleteClick(params.row)}
+                                color='error'
+                            >
+                                <DeleteIcon />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                ),
             },
         ],
         [orders, vehiclesData],
@@ -234,11 +291,23 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
 
     return (
         <Box sx={{ width: '100%' }}>
+            {/* Workflow Guidance */}
+            <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                <Typography variant='h5' gutterBottom>
+                    Deliveries
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                    <strong>Step 4:</strong> Complete deliveries and record payments. Select shop orders that were assigned
+                    to routes, record delivered quantities, collect payment, and mark as delivered.
+                </Typography>
+            </Box>
+
             <Box sx={{ mb: 2 }}>
                 <Button
                     variant='contained'
                     startIcon={<AddIcon />}
-                    onClick={() => setOpenAdd(true)}
+                    onClick={handleAddClick}
+                    disabled={createMutation.isPending}
                 >
                     Add Delivery
                 </Button>
@@ -247,24 +316,27 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
             <DataGrid
                 rows={deliveries}
                 columns={columns}
-                getRowId={(row) => row.id || Math.random().toString()}
+                getRowId={(row: Delivery) => row.id || Math.random().toString()}
                 initialState={{
                     pagination: {
-                        paginationModel: {
-                            pageSize: 10,
-                        },
+                        paginationModel: { pageSize: 10 },
                     },
                 }}
                 pageSizeOptions={[5, 10, 25]}
                 disableRowSelectionOnClick
-                autoHeight
             />
 
             <DeliveryForm
-                open={openAdd}
-                onClose={handleAddClose}
-                deliveryId={editingDeliveryId}
-                initialOrderId={editingOrderId}
+                open={formOpen}
+                delivery={isEditing ? selectedDelivery : null}
+                orders={orders}
+                onClose={() => {
+                    setFormOpen(false);
+                    setSelectedDelivery(null);
+                    setIsEditing(false);
+                }}
+                onSubmit={handleFormSubmit}
+                isSubmitting={createMutation.isPending || updateMutation.isPending}
             />
 
             <DeleteDelivery
@@ -280,4 +352,6 @@ export default function DeliveryList({ deliveries, orders }: DeliveryListProps) 
             />
         </Box>
     );
-}
+};
+
+export default DeliveryList;

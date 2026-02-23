@@ -41,6 +41,9 @@ tags:
     description: Delivery tracking and management
   - name: Poultry Orders
     description: Poultry farm order management with pricing and bird tracking
+  - name: Delivery Routes
+    description: Grouped delivery management and shop assignments
+
 
 paths:
   /:
@@ -1073,7 +1076,173 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/delivery-routes:
+    get:
+      tags:
+        - Delivery Routes
+      summary: Get all delivery routes
+      description: Retrieve all poultry orders with their assigned shop orders and delivery progress
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      type: object
+
+    post:
+      tags:
+        - Delivery Routes
+      summary: Assign orders to a route
+      description: Bulk assign shop orders to a poultry order for delivery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - poultryOrderCode
+                - orderIds
+              properties:
+                poultryOrderCode:
+                  type: string
+                orderIds:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Orders assigned successfully
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/delivery-routes/available-orders:
+    get:
+      tags:
+        - Delivery Routes
+      summary: Get available orders for assignment
+      description: Retrieve shop orders that have not been assigned to any poultry order
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ShopOrder"
+
+  /api/delivery-routes/{id}:
+    get:
+      tags:
+        - Delivery Routes
+      summary: Get delivery route details
+      description: Retrieve specific route details including all assigned orders and their delivery status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Successful response
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    put:
+      tags:
+        - Delivery Routes
+      summary: Update delivery route
+      description: Update a delivery route's vehicle, driver, or assigned shop orders
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vehicleId:
+                  type: integer
+                  description: Update the assigned vehicle
+                driverId:
+                  type: integer
+                  description: Update the assigned driver
+                orderIds:
+                  type: array
+                  items:
+                    type: string
+                  description: Replace all assigned shop orders with this new list
+      responses:
+        "200":
+          description: Delivery route updated successfully
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      tags:
+        - Delivery Routes
+      summary: Delete delivery route
+      description: Unassign all shops from this delivery route (does not delete the poultry order)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Delivery route deleted successfully (all shops unassigned)
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/delivery-routes/order/{orderId}:
+    delete:
+      tags:
+        - Delivery Routes
+      summary: Remove order from route
+      description: Unlink a shop order from a poultry order route
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order removed successfully
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
+
   parameters:
     UserId:
       name: id
@@ -1407,6 +1576,9 @@ components:
         assignedVehicleNo:
           type: string
           nullable: true
+        driverId:
+          type: integer
+          nullable: true
         shopId:
           type: integer
           nullable: true
@@ -1438,6 +1610,10 @@ components:
           type: string
           format: date-time
           nullable: true
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
 
     ShopOrderInput:
       type: object
@@ -1464,6 +1640,8 @@ components:
           type: string
           format: date-time
         assignedVehicleId:
+          type: integer
+        driverId:
           type: integer
         orderDetails:
           type: array
@@ -1496,6 +1674,8 @@ components:
           format: date-time
         assignedVehicleId:
           type: integer
+        driverId:
+          type: integer
         deliveryData:
           $ref: "#/components/schemas/DeliveryData"
 
@@ -1526,6 +1706,8 @@ components:
           format: date-time
         status:
           type: string
+          enum: [Ordered, Out For Delivery, Delivered, Cancelled]
+          default: Ordered
         createdAt:
           type: string
           format: date-time
@@ -1582,7 +1764,8 @@ components:
           format: date-time
         status:
           type: string
-          default: Completed
+          enum: [Ordered, Out For Delivery, Delivered, Cancelled]
+          default: Ordered
         orderId:
           type: string
           format: uuid
@@ -1621,6 +1804,12 @@ components:
           type: string
           nullable: true
           description: Denormalized vehicle registration number for quick access
+        driverId:
+          type: integer
+          nullable: true
+        driverName:
+          type: string
+          nullable: true
         birds:
           type: integer
           minimum: 1
@@ -1674,6 +1863,10 @@ components:
           format: float
           readOnly: true
           description: Calculated as billingAmount - tentativeAmount
+        status:
+          type: string
+          enum: [Pending, Loaded, In Transit, Completed]
+          default: Loaded
         createdAt:
           type: string
           format: date-time
@@ -1686,7 +1879,7 @@ components:
       required:
         - poultryFarmId
         - birds
-        - kg
+        - totalWeight
         - tentativePrice
         - billingPrice
       properties:
@@ -1696,6 +1889,10 @@ components:
           type: integer
           nullable: true
           description: ID of the vehicle assigned to this order
+        driverId:
+          type: integer
+          nullable: true
+          description: ID of the driver (user) assigned to this route
         date:
           type: string
           format: date-time

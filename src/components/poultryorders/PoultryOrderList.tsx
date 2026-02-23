@@ -4,6 +4,7 @@ import {
     Button,
     IconButton,
     Tooltip,
+    Typography,
 } from '@mui/material';
 import {
     DataGrid,
@@ -256,6 +257,17 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
+            {/* Workflow Guidance */}
+            <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                <Typography variant='h5' gutterBottom>
+                    Poultry Orders
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                    <strong>Step 2:</strong> Create poultry orders and assign vehicles. After creating shop orders,
+                    use <strong>Delivery Routes</strong> to assign shops to these poultry orders for delivery.
+                </Typography>
+            </Box>
+
             <Box sx={{ mb: 2 }}>
                 <Button
                     variant='contained'

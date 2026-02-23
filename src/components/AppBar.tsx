@@ -159,6 +159,14 @@ export default function AppBar() {
                     <Button
                         color='inherit'
                         component={Link}
+                        to='/shoporders'
+                        sx={{ mr: 2 }}
+                    >
+                        Shop Orders
+                    </Button>
+                    <Button
+                        color='inherit'
+                        component={Link}
                         to='/poultryorders'
                         sx={{ mr: 2 }}
                     >
@@ -167,10 +175,10 @@ export default function AppBar() {
                     <Button
                         color='inherit'
                         component={Link}
-                        to='/shoporders'
+                        to='/delivery-routes'
                         sx={{ mr: 2 }}
                     >
-                        Shop Orders
+                        Delivery Routes
                     </Button>
                     <Button
                         color='inherit'
