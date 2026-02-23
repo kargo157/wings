@@ -21,6 +21,11 @@ export interface PoultryOrderInput {
    * @nullable
    */
   vehicleId?: number | null;
+  /**
+   * ID of the driver (user) assigned to this route
+   * @nullable
+   */
+  driverId?: number | null;
   /** Optional, defaults to current date */
   date?: string;
   /** @minimum 1 */
@@ -29,7 +34,7 @@ export interface PoultryOrderInput {
    * Total weight of birds in kg
    * @minimum 0.01
    */
-  totalWeight?: number;
+  totalWeight: number;
   /**
    * Delivered weight of birds in kg (optional, used for sinkage calculation)
    * @nullable

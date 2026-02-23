@@ -14,6 +14,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import type { DeliveryHenDeliveriesItem } from './deliveryHenDeliveriesItem';
+import type { DeliveryStatus } from './deliveryStatus';
 
 export interface Delivery {
   id?: string;
@@ -21,7 +22,7 @@ export interface Delivery {
   amountReceived?: number;
   paymentMethod?: string;
   deliveryDate?: string;
-  status?: string;
+  status?: DeliveryStatus;
   createdAt?: string;
   updatedAt?: string;
 }

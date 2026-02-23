@@ -175,6 +175,14 @@ export default function AppBar() {
                     <Button
                         color='inherit'
                         component={Link}
+                        to='/delivery-routes'
+                        sx={{ mr: 2 }}
+                    >
+                        Delivery Routes
+                    </Button>
+                    <Button
+                        color='inherit'
+                        component={Link}
                         to='/delivery'
                     >
                         Delivery

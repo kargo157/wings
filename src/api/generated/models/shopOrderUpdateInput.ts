@@ -22,5 +22,6 @@ export interface ShopOrderUpdateInput {
   status?: ShopOrderUpdateInputStatus;
   scheduledDeliveryDate?: string;
   assignedVehicleId?: number;
+  driverId?: number;
   deliveryData?: DeliveryData;
 }

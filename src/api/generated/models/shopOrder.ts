@@ -31,6 +31,8 @@ export interface ShopOrder {
   /** @nullable */
   assignedVehicleNo?: string | null;
   /** @nullable */
+  driverId?: number | null;
+  /** @nullable */
   shopId?: number | null;
   /**
    * Calculated as (Billing Price - Discount Price) * Total Weight
@@ -43,4 +45,6 @@ export interface ShopOrder {
   orderDetails?: ShopOrderOrderDetailsItem[];
   /** @nullable */
   deletedAt?: string | null;
+  /** @nullable */
+  deliveredAt?: string | null;
 }

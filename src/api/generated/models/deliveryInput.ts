@@ -14,6 +14,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import type { DeliveryInputHenDeliveriesItem } from './deliveryInputHenDeliveriesItem';
+import type { DeliveryInputStatus } from './deliveryInputStatus';
 
 /**
  * Input schema for creating or updating delivery records
@@ -23,7 +24,7 @@ export interface DeliveryInput {
   amountReceived?: number;
   paymentMethod?: string;
   deliveryDate?: string;
-  status?: string;
+  status?: DeliveryInputStatus;
   /** Optional order ID to link this delivery to */
   orderId?: string;
 }
