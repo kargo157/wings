@@ -1,0 +1,328 @@
+--- "/Users/karthikv/KARGO Apps/wings/src/components/collections/CollectionList.tsx"
++++ "/Users/karthikv/KARGO Apps/wings/src/components/collections/CollectionList.tsx"
+@@ -118,6 +118,19 @@
+     </Card>
+ );
+ 
++interface ShopGroupRow {
++    shopId: string;
++    shopCode: string;
++    shopName: string;
++    totalAmount: number;
++    totalCollected: number;
++    pendingAmount: number;
++    paymentsCount: number;
++    ordersCount: number;
++    orders: CollectionOrderView[];
++    status: 'Paid' | 'Partial' | 'Unpaid';
++}
++
+ interface CollectionHistoryRowProps {
+     records: CollectionRecord[];
+     onEdit?: (record: CollectionRecord) => void;
+@@ -231,6 +244,36 @@
+         }
+     });
+ 
++    const shopGroups = useMemo(() => {
++        const map = new Map<string, ShopGroupRow>();
++        collections.forEach(order => {
++            const key = order.shopCode || order.shopName || `Order-${order.orderId}`;
++            if (!map.has(key)) {
++                map.set(key, {
++                    shopId: key,
++                    shopCode: order.shopCode || '',
++                    shopName: order.shopName || 'Unknown Shop',
++                    totalAmount: 0,
++                    totalCollected: 0,
++                    pendingAmount: 0,
++                    paymentsCount: 0,
++                    ordersCount: 0,
++                    orders: [],
++                    status: 'Paid'
++                });
++            }
++            const group = map.get(key)!;
++            group.totalAmount += Number(order.totalAmount || 0);
++            group.totalCollected += Number(order.totalCollected || 0);
++            group.pendingAmount += Number(order.pendingAmount || 0);
++            group.ordersCount += 1;
++            
++            const validRecords = (order.collections || []).filter(c => c.status !== 'Cancelled');
++            group.paymentsCount += validRecords.length;
++            
++            group.orders.push(order);
++            
++            if (group.pendingAmount <= 0) {
++                group.status = 'Paid';
++            } else if (group.totalCollected > 0) {
++                group.status = 'Partial';
++            } else {
++                group.status = 'Unpaid';
++            }
++        });
++        return Array.from(map.values());
++    }, [collections]);
++
+     const handleRecordClick = useCallback((order: CollectionOrderView) => {
+         setSelectedOrder(order);
+         setSelectedRecord(null);
+@@ -263,39 +306,17 @@
+             field: 'expand',
+             headerName: '',
+             width: 50,
+             sortable: false,
+             filterable: false,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
+-                const orderId = params.row.orderId || '';
+-                const isExpanded = expandedRow === orderId;
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => {
++                const shopId = params.row.shopId;
++                const isExpanded = expandedRow === shopId;
+                 return (
+-                    <IconButton size="small" onClick={() => toggleExpand(orderId)}>
++                    <IconButton size="small" onClick={() => toggleExpand(shopId)}>
+                         {isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                     </IconButton>
+                 );
+             },
+         },
+-        {
+-            field: 'orderCode',
+-            headerName: 'Order',
+-            width: 110,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => (
+-                <Typography variant="body2" fontWeight={600} color="primary">
+-                    {params.value || '—'}
+-                </Typography>
+-            ),
+-        },
+         {
+             field: 'shopName',
+             headerName: 'Shop',
+             flex: 1,
+-            minWidth: 160,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => (
++            minWidth: 200,
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => (
+                 <Box>
+-                    <Typography variant="body2" fontWeight={500}>{params.row.shopName}</Typography>
++                    <Typography variant="body2" fontWeight={600} color="primary">{params.row.shopName}</Typography>
+                     <Typography variant="caption" color="text.secondary">{params.row.shopCode}</Typography>
+                 </Box>
+             ),
+         },
+-        {
+-            field: 'vehicle',
+-            headerName: 'Vehicle',
+-            width: 140,
+-            valueGetter: (value: CollectionOrderView['vehicle']) => value?.registrationNumber,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
+-                const reg = params.row.vehicle?.registrationNumber;
+-                if (!reg) return <Typography variant="body2" color="text.disabled">—</Typography>;
+-                return <Chip label={reg} size="small" variant="outlined" color="primary" />;
+-            },
+-        },
+-        {
+-            field: 'orderStatus',
+-            headerName: 'Order Status',
+-            width: 150,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
+-                const color = orderStatusColors[params.value as keyof typeof orderStatusColors] || 'default';
+-                return <Chip label={params.value} color={color as any} size="small" />;
+-            },
+-        },
++        {
++            field: 'ordersCount',
++            headerName: 'Orders',
++            width: 90,
++            align: 'center',
++            headerAlign: 'center',
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => (
++                <Chip label={params.value} size="small" variant="outlined" />
++            ),
++        },
+         {
+             field: 'totalAmount',
+             headerName: 'Total',
+@@ -303,7 +324,7 @@
+             align: 'right',
+             headerAlign: 'right',
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => (
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => (
+                 <Typography variant="body2" fontWeight={600}>{formatCurrency(params.value as number)}</Typography>
+             ),
+         },
+@@ -313,7 +334,7 @@
+             align: 'right',
+             headerAlign: 'right',
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => (
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => (
+                 <Typography variant="body2" color="success.main" fontWeight={600}>{formatCurrency(params.value as number)}</Typography>
+             ),
+         },
+@@ -323,7 +344,7 @@
+             align: 'right',
+             headerAlign: 'right',
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => {
+                 const val = Number(params.value ?? 0);
+                 return (
+@@ -337,7 +358,7 @@
+             width: 150,
+             sortable: false,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => {
+                 const total = Number(params.row.totalAmount ?? 0);
+                 const collected = Number(params.row.totalCollected ?? 0);
+@@ -355,41 +376,19 @@
+             },
+         },
+         {
+-            field: 'collectionStatus',
++            field: 'status',
+             headerName: 'Status',
+             width: 110,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => {
+                 const color = statusColors[params.value as keyof typeof statusColors] || 'default';
+                 return <Chip label={params.value} color={color as any} size="small" />;
+             },
+         },
+         {
+-            field: 'collectionsCount',
++            field: 'paymentsCount',
+             headerName: 'Payments',
+             width: 90,
+             align: 'center',
+             headerAlign: 'center',
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => (
++            renderCell: (params: GridRenderCellParams<ShopGroupRow>) => (
+                 <Chip label={params.value ?? 0} size="small" color="info" variant="outlined" />
+             ),
+         },
+-        {
+-            field: 'actions',
+-            headerName: 'Collect',
+-            width: 80,
+-            sortable: false,
+-            filterable: false,
+-            renderCell: (params: GridRenderCellParams<CollectionOrderView>) => {
+-                const isOrdered = params.row.orderStatus === 'Ordered';
+-                return (
+-                    <Tooltip title={isOrdered ? 'Order not yet delivered' : 'Record a collection payment'}>
+-                        <span>
+-                            <IconButton
+-                                size="small"
+-                                onClick={() => handleRecordClick(params.row)}
+-                                color="primary"
+-                                disabled={isOrdered || createMutation.isPending}
+-                            >
+-                                <PaymentsIcon fontSize="small" />
+-                            </IconButton>
+-                        </span>
+-                    </Tooltip>
+-                );
+-            },
+-        },
+-    ], [handleRecordClick, toggleExpand, expandedRow, createMutation.isPending]);
++    ], [toggleExpand, expandedRow]);
+ 
+@@ -495,9 +494,9 @@
+                 <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
+                     <DataGrid
+-                        rows={collections}
++                        rows={shopGroups}
+                         columns={columns}
+-                        getRowId={(row: CollectionOrderView) => row.orderId || Math.random().toString()}
++                        getRowId={(row: ShopGroupRow) => row.shopId || Math.random().toString()}
+                         initialState={{
+                             pagination: { paginationModel: { pageSize: 25 } },
+                             sorting: { sortModel: [{ field: 'pendingAmount', sort: 'desc' }] },
+                         }}
+@@ -513,9 +512,13 @@
+                         slots={{
+                             row: (rowProps: any) => {
+-                                const orderId = rowProps.row?.orderId;
+-                                const isExpanded = expandedRow === orderId;
+-                                const records = rowProps.row?.collections || [];
++                                const shopId = rowProps.row?.shopId;
++                                const isExpanded = expandedRow === shopId;
++                                const orders = rowProps.row?.orders || [];
++                                const allRecords = orders.reduce((acc: CollectionRecord[], o: CollectionOrderView) => {
++                                    return acc.concat(o.collections || []);
++                                }, []).sort((a: any, b: any) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime());
++
+                                 return (
+                                     <>
+                                         <GridRow {...rowProps} />
+@@ -528,11 +531,52 @@
+                                                 }}
+                                             >
+                                                 <Collapse in={isExpanded}>
+-                                                    <Box sx={{ px: 2, pb: 1 }}>
+-                                                        <Divider sx={{ mb: 1 }} />
+-                                                        <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ px: 1 }}>
+-                                                            Collection History ({records.filter((r: CollectionRecord) => r.status !== 'Cancelled').length} active)
+-                                                        </Typography>
+-                                                        <CollectionHistoryRow records={records} onEdit={(record) => handleEditRecord(rowProps.row, record)} />
+-                                                    </Box>
++                                                <Box sx={{ px: 2, py: 2 }}>
++                                                    <Box sx={{ mb: 3 }}>
++                                                        <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>Orders</Typography>
++                                                        <Table size="small" sx={{ bgcolor: 'background.paper', borderRadius: 1 }}>
++                                                            <TableHead>
++                                                                <TableRow>
++                                                                    <TableCell sx={{ fontWeight: 600 }}>Order</TableCell>
++                                                                    <TableCell sx={{ fontWeight: 600 }}>Vehicle</TableCell>
++                                                                    <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
++                                                                    <TableCell sx={{ fontWeight: 600 }} align="right">Total</TableCell>
++                                                                    <TableCell sx={{ fontWeight: 600 }} align="right">Pending</TableCell>
++                                                                    <TableCell sx={{ fontWeight: 600 }} align="center">Action</TableCell>
++                                                                </TableRow>
++                                                            </TableHead>
++                                                            <TableBody>
++                                                                {orders.map((o: any) => (
++                                                                    <TableRow key={o.orderId}>
++                                                                        <TableCell>{o.orderCode}</TableCell>
++                                                                        <TableCell>{o.vehicle?.registrationNumber || '—'}</TableCell>
++                                                                        <TableCell>
++                                                                            <Chip label={o.orderStatus} color={orderStatusColors[o.orderStatus as keyof typeof orderStatusColors] as any || 'default'} size="small" />
++                                                                        </TableCell>
++                                                                        <TableCell align="right">{formatCurrency(o.totalAmount)}</TableCell>
++                                                                        <TableCell align="right" sx={{ color: o.pendingAmount > 0 ? 'error.main' : 'text.disabled', fontWeight: o.pendingAmount > 0 ? 600 : 400 }}>{formatCurrency(o.pendingAmount)}</TableCell>
++                                                                        <TableCell align="center">
++                                                                            <IconButton 
++                                                                                size="small" 
++                                                                                color="primary" 
++                                                                                onClick={() => handleRecordClick(o)}
++                                                                                title="Record Payment"
++                                                                                disabled={o.orderStatus === 'Ordered'}
++                                                                            >
++                                                                                <PaymentsIcon fontSize="small" />
++                                                                            </IconButton>
++                                                                        </TableCell>
++                                                                    </TableRow>
++                                                                ))}
++                                                            </TableBody>
++                                                        </Table>
++                                                    </Box>
++                                                    
++                                                    <Box>
++                                                        <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>
++                                                            Collection History ({allRecords.filter((r: CollectionRecord) => r.status !== 'Cancelled').length} records)
++                                                        </Typography>
++                                                        <Box sx={{ bgcolor: 'background.paper', borderRadius: 1 }}>
++                                                            <CollectionHistoryRow 
++                                                                records={allRecords} 
++                                                                onEdit={(record) => {
++                                                                    const order = orders.find((o: any) => o.orderId === record.orderId);
++                                                                    if (order) handleEditRecord(order, record);
++                                                                }} 
++                                                            />
++                                                        </Box>
++                                                    </Box>
++                                                </Box>
+                                                 </Collapse>
+                                             </Box>
+

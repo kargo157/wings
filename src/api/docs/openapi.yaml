@@ -43,6 +43,8 @@ tags:
     description: Poultry farm order management with pricing and bird tracking
   - name: Delivery Routes
     description: Grouped delivery management and shop assignments
+  - name: Collections
+    description: Payment collection tracking per shop order
 
 
 paths:
@@ -1149,6 +1151,27 @@ paths:
                     items:
                       $ref: "#/components/schemas/ShopOrder"
 
+  /api/delivery-routes/by-vehicle:
+    get:
+      tags:
+        - Delivery Routes
+      summary: Get delivery statuses grouped by vehicle
+      description: Returns shop orders grouped by the assigned vehicle's registration number
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      type: object
+
   /api/delivery-routes/{id}:
     get:
       tags:
@@ -1238,6 +1261,220 @@ paths:
       responses:
         "200":
           description: Order removed successfully
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/collections:
+    get:
+      tags:
+        - Collections
+      summary: Get all collections
+      description: All shop orders with their collection summary (totalAmount, totalCollected, pendingAmount, collectionStatus) and individual collection records
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  summary:
+                    $ref: "#/components/schemas/CollectionSummary"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CollectionOrderView"
+
+    post:
+      tags:
+        - Collections
+      summary: Record a new collection payment
+      description: Create a collection record for a shop order. Supports partial payments — multiple records per order are allowed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectionInput"
+            examples:
+              shopPayment:
+                summary: Cash collected from shop
+                value:
+                  orderId: "uuid-here"
+                  amountCollected: 15000
+                  paymentMode: Cash
+                  source: Shop
+                  collectedById: 3
+              vehiclePayment:
+                summary: Amount received from vehicle driver
+                value:
+                  orderId: "uuid-here"
+                  amountCollected: 8000
+                  paymentMode: UPI
+                  source: Vehicle
+                  vehicleId: 2
+                  collectedById: 3
+                  referenceNumber: "TXN123456"
+      responses:
+        "201":
+          description: Collection recorded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      collection:
+                        $ref: "#/components/schemas/CollectionRecord"
+                      orderSummary:
+                        $ref: "#/components/schemas/CollectionOrderSummary"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/collections/by-shop:
+    get:
+      tags:
+        - Collections
+      summary: Get collections grouped by shop
+      description: Total amount, collected amount and pending balance per shop
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CollectionByShop"
+
+  /api/collections/by-vehicle:
+    get:
+      tags:
+        - Collections
+      summary: Get collections grouped by vehicle
+      description: Total collected amount and collection records grouped by vehicle/driver
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CollectionByVehicle"
+
+  /api/collections/order/{orderId}:
+    get:
+      tags:
+        - Collections
+      summary: Get all collection records for a specific order
+      description: Full collection history and summary for one shop order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Shop Order ID
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/CollectionOrderView"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/collections/{id}:
+    put:
+      tags:
+        - Collections
+      summary: Update a collection record
+      description: Update amount, status, payment mode, or notes on an existing collection record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Collection record ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CollectionUpdateInput"
+      responses:
+        "200":
+          description: Collection updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/CollectionRecord"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      tags:
+        - Collections
+      summary: Cancel a collection record
+      description: Soft-cancels a collection record by setting status to Cancelled
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Collection record ID
+      responses:
+        "200":
+          description: Collection cancelled successfully
+        "400":
+          $ref: "#/components/responses/ValidationError"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -1936,6 +2173,312 @@ components:
                 type: string
               message:
                 type: string
+
+    CollectionRecord:
+      type: object
+      description: A single collection transaction record stored in the collections table
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        shopId:
+          type: integer
+          nullable: true
+        collectedById:
+          type: integer
+          nullable: true
+        vehicleId:
+          type: integer
+          nullable: true
+        amountCollected:
+          type: number
+          format: float
+          description: Amount collected in this specific transaction
+        paymentMode:
+          type: string
+          enum: [Cash, UPI, Bank Transfer, Cheque, NEFT, RTGS, Other]
+        source:
+          type: string
+          enum: [Shop, Vehicle]
+          description: "Shop = collected from shop directly, Vehicle = collected from vehicle driver"
+        status:
+          type: string
+          enum: [Pending, Collected, Verified, Cancelled]
+        collectedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+        referenceNumber:
+          type: string
+          nullable: true
+          description: Cheque no, UPI TXN ID, bank ref, etc.
+        collectedBy:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            firstName:
+              type: string
+            lastName:
+              type: string
+            username:
+              type: string
+        vehicle:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            registrationNumber:
+              type: string
+            vehicleType:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CollectionOrderSummary:
+      type: object
+      description: Computed payment summary for a single shop order
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        totalAmount:
+          type: number
+          format: float
+          description: Total order amount from shop_orders.amount
+        totalCollected:
+          type: number
+          format: float
+          description: Sum of all non-cancelled collection records
+        pendingAmount:
+          type: number
+          format: float
+          description: totalAmount - totalCollected
+        collectionStatus:
+          type: string
+          enum: [Paid, Partial, Unpaid, Pending]
+          description: "Paid=fully collected, Partial=partially, Unpaid=delivered but nothing collected, Pending=not yet delivered"
+
+    CollectionOrderView:
+      type: object
+      description: Full view of a shop order with collection summary and all collection records
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        orderCode:
+          type: string
+        poultryOrderCode:
+          type: string
+          nullable: true
+        shopName:
+          type: string
+        shopCode:
+          type: string
+        shopId:
+          type: integer
+          nullable: true
+        shop:
+          $ref: "#/components/schemas/Shop"
+          nullable: true
+        vehicle:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            registrationNumber:
+              type: string
+            vehicleType:
+              type: string
+        orderDate:
+          type: string
+          format: date-time
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
+        orderStatus:
+          type: string
+          enum: [Ordered, Out For Delivery, Delivered, Cancelled]
+        totalAmount:
+          type: number
+          format: float
+        totalCollected:
+          type: number
+          format: float
+        pendingAmount:
+          type: number
+          format: float
+        collectionStatus:
+          type: string
+          enum: [Paid, Partial, Unpaid, Pending]
+        collectionsCount:
+          type: integer
+          description: Number of non-cancelled collection records
+        collections:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionRecord"
+
+    CollectionInput:
+      type: object
+      required:
+        - orderId
+        - amountCollected
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          description: The shop order to record this payment against
+        amountCollected:
+          type: number
+          format: float
+          minimum: 0.01
+          description: Amount collected in this transaction
+        paymentMode:
+          type: string
+          enum: [Cash, UPI, Bank Transfer, Cheque, NEFT, RTGS, Other]
+          default: Cash
+        source:
+          type: string
+          enum: [Shop, Vehicle]
+          default: Shop
+          description: "Shop = collected from shop, Vehicle = collected from vehicle driver"
+        collectedById:
+          type: integer
+          nullable: true
+          description: User ID of the collection agent
+        vehicleId:
+          type: integer
+          nullable: true
+          description: Vehicle ID (required when source=Vehicle)
+        collectedAt:
+          type: string
+          format: date-time
+          description: When the collection was made (defaults to now)
+        notes:
+          type: string
+          nullable: true
+        referenceNumber:
+          type: string
+          nullable: true
+          description: Cheque no, UPI TXN ID, bank ref, etc.
+
+    CollectionUpdateInput:
+      type: object
+      properties:
+        amountCollected:
+          type: number
+          format: float
+          minimum: 0
+        paymentMode:
+          type: string
+          enum: [Cash, UPI, Bank Transfer, Cheque, NEFT, RTGS, Other]
+        source:
+          type: string
+          enum: [Shop, Vehicle]
+        status:
+          type: string
+          enum: [Pending, Collected, Verified, Cancelled]
+        collectedById:
+          type: integer
+          nullable: true
+        vehicleId:
+          type: integer
+          nullable: true
+        collectedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+        referenceNumber:
+          type: string
+          nullable: true
+
+    CollectionSummary:
+      type: object
+      description: Global aggregation across all shop orders
+      properties:
+        totalOrders:
+          type: integer
+        totalAmount:
+          type: number
+          format: float
+          description: Sum of all shop order amounts
+        totalCollected:
+          type: number
+          format: float
+          description: Sum of all non-cancelled collection records
+        totalPending:
+          type: number
+          format: float
+        paidCount:
+          type: integer
+        partialCount:
+          type: integer
+        unpaidCount:
+          type: integer
+        pendingCount:
+          type: integer
+
+    CollectionByShop:
+      type: object
+      description: Collection summary grouped by shop
+      properties:
+        shopId:
+          type: integer
+        shopName:
+          type: string
+        shopCode:
+          type: string
+        shop:
+          $ref: "#/components/schemas/Shop"
+          nullable: true
+        totalAmount:
+          type: number
+          format: float
+        totalCollected:
+          type: number
+          format: float
+        pendingAmount:
+          type: number
+          format: float
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionOrderSummary"
+
+    CollectionByVehicle:
+      type: object
+      description: Collection records grouped by vehicle/driver
+      properties:
+        vehicleId:
+          type: integer
+        registrationNumber:
+          type: string
+        vehicleType:
+          type: string
+        totalCollected:
+          type: number
+          format: float
+        collections:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionRecord"
+
 
   responses:
     NotFound:

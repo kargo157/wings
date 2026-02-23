@@ -55,7 +55,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
 
     // Track which delivery ID we last initialized so we only re-initialize
     // when the delivery actually changes (not on every render).
-    const lastInitRef = useRef<{ deliveryId: number | null; open: boolean }>({
+    const lastInitRef = useRef<{ deliveryId: string | null; open: boolean }>({
         deliveryId: null,
         open: false,
     });
@@ -92,7 +92,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
 
             // Find the orderId from the matched order
             const matchedOrder = orders.find(o => o.delivery?.id === delivery.id);
-            const resolvedOrderId = matchedOrder?.orderID ?? delivery.orderId ?? preselectedOrderId ?? '';
+            const resolvedOrderId = (matchedOrder as any)?.orderID ?? (matchedOrder as any)?.orderId ?? (delivery as any).orderId ?? preselectedOrderId ?? '';
 
             setFormData({
                 orderId: resolvedOrderId,
@@ -193,8 +193,8 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                                 >
                                     {orderOptions.map((order) => (
                                         <MenuItem
-                                            key={order.orderID ?? order.orderId ?? Math.random()}
-                                            value={order.orderID ?? order.orderId ?? ''}
+                                            key={(order as any).orderID ?? (order as any).orderId ?? Math.random()}
+                                            value={(order as any).orderID ?? (order as any).orderId ?? ''}
                                         >
                                             {order.shopName} – {order.orderCode}
                                         </MenuItem>
