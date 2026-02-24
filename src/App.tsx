@@ -1,13 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { CircularProgress, Box } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import AppBar from './components/AppBar';
 import './App.css';
 import { ColorModeProvider } from './context/ColorModeContext';
 
-// Lazy load all page components
 const Users = lazy(() => import('./pages/Users'));
 const Shops = lazy(() => import('./pages/Shops'));
 const Poultry = lazy(() => import('./pages/Poultry'));
@@ -18,43 +17,52 @@ const PoultryOrders = lazy(() => import('./pages/PoultryOrders'));
 const DeliveryRoutes = lazy(() => import('./pages/DeliveryRoutes'));
 const Collections = lazy(() => import('./pages/Collections'));
 
-// Loading fallback component
 const LoadingFallback = () => (
-	<Box
-		sx={{
-			display: 'flex',
-			justifyContent: 'center',
-			alignItems: 'center',
-			minHeight: '50vh',
-		}}
-	>
-		<CircularProgress />
-	</Box>
+    <Box
+        sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '50vh',
+        }}
+    >
+        <CircularProgress />
+    </Box>
 );
 
 function App() {
-	return (
-		<ColorModeProvider>
-			<LocalizationProvider dateAdapter={AdapterDateFns}>
-				<div className='App'>
-					<AppBar />
-					<Suspense fallback={<LoadingFallback />}>
-						<Routes>
-							<Route path='/users' element={<Users />} />
-							<Route path='/shops' element={<Shops />} />
-							<Route path='/poultry' element={<Poultry />} />
-							<Route path='/vehicles' element={<Vehicles />} />
-							<Route path='/shoporders' element={<ShopOrders />} />
-							<Route path='/delivery' element={<Delivery />} />
-							<Route path='/poultryorders' element={<PoultryOrders />} />
-							<Route path='/delivery-routes' element={<DeliveryRoutes />} />
-							<Route path='/collections' element={<Collections />} />
-						</Routes>
-					</Suspense>
-				</div>
-			</LocalizationProvider>
-		</ColorModeProvider>
-	);
+    return (
+        <ColorModeProvider>
+            <LocalizationProvider dateAdapter={AdapterDateFns}>
+                <div className='App'>
+                    <AppBar />
+                    <Suspense fallback={<LoadingFallback />}>
+                        <Box
+                            component='main'
+                            sx={{
+                                px: { xs: 1.25, sm: 2, md: 3 },
+                                pb: { xs: 11, md: 4 },
+                                pt: { xs: 1.25, md: 2 },
+                            }}
+                        >
+                            <Routes>
+                                <Route path='/' element={<Navigate to='/shoporders' replace />} />
+                                <Route path='/users' element={<Users />} />
+                                <Route path='/shops' element={<Shops />} />
+                                <Route path='/poultry' element={<Poultry />} />
+                                <Route path='/vehicles' element={<Vehicles />} />
+                                <Route path='/shoporders' element={<ShopOrders />} />
+                                <Route path='/delivery' element={<Delivery />} />
+                                <Route path='/poultryorders' element={<PoultryOrders />} />
+                                <Route path='/delivery-routes' element={<DeliveryRoutes />} />
+                                <Route path='/collections' element={<Collections />} />
+                            </Routes>
+                        </Box>
+                    </Suspense>
+                </div>
+            </LocalizationProvider>
+        </ColorModeProvider>
+    );
 }
 
 export default App;

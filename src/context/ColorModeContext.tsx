@@ -1,5 +1,11 @@
-import { createContext, useState, useMemo, useContext, type ReactNode } from 'react';
-import { createTheme, ThemeProvider, CssBaseline, type PaletteMode } from '@mui/material';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+    createTheme,
+    CssBaseline,
+    responsiveFontSizes,
+    ThemeProvider,
+    type PaletteMode,
+} from '@mui/material';
 
 type ColorModeContextType = {
     toggleColorMode: () => void;
@@ -7,7 +13,7 @@ type ColorModeContextType = {
 };
 
 export const ColorModeContext = createContext<ColorModeContextType>({
-    toggleColorMode: () => { },
+    toggleColorMode: () => {},
     mode: 'light',
 });
 
@@ -23,39 +29,109 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
             },
             mode,
         }),
-        [mode]
+        [mode],
     );
 
-    const theme = useMemo(
-        () =>
-            createTheme({
-                palette: {
-                    mode,
-                    ...(mode === 'light'
-                        ? {
-                            // Light mode palette customization
-                            primary: {
-                                main: '#1976d2',
-                            },
-                            background: {
-                                default: '#f4f6f8',
-                                paper: '#ffffff',
-                            },
-                        }
-                        : {
-                            // Dark mode palette customization
-                            primary: {
-                                main: '#90caf9',
-                            },
-                            background: {
-                                default: '#121212',
-                                paper: '#1e1e1e',
-                            },
-                        }),
+    const theme = useMemo(() => {
+        const baseTheme = createTheme({
+            palette: {
+                mode,
+                ...(mode === 'light'
+                    ? {
+                          primary: {
+                              main: '#1f4fa0',
+                          },
+                          secondary: {
+                              main: '#0f766e',
+                          },
+                          background: {
+                              default: '#f4f7fb',
+                              paper: '#ffffffcc',
+                          },
+                      }
+                    : {
+                          primary: {
+                              main: '#9bc6ff',
+                          },
+                          secondary: {
+                              main: '#5eead4',
+                          },
+                          background: {
+                              default: '#0f1319',
+                              paper: '#151b23cc',
+                          },
+                      }),
+            },
+            shape: {
+                borderRadius: 12,
+            },
+            typography: {
+                fontFamily: [
+                    'Manrope',
+                    'IBM Plex Sans',
+                    '-apple-system',
+                    'BlinkMacSystemFont',
+                    'Segoe UI',
+                    'sans-serif',
+                ].join(','),
+                h4: {
+                    fontWeight: 800,
+                    letterSpacing: '-0.02em',
                 },
-            }),
-        [mode]
-    );
+                h5: {
+                    fontWeight: 700,
+                    letterSpacing: '-0.01em',
+                },
+                button: {
+                    textTransform: 'none',
+                    fontWeight: 700,
+                    letterSpacing: '0.01em',
+                },
+            },
+            components: {
+                MuiButton: {
+                    styleOverrides: {
+                        root: {
+                            borderRadius: 10,
+                            minHeight: 40,
+                            paddingInline: 14,
+                        },
+                    },
+                },
+                MuiPaper: {
+                    styleOverrides: {
+                        root: {
+                            backdropFilter: 'blur(8px)',
+                            backgroundImage: 'none',
+                        },
+                    },
+                },
+                MuiCard: {
+                    styleOverrides: {
+                        root: {
+                            borderRadius: 14,
+                        },
+                    },
+                },
+                MuiContainer: {
+                    defaultProps: {
+                        maxWidth: 'xl',
+                    },
+                    styleOverrides: {
+                        root: {
+                            paddingLeft: 0,
+                            paddingRight: 0,
+                        },
+                    },
+                },
+            },
+        });
+
+        return responsiveFontSizes(baseTheme, {
+            breakpoints: ['xs', 'sm', 'md'],
+            factor: 2.2,
+        });
+    }, [mode]);
 
     return (
         <ColorModeContext.Provider value={colorMode}>
