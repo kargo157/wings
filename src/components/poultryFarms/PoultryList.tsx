@@ -1,6 +1,21 @@
 import { useState, type FC } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
-import { Box, Button, Chip, IconButton, Tooltip, CircularProgress, Alert } from '@mui/material';
+import {
+    Alert,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Chip,
+    CircularProgress,
+    Divider,
+    IconButton,
+    Stack,
+    Tooltip,
+    Typography,
+    useMediaQuery,
+    useTheme,
+} from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
@@ -25,6 +40,8 @@ const statusColors = {
 } as const;
 
 const PoultryList: FC = () => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const queryClient = useQueryClient();
     const { data: poultryFarms, isLoading, isError, error } = useGetApiPoultryFarms();
 
@@ -170,18 +187,88 @@ const PoultryList: FC = () => {
                 </Button>
             </Box>
 
-            <DataGrid
-                rows={poultryFarms?.data ?? []}
-                columns={columns}
-                getRowId={(row: PoultryFarm) => row.id || 0}
-                initialState={{
-                    pagination: {
-                        paginationModel: { page: 0, pageSize: 10 },
-                    },
-                }}
-                pageSizeOptions={[5, 10]}
-                autoHeight
-            />
+            {isMobile ? (
+                <Stack spacing={1.2}>
+                    {(poultryFarms?.data ?? []).map((farm) => {
+                        const statusLabel = farm.status
+                            ? farm.status.charAt(0).toUpperCase() + farm.status.slice(1)
+                            : 'Unknown';
+                        return (
+                            <Card key={farm.id || farm.code} variant='outlined'>
+                                <CardContent sx={{ pb: '12px !important' }}>
+                                    <Stack spacing={1}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                                            <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+                                                {farm.name || 'Poultry Farm'}
+                                            </Typography>
+                                            <Chip
+                                                label={statusLabel}
+                                                color={farm.status ? (statusColors[farm.status as keyof typeof statusColors] || 'default') : 'default'}
+                                                size='small'
+                                            />
+                                        </Box>
+                                        <Typography variant='caption' color='text.secondary'>
+                                            Code: {farm.code || '-'}
+                                        </Typography>
+                                        <Divider />
+                                        <Typography variant='body2'>
+                                            Location: {farm.location || '-'}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Owner: {farm.owner || '-'}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Contact: {farm.pointOfContactName || '-'} ({farm.pointOfContactPhone || '-'})
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Phone: {farm.phone || '-'}
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                            <Tooltip title='Edit'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => {
+                                                        setSelectedPoultry(farm);
+                                                        setOpenEdit(true);
+                                                    }}
+                                                    color='primary'
+                                                >
+                                                    <EditIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='Delete'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => {
+                                                        setSelectedPoultry(farm);
+                                                        setOpenDelete(true);
+                                                    }}
+                                                    color='error'
+                                                >
+                                                    <DeleteIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
+                                    </Stack>
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
+                </Stack>
+            ) : (
+                <DataGrid
+                    rows={poultryFarms?.data ?? []}
+                    columns={columns}
+                    getRowId={(row: PoultryFarm) => row.id || 0}
+                    initialState={{
+                        pagination: {
+                            paginationModel: { page: 0, pageSize: 10 },
+                        },
+                    }}
+                    pageSizeOptions={[5, 10]}
+                    autoHeight
+                />
+            )}
 
             <AddPoultry
                 open={openAdd}

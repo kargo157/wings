@@ -17,6 +17,9 @@ import {
     Button,
     Collapse,
     Divider,
+    TableContainer,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import HistoryIcon from '@mui/icons-material/History';
@@ -66,6 +69,22 @@ const formatCurrency = (value: number | undefined | null) =>
 const formatDate = (val: string | undefined | null) =>
     val ? new Date(val).toLocaleDateString('en-IN') : '—';
 
+const getApiErrorMessage = (error: unknown, fallback: string) => {
+    if (
+        typeof error === 'object' &&
+        error !== null &&
+        'response' in error &&
+        typeof (error as { response?: unknown }).response === 'object' &&
+        (error as { response?: unknown }).response !== null &&
+        'data' in ((error as { response?: { data?: unknown } }).response || {}) &&
+        typeof ((error as { response?: { data?: { message?: unknown } } }).response?.data?.message) === 'string'
+    ) {
+        return (error as { response?: { data?: { message?: string } } }).response?.data?.message || fallback;
+    }
+
+    return fallback;
+};
+
 interface ShopGroupRow {
     shopId: string;
     shopCode: string;
@@ -83,15 +102,14 @@ interface ShopGroupRow {
 // ─── Order sub-row with expandable collection history ─────────────────────────
 interface OrderRowProps {
     order: CollectionOrderView;
-    onRecord: (o: CollectionOrderView) => void;
     onEditRecord: (o: CollectionOrderView, r: CollectionRecord) => void;
 }
 
-const OrderRow: FC<OrderRowProps> = ({ order, onRecord, onEditRecord }) => {
+const OrderRow: FC<OrderRowProps> = ({ order, onEditRecord }) => {
     const [histOpen, setHistOpen] = useState(false);
     const activeRecords = (order.collections || []).filter(r => r.status !== 'Cancelled');
     const allRecords = [...(order.collections || [])].sort(
-        (a: any, b: any) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime()
+        (a: CollectionRecord, b: CollectionRecord) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime(),
     );
 
     return (
@@ -108,16 +126,16 @@ const OrderRow: FC<OrderRowProps> = ({ order, onRecord, onEditRecord }) => {
                 <TableCell>
                     <Chip
                         label={order.orderStatus}
-                        size="small"
-                        color={orderStatusColors[order.orderStatus as keyof typeof orderStatusColors] as any || 'default'}
+                        size='small'
+                        color={orderStatusColors[order.orderStatus as keyof typeof orderStatusColors] || 'default'}
                         sx={{ fontSize: '0.7rem' }}
                     />
                 </TableCell>
-                <TableCell sx={{ color: 'text.primary', fontWeight: 600 }} align="right">
+                <TableCell sx={{ color: 'text.primary', fontWeight: 600 }} align='right'>
                     {formatCurrency(order.totalAmount)}
                 </TableCell>
                 <TableCell
-                    align="right"
+                    align='right'
                     sx={{
                         color: (order.pendingAmount ?? 0) > 0 ? 'text.secondary' : 'success.main',
                         fontWeight: 500,
@@ -140,7 +158,7 @@ const OrderRow: FC<OrderRowProps> = ({ order, onRecord, onEditRecord }) => {
                         }}
                         onClick={() => setHistOpen(p => !p)}
                     >
-                        <Typography variant="caption" color="primary" sx={{ fontWeight: 600 }}>
+                        <Typography variant='caption' color='primary' sx={{ fontWeight: 600 }}>
                             Collection History ({activeRecords.length})
                         </Typography>
                         {histOpen ? (
@@ -155,14 +173,14 @@ const OrderRow: FC<OrderRowProps> = ({ order, onRecord, onEditRecord }) => {
             {/* Collection history sub-table */}
             <TableRow>
                 <TableCell colSpan={5} sx={{ p: 0, border: 'none' }}>
-                    <Collapse in={histOpen} timeout="auto">
+                    <Collapse in={histOpen} timeout='auto'>
                         <Box sx={{ px: 2, pb: 1.5, bgcolor: 'rgba(0,0,0,0.15)' }}>
                             {allRecords.length === 0 ? (
-                                <Typography variant="caption" color="text.disabled" sx={{ display: 'block', py: 1 }}>
+                                <Typography variant='caption' color='text.disabled' sx={{ display: 'block', py: 1 }}>
                                     No collection records yet.
                                 </Typography>
                             ) : (
-                                <Table size="small">
+                                <Table size='small'>
                                     <TableHead>
                                         <TableRow>
                                             {['Date', 'Source', 'Agent', 'Vehicle', 'Mode', 'Reference', 'Amount', 'Status'].map(h => (
@@ -208,8 +226,8 @@ const OrderRow: FC<OrderRowProps> = ({ order, onRecord, onEditRecord }) => {
                                                 <TableCell sx={{ borderColor: 'rgba(255,255,255,0.04)', py: 0.6 }}>
                                                     <Chip
                                                         label={r.status}
-                                                        size="small"
-                                                        color={recordStatusColors[r.status as keyof typeof recordStatusColors] as any || 'default'}
+                                                        size='small'
+                                                        color={recordStatusColors[r.status as keyof typeof recordStatusColors] || 'default'}
                                                         sx={{ fontSize: '0.65rem', height: 20 }}
                                                     />
                                                 </TableCell>
@@ -234,6 +252,8 @@ interface ShopCardProps {
 }
 
 const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [ordersOpen, setOrdersOpen] = useState(false);
     const [summaryOpen, setSummaryOpen] = useState(false);
 
@@ -246,7 +266,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
     const allRecords = group.orders.reduce((acc: CollectionRecord[], o) => acc.concat(o.collections || []), []);
     const validRecords = allRecords.filter(r => r.status !== 'Cancelled');
     const lastPayment = validRecords.length > 0
-        ? validRecords.sort((a: any, b: any) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime())[0]?.collectedAt
+        ? validRecords.sort((a: CollectionRecord, b: CollectionRecord) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime())[0]?.collectedAt
         : null;
 
     return (
@@ -283,15 +303,15 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                         flexShrink: 0,
                     }}
                 >
-                    <StoreIcon fontSize="small" />
+                    <StoreIcon fontSize='small' />
                 </Avatar>
 
                 {/* Name & Code */}
                 <Box sx={{ flex: 1, minWidth: 140 }}>
-                    <Typography variant="subtitle1" fontWeight={700} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                    <Typography variant='subtitle1' fontWeight={700} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
                         {group.shopName}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                         {group.shopCode || '—'}
                     </Typography>
                 </Box>
@@ -299,23 +319,23 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                 {/* Action Buttons */}
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', ml: 'auto' }}>
                     <Button
-                        size="small"
-                        variant="contained"
-                        color="success"
+                        size='small'
+                        variant='contained'
+                        color='success'
                         startIcon={<AddIcon />}
                         disabled={group.orders.every(o => o.orderStatus === 'Ordered')}
                         onClick={() => {
                             const firstCollectable = group.orders.find(o => o.orderStatus !== 'Ordered');
-                            if (firstCollectable) onRecord(firstCollectable);
+                            if (firstCollectable) {onRecord(firstCollectable);}
                         }}
                         sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.8rem', borderRadius: 1.5 }}
                     >
                         Collect Payment
                     </Button>
-                    <Tooltip title="View History">
+                    <Tooltip title='View History'>
                         <Button
-                            size="small"
-                            variant="outlined"
+                            size='small'
+                            variant='outlined'
                             startIcon={<HistoryIcon />}
                             onClick={() => setOrdersOpen(p => !p)}
                             sx={{ textTransform: 'none', fontSize: '0.8rem', borderRadius: 1.5, color: 'text.secondary', borderColor: 'rgba(255,255,255,0.15)' }}
@@ -323,10 +343,10 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                             View History
                         </Button>
                     </Tooltip>
-                    <Tooltip title="Export (coming soon)">
+                    <Tooltip title='Export (coming soon)'>
                         <Button
-                            size="small"
-                            variant="outlined"
+                            size='small'
+                            variant='outlined'
                             startIcon={<FileDownloadIcon />}
                             sx={{ textTransform: 'none', fontSize: '0.8rem', borderRadius: 1.5, color: 'text.secondary', borderColor: 'rgba(255,255,255,0.15)' }}
                         >
@@ -335,20 +355,20 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                     </Tooltip>
                     <Tooltip title={summaryOpen ? 'Hide Summary' : 'Show Summary'}>
                         <IconButton
-                            size="small"
+                            size='small'
                             onClick={() => setSummaryOpen(p => !p)}
                             sx={{ color: 'text.secondary', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 1 }}
                         >
-                            {summaryOpen ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                            {summaryOpen ? <ExpandLessIcon fontSize='small' /> : <ExpandMoreIcon fontSize='small' />}
                         </IconButton>
                     </Tooltip>
                     <Tooltip title={ordersOpen ? 'Collapse' : 'Expand Orders'}>
                         <IconButton
-                            size="small"
+                            size='small'
                             onClick={() => setOrdersOpen(p => !p)}
                             sx={{ color: 'text.secondary', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 1 }}
                         >
-                            {ordersOpen ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
+                            {ordersOpen ? <KeyboardArrowUpIcon fontSize='small' /> : <KeyboardArrowDownIcon fontSize='small' />}
                         </IconButton>
                     </Tooltip>
                 </Box>
@@ -370,13 +390,13 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                 {/* Left: amounts + bar */}
                 <Box sx={{ flex: 1 }}>
                     <Box sx={{ display: 'flex', gap: 3, mb: 1, flexWrap: 'wrap' }}>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                        <Typography variant='body2' sx={{ color: 'text.secondary' }}>
                             Total: <strong style={{ color: '#e1e1e1' }}>{formatCurrency(group.totalAmount)}</strong>
                         </Typography>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                        <Typography variant='body2' sx={{ color: 'text.secondary' }}>
                             Paid: <strong style={{ color: '#4caf50' }}>{formatCurrency(group.totalCollected)}</strong>
                         </Typography>
-                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                        <Typography variant='body2' sx={{ color: 'text.secondary' }}>
                             Pending:{' '}
                             <strong style={{ color: group.pendingAmount > 0 ? '#ef5350' : '#4caf50' }}>
                                 {formatCurrency(group.pendingAmount)}
@@ -385,7 +405,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <LinearProgress
-                            variant="determinate"
+                            variant='determinate'
                             value={pct}
                             color={isComplete ? 'success' : pct > 0 ? 'primary' : 'error'}
                             sx={{
@@ -396,7 +416,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                                 '& .MuiLinearProgress-bar': { borderRadius: 4 },
                             }}
                         />
-                        <Typography variant="caption" sx={{ color: 'text.secondary', minWidth: 32, textAlign: 'right' }}>
+                        <Typography variant='caption' sx={{ color: 'text.secondary', minWidth: 32, textAlign: 'right' }}>
                             {pct}%
                         </Typography>
                     </Box>
@@ -405,7 +425,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                 {/* Right: status chips */}
                 <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>Status</Typography>
+                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>Status</Typography>
                         <Box
                             sx={{
                                 width: 8,
@@ -415,10 +435,10 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                             }}
                         />
                     </Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                         {group.ordersCount} <StoreIcon sx={{ fontSize: 10, verticalAlign: 'middle' }} />
                     </Typography>
-                    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                         Payments: {group.paymentsCount}
                     </Typography>
                 </Box>
@@ -428,26 +448,26 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
             <Collapse in={summaryOpen}>
                 <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
                 <Box sx={{ px: 2.5, py: 2, bgcolor: 'rgba(0,0,0,0.2)' }}>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8, mb: 1.5, display: 'block' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8, mb: 1.5, display: 'block' }}>
                         Collection Summary
                     </Typography>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Total Due</Typography>
-                            <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>{formatCurrency(group.totalAmount)}</Typography>
+                            <Typography variant='body2' sx={{ color: 'text.secondary' }}>Total Due</Typography>
+                            <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>{formatCurrency(group.totalAmount)}</Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Collected</Typography>
-                            <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 600 }}>{formatCurrency(group.totalCollected)}</Typography>
+                            <Typography variant='body2' sx={{ color: 'text.secondary' }}>Collected</Typography>
+                            <Typography variant='body2' sx={{ color: 'success.main', fontWeight: 600 }}>{formatCurrency(group.totalCollected)}</Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Balance</Typography>
-                            <Typography variant="body2" sx={{ color: group.pendingAmount > 0 ? 'error.main' : 'success.main', fontWeight: 600 }}>{formatCurrency(group.pendingAmount)}</Typography>
+                            <Typography variant='body2' sx={{ color: 'text.secondary' }}>Balance</Typography>
+                            <Typography variant='body2' sx={{ color: group.pendingAmount > 0 ? 'error.main' : 'success.main', fontWeight: 600 }}>{formatCurrency(group.pendingAmount)}</Typography>
                         </Box>
                         <Divider sx={{ my: 0.5, borderColor: 'rgba(255,255,255,0.06)' }} />
                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Last Payment</Typography>
-                            <Typography variant="body2" sx={{ color: 'text.primary' }}>{lastPayment ? formatDate(lastPayment) : '—'}</Typography>
+                            <Typography variant='body2' sx={{ color: 'text.secondary' }}>Last Payment</Typography>
+                            <Typography variant='body2' sx={{ color: 'text.primary' }}>{lastPayment ? formatDate(lastPayment) : '—'}</Typography>
                         </Box>
                     </Box>
                 </Box>
@@ -457,7 +477,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
             <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
             <Box sx={{ px: 2.5, py: 1.25, display: 'flex', gap: 3, flexWrap: 'wrap', alignItems: 'center' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>Status</Typography>
+                    <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600 }}>Status</Typography>
                     <Box
                         sx={{
                             width: 8, height: 8, borderRadius: '50%',
@@ -466,15 +486,15 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                     />
                     <Chip
                         label={group.status}
-                        size="small"
+                        size='small'
                         color={group.status === 'Paid' ? 'success' : group.status === 'Partial' ? 'warning' : 'error'}
                         sx={{ fontSize: '0.65rem', height: 18 }}
                     />
                 </Box>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                     Orders: {group.ordersCount}
                 </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                     Payments: {group.paymentsCount}
                 </Typography>
             </Box>
@@ -489,17 +509,17 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                             sx={{ display: 'flex', alignItems: 'center', gap: 0.75, cursor: 'pointer' }}
                             onClick={() => setOrdersOpen(p => !p)}
                         >
-                            <Typography variant="caption" color="primary" fontWeight={700}>
+                            <Typography variant='caption' color='primary' fontWeight={700}>
                                 Orders ({group.ordersCount})
                             </Typography>
                             <ExpandLessIcon sx={{ fontSize: 14, color: 'primary.main' }} />
                         </Box>
                         {/* Progress mini bar */}
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>{pct}% Collected</Typography>
+                            <Typography variant='caption' sx={{ color: 'text.secondary' }}>{pct}% Collected</Typography>
                             <Box sx={{ width: 90, display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                 <LinearProgress
-                                    variant="determinate"
+                                    variant='determinate'
                                     value={pct}
                                     color={isComplete ? 'success' : 'primary'}
                                     sx={{ flex: 1, height: 6, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.08)' }}
@@ -511,7 +531,8 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                         </Box>
                     </Box>
 
-                    <Table size="small" sx={{ tableLayout: 'fixed' }}>
+                    <TableContainer sx={{ overflowX: isMobile ? 'auto' : 'visible' }}>
+                    <Table size='small' sx={{ tableLayout: isMobile ? 'auto' : 'fixed', minWidth: isMobile ? 560 : 'auto' }}>
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.03)' }}>
                                 {['Order', 'Vehicle', 'Status', 'Total', 'Pending'].map((h, i) => (
@@ -530,12 +551,12 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                                 <OrderRow
                                     key={order.orderId}
                                     order={order}
-                                    onRecord={onRecord}
                                     onEditRecord={onEditRecord}
                                 />
                             ))}
                         </TableBody>
                     </Table>
+                    </TableContainer>
                 </Box>
             </Collapse>
         </Box>
@@ -560,8 +581,8 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 setSelectedRecord(null);
                 setSuccessMsg('Collection recorded successfully!');
             },
-            onError: (error: any) => {
-                setErrorMsg(error?.response?.data?.message || 'Failed to record collection.');
+            onError: (error: unknown) => {
+                setErrorMsg(getApiErrorMessage(error, 'Failed to record collection.'));
             },
         },
     });
@@ -575,8 +596,8 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 setSelectedRecord(null);
                 setSuccessMsg('Collection updated successfully!');
             },
-            onError: (error: any) => {
-                setErrorMsg(error?.response?.data?.message || 'Failed to update collection.');
+            onError: (error: unknown) => {
+                setErrorMsg(getApiErrorMessage(error, 'Failed to update collection.'));
             },
         },
     });
@@ -643,10 +664,10 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
         <Box sx={{ width: '100%' }}>
             {/* ── Page Header ── */}
             <Box sx={{ mb: 3 }}>
-                <Typography variant="h5" fontWeight={700} sx={{ color: 'text.primary' }}>
+                <Typography variant='h5' fontWeight={700} sx={{ color: 'text.primary' }}>
                     Collections
                 </Typography>
-                <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.5 }}>
+                <Typography variant='body2' sx={{ color: 'text.secondary', mt: 0.5 }}>
                     Track and record payment collections from shops and vehicle drivers.
                 </Typography>
             </Box>
@@ -677,10 +698,10 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                                 py: 1.5,
                             }}
                         >
-                            <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5 }}>
+                            <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5 }}>
                                 {item.label}
                             </Typography>
-                            <Typography variant="h6" fontWeight={700} sx={{ color: item.color, mt: 0.25 }}>
+                            <Typography variant='h6' fontWeight={700} sx={{ color: item.color, mt: 0.25 }}>
                                 {item.value}
                             </Typography>
                         </Box>
@@ -703,16 +724,16 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                         gap: 2,
                     }}
                 >
-                    <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
+                    <Typography variant='body2' sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
                         Overall Progress
                     </Typography>
                     <LinearProgress
-                        variant="determinate"
+                        variant='determinate'
                         value={collectionRate}
                         color={collectionRate === 100 ? 'success' : collectionRate > 50 ? 'primary' : 'warning'}
                         sx={{ flex: 1, height: 8, borderRadius: 4, bgcolor: 'rgba(255,255,255,0.08)' }}
                     />
-                    <Typography variant="body2" fontWeight={700} sx={{ color: 'text.primary', minWidth: 36 }}>
+                    <Typography variant='body2' fontWeight={700} sx={{ color: 'text.primary', minWidth: 36 }}>
                         {collectionRate}%
                     </Typography>
                 </Box>
@@ -720,7 +741,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
             {/* ── Shop Cards ── */}
             {collections.length === 0 ? (
-                <Alert severity="info" sx={{ bgcolor: '#1a1d21', color: 'text.primary', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <Alert severity='info' sx={{ bgcolor: '#1a1d21', color: 'text.primary', border: '1px solid rgba(255,255,255,0.08)' }}>
                     No collection records found.
                 </Alert>
             ) : (
@@ -748,10 +769,10 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
             {/* ── Snackbars ── */}
             <Snackbar open={!!successMsg} autoHideDuration={4000} onClose={() => setSuccessMsg(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-                <Alert severity="success" onClose={() => setSuccessMsg(null)}>{successMsg}</Alert>
+                <Alert severity='success' onClose={() => setSuccessMsg(null)}>{successMsg}</Alert>
             </Snackbar>
             <Snackbar open={!!errorMsg} autoHideDuration={6000} onClose={() => setErrorMsg(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
-                <Alert severity="error" onClose={() => setErrorMsg(null)}>{errorMsg}</Alert>
+                <Alert severity='error' onClose={() => setErrorMsg(null)}>{errorMsg}</Alert>
             </Snackbar>
         </Box>
     );
