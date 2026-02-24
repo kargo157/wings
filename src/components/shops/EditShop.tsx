@@ -29,6 +29,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         code: shop.code || '',
         name: shop.name || '',
         owner: shop.owner || '',
+        discountPrice: shop.discountPrice ?? 0,
         phoneNumber: shop.phoneNumber || '',
         location: shop.location || '',
         status: shop.status as ShopInputStatus || 'Active',
@@ -42,6 +43,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                 code: shop.code || '',
                 name: shop.name || '',
                 owner: shop.owner || '',
+                discountPrice: shop.discountPrice ?? 0,
                 phoneNumber: shop.phoneNumber || '',
                 location: shop.location || '',
                 status: (shop.status as ShopInputStatus) || 'Active',
@@ -68,6 +70,9 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         if (!formData.location) {
             newErrors.location = 'Location is required';
         }
+        if ((formData.discountPrice ?? 0) < 0) {
+            newErrors.discountPrice = 'Discount price cannot be negative';
+        }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -88,6 +93,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
             code: shop.code || '',
             name: shop.name || '',
             owner: shop.owner || '',
+            discountPrice: shop.discountPrice ?? 0,
             phoneNumber: shop.phoneNumber || '',
             location: shop.location || '',
             status: shop.status as ShopInputStatus || 'Active',
@@ -100,6 +106,14 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         setFormData(prev => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }));
+        }
+    };
+
+    const handleDiscountPriceChange = (value: string) => {
+        const parsed = value === '' ? 0 : Number(value);
+        setFormData(prev => ({ ...prev, discountPrice: Number.isNaN(parsed) ? 0 : parsed }));
+        if (errors.discountPrice) {
+            setErrors(prev => ({ ...prev, discountPrice: '' }));
         }
     };
 
@@ -148,6 +162,17 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                         error={!!errors.phoneNumber}
                         helperText={errors.phoneNumber}
                         margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        type='number'
+                        label='Discount Price'
+                        value={formData.discountPrice ?? 0}
+                        onChange={(e) => handleDiscountPriceChange(e.target.value)}
+                        error={!!errors.discountPrice}
+                        helperText={errors.discountPrice}
+                        margin='normal'
+                        inputProps={{ min: 0, step: '0.01' }}
                     />
                     <TextField
                         fullWidth

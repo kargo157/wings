@@ -56,6 +56,15 @@ export default function ShopList(): React.ReactElement {
         { field: 'code', headerName: 'Code', width: 100 },
         { field: 'name', headerName: 'Name', width: 200 },
         { field: 'owner', headerName: 'Owner', width: 150 },
+        {
+            field: 'discountPrice',
+            headerName: 'Discount Price',
+            width: 140,
+            renderCell: (params: GridRenderCellParams<Shop, number>) => {
+                const value = Number(params.value ?? 0);
+                return value.toFixed(2);
+            },
+        },
         { field: 'phoneNumber', headerName: 'Phone Number', width: 150 },
         { field: 'location', headerName: 'Location', width: 250 },
         {
