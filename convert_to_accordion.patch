@@ -1,0 +1,291 @@
+--- "/Users/karthikv/KARGO Apps/wings/src/components/collections/CollectionList.tsx"
++++ "/Users/karthikv/KARGO Apps/wings/src/components/collections/CollectionList.tsx"
+@@ -10,13 +10,13 @@
+     Snackbar,
+     Card,
+     CardContent,
++    Accordion,
++    AccordionSummary,
++    AccordionDetails,
+     Table,
+     TableBody,
+     TableCell,
+     TableHead,
+     TableRow,
+-    TableContainer,
+-    TablePagination,
+-    Paper,
+-    Collapse,
++    Badge,
+ } from '@mui/material';
+@@ -29,2 +29,4 @@
+ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
++import StoreIcon from '@mui/icons-material/Store';
++import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+ import { useQueryClient } from '@tanstack/react-query';
+@@ -282,2 +284,8 @@
+ 
++    const [expanded, setExpanded] = useState<string | false>(false);
++
++    const handleAccordionChange = (panel: string) => (event: React.SyntheticEvent, isExpanded: boolean) => {
++        setExpanded(isExpanded ? panel : false);
++    };
++
+     const shopGroups = useMemo(() => {
+@@ -357,117 +365,116 @@
+             ) : (
+-                <TableContainer component={Paper} variant="outlined">
+-                    <Table stickyHeader>
+-                        <TableHead>
+-                            <TableRow>
+-                                <TableCell padding="checkbox" />
+-                                <TableCell sx={{ fontWeight: 600 }}>Shop</TableCell>
+-                                <TableCell align="center" sx={{ fontWeight: 600 }}>Orders</TableCell>
+-                                <TableCell align="right" sx={{ fontWeight: 600 }}>Total</TableCell>
+-                                <TableCell align="right" sx={{ fontWeight: 600 }}>Collected</TableCell>
+-                                <TableCell align="right" sx={{ fontWeight: 600 }}>Pending</TableCell>
+-                                <TableCell sx={{ fontWeight: 600 }}>Progress</TableCell>
+-                                <TableCell align="center" sx={{ fontWeight: 600 }}>Status</TableCell>
+-                                <TableCell align="center" sx={{ fontWeight: 600 }}>Payments</TableCell>
+-                            </TableRow>
+-                        </TableHead>
+-                        <TableBody>
+-                            {shopGroups.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((row) => {
+-                                const isExpanded = expandedRow === row.shopId;
+-                                const pct = row.totalAmount > 0 ? Math.min(100, Math.round((row.totalCollected / row.totalAmount) * 100)) : 0;
+-                                const color = statusColors[row.status] || 'default';
+-                                const allRecords = row.orders.reduce((acc: CollectionRecord[], o: CollectionOrderView) => {
+-                                    return acc.concat(o.collections || []);
+-                                }, []).sort((a: any, b: any) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime());
+-
+-                                return (
+-                                    <React.Fragment key={row.shopId}>
+-                                        <TableRow hover sx={{ '& > *': { borderBottom: 'unset' }, bgcolor: isExpanded ? 'action.hover' : 'inherit' }}>
+-                                            <TableCell padding="checkbox">
+-                                                <IconButton size="small" onClick={() => toggleExpand(row.shopId)}>
+-                                                    {isExpanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+-                                                </IconButton>
+-                                            </TableCell>
+-                                            <TableCell>
+-                                                <Typography variant="body2" fontWeight={600} color="primary">{row.shopName}</Typography>
+-                                                <Typography variant="caption" color="text.secondary">{row.shopCode}</Typography>
+-                                            </TableCell>
+-                                            <TableCell align="center"><Chip label={row.ordersCount} size="small" variant="outlined" /></TableCell>
+-                                            <TableCell align="right"><Typography variant="body2" fontWeight={600}>{formatCurrency(row.totalAmount)}</Typography></TableCell>
+-                                            <TableCell align="right"><Typography variant="body2" color="success.main" fontWeight={600}>{formatCurrency(row.totalCollected)}</Typography></TableCell>
+-                                            <TableCell align="right">
+-                                                <Typography variant="body2" color={row.pendingAmount > 0 ? 'error.main' : 'text.disabled'} fontWeight={row.pendingAmount > 0 ? 600 : 400}>
+-                                                    {formatCurrency(row.pendingAmount)}
+-                                                </Typography>
+-                                            </TableCell>
+-                                            <TableCell>
+-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+-                                                    <LinearProgress variant="determinate" value={pct} color={pct === 100 ? 'success' : pct > 0 ? 'warning' : 'error'} sx={{ flexGrow: 1, height: 6, borderRadius: 3 }} />
+-                                                    <Typography variant="caption" sx={{ minWidth: 30 }}>{pct}%</Typography>
+-                                                </Box>
+-                                            </TableCell>
+-                                            <TableCell align="center"><Chip label={row.status} color={color as any} size="small" /></TableCell>
+-                                            <TableCell align="center"><Chip label={row.paymentsCount} size="small" color="info" variant="outlined" /></TableCell>
+-                                        </TableRow>
+-                                        <TableRow>
+-                                            <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={9}>
+-                                                <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+-                                                    <Box sx={{ m: 2, p: 2, bgcolor: 'background.paper', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+-                                                        <Box sx={{ mb: 3 }}>
+-                                                            <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>Orders</Typography>
+-                                                            <Table size="small">
+-                                                                <TableHead>
+-                                                                    <TableRow>
+-                                                                        <TableCell sx={{ fontWeight: 600 }}>Order</TableCell>
+-                                                                        <TableCell sx={{ fontWeight: 600 }}>Vehicle</TableCell>
+-                                                                        <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+-                                                                        <TableCell sx={{ fontWeight: 600 }} align="right">Total</TableCell>
+-                                                                        <TableCell sx={{ fontWeight: 600 }} align="right">Pending</TableCell>
+-                                                                        <TableCell sx={{ fontWeight: 600 }} align="center">Action</TableCell>
+-                                                                    </TableRow>
+-                                                                </TableHead>
+-                                                                <TableBody>
+-                                                                    {row.orders.map((o: any) => (
+-                                                                        <TableRow key={o.orderId} hover>
+-                                                                            <TableCell>{o.orderCode}</TableCell>
+-                                                                            <TableCell>{o.vehicle?.registrationNumber || '—'}</TableCell>
+-                                                                            <TableCell><Chip label={o.orderStatus} color={orderStatusColors[o.orderStatus as keyof typeof orderStatusColors] as any || 'default'} size="small" /></TableCell>
+-                                                                            <TableCell align="right">{formatCurrency(o.totalAmount)}</TableCell>
+-                                                                            <TableCell align="right" sx={{ color: o.pendingAmount > 0 ? 'error.main' : 'text.disabled', fontWeight: o.pendingAmount > 0 ? 600 : 400 }}>{formatCurrency(o.pendingAmount)}</TableCell>
+-                                                                            <TableCell align="center">
+-                                                                                <IconButton size="small" color="primary" onClick={() => handleRecordClick(o)} title="Record Payment" disabled={o.orderStatus === 'Ordered'}><PaymentsIcon fontSize="small" /></IconButton>
+-                                                                            </TableCell>
+-                                                                        </TableRow>
+-                                                                    ))}
+-                                                                </TableBody>
+-                                                            </Table>
+-                                                        </Box>
+-                                                        <Box>
+-                                                            <Typography variant="subtitle2" color="primary" sx={{ mb: 1 }}>Collection History ({allRecords.filter(r => r.status !== 'Cancelled').length} active records)</Typography>
+-                                                            <Box sx={{ borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+-                                                                <CollectionHistoryRow records={allRecords} onEdit={(record) => {
+-                                                                    const order = row.orders.find((o: any) => o.orderId === record.orderId);
+-                                                                    if (order) handleEditRecord(order, record);
+-                                                                }} />
+-                                                            </Box>
+-                                                        </Box>
+-                                                    </Box>
+-                                                </Collapse>
+-                                            </TableCell>
+-                                        </TableRow>
+-                                    </React.Fragment>
+-                                );
+-                            })}
+-                        </TableBody>
+-                    </Table>
+-                    <TablePagination
+-                        rowsPerPageOptions={[10, 25, 50]}
+-                        component="div"
+-                        count={shopGroups.length}
+-                        rowsPerPage={rowsPerPage}
+-                        page={page}
+-                        onPageChange={handleChangePage}
+-                        onRowsPerPageChange={handleChangeRowsPerPage}
+-                    />
+-                </TableContainer>
++                <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
++                    {shopGroups.map(group => {
++                        const pct = group.totalAmount > 0 ? Math.min(100, Math.round((group.totalCollected / group.totalAmount) * 100)) : 0;
++                        const isComplete = pct === 100;
++                        const statusColor = statusColors[group.status] || 'default';
++                        
++                        const allRecords = group.orders.reduce((acc: CollectionRecord[], o: CollectionOrderView) => {
++                            return acc.concat(o.collections || []);
++                        }, []).sort((a: any, b: any) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime());
++
++                        return (
++                            <Accordion
++                                key={group.shopId}
++                                expanded={expanded === group.shopId}
++                                onChange={handleAccordionChange(group.shopId)}
++                                elevation={0}
++                                sx={{
++                                    border: '1px solid',
++                                    borderColor: isComplete ? 'success.main' : 'divider',
++                                    borderRadius: '12px !important',
++                                    '&:before': { display: 'none' },
++                                    overflow: 'hidden',
++                                }}
++                            >
++                                <AccordionSummary
++                                    expandIcon={<ExpandMoreIcon />}
++                                    sx={{
++                                        bgcolor: isComplete ? 'success.main' + '14' : 'background.paper',
++                                        px: 3,
++                                        py: 1,
++                                        '& .MuiAccordionSummary-content': {
++                                            alignItems: 'center',
++                                            gap: 3,
++                                            flexWrap: 'wrap',
++                                        },
++                                    }}
++                                >
++                                    {/* Shop Icon */}
++                                    <Box
++                                        sx={{
++                                            bgcolor: isComplete ? 'success.main' : 'primary.main',
++                                            color: 'white',
++                                            width: 44,
++                                            height: 44,
++                                            borderRadius: '50%',
++                                            display: 'flex',
++                                            alignItems: 'center',
++                                            justifyContent: 'center',
++                                        }}
++                                    >
++                                        <StoreIcon />
++                                    </Box>
++
++                                    {/* Shop Name & Code */}
++                                    <Box sx={{ flex: 1, minWidth: 200 }}>
++                                        <Typography variant='h6' fontWeight={700} lineHeight={1.3}>
++                                            {group.shopName}
++                                        </Typography>
++                                        <Typography variant='caption' color='text.secondary'>
++                                            {group.shopCode}
++                                        </Typography>
++                                    </Box>
++
++                                    {/* Amount Details */}
++                                    <Box sx={{ flex: 1, minWidth: 160, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
++                                        <Typography variant='body2'>
++                                            <strong>Total:</strong> {formatCurrency(group.totalAmount)}
++                                        </Typography>
++                                        <Typography variant='body2' color={group.pendingAmount > 0 ? 'error.main' : 'success.main'}>
++                                            <strong>Pending:</strong> {formatCurrency(group.pendingAmount)}
++                                        </Typography>
++                                    </Box>
++
++                                    {/* Progress Bar */}
++                                    <Box sx={{ minWidth: 160, flex: 1 }}>
++                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
++                                            <Typography variant='caption' color='text.secondary'>Collection Progress</Typography>
++                                            <Typography variant='caption' fontWeight={600}>{pct}%</Typography>
++                                        </Box>
++                                        <LinearProgress
++                                            variant='determinate'
++                                            value={pct}
++                                            color={pct === 100 ? 'success' : pct > 0 ? 'warning' : 'error'}
++                                            sx={{ height: 6, borderRadius: 3 }}
++                                        />
++                                    </Box>
++
++                                    {/* Status Chips */}
++                                    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
++                                        <Badge badgeContent={group.ordersCount} color='default'>
++                                            <Chip label="Orders" size="small" variant="outlined" />
++                                        </Badge>
++                                        <Chip label={group.status} size="small" color={statusColor as any} />
++                                    </Box>
++                                </AccordionSummary>
++
++                                <AccordionDetails sx={{ bgcolor: 'background.default', p: 3, borderTop: '1px solid', borderColor: 'divider' }}>
++                                    <Box sx={{ mb: 4 }}>
++                                        <Typography variant="subtitle1" fontWeight={600} color="primary" sx={{ mb: 2 }}>Order Breakdown</Typography>
++                                        <Table size="small" sx={{ bgcolor: 'background.paper', borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
++                                            <TableHead>
++                                                <TableRow sx={{ bgcolor: 'action.hover' }}>
++                                                    <TableCell sx={{ fontWeight: 600 }}>Order</TableCell>
++                                                    <TableCell sx={{ fontWeight: 600 }}>Vehicle</TableCell>
++                                                    <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
++                                                    <TableCell sx={{ fontWeight: 600 }} align="right">Total</TableCell>
++                                                    <TableCell sx={{ fontWeight: 600 }} align="right">Pending</TableCell>
++                                                    <TableCell sx={{ fontWeight: 600 }} align="center">Action</TableCell>
++                                                </TableRow>
++                                            </TableHead>
++                                            <TableBody>
++                                                {group.orders.map((o: any) => (
++                                                    <TableRow key={o.orderId}>
++                                                        <TableCell>{o.orderCode}</TableCell>
++                                                        <TableCell>{o.vehicle?.registrationNumber || '—'}</TableCell>
++                                                        <TableCell><Chip label={o.orderStatus} color={orderStatusColors[o.orderStatus as keyof typeof orderStatusColors] as any || 'default'} size="small" /></TableCell>
++                                                        <TableCell align="right">{formatCurrency(o.totalAmount)}</TableCell>
++                                                        <TableCell align="right" sx={{ color: o.pendingAmount > 0 ? 'error.main' : 'text.disabled', fontWeight: o.pendingAmount > 0 ? 600 : 400 }}>{formatCurrency(o.pendingAmount)}</TableCell>
++                                                        <TableCell align="center">
++                                                            <IconButton size="small" color="primary" onClick={() => handleRecordClick(o)} title="Record Payment" disabled={o.orderStatus === 'Ordered'}><PaymentsIcon fontSize="small" /></IconButton>
++                                                        </TableCell>
++                                                    </TableRow>
++                                                ))}
++                                            </TableBody>
++                                        </Table>
++                                    </Box>
++                                    <Box>
++                                        <Typography variant="subtitle1" fontWeight={600} color="primary" sx={{ mb: 2 }}>Collection History</Typography>
++                                        <Box sx={{ bgcolor: 'background.paper', borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
++                                            <CollectionHistoryRow records={allRecords} onEdit={(record) => {
++                                                const order = group.orders.find((o: any) => o.orderId === record.orderId);
++                                                if (order) handleEditRecord(order, record);
++                                            }} />
++                                        </Box>
++                                    </Box>
++                                </AccordionDetails>
++                            </Accordion>
++                        );
++                    })}
++                </Box>
+             )}
