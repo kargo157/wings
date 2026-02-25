@@ -85,7 +85,6 @@ export default function AppBar() {
         () => primaryNav.find((item) => isActive(item.path))?.path || primaryNav[0].path,
         [location.pathname],
     );
-
     const goTo = (path: string) => {
         navigate(path);
         setDrawerOpen(false);
