@@ -78,10 +78,11 @@ export default function AppBar() {
         avatar: '',
     };
 
+    const isActive = (path: string) =>
+        location.pathname === path || location.pathname.startsWith(path + '/');
+
     const activePrimaryPath = useMemo(
-        () =>
-            primaryNav.find((item) => location.pathname.startsWith(item.path))?.path ||
-            primaryNav[0].path,
+        () => primaryNav.find((item) => isActive(item.path))?.path || primaryNav[0].path,
         [location.pathname],
     );
 
@@ -135,7 +136,7 @@ export default function AppBar() {
                     {!isMobile && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexGrow: 1 }}>
                             {primaryNav.map((item) => {
-                                const active = location.pathname.startsWith(item.path);
+                                const active = isActive(item.path);
                                 return (
                                     <ListItemButton
                                         key={item.path}
@@ -214,7 +215,7 @@ export default function AppBar() {
                     {primaryNav.map((item) => (
                         <ListItemButton
                             key={item.path}
-                            selected={location.pathname.startsWith(item.path)}
+                            selected={isActive(item.path)}
                             onClick={() => goTo(item.path)}
                             sx={{ py: 1.1 }}
                         >
@@ -235,7 +236,7 @@ export default function AppBar() {
                     {configNav.map((item) => (
                         <ListItemButton
                             key={item.path}
-                            selected={location.pathname.startsWith(item.path)}
+                            selected={isActive(item.path)}
                             onClick={() => goTo(item.path)}
                             sx={{ py: 1.1 }}
                         >
