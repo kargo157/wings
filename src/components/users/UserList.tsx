@@ -2,9 +2,16 @@ import { useState, useMemo, type FC } from 'react';
 import {
     Box,
     Button,
+    Card,
+    CardContent,
     Chip,
+    Divider,
     IconButton,
+    Stack,
     Tooltip,
+    Typography,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
 import {
     DataGrid,
@@ -43,6 +50,8 @@ interface UserListProps {
 }
 
 const UserList: FC<UserListProps> = ({ users }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const queryClient = useQueryClient();
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
@@ -240,18 +249,78 @@ const UserList: FC<UserListProps> = ({ users }) => {
                 </Button>
             </Box>
 
-            <DataGrid
-                rows={users}
-                columns={columns}
-                getRowId={(row: User) => row.id || 0}
-                initialState={{
-                    pagination: {
-                        paginationModel: { pageSize: 10 },
-                    },
-                }}
-                pageSizeOptions={[5, 10, 25]}
-                disableRowSelectionOnClick
-            />
+            {isMobile ? (
+                <Stack spacing={1.2}>
+                    {users.map((user) => (
+                        <Card key={user.id || user.username} variant='outlined'>
+                            <CardContent sx={{ pb: '12px !important' }}>
+                                <Stack spacing={1}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                                        <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+                                            {user.fullName || user.username}
+                                        </Typography>
+                                        <Chip
+                                            label={user.status ? user.status.charAt(0).toUpperCase() + user.status.slice(1) : 'Unknown'}
+                                            color={user.status ? statusColors[user.status as keyof typeof statusColors] : 'default'}
+                                            size='small'
+                                        />
+                                    </Box>
+                                    <Typography variant='caption' color='text.secondary'>
+                                        @{user.username}
+                                    </Typography>
+                                    <Divider />
+                                    <Typography variant='body2'>
+                                        Email: {user.email || '-'}
+                                    </Typography>
+                                    <Typography variant='body2'>
+                                        Phone: {user.phone || '-'}
+                                    </Typography>
+                                    <Chip
+                                        label={user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : 'Unknown'}
+                                        color={user.role ? (roleColors[user.role as keyof typeof roleColors] || 'default') : 'default'}
+                                        size='small'
+                                        variant='outlined'
+                                        sx={{ width: 'fit-content' }}
+                                    />
+                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                        <Tooltip title='Edit'>
+                                            <IconButton
+                                                size='small'
+                                                onClick={() => handleEditClick(user)}
+                                                color='primary'
+                                            >
+                                                <EditIcon />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <Tooltip title='Delete'>
+                                            <IconButton
+                                                size='small'
+                                                onClick={() => handleDeleteClick(user)}
+                                                color='error'
+                                            >
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Box>
+                                </Stack>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </Stack>
+            ) : (
+                <DataGrid
+                    rows={users}
+                    columns={columns}
+                    getRowId={(row: User) => row.id || 0}
+                    initialState={{
+                        pagination: {
+                            paginationModel: { pageSize: 10 },
+                        },
+                    }}
+                    pageSizeOptions={[5, 10, 25]}
+                    disableRowSelectionOnClick
+                />
+            )}
 
             <UserForm
                 open={formOpen}

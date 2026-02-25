@@ -2,9 +2,15 @@ import { useState, useMemo, type FC } from 'react';
 import {
     Box,
     Button,
+    Card,
+    CardContent,
+    Divider,
     IconButton,
+    Stack,
     Tooltip,
     Typography,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
 import {
     DataGrid,
@@ -30,6 +36,8 @@ interface PoultryOrderListProps {
 }
 
 const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const queryClient = useQueryClient();
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
@@ -279,18 +287,84 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 </Button>
             </Box>
 
-            <DataGrid
-                rows={poultryOrders}
-                columns={columns}
-                getRowId={(row: PoultryOrder) => row.id || 0}
-                initialState={{
-                    pagination: {
-                        paginationModel: { pageSize: 10 },
-                    },
-                }}
-                pageSizeOptions={[5, 10, 25]}
-                disableRowSelectionOnClick
-            />
+            {isMobile ? (
+                <Stack spacing={1.2}>
+                    {poultryOrders.map((order) => {
+                        const orderDate = order.date
+                            ? new Date(order.date).toLocaleDateString('en-US', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                              })
+                            : '-';
+                        return (
+                            <Card key={order.id || order.poultryOrderCode} variant='outlined'>
+                                <CardContent sx={{ pb: '12px !important' }}>
+                                    <Stack spacing={1}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+                                                {order.poultryOrderCode || 'PO'}
+                                            </Typography>
+                                            <Typography variant='caption' color='text.secondary'>
+                                                {orderDate}
+                                            </Typography>
+                                        </Box>
+                                        <Typography variant='body2' color='text.secondary'>
+                                            Farm: {order.poultryFarmName || '-'}
+                                        </Typography>
+                                        <Divider />
+                                        <Typography variant='body2'>
+                                            Vehicle: {order.registrationNumber || 'N/A'}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Birds: {order.birds || 0}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Total Weight: {order.totalWeight || 0} kg
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Billing Amount: {order.billingAmount || 0}
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                            <Tooltip title='Edit'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleEditClick(order)}
+                                                    color='primary'
+                                                >
+                                                    <EditIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='Delete'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleDeleteClick(order)}
+                                                    color='error'
+                                                >
+                                                    <DeleteIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
+                                    </Stack>
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
+                </Stack>
+            ) : (
+                <DataGrid
+                    rows={poultryOrders}
+                    columns={columns}
+                    getRowId={(row: PoultryOrder) => row.id || 0}
+                    initialState={{
+                        pagination: {
+                            paginationModel: { pageSize: 10 },
+                        },
+                    }}
+                    pageSizeOptions={[5, 10, 25]}
+                    disableRowSelectionOnClick
+                />
+            )}
 
             <PoultryOrderForm
                 open={formOpen}

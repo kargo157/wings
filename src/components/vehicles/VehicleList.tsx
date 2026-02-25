@@ -2,9 +2,16 @@ import { useState, useMemo } from 'react';
 import {
     Box,
     Button,
+    Card,
+    CardContent,
     Chip,
+    Divider,
     IconButton,
+    Stack,
     Tooltip,
+    Typography,
+    useMediaQuery,
+    useTheme,
 } from '@mui/material';
 import {
     DataGrid,
@@ -30,6 +37,8 @@ const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'd
 };
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -168,18 +177,77 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 </Button>
             </Box>
 
-            <DataGrid
-                rows={vehicles}
-                columns={columns}
-                getRowId={(row: Vehicle) => row.id || 0}
-                initialState={{
-                    pagination: {
-                        paginationModel: { pageSize: 10 },
-                    },
-                }}
-                pageSizeOptions={[5, 10, 25]}
-                disableRowSelectionOnClick
-            />
+            {isMobile ? (
+                <Stack spacing={1.2}>
+                    {vehicles.map((vehicle) => {
+                        const statusLabel = vehicle.status
+                            ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
+                            : 'Unknown';
+                        return (
+                            <Card key={vehicle.id || vehicle.registrationNumber} variant='outlined'>
+                                <CardContent sx={{ pb: '12px !important' }}>
+                                    <Stack spacing={1}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                                            <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+                                                {vehicle.registrationNumber}
+                                            </Typography>
+                                            <Chip
+                                                label={statusLabel}
+                                                color={statusColors[statusLabel] || 'default'}
+                                                size='small'
+                                                variant='outlined'
+                                            />
+                                        </Box>
+                                        <Divider />
+                                        <Typography variant='body2'>
+                                            Type: {vehicle.vehicleType || '-'}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Make/Model: {`${vehicle.make || ''} ${vehicle.model || ''}`.trim() || '-'}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Hen Capacity: {vehicle.henCapacity || '-'}
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                            <Tooltip title='Edit'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleEditClick(vehicle)}
+                                                    color='primary'
+                                                >
+                                                    <EditIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='Delete'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleDeleteClick(vehicle)}
+                                                    color='error'
+                                                >
+                                                    <DeleteIcon />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
+                                    </Stack>
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
+                </Stack>
+            ) : (
+                <DataGrid
+                    rows={vehicles}
+                    columns={columns}
+                    getRowId={(row: Vehicle) => row.id || 0}
+                    initialState={{
+                        pagination: {
+                            paginationModel: { pageSize: 10 },
+                        },
+                    }}
+                    pageSizeOptions={[5, 10, 25]}
+                    disableRowSelectionOnClick
+                />
+            )}
 
             <VehicleForm
                 open={formOpen}

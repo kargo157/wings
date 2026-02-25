@@ -1,16 +1,33 @@
 import { type FC } from 'react';
-import { Box, CircularProgress, Alert, AlertTitle, Typography } from '@mui/material';
+import { Alert, AlertTitle, Box, CircularProgress, Typography } from '@mui/material';
+import type { CollectionOrderView, CollectionSummary } from '../../api/generated/models';
 import { useGetApiCollections } from '../../api/generated/collections/collections';
 import CollectionList from './CollectionList';
+
+type CollectionsPayload = {
+    data?: CollectionOrderView[];
+    summary?: CollectionSummary;
+};
 
 const CollectionDetails: FC = () => {
     const { data, isLoading, isError, error } = useGetApiCollections();
 
     if (isLoading) {
         return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400, flexDirection: 'column', gap: 2 }}>
+            <Box
+                sx={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    minHeight: 300,
+                    flexDirection: 'column',
+                    gap: 2,
+                }}
+            >
                 <CircularProgress size={48} />
-                <Typography variant="body2" color="text.secondary">Loading collections…</Typography>
+                <Typography variant='body2' color='text.secondary'>
+                    Loading collections...
+                </Typography>
             </Box>
         );
     }
@@ -18,7 +35,7 @@ const CollectionDetails: FC = () => {
     if (isError) {
         return (
             <Box sx={{ width: '100%' }}>
-                <Alert severity="error">
+                <Alert severity='error'>
                     <AlertTitle>Error Loading Collections</AlertTitle>
                     {error instanceof Error ? error.message : 'Failed to load collections. Please try again.'}
                 </Alert>
@@ -26,8 +43,9 @@ const CollectionDetails: FC = () => {
         );
     }
 
-    const collections = (data as any)?.data || [];
-    const summary = (data as any)?.summary;
+    const payload = (data as unknown as CollectionsPayload | undefined) || undefined;
+    const collections = payload?.data ?? [];
+    const summary = payload?.summary;
 
     return (
         <Box sx={{ width: '100%' }}>

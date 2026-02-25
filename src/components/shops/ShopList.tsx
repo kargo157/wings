@@ -1,6 +1,21 @@
 import { useState } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
-import { Box, Button, Chip, IconButton, Tooltip, CircularProgress, Alert } from '@mui/material';
+import {
+    Box,
+    Button,
+    Chip,
+    IconButton,
+    Tooltip,
+    CircularProgress,
+    Alert,
+    Card,
+    CardContent,
+    Stack,
+    Typography,
+    Divider,
+    useMediaQuery,
+    useTheme,
+} from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -19,6 +34,8 @@ const statusColors: Record<string, 'success' | 'error' | 'warning' | 'info' | 'd
 };
 
 export default function ShopList(): React.ReactElement {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const queryClient = useQueryClient();
     const { data: apiResponse, isLoading, error } = useGetApiShops();
     const shops = apiResponse?.data || [];
@@ -39,6 +56,15 @@ export default function ShopList(): React.ReactElement {
         { field: 'code', headerName: 'Code', width: 100 },
         { field: 'name', headerName: 'Name', width: 200 },
         { field: 'owner', headerName: 'Owner', width: 150 },
+        {
+            field: 'discountPrice',
+            headerName: 'Discount Price',
+            width: 140,
+            renderCell: (params: GridRenderCellParams<Shop, number>) => {
+                const value = Number(params.value ?? 0);
+                return value.toFixed(2);
+            },
+        },
         { field: 'phoneNumber', headerName: 'Phone Number', width: 150 },
         { field: 'location', headerName: 'Location', width: 250 },
         {
@@ -122,18 +148,80 @@ export default function ShopList(): React.ReactElement {
                 </Button>
             </Box>
 
-            <DataGrid
-                rows={shops}
-                columns={columns}
-                getRowId={(row) => row.code}
-                initialState={{
-                    pagination: {
-                        paginationModel: { page: 0, pageSize: 10 },
-                    },
-                }}
-                pageSizeOptions={[5, 10]}
-                autoHeight
-            />
+            {isMobile ? (
+                <Stack spacing={1.2}>
+                    {shops.map((shop) => (
+                        <Card key={shop.code} variant='outlined'>
+                            <CardContent sx={{ pb: '12px !important' }}>
+                                <Stack spacing={1}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                        <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+                                            {shop.name}
+                                        </Typography>
+                                        <Chip
+                                            label={shop.status ? (shop.status.charAt(0).toUpperCase() + shop.status.slice(1)) : ''}
+                                            color={shop.status ? (statusColors[shop.status as keyof typeof statusColors] || 'default') : 'default'}
+                                            size='small'
+                                        />
+                                    </Box>
+                                    <Typography variant='caption' color='text.secondary'>
+                                        Code: {shop.code || '-'}
+                                    </Typography>
+                                    <Divider />
+                                    <Typography variant='body2'>
+                                        Owner: {shop.owner || '-'}
+                                    </Typography>
+                                    <Typography variant='body2'>
+                                        Phone: {shop.phoneNumber || '-'}
+                                    </Typography>
+                                    <Typography variant='body2'>
+                                        Location: {shop.location || '-'}
+                                    </Typography>
+                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                        <Tooltip title='Edit'>
+                                            <IconButton
+                                                size='small'
+                                                onClick={() => {
+                                                    setSelectedShop(shop);
+                                                    setOpenEdit(true);
+                                                }}
+                                                color='primary'
+                                            >
+                                                <EditIcon />
+                                            </IconButton>
+                                        </Tooltip>
+                                        <Tooltip title='Delete'>
+                                            <IconButton
+                                                size='small'
+                                                onClick={() => {
+                                                    setSelectedShop(shop);
+                                                    setOpenDelete(true);
+                                                }}
+                                                color='error'
+                                            >
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Box>
+                                </Stack>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </Stack>
+            ) : (
+                <DataGrid
+                    rows={shops}
+                    columns={columns}
+                    getRowId={(row) => row.code}
+                    initialState={{
+                        pagination: {
+                            paginationModel: { page: 0, pageSize: 10 },
+                        },
+                    }}
+                    pageSizeOptions={[5, 10]}
+                    autoHeight
+                />
+            )}
 
             <AddShop
                 open={openAdd}

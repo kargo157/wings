@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Regression Gate"
+  short_description: "Run responsive frontend QA and build regression checks"
+  default_prompt: "Run the frontend regression gate and report pass/fail with findings."
