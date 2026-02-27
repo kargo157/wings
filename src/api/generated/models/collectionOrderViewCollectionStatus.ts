@@ -23,4 +23,5 @@ export const CollectionOrderViewCollectionStatus = {
   Partial: 'Partial',
   Unpaid: 'Unpaid',
   Pending: 'Pending',
+  No_Orders: 'No Orders',
 } as const;

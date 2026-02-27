@@ -17,8 +17,8 @@ import type { CollectionInputPaymentMode } from './collectionInputPaymentMode';
 import type { CollectionInputSource } from './collectionInputSource';
 
 export interface CollectionInput {
-  /** The shop order to record this payment against */
-  orderId: string;
+  /** The shop to record this payment against */
+  shopId: number;
   /**
    * Amount collected in this transaction
    * @minimum 0.01

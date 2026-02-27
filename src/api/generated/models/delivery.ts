@@ -19,8 +19,6 @@ import type { DeliveryStatus } from './deliveryStatus';
 export interface Delivery {
   id?: string;
   henDeliveries?: DeliveryHenDeliveriesItem[];
-  amountReceived?: number;
-  paymentMethod?: string;
   deliveryDate?: string;
   status?: DeliveryStatus;
   createdAt?: string;

@@ -224,22 +224,7 @@ const DeliveryList: FC<DeliveryListProps> = ({ deliveries, orders }) => {
                     );
                 },
             },
-            {
-                field: 'amountReceived',
-                headerName: 'Amount Received',
-                width: 160,
-                valueFormatter: (value: number | undefined) => value ? `₹${value.toLocaleString('en-IN')}` : '₹0',
-            },
-            {
-                field: 'paymentMethod',
-                headerName: 'Payment Method',
-                width: 140,
-                renderCell: (params: GridRenderCellParams) => (
-                    <Typography variant='body2' sx={{ textTransform: 'capitalize' }}>
-                        {params.value || '-'}
-                    </Typography>
-                ),
-            },
+
             {
                 field: 'deliveryDate',
                 headerName: 'Delivery Date',
@@ -297,8 +282,8 @@ const DeliveryList: FC<DeliveryListProps> = ({ deliveries, orders }) => {
                     Deliveries
                 </Typography>
                 <Typography variant='body2' color='text.secondary'>
-                    <strong>Step 4:</strong> Complete deliveries and record payments. Select shop orders that were assigned
-                    to routes, record delivered quantities, collect payment, and mark as delivered.
+                    <strong>Step 4:</strong> Complete deliveries. Select shop orders that were assigned
+                    to routes, record delivered quantities, and mark as delivered.
                 </Typography>
             </Box>
 

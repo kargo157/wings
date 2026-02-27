@@ -1,0 +1,17 @@
+src/components/collections/CollectionForm.tsx(110,13): error TS2353: Object literal may only specify known properties, and 'shopId' does not exist in type 'CollectionInput'.
+src/components/collections/CollectionList.tsx(29,1): error TS6133: 'KeyboardArrowDownIcon' is declared but its value is never read.
+src/components/collections/CollectionList.tsx(30,1): error TS6133: 'KeyboardArrowUpIcon' is declared but its value is never read.
+src/components/collections/CollectionList.tsx(121,35): error TS2538: Type 'undefined' cannot be used as an index type.
+src/components/collections/CollectionList.tsx(153,59): error TS2339: Property 'role' does not exist on type '{ id?: number | undefined; firstName?: string | undefined; lastName?: string | undefined; username?: string | undefined; }'.
+src/components/collections/CollectionList.tsx(153,94): error TS2339: Property 'phone' does not exist on type '{ id?: number | undefined; firstName?: string | undefined; lastName?: string | undefined; username?: string | undefined; }'.
+src/components/collections/CollectionList.tsx(233,30): error TS2339: Property 'orderStatus' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(233,65): error TS2339: Property 'orderStatus' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(241,28): error TS2339: Property 'orderCode' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(244,28): error TS2339: Property 'vehicle' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(245,46): error TS2339: Property 'vehicle' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(251,38): error TS2339: Property 'orderStatus' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(253,56): error TS2339: Property 'orderStatus' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(594,76): error TS2339: Property 'orderId' does not exist on type 'CollectionOrderView'.
+src/components/collections/CollectionList.tsx(730,21): error TS2322: Type '{ open: true; order: CollectionOrderView | null; record: CollectionRecord | null; onClose: () => void; onSubmit: (data: CollectionInput) => void; isSubmitting: boolean; }' is not assignable to type 'IntrinsicAttributes & CollectionFormProps'.
+  Property 'order' does not exist on type 'IntrinsicAttributes & CollectionFormProps'.
+src/components/deliveries/DeliveryForm.tsx(137,11): error TS6133: 'handleNumberChange' is declared but its value is never read.

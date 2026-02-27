@@ -32,8 +32,6 @@ interface DeliveryFormProps {
 const makeInitialState = (orderId = ''): DeliveryInput => ({
     orderId,
     henDeliveries: [] as DeliveryDataHenDeliveriesItem[],
-    amountReceived: 0,
-    paymentMethod: 'cash',
     deliveryDate: new Date().toISOString(),
     status: 'Out For Delivery',
 });
@@ -97,8 +95,6 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
             setFormData({
                 orderId: resolvedOrderId,
                 henDeliveries: mergedEntries,
-                amountReceived: delivery.amountReceived ?? 0,
-                paymentMethod: delivery.paymentMethod ?? 'cash',
                 deliveryDate: delivery.deliveryDate ?? new Date().toISOString(),
                 status: delivery.status ?? 'Delivered',
             });
@@ -261,39 +257,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                             ))}
                         </Box>
 
-                        {/* ── Financials ──────────────────────────────────── */}
-                        <Divider textAlign='left'>
-                            <Typography variant='caption' fontWeight={700} color='text.secondary'>
-                                FINANCIALS
-                            </Typography>
-                        </Divider>
 
-                        <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
-                            <TextField
-                                required
-                                label='Amount Received'
-                                type='number'
-                                value={formData.amountReceived}
-                                onChange={(e) => handleNumberChange('amountReceived', e.target.value)}
-                                inputProps={{ min: 0, step: 0.01 }}
-                                InputProps={{ startAdornment: '₹' }}
-                            />
-
-                            <FormControl fullWidth required>
-                                <InputLabel id='payment-method-label'>Payment Method</InputLabel>
-                                <Select
-                                    labelId='payment-method-label'
-                                    value={formData.paymentMethod ?? 'cash'}
-                                    label='Payment Method'
-                                    onChange={(e) => handleChange('paymentMethod', e.target.value)}
-                                >
-                                    <MenuItem value='cash'>Cash</MenuItem>
-                                    <MenuItem value='bank-transfer'>Bank Transfer</MenuItem>
-                                    <MenuItem value='upi'>UPI</MenuItem>
-                                    <MenuItem value='credit'>Credit</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </Box>
 
                         {/* ── Delivery Date ───────────────────────────────── */}
                         <DatePicker

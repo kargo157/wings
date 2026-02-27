@@ -14,36 +14,24 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import type { Shop } from './shop';
-import type { CollectionOrderViewVehicle } from './collectionOrderViewVehicle';
-import type { CollectionOrderViewOrderStatus } from './collectionOrderViewOrderStatus';
 import type { CollectionOrderViewCollectionStatus } from './collectionOrderViewCollectionStatus';
 import type { CollectionRecord } from './collectionRecord';
+import type { ShopOrder } from './shopOrder';
 
 /**
  * Full view of a shop order with collection summary and all collection records
  */
 export interface CollectionOrderView {
-  orderId?: string;
-  orderCode?: string;
-  /** @nullable */
-  poultryOrderCode?: string | null;
-  shopName?: string;
+  shopId?: number;
   shopCode?: string;
-  /** @nullable */
-  shopId?: number | null;
+  shopName?: string;
   /** @nullable */
   shop?: Shop;
-  /** @nullable */
-  vehicle?: CollectionOrderViewVehicle;
-  orderDate?: string;
-  /** @nullable */
-  deliveredAt?: string | null;
-  orderStatus?: CollectionOrderViewOrderStatus;
   totalAmount?: number;
   totalCollected?: number;
   pendingAmount?: number;
   collectionStatus?: CollectionOrderViewCollectionStatus;
-  /** Number of non-cancelled collection records */
   collectionsCount?: number;
   collections?: CollectionRecord[];
+  orders?: ShopOrder[];
 }
