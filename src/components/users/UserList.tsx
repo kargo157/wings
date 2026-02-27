@@ -12,6 +12,8 @@ import {
     Typography,
     useMediaQuery,
     useTheme,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import {
     DataGrid,
@@ -21,6 +23,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import {
     usePostApiUsers,
     usePutApiUsersId,
@@ -56,6 +59,7 @@ const UserList: FC<UserListProps> = ({ users }) => {
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
     const [isEditing, setIsEditing] = useState(false);
 
     const createMutation = usePostApiUsers({
@@ -132,6 +136,17 @@ const UserList: FC<UserListProps> = ({ users }) => {
             deleteMutation.mutate({ id: selectedUser.id });
         }
     };
+
+    const rows = useMemo(() => {
+        if (!searchQuery) return users;
+        const q = searchQuery.toLowerCase();
+        return users.filter(u =>
+            u.fullName?.toLowerCase().includes(q) ||
+            u.username?.toLowerCase().includes(q) ||
+            u.email?.toLowerCase().includes(q) ||
+            u.role?.toLowerCase().includes(q)
+        );
+    }, [users, searchQuery]);
 
     const columns = useMemo<GridColDef[]>(
         () => [
@@ -238,20 +253,42 @@ const UserList: FC<UserListProps> = ({ users }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ mb: 2 }}>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={handleAddClick}
-                    disabled={createMutation.isPending}
-                >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        👥 Users
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} disabled={createMutation.isPending} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Add User
                 </Button>
             </Box>
 
             {isMobile ? (
                 <Stack spacing={1.2}>
-                    {users.map((user) => (
+                    {rows.map((user) => (
                         <Card key={user.id || user.username} variant='outlined'>
                             <CardContent sx={{ pb: '12px !important' }}>
                                 <Stack spacing={1}>
@@ -309,7 +346,7 @@ const UserList: FC<UserListProps> = ({ users }) => {
                 </Stack>
             ) : (
                 <DataGrid
-                    rows={users}
+                    rows={rows}
                     columns={columns}
                     getRowId={(row: User) => row.id || 0}
                     initialState={{

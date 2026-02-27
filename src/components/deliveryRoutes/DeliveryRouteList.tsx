@@ -9,6 +9,8 @@ import {
     LinearProgress,
     Alert,
     Snackbar,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import {
     DataGrid,
@@ -16,6 +18,7 @@ import {
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useQueryClient } from '@tanstack/react-query';
@@ -61,6 +64,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
     const [selectedRoute, setSelectedRoute] = useState<DeliveryRouteWithOrders | null>(null);
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const invalidateAll = useCallback(() => {
         queryClient.invalidateQueries({ queryKey: getGetApiDeliveryRoutesQueryKey() });
@@ -156,6 +160,16 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
     }, [selectedRoute, assignMutation, updateMutation]);
 
     const isSubmitting = assignMutation.isPending || updateMutation.isPending || deleteMutation.isPending;
+
+    const rows = useMemo(() => {
+        if (!searchQuery) return routes;
+        const q = searchQuery.toLowerCase();
+        return routes.filter(r =>
+            r.poultryOrderCode?.toLowerCase().includes(q) ||
+            r.registrationNumber?.toLowerCase().includes(q) ||
+            r.driverName?.toLowerCase().includes(q)
+        );
+    }, [routes, searchQuery]);
 
     const columns = useMemo<GridColDef[]>(
         () => [
@@ -297,27 +311,35 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
 
     return (
         <Box sx={{ width: '100%' }}>
-            {/* Page header */}
-            <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
-                <Typography variant='h5' gutterBottom>
-                    Delivery Routes
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
-                    <strong>Step 3:</strong> Assign shop orders to poultry order vehicles. Select a vehicle with
-                    poultry, choose shops to deliver to, and create the delivery route. Then proceed to{' '}
-                    <strong>Delivery</strong> to complete deliveries.
-                </Typography>
-            </Box>
-
-            {/* Toolbar */}
-            <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Typography variant='h6'>Active Routes ({routes.length})</Typography>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={handleAssignClick}
-                    disabled={isSubmitting}
-                >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        🚚 Delivery Routes
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAssignClick} disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Assign Shops to Route
                 </Button>
             </Box>
@@ -328,7 +350,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 </Alert>
             ) : (
                 <DataGrid
-                    rows={routes}
+                    rows={rows}
                     columns={columns}
                     getRowId={(row: DeliveryRouteWithOrders) =>
                         row.id?.toString() || `route-${Math.random()}`

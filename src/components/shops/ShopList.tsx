@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
 import {
     Box,
@@ -15,8 +15,11 @@ import {
     Divider,
     useMediaQuery,
     useTheme,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useQueryClient } from '@tanstack/react-query';
@@ -43,6 +46,7 @@ export default function ShopList(): React.ReactElement {
     const [openEdit, setOpenEdit] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
     const [selectedShop, setSelectedShop] = useState<Shop | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const handleSuccess = () => {
         queryClient.invalidateQueries({ queryKey: getGetApiShopsQueryKey() });
@@ -51,6 +55,17 @@ export default function ShopList(): React.ReactElement {
         setOpenDelete(false);
         setSelectedShop(null);
     };
+
+    const rows = useMemo(() => {
+        if (!searchQuery) return shops;
+        const q = searchQuery.toLowerCase();
+        return shops.filter(s =>
+            s.name?.toLowerCase().includes(q) ||
+            s.code?.toLowerCase().includes(q) ||
+            s.owner?.toLowerCase().includes(q) ||
+            s.location?.toLowerCase().includes(q)
+        );
+    }, [shops, searchQuery]);
 
     const columns: GridColDef[] = [
         { field: 'code', headerName: 'Code', width: 100 },
@@ -138,19 +153,42 @@ export default function ShopList(): React.ReactElement {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ mb: 2 }}>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={() => setOpenAdd(true)}
-                >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        🏪 Shops
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Add Shop
                 </Button>
             </Box>
 
             {isMobile ? (
                 <Stack spacing={1.2}>
-                    {shops.map((shop) => (
+                    {rows.map((shop) => (
                         <Card key={shop.code} variant='outlined'>
                             <CardContent sx={{ pb: '12px !important' }}>
                                 <Stack spacing={1}>
@@ -210,7 +248,7 @@ export default function ShopList(): React.ReactElement {
                 </Stack>
             ) : (
                 <DataGrid
-                    rows={shops}
+                    rows={rows}
                     columns={columns}
                     getRowId={(row) => row.code}
                     initialState={{

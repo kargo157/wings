@@ -1,13 +1,10 @@
 import VehiclesDetails from '../components/vehicles/VehiclesDetails';
-import { Container, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 
 const Vehicles = () => (
-    <Container maxWidth='xl'>
-        <Typography variant='h4' component='h1' gutterBottom sx={{ my: 3 }}>
-            Vehicles
-        </Typography>
+    <Box sx={{ width: '100%' }}>
         <VehiclesDetails />
-    </Container>
+    </Box>
 );
 
 export default Vehicles;

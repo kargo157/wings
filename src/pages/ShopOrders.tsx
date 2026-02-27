@@ -1,13 +1,10 @@
 import ShopOrdersDetails from '../components/shopOrders/ShopOrdersDetails';
-import { Container, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 
 const ShopOrders = () => (
-    <Container maxWidth='xl'>
-        <Typography variant='h4' component='h1' gutterBottom sx={{ my: 3 }}>
-            Shop Orders
-        </Typography>
+    <Box sx={{ width: '100%' }}>
         <ShopOrdersDetails />
-    </Container>
+    </Box>
 );
 
 export default ShopOrders;

@@ -40,9 +40,9 @@ function App() {
                         <Box
                             component='main'
                             sx={{
-                                px: { xs: 1.25, sm: 2, md: 3 },
+                                px: { xs: 1, sm: 2, md: 2 },
                                 pb: { xs: 11, md: 4 },
-                                pt: { xs: 1.25, md: 2 },
+                                pt: { xs: 1, md: 1 },
                             }}
                         >
                             <Routes>

@@ -11,6 +11,8 @@ import {
     Typography,
     useMediaQuery,
     useTheme,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import {
     DataGrid,
@@ -20,6 +22,7 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import {
     usePostApiPoultryOrders,
     usePutApiPoultryOrdersId,
@@ -43,6 +46,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<PoultryOrder | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const createMutation = usePostApiPoultryOrders({
         mutation: {
@@ -118,6 +122,16 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             deleteMutation.mutate({ id: selectedOrder.id });
         }
     };
+
+    const rows = useMemo(() => {
+        if (!searchQuery) return poultryOrders;
+        const q = searchQuery.toLowerCase();
+        return poultryOrders.filter(o =>
+            o.poultryOrderCode?.toLowerCase().includes(q) ||
+            o.poultryFarmName?.toLowerCase().includes(q) ||
+            o.registrationNumber?.toLowerCase().includes(q)
+        );
+    }, [poultryOrders, searchQuery]);
 
     const columns = useMemo<GridColDef[]>(
         () => [
@@ -265,37 +279,48 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
-            {/* Workflow Guidance */}
-            <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
-                <Typography variant='h5' gutterBottom>
-                    Poultry Orders
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
-                    <strong>Step 2:</strong> Create poultry orders and assign vehicles. After creating shop orders,
-                    use <strong>Delivery Routes</strong> to assign shops to these poultry orders for delivery.
-                </Typography>
-            </Box>
-
-            <Box sx={{ mb: 2 }}>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={handleAddClick}
-                    disabled={createMutation.isPending}
-                >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        🐓 Poultry Orders
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} disabled={createMutation.isPending} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Add Poultry Order
                 </Button>
             </Box>
 
             {isMobile ? (
                 <Stack spacing={1.2}>
-                    {poultryOrders.map((order) => {
+                    {rows.map((order) => {
                         const orderDate = order.date
                             ? new Date(order.date).toLocaleDateString('en-US', {
-                                  day: '2-digit',
-                                  month: 'short',
-                                  year: 'numeric',
-                              })
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                            })
                             : '-';
                         return (
                             <Card key={order.id || order.poultryOrderCode} variant='outlined'>
@@ -353,7 +378,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 </Stack>
             ) : (
                 <DataGrid
-                    rows={poultryOrders}
+                    rows={rows}
                     columns={columns}
                     getRowId={(row: PoultryOrder) => row.id || 0}
                     initialState={{

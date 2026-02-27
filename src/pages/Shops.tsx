@@ -1,13 +1,10 @@
 import ShopList from '../components/shops/ShopList';
-import { Container, Typography } from '@mui/material';
+import { Box } from '@mui/material';
 
 const Shops = () => (
-    <Container maxWidth='xl'>
-        <Typography variant='h4' component='h1' gutterBottom sx={{ my: 3 }}>
-            Shops
-        </Typography>
+    <Box sx={{ width: '100%' }}>
         <ShopList />
-    </Container>
+    </Box>
 );
 
 export default Shops;

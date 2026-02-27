@@ -98,46 +98,40 @@ export const DeliveryList: FC = () => {
     }
 
     return (
-        <Box sx={{ maxWidth: '1200px', mx: 'auto', p: 3 }}>
+        <Box sx={{ maxWidth: '100%', mx: 'auto', p: 1 }}>
             {/* Header */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
-                <Box>
-                    <Typography variant="h4" fontWeight="bold" sx={{ color: 'white', mb: 0.5 }}>
-                        Delivery Management
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        🚚 Delivery Management
                     </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        Track vehicle routes and shop deliveries in real-time
-                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
                 </Box>
-
-                {/* Search - Small & Sleek */}
-                <TextField
-                    placeholder="Search..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    autoComplete="off"
-                    size="small"
-                    sx={{
-                        width: '240px',
-                        '& .MuiOutlinedInput-root': {
-                            bgcolor: 'rgba(255,255,255,0.03)',
-                            borderRadius: 2,
-                            '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
-                            '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' }
-                        }
-                    }}
-                    InputProps={{
-                        startAdornment: (
-                            <InputAdornment position="start">
-                                <SearchIcon sx={{ color: 'text.secondary', fontSize: 18 }} />
-                            </InputAdornment>
-                        ),
-                    }}
-                />
             </Box>
 
             {/* Dates Bar */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, overflowX: 'auto', pb: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, overflowX: 'auto', pb: 1 }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                         label="Select Date"
@@ -204,7 +198,7 @@ export const DeliveryList: FC = () => {
 
             {/* Active Date Header */}
             {activeDate && (
-                <Typography variant="h6" fontWeight="bold" sx={{ color: 'white', mb: 2 }}>
+                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Deliveries
                 </Typography>
             )}
@@ -223,7 +217,7 @@ export const DeliveryList: FC = () => {
                             sx={{
                                 border: '1px solid',
                                 borderColor: isComplete ? 'success.dark' : 'rgba(255,255,255,0.12)',
-                                borderRadius: 3,
+                                borderRadius: 2.5,
                                 bgcolor: '#1a1d22',
                                 overflow: 'hidden',
                                 transition: 'all 0.2s',
@@ -316,7 +310,7 @@ export const DeliveryList: FC = () => {
                                         const isOrdDelivered = order.status === 'Delivered';
                                         const delivery = order.deliveryDetails;
                                         const ordered = (order as any).orderDetails || [];
-                                        const collected = delivery?.henDeliveries || [];
+                                        const collected = (delivery?.henDeliveries as any) || [];
 
                                         // Merge to show comparative list
                                         const henTypes = Array.from(new Set([
