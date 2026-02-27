@@ -667,8 +667,6 @@ paths:
                       - henType: layer
                         quantity: 0
                         totalWeightKg: 0
-                    amountReceived: 15000
-                    paymentMethod: Cash
                     deliveryDate: "2025-12-19T10:30:00Z"
       responses:
         "201":
@@ -1933,11 +1931,6 @@ components:
                 type: integer
               totalWeightKg:
                 type: number
-        amountReceived:
-          type: number
-          format: float
-        paymentMethod:
-          type: string
         deliveryDate:
           type: string
           format: date-time
@@ -1967,11 +1960,6 @@ components:
                 type: integer
               totalWeightKg:
                 type: number
-        amountReceived:
-          type: number
-          format: float
-        paymentMethod:
-          type: string
         deliveryDate:
           type: string
           format: date-time
@@ -1991,11 +1979,6 @@ components:
                 type: integer
               totalWeightKg:
                 type: number
-        amountReceived:
-          type: number
-          format: float
-        paymentMethod:
-          type: string
         deliveryDate:
           type: string
           format: date-time
@@ -2274,44 +2257,15 @@ components:
       type: object
       description: Full view of a shop order with collection summary and all collection records
       properties:
-        orderId:
-          type: string
-          format: uuid
-        orderCode:
-          type: string
-        poultryOrderCode:
-          type: string
-          nullable: true
-        shopName:
-          type: string
-        shopCode:
-          type: string
         shopId:
           type: integer
-          nullable: true
+        shopCode:
+          type: string
+        shopName:
+          type: string
         shop:
           $ref: "#/components/schemas/Shop"
           nullable: true
-        vehicle:
-          type: object
-          nullable: true
-          properties:
-            id:
-              type: integer
-            registrationNumber:
-              type: string
-            vehicleType:
-              type: string
-        orderDate:
-          type: string
-          format: date-time
-        deliveredAt:
-          type: string
-          format: date-time
-          nullable: true
-        orderStatus:
-          type: string
-          enum: [Ordered, Out For Delivery, Delivered, Cancelled]
         totalAmount:
           type: number
           format: float
@@ -2323,25 +2277,26 @@ components:
           format: float
         collectionStatus:
           type: string
-          enum: [Paid, Partial, Unpaid, Pending]
+          enum: [Paid, Partial, Unpaid, Pending, No Orders]
         collectionsCount:
           type: integer
-          description: Number of non-cancelled collection records
         collections:
           type: array
           items:
             $ref: "#/components/schemas/CollectionRecord"
+        orders:
+          items:
+            $ref: "#/components/schemas/ShopOrder"
 
     CollectionInput:
       type: object
       required:
-        - orderId
+        - shopId
         - amountCollected
       properties:
-        orderId:
-          type: string
-          format: uuid
-          description: The shop order to record this payment against
+        shopId:
+          type: integer
+          description: The shop to record this payment against
         amountCollected:
           type: number
           format: float

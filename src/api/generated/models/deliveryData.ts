@@ -20,7 +20,5 @@ import type { DeliveryDataHenDeliveriesItem } from './deliveryDataHenDeliveriesI
  */
 export interface DeliveryData {
   henDeliveries?: DeliveryDataHenDeliveriesItem[];
-  amountReceived?: number;
-  paymentMethod?: string;
   deliveryDate?: string;
 }

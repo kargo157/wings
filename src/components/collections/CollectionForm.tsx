@@ -21,13 +21,14 @@ import {
 import StoreIcon from '@mui/icons-material/Store';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
 import { useGetApiUsers } from '../../api/generated/users/users';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 
 interface CollectionFormProps {
     open: boolean;
-    order: CollectionOrderView | null;
+    shop: CollectionOrderView | null;
     record?: CollectionRecord | null;
     onClose: () => void;
     onSubmit: (data: CollectionInput) => void;
@@ -45,9 +46,15 @@ const collectionStatusColor = (status: string) => {
     }
 };
 
+/** Format a Date to the value needed by <input type="datetime-local"> */
+const toDatetimeLocal = (d: Date) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
 const CollectionForm: FC<CollectionFormProps> = ({
     open,
-    order,
+    shop,
     record,
     onClose,
     onSubmit,
@@ -60,6 +67,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const [vehicleId, setVehicleId] = useState<string>('');
     const [referenceNumber, setReferenceNumber] = useState('');
     const [notes, setNotes] = useState('');
+    const [collectedAt, setCollectedAt] = useState<string>(toDatetimeLocal(new Date()));
 
     const { data: usersData } = useGetApiUsers();
     const { data: vehiclesData } = useGetApiVehicles();
@@ -67,6 +75,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const users = (usersData as any)?.data || [];
     const vehicles = (vehiclesData as any)?.data || [];
 
+    // Populate form when editing an existing record, or reset for a new one
     useEffect(() => {
         if (record) {
             setAmountCollected(record.amountCollected != null ? String(record.amountCollected) : '');
@@ -76,28 +85,29 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setVehicleId(record.vehicle?.id ? String(record.vehicle.id) : '');
             setReferenceNumber(record.referenceNumber || '');
             setNotes(record.notes || '');
+            setCollectedAt(record.collectedAt ? toDatetimeLocal(new Date(record.collectedAt)) : toDatetimeLocal(new Date()));
         } else {
-            // Pre-fill with pending amount as suggestion
-            if (order) {
-                setAmountCollected(order.pendingAmount != null && order.pendingAmount > 0 ? String(order.pendingAmount) : '');
-            } else {
-                setAmountCollected('');
-            }
+            setAmountCollected(
+                shop?.pendingAmount != null && shop.pendingAmount > 0
+                    ? String(shop.pendingAmount)
+                    : '',
+            );
             setPaymentMode('Cash');
             setSource('Shop');
             setCollectedById('');
             setVehicleId('');
             setReferenceNumber('');
             setNotes('');
+            setCollectedAt(toDatetimeLocal(new Date()));
         }
-    }, [order, record, open]);
+    }, [shop, record, open]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!order?.orderId) return;
+        if (!shop?.shopId) return;
 
         const payload: CollectionInput = {
-            orderId: order.orderId,
+            shopId: shop.shopId,
             amountCollected: parseFloat(amountCollected) || 0,
             paymentMode,
             source,
@@ -105,33 +115,33 @@ const CollectionForm: FC<CollectionFormProps> = ({
             vehicleId: source === 'Vehicle' && vehicleId ? parseInt(vehicleId) : undefined,
             referenceNumber: referenceNumber || undefined,
             notes: notes || undefined,
+            collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
         };
         onSubmit(payload);
     };
 
     const isEditMode = Boolean(record);
-    const totalAmount = order?.totalAmount ?? 0;
-    const totalCollected = order?.totalCollected ?? 0;
+    const totalAmount = shop?.totalAmount ?? 0;
+    const totalCollected = shop?.totalCollected ?? 0;
+    const pendingAmount = shop?.pendingAmount ?? 0;
 
-    // In edit mode, the pending amount shouldn't deduct the CURRENT record's amount 
-    // because we are modifying THAT amount. So we treat existing record amount as part of pending.
+    // For validation and remaining math, "Amount Collected" must exclude the record being edited.
     const originalRecordAmount = isEditMode ? (record?.amountCollected || 0) : 0;
-    const effectivePendingAmount = (order?.pendingAmount ?? 0) + originalRecordAmount;
+    const effectivePendingAmount = Math.max(0, pendingAmount + originalRecordAmount);
 
-    // If we're editing, modifying 'amountCollected' shifts the effective pending amount
     const remainingAfterThis = Math.max(0, effectivePendingAmount - (parseFloat(amountCollected) || 0));
     const needsReference = ['UPI', 'Bank Transfer', 'Cheque', 'NEFT', 'RTGS'].includes(paymentMode || '');
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { bgcolor: '#1a1d22' } }}>
             <form onSubmit={handleSubmit}>
-                <DialogTitle sx={{ pb: 1 }}>
-                    {isEditMode ? 'Edit Collection Payment' : 'Record Collection'}
-                    {order?.collectionStatus && !isEditMode && (
+                <DialogTitle sx={{ pb: 1, fontWeight: 700 }}>
+                    {isEditMode ? '✏️ Edit Collection Payment' : '💰 Record Collection'}
+                    {shop?.collectionStatus && !isEditMode && (
                         <Chip
-                            label={order.collectionStatus}
-                            color={collectionStatusColor(order.collectionStatus) as any}
-                            size="small"
+                            label={shop.collectionStatus}
+                            color={collectionStatusColor(shop.collectionStatus) as any}
+                            size='small'
                             sx={{ ml: 1.5, verticalAlign: 'middle' }}
                         />
                     )}
@@ -139,73 +149,75 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                 <DialogContent>
                     <Box sx={{ display: 'grid', gap: 2, pt: 1 }}>
-                        {/* Order Summary */}
-                        <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'action.hover', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1.5 }}>
+
+                        {/* ── Order Summary Banner ── */}
+                        <Box
+                            sx={{
+                                p: 2, borderRadius: 2,
+                                bgcolor: 'rgba(255,255,255,0.04)',
+                                border: '1px solid rgba(255,255,255,0.08)',
+                                display: 'grid',
+                                gridTemplateColumns: '1fr 1fr 1fr',
+                                gap: 1.5,
+                            }}
+                        >
                             <Box>
-                                <Typography variant="caption" color="text.secondary">Order</Typography>
-                                <Typography variant="body2" fontWeight={700}>{order?.orderCode}</Typography>
+                                <Typography variant='caption' color='text.secondary'>Shop</Typography>
+                                <Typography variant='body2' fontWeight={600}>{shop?.shopName}</Typography>
                             </Box>
                             <Box>
-                                <Typography variant="caption" color="text.secondary">Shop</Typography>
-                                <Typography variant="body2" fontWeight={600}>{order?.shopName}</Typography>
+                                <Typography variant='caption' color='text.secondary'>Code</Typography>
+                                <Typography variant='body2'>{shop?.shopCode || '—'}</Typography>
                             </Box>
                             <Box>
-                                <Typography variant="caption" color="text.secondary">Vehicle</Typography>
-                                <Typography variant="body2">{order?.vehicle?.registrationNumber || '—'}</Typography>
-                            </Box>
-                            <Box>
-                                <Typography variant="caption" color="text.secondary">Total Bill</Typography>
-                                <Typography variant="body1" fontWeight={700} color="primary.main">
-                                    ₹{totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                <Typography variant='caption' color='text.secondary'>Total Bill</Typography>
+                                <Typography variant='body1' fontWeight={700} color='primary.main'>
+                                    ₹{Number(totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </Typography>
                             </Box>
                             <Box>
-                                <Typography variant="caption" color="text.secondary">Already Collected</Typography>
-                                <Typography variant="body2" color="success.main" fontWeight={600}>
-                                    ₹{totalCollected.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                <Typography variant='caption' color='text.secondary'>Already Collected</Typography>
+                                <Typography variant='body2' color='success.main' fontWeight={600}>
+                                    ₹{Number(totalCollected).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </Typography>
                             </Box>
                             <Box>
-                                <Typography variant="caption" color="text.secondary">Pending</Typography>
-                                <Typography variant="body2" color="error.main" fontWeight={600}>
-                                    ₹{effectivePendingAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                <Typography variant='caption' color='text.secondary'>Pending</Typography>
+                                <Typography variant='body2' color='error.main' fontWeight={600}>
+                                    ₹{Number(pendingAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </Typography>
                             </Box>
                         </Box>
 
-                        <Divider />
+                        <Divider sx={{ borderColor: 'rgba(255,255,255,0.07)' }} />
 
-                        {/* Source toggle */}
+                        {/* ── Source Toggle ── */}
                         <Box>
-                            <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
+                            <Typography variant='caption' color='text.secondary' sx={{ mb: 0.75, display: 'block', fontWeight: 600 }}>
                                 Collecting From
                             </Typography>
                             <ToggleButtonGroup
                                 exclusive
                                 value={source}
                                 onChange={(_, val) => val && setSource(val)}
-                                size="small"
-                                color="primary"
+                                size='small'
+                                color='primary'
                                 fullWidth
                             >
-                                <ToggleButton value="Shop">
-                                    <StoreIcon fontSize="small" sx={{ mr: 1 }} /> Shop Directly
+                                <ToggleButton value='Shop'>
+                                    <StoreIcon fontSize='small' sx={{ mr: 0.75 }} /> Shop Directly
                                 </ToggleButton>
-                                <ToggleButton value="Vehicle">
-                                    <LocalShippingIcon fontSize="small" sx={{ mr: 1 }} /> Vehicle Driver
+                                <ToggleButton value='Vehicle'>
+                                    <LocalShippingIcon fontSize='small' sx={{ mr: 0.75 }} /> Vehicle Driver
                                 </ToggleButton>
                             </ToggleButtonGroup>
                         </Box>
 
-                        {/* Vehicle selector (only when source = Vehicle) */}
+                        {/* ── Vehicle Selector (only when source = Vehicle) ── */}
                         {source === 'Vehicle' && (
                             <FormControl fullWidth required>
                                 <InputLabel>Vehicle</InputLabel>
-                                <Select
-                                    value={vehicleId}
-                                    label="Vehicle"
-                                    onChange={e => setVehicleId(e.target.value)}
-                                >
+                                <Select value={vehicleId} label='Vehicle' onChange={e => setVehicleId(e.target.value)}>
                                     {vehicles.map((v: any) => (
                                         <MenuItem key={v.id} value={String(v.id)}>
                                             {v.registrationNumber} ({v.vehicleType})
@@ -215,15 +227,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </FormControl>
                         )}
 
-                        {/* Collection Agent */}
+                        {/* ── Collection Agent ── */}
                         <FormControl fullWidth>
                             <InputLabel>Collection Agent</InputLabel>
-                            <Select
-                                value={collectedById}
-                                label="Collection Agent"
-                                onChange={e => setCollectedById(e.target.value)}
-                            >
-                                <MenuItem value="">— None —</MenuItem>
+                            <Select value={collectedById} label='Collection Agent' onChange={e => setCollectedById(e.target.value)}>
+                                <MenuItem value=''>— None —</MenuItem>
                                 {users.map((u: any) => (
                                     <MenuItem key={u.id} value={String(u.id)}>
                                         {u.firstName} {u.lastName} ({u.username})
@@ -232,29 +240,30 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </Select>
                         </FormControl>
 
-                        {/* Amount */}
+                        {/* ── Amount ── */}
                         <TextField
                             required
-                            label="Amount Collected (₹)"
-                            type="number"
+                            label='Amount Collected (₹)'
+                            type='number'
                             fullWidth
                             value={amountCollected}
                             onChange={e => setAmountCollected(e.target.value)}
                             inputProps={{ min: 0.01, step: 0.01 }}
                             InputProps={{
                                 startAdornment: (
-                                    <InputAdornment position="start">
-                                        <CurrencyRupeeIcon fontSize="small" />
+                                    <InputAdornment position='start'>
+                                        <CurrencyRupeeIcon fontSize='small' />
                                     </InputAdornment>
                                 ),
                             }}
                         />
 
+                        {/* ── Payment Mode ── */}
                         <FormControl fullWidth required>
                             <InputLabel>Payment Mode</InputLabel>
                             <Select
                                 value={paymentMode}
-                                label="Payment Mode"
+                                label='Payment Mode'
                                 onChange={e => setPaymentMode(e.target.value as CollectionInput['paymentMode'])}
                             >
                                 {PAYMENT_MODES.map(m => (
@@ -263,18 +272,40 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </Select>
                         </FormControl>
 
-                        {/* Reference number (for non-cash) */}
+                        {/* ── Reference Number (non-cash) ── */}
                         {needsReference && (
                             <TextField
-                                label={paymentMode === 'Cheque' ? 'Cheque Number' : paymentMode === 'UPI' ? 'UPI Transaction ID' : 'Reference / Transaction ID'}
+                                label={
+                                    paymentMode === 'Cheque' ? 'Cheque Number'
+                                        : paymentMode === 'UPI' ? 'UPI Transaction ID'
+                                            : 'Reference / Transaction ID'
+                                }
                                 fullWidth
                                 value={referenceNumber}
                                 onChange={e => setReferenceNumber(e.target.value)}
                             />
                         )}
 
+                        {/* ── Collected At (datetime picker) ── */}
                         <TextField
-                            label="Notes (optional)"
+                            label='Collection Date & Time'
+                            type='datetime-local'
+                            fullWidth
+                            value={collectedAt}
+                            onChange={e => setCollectedAt(e.target.value)}
+                            InputLabelProps={{ shrink: true }}
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position='start'>
+                                        <CalendarTodayIcon fontSize='small' />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+
+                        {/* ── Notes ── */}
+                        <TextField
+                            label='Notes (optional)'
                             fullWidth
                             multiline
                             rows={2}
@@ -282,22 +313,23 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             onChange={e => setNotes(e.target.value)}
                         />
 
-                        {/* After-this-payment balance preview */}
+                        {/* ── Remaining Balance Preview ── */}
                         <Box
                             sx={{
-                                p: 1.5,
-                                borderRadius: 1.5,
-                                bgcolor: remainingAfterThis <= 0 ? 'success.light' : 'warning.light',
+                                p: 1.5, borderRadius: 1.5,
+                                bgcolor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.12)' : 'rgba(255,152,0,0.1)',
+                                border: '1px solid',
+                                borderColor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.3)' : 'rgba(255,152,0,0.3)',
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
                             }}
                         >
-                            <Typography variant="body2" color={remainingAfterThis <= 0 ? 'success.dark' : 'warning.dark'}>
+                            <Typography variant='body2' color={remainingAfterThis <= 0 ? 'success.main' : 'warning.main'} fontWeight={600}>
                                 {remainingAfterThis <= 0 ? '✓ Fully settled after this payment' : 'Remaining after this payment:'}
                             </Typography>
                             {remainingAfterThis > 0 && (
-                                <Typography variant="body1" fontWeight={700} color="warning.dark">
+                                <Typography variant='body1' fontWeight={800} color='warning.main'>
                                     ₹{remainingAfterThis.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                 </Typography>
                             )}
@@ -305,12 +337,16 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     </Box>
                 </DialogContent>
 
-                <DialogActions>
-                    <Button onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button onClick={onClose} disabled={isSubmitting} sx={{ textTransform: 'none' }}>
+                        Cancel
+                    </Button>
                     <Button
-                        type="submit"
-                        variant="contained"
+                        type='submit'
+                        variant='contained'
+                        color='success'
                         disabled={isSubmitting || !amountCollected || parseFloat(amountCollected) <= 0}
+                        sx={{ textTransform: 'none', fontWeight: 700 }}
                     >
                         {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Record Payment'}
                     </Button>
