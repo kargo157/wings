@@ -49,6 +49,8 @@ export interface CollectionRecord {
   collectedBy?: CollectionRecordCollectedBy;
   /** @nullable */
   vehicle?: CollectionRecordVehicle;
+  /** @nullable */
+  driver?: any;
   createdAt?: string;
   updatedAt?: string;
 }

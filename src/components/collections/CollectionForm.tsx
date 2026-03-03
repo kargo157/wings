@@ -18,13 +18,12 @@ import {
     ToggleButtonGroup,
     ToggleButton,
 } from '@mui/material';
-import StoreIcon from '@mui/icons-material/Store';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import StoreIcon from '@mui/icons-material/Storefront';
+import PersonIcon from '@mui/icons-material/Person';
 import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
+import type { CollectionInput, CollectionOrderView, CollectionRecord, ShopOrder } from '../../api/generated/models';
 import { useGetApiUsers } from '../../api/generated/users/users';
-import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 
 interface CollectionFormProps {
     open: boolean;
@@ -65,15 +64,23 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const [source, setSource] = useState<CollectionInput['source']>('Shop');
     const [collectedById, setCollectedById] = useState<string>('');
     const [vehicleId, setVehicleId] = useState<string>('');
+    const [driverId, setDriverId] = useState<string>('');
     const [referenceNumber, setReferenceNumber] = useState('');
     const [notes, setNotes] = useState('');
     const [collectedAt, setCollectedAt] = useState<string>(toDatetimeLocal(new Date()));
 
     const { data: usersData } = useGetApiUsers();
-    const { data: vehiclesData } = useGetApiVehicles();
 
     const users = (usersData as any)?.data || [];
-    const vehicles = (vehiclesData as any)?.data || [];
+    const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
+
+    const preAssignedDriverName = (shop?.orders?.[0] as any)?.driverName;
+    const recordDriverName = (record as any)?.driver
+        ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`
+        : '';
+    const displayedDriverName = recordDriverName || preAssignedDriverName;
+    const hasDriverAssociated = Boolean(displayedDriverName);
+    const isFromDeliveryPage = Boolean(preAssignedDriverName);
 
     // Populate form when editing an existing record, or reset for a new one
     useEffect(() => {
@@ -83,6 +90,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setSource(record.source as CollectionInput['source'] || 'Shop');
             setCollectedById(record.collectedBy?.id ? String(record.collectedBy.id) : '');
             setVehicleId(record.vehicle?.id ? String(record.vehicle.id) : '');
+            setDriverId((record as any).driver?.id ? String((record as any).driver.id) : '');
             setReferenceNumber(record.referenceNumber || '');
             setNotes(record.notes || '');
             setCollectedAt(record.collectedAt ? toDatetimeLocal(new Date(record.collectedAt)) : toDatetimeLocal(new Date()));
@@ -95,7 +103,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setPaymentMode('Cash');
             setSource('Shop');
             setCollectedById('');
-            setVehicleId('');
+            setVehicleId(shop?.orders?.[0]?.assignedVehicleId ? String(shop.orders[0].assignedVehicleId) : '');
+            setDriverId(shop?.orders?.[0]?.driverId ? String(shop.orders[0].driverId) : '');
             setReferenceNumber('');
             setNotes('');
             setCollectedAt(toDatetimeLocal(new Date()));
@@ -108,11 +117,13 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
         const payload: CollectionInput = {
             shopId: shop.shopId,
+            orderId: shop.orders?.[0]?.orderID,
             amountCollected: parseFloat(amountCollected) || 0,
             paymentMode,
             source,
             collectedById: collectedById ? parseInt(collectedById) : undefined,
             vehicleId: source === 'Vehicle' && vehicleId ? parseInt(vehicleId) : undefined,
+            driverId: source === 'Vehicle' && driverId ? parseInt(driverId) : undefined,
             referenceNumber: referenceNumber || undefined,
             notes: notes || undefined,
             collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
@@ -121,15 +132,16 @@ const CollectionForm: FC<CollectionFormProps> = ({
     };
 
     const isEditMode = Boolean(record);
-    const totalAmount = shop?.totalAmount ?? 0;
-    const totalCollected = shop?.totalCollected ?? 0;
-    const pendingAmount = shop?.pendingAmount ?? 0;
+    const totalAmount = Number(shop?.totalAmount ?? 0);
+    const totalCollected = Number(shop?.totalCollected ?? 0);
+    const pendingAmount = Number(shop?.pendingAmount ?? 0);
 
     // For validation and remaining math, "Amount Collected" must exclude the record being edited.
-    const originalRecordAmount = isEditMode ? (record?.amountCollected || 0) : 0;
+    const originalRecordAmount = isEditMode ? Number(record?.amountCollected || 0) : 0;
     const effectivePendingAmount = Math.max(0, pendingAmount + originalRecordAmount);
 
-    const remainingAfterThis = Math.max(0, effectivePendingAmount - (parseFloat(amountCollected) || 0));
+    const inputCollectedValue = parseFloat(amountCollected) || 0;
+    const remainingAfterThis = Math.max(0, effectivePendingAmount - inputCollectedValue);
     const needsReference = ['UPI', 'Bank Transfer', 'Cheque', 'NEFT', 'RTGS'].includes(paymentMode || '');
 
     return (
@@ -191,36 +203,73 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         <Divider sx={{ borderColor: 'rgba(255,255,255,0.07)' }} />
 
-                        {/* ── Source Toggle ── */}
-                        <Box>
-                            <Typography variant='caption' color='text.secondary' sx={{ mb: 0.75, display: 'block', fontWeight: 600 }}>
-                                Collecting From
-                            </Typography>
-                            <ToggleButtonGroup
-                                exclusive
-                                value={source}
-                                onChange={(_, val) => val && setSource(val)}
-                                size='small'
-                                color='primary'
-                                fullWidth
-                            >
-                                <ToggleButton value='Shop'>
-                                    <StoreIcon fontSize='small' sx={{ mr: 0.75 }} /> Shop Directly
-                                </ToggleButton>
-                                <ToggleButton value='Vehicle'>
-                                    <LocalShippingIcon fontSize='small' sx={{ mr: 0.75 }} /> Vehicle Driver
-                                </ToggleButton>
-                            </ToggleButtonGroup>
-                        </Box>
+                        {/* ── Source Toggle (Hide if from delivery page) ── */}
+                        {!isEditMode && !isFromDeliveryPage && (
+                            <Box>
+                                <Typography variant='caption' color='text.secondary' sx={{ mb: 0.75, display: 'block', fontWeight: 600 }}>
+                                    Collecting From
+                                </Typography>
+                                <ToggleButtonGroup
+                                    exclusive
+                                    value={source}
+                                    onChange={(_, val) => val && setSource(val)}
+                                    size='small'
+                                    color='primary'
+                                    fullWidth
+                                >
+                                    <ToggleButton value='Shop'>
+                                        <StoreIcon fontSize='small' sx={{ mr: 0.75 }} /> Shop Directly
+                                    </ToggleButton>
+                                    <ToggleButton value='Vehicle'>
+                                        <PersonIcon fontSize='small' sx={{ mr: 0.75 }} /> Driver
+                                    </ToggleButton>
+                                </ToggleButtonGroup>
+                            </Box>
+                        )}
 
-                        {/* ── Vehicle Selector (only when source = Vehicle) ── */}
-                        {source === 'Vehicle' && (
+                        {/* ── Read-only Driver Display (if driver is associated) ── */}
+                        {hasDriverAssociated && (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                        Collecting From
+                                    </Typography>
+                                    <Chip
+                                        icon={<StoreIcon sx={{ fontSize: '14px !important' }} />}
+                                        label="Shop Directly"
+                                        size="small"
+                                        sx={{
+                                            bgcolor: 'rgba(76,175,80,0.1)',
+                                            color: '#4ade80',
+                                            border: '1px solid rgba(76,175,80,0.2)',
+                                            fontWeight: 700,
+                                            height: 24
+                                        }}
+                                    />
+                                </Box>
+                                <Box sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.08)' }}>
+                                    <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}>
+                                        Handed over by Driver
+                                    </Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <PersonIcon sx={{ color: 'primary.main', fontSize: 20 }} />
+                                        <Typography variant='body2' fontWeight={600} color='white'>
+                                            {displayedDriverName}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            </Box>
+                        )}
+
+                        {/* ── Driver Selector (Hide if driver is already associated/read-only) ── */}
+                        {source === 'Vehicle' && !hasDriverAssociated && (
                             <FormControl fullWidth required>
-                                <InputLabel>Vehicle</InputLabel>
-                                <Select value={vehicleId} label='Vehicle' onChange={e => setVehicleId(e.target.value)}>
-                                    {vehicles.map((v: any) => (
-                                        <MenuItem key={v.id} value={String(v.id)}>
-                                            {v.registrationNumber} ({v.vehicleType})
+                                <InputLabel>Driver</InputLabel>
+                                <Select value={driverId} label='Driver' onChange={e => setDriverId(e.target.value)}>
+                                    <MenuItem value="">— Select Driver —</MenuItem>
+                                    {drivers.map((d: any) => (
+                                        <MenuItem key={d.id} value={String(d.id)}>
+                                            {d.firstName} {d.lastName} ({d.username})
                                         </MenuItem>
                                     ))}
                                 </Select>
@@ -316,23 +365,31 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         {/* ── Remaining Balance Preview ── */}
                         <Box
                             sx={{
-                                p: 1.5, borderRadius: 1.5,
-                                bgcolor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.12)' : 'rgba(255,152,0,0.1)',
+                                p: 2,
+                                borderRadius: 2,
+                                bgcolor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.08)' : 'rgba(255,152,0,0.08)',
                                 border: '1px solid',
-                                borderColor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.3)' : 'rgba(255,152,0,0.3)',
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
+                                borderColor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.2)' : 'rgba(255,152,0,0.2)',
+                                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                mt: 1
                             }}
                         >
-                            <Typography variant='body2' color={remainingAfterThis <= 0 ? 'success.main' : 'warning.main'} fontWeight={600}>
-                                {remainingAfterThis <= 0 ? '✓ Fully settled after this payment' : 'Remaining after this payment:'}
-                            </Typography>
-                            {remainingAfterThis > 0 && (
-                                <Typography variant='body1' fontWeight={800} color='warning.main'>
-                                    ₹{remainingAfterThis.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                                <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase' }}>
+                                    Balance Summary
                                 </Typography>
-                            )}
+                                {remainingAfterThis <= 0 && (
+                                    <Chip label="Fully Settled" size="small" color="success" sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800 }} />
+                                )}
+                            </Box>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                                <Typography variant='body2' sx={{ color: remainingAfterThis <= 0 ? 'success.light' : 'warning.light', fontWeight: 500 }}>
+                                    {remainingAfterThis <= 0 ? 'Customer will have zero balance' : 'Remaining after this payment'}
+                                </Typography>
+                                <Typography variant='h6' sx={{ color: remainingAfterThis <= 0 ? 'success.main' : 'warning.main', fontWeight: 800, fontSize: '1.2rem' }}>
+                                    ₹{remainingAfterThis.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </Typography>
+                            </Box>
                         </Box>
                     </Box>
                 </DialogContent>

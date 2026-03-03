@@ -29,11 +29,12 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import StoreIcon from '@mui/icons-material/Store';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PendingIcon from '@mui/icons-material/Pending';
 import CancelIcon from '@mui/icons-material/Cancel';
 import EditIcon from '@mui/icons-material/Edit';
 import SearchIcon from '@mui/icons-material/Search';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import HandshakeIcon from '@mui/icons-material/Handshake';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     usePostApiCollections,
@@ -63,11 +64,11 @@ const orderStatusColors = {
     Cancelled: 'error',
 } as const;
 
-const recordStatusMeta: Record<string, { color: 'success' | 'warning' | 'default' | 'error' | 'info'; icon: React.ReactNode }> = {
-    Collected: { color: 'success', icon: <CheckCircleIcon sx={{ fontSize: 13 }} /> },
-    Verified: { color: 'info', icon: <CheckCircleIcon sx={{ fontSize: 13 }} /> },
-    Pending: { color: 'warning', icon: <PendingIcon sx={{ fontSize: 13 }} /> },
-    Cancelled: { color: 'error', icon: <CancelIcon sx={{ fontSize: 13 }} /> },
+const recordStatusMeta: Record<string, { color: 'success' | 'warning' | 'default' | 'error' | 'info' | 'primary'; icon: React.ReactNode; label: string }> = {
+    Collected: { color: 'success', icon: <LocalShippingIcon sx={{ fontSize: 13 }} />, label: 'Driver Received' },
+    Verified: { color: 'info', icon: <VerifiedIcon sx={{ fontSize: 13 }} />, label: 'Secured/Verified' },
+    Pending: { color: 'warning', icon: <PendingIcon sx={{ fontSize: 13 }} />, label: 'In Queue' },
+    Cancelled: { color: 'error', icon: <CancelIcon sx={{ fontSize: 13 }} />, label: 'Cancelled' },
 };
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -114,21 +115,23 @@ interface ShopGroupRow {
 interface RecordRowProps {
     record: CollectionRecord;
     onEdit: (r: CollectionRecord) => void;
+    onVerify: (r: CollectionRecord) => void;
 }
 
-const RecordRow: FC<RecordRowProps> = ({ record, onEdit }) => {
+const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
     const isCancelled = record.status === 'Cancelled';
+    const isVerified = record.status === 'Verified';
     const meta = recordStatusMeta[record.status || 'Collected'] ?? recordStatusMeta['Collected'];
 
     return (
         <TableRow
             sx={{
                 opacity: isCancelled ? 0.45 : 1,
-                cursor: isCancelled ? 'default' : 'pointer',
-                '&:hover': { bgcolor: isCancelled ? undefined : 'rgba(255,255,255,0.03)' },
+                cursor: (isCancelled || isVerified) ? 'default' : 'pointer',
+                '&:hover': { bgcolor: (isCancelled || isVerified) ? undefined : 'rgba(255,255,255,0.03)' },
                 transition: 'background 0.15s',
             }}
-            onClick={() => !isCancelled && onEdit(record)}
+            onClick={() => !isCancelled && !isVerified && onEdit(record)}
         >
             {/* Date */}
             <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
@@ -147,27 +150,36 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit }) => {
                 />
             </TableCell>
 
-            {/* Agent */}
+            {/* Agent / Handover */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
                 {record.collectedBy ? (
                     <Tooltip title={`${(record.collectedBy as any).role ?? ''} · ${(record.collectedBy as any).phone ?? ''}`}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <AccountCircleIcon sx={{ fontSize: 15, color: 'primary.light', opacity: 0.7 }} />
-                            <Typography variant='caption' sx={{ color: 'text.primary' }}>
+                            <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
                                 {`${record.collectedBy.firstName || ''} ${record.collectedBy.lastName || ''}`.trim() || record.collectedBy.username}
                             </Typography>
                         </Box>
                     </Tooltip>
+                ) : record.driver ? (
+                    <Tooltip title="Collected via Vehicle Session">
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <LocalShippingIcon sx={{ fontSize: 13, color: 'info.main', opacity: 0.6 }} />
+                            <Typography variant='caption' sx={{ color: 'text.secondary' }}>
+                                {(record as any).driver.firstName} {(record as any).driver.lastName}
+                            </Typography>
+                        </Box>
+                    </Tooltip>
                 ) : (
-                    <Typography variant='caption' color='text.disabled'>—</Typography>
+                    <Typography variant='caption' color='text.disabled'>Unassigned</Typography>
                 )}
             </TableCell>
 
             {/* Vehicle */}
             <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
                 {record.vehicle?.registrationNumber
-                    ? <Chip label={record.vehicle.registrationNumber} size='small' variant='outlined' sx={{ fontSize: '0.68rem', height: 20 }} />
-                    : <Typography variant='caption' color='text.disabled'>—</Typography>
+                    ? <Chip label={record.vehicle.registrationNumber} size='small' variant='outlined' sx={{ fontSize: '0.65rem', height: 18, border: '1px solid rgba(255,255,255,0.2)' }} />
+                    : <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6 }}>Direct</Typography>
                 }
             </TableCell>
 
@@ -193,24 +205,39 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit }) => {
 
             {/* Status */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
-                <Chip
-                    icon={meta.icon as any}
-                    label={record.status}
-                    size='small'
-                    color={meta.color}
-                    sx={{ fontSize: '0.65rem', height: 20, '& .MuiChip-icon': { ml: '4px' } }}
-                />
+                <Tooltip title={isVerified ? "Payment confirmed and secured" : "Payment tracked, pending verification by office"}>
+                    <Chip
+                        icon={meta.icon as any}
+                        label={meta.label}
+                        size='small'
+                        color={meta.color as any}
+                        sx={{ fontSize: '0.65rem', height: 20, fontWeight: 700, '& .MuiChip-icon': { ml: '4px' } }}
+                    />
+                </Tooltip>
             </TableCell>
 
-            {/* Edit */}
+            {/* Actions */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }} align='center'>
-                {!isCancelled && (
-                    <Tooltip title='Edit this record'>
-                        <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'primary.main' } }} onClick={e => { e.stopPropagation(); onEdit(record); }}>
-                            <EditIcon sx={{ fontSize: 15 }} />
-                        </IconButton>
-                    </Tooltip>
-                )}
+                <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'center' }}>
+                    {record.status === 'Collected' && (
+                        <Tooltip title='Verify Receipt (Amount received from driver)'>
+                            <IconButton
+                                size='small'
+                                sx={{ color: 'success.main', '&:hover': { bgcolor: 'rgba(76,175,80,0.1)' } }}
+                                onClick={e => { e.stopPropagation(); onVerify(record); }}
+                            >
+                                <HandshakeIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                    {!isCancelled && !isVerified && (
+                        <Tooltip title='Edit this record'>
+                            <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'primary.main' } }} onClick={e => { e.stopPropagation(); onEdit(record); }}>
+                                <EditIcon sx={{ fontSize: 15 }} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                </Box>
             </TableCell>
         </TableRow>
     );
@@ -255,9 +282,10 @@ interface ShopCardProps {
     group: ShopGroupRow;
     onRecord: (shopRow: ShopGroupRow) => void;
     onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
+    onVerifyRecord: (r: CollectionRecord) => void;
 }
 
-const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
+const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRecord }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [ordersOpen, setOrdersOpen] = useState(false);
@@ -311,27 +339,26 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                         {group.shopCode || '—'} · {group.ordersCount} order{group.ordersCount !== 1 ? 's' : ''} · {group.paymentsCount} payment{group.paymentsCount !== 1 ? 's' : ''}
                     </Typography>
                 </Box>
-
-                {/* Amount Summary (inline) */}
-                <Box sx={{ display: 'flex', gap: 2.5, flexWrap: 'wrap', alignItems: 'center' }}>
+                {/* Amount Summary (Auto-Corrected layout) */}
+                <Box sx={{ display: 'flex', gap: 3.5, flexWrap: 'wrap', alignItems: 'center', ml: 'auto' }}>
                     <Box sx={{ textAlign: 'right' }}>
-                        <Typography variant='caption' color='text.disabled' display='block'>Total Due</Typography>
-                        <Typography variant='body2' fontWeight={700} color='text.primary'>{formatCurrency(group.totalAmount)}</Typography>
+                        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>Total Bill</Typography>
+                        <Typography variant='body1' fontWeight={800} color='text.primary' sx={{ fontSize: '1.05rem', letterSpacing: -0.2 }}>{formatCurrency(group.totalAmount)}</Typography>
                     </Box>
                     <Box sx={{ textAlign: 'right' }}>
-                        <Typography variant='caption' color='text.disabled' display='block'>Collected</Typography>
-                        <Typography variant='body2' fontWeight={700} color='success.main'>{formatCurrency(group.totalCollected)}</Typography>
+                        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>Collected</Typography>
+                        <Typography variant='body1' fontWeight={800} color='success.main' sx={{ fontSize: '1.05rem', letterSpacing: -0.2 }}>{formatCurrency(group.totalCollected)}</Typography>
                     </Box>
-                    <Box sx={{ textAlign: 'right' }}>
-                        <Typography variant='caption' color='text.disabled' display='block'>Pending</Typography>
-                        <Typography variant='body2' fontWeight={700} sx={{ color: hasPending ? 'error.main' : 'success.main' }}>
+                    <Box sx={{ textAlign: 'right', minWidth: 80 }}>
+                        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>Pending</Typography>
+                        <Typography variant='body1' fontWeight={900} sx={{ color: hasPending ? 'error.main' : 'success.main', fontSize: '1.05rem', letterSpacing: -0.2 }}>
                             {formatCurrency(group.pendingAmount)}
                         </Typography>
                     </Box>
                 </Box>
 
                 {/* Status + Actions */}
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexShrink: 0 }}>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexShrink: 0, ml: 2 }}>
                     <Chip
                         label={group.status}
                         size='small'
@@ -452,6 +479,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                                                     key={r.id}
                                                     record={r as any}
                                                     onEdit={(rec) => onEditRecord(group, rec)}
+                                                    onVerify={onVerifyRecord}
                                                 />
                                             ))}
                                     </TableBody>
@@ -469,7 +497,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
                     )}
                 </Box>
             </Collapse>
-        </Box>
+        </Box >
     );
 };
 
@@ -525,6 +553,10 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
         setSelectedRecord(record);
         setFormOpen(true);
     }, []);
+
+    const handleVerifyRecord = useCallback((record: CollectionRecord) => {
+        updateMutation.mutate({ id: String(record.id), data: { status: 'Verified' } as any });
+    }, [updateMutation]);
 
     const handleFormSubmit = useCallback((data: CollectionInput) => {
         if (selectedRecord) {
@@ -696,6 +728,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                         group={group}
                         onRecord={handleRecordClick}
                         onEditRecord={handleEditRecord}
+                        onVerifyRecord={handleVerifyRecord}
                     />
                 ))
             )}

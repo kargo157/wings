@@ -16,6 +16,7 @@ import {
 import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models';
 import { useGetApiPoultryFarms } from '../../api/generated/poultry-farms/poultry-farms';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
+import { useGetApiUsers } from '../../api/generated/users/users';
 
 interface PoultryOrderFormProps {
     open: boolean;
@@ -28,6 +29,7 @@ interface PoultryOrderFormProps {
 const initialFormState: PoultryOrderInput = {
     poultryFarmId: 0,
     vehicleId: null,
+    driverId: null,
     date: new Date().toISOString().split('T')[0],
     birds: 0,
     totalWeight: 0,
@@ -49,15 +51,19 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
     // Fetch poultry farms and vehicles for dropdowns
     const { data: poultryFarmsData, isLoading: isLoadingFarms } = useGetApiPoultryFarms();
     const { data: vehiclesData, isLoading: isLoadingVehicles } = useGetApiVehicles();
+    const { data: usersData, isLoading: isLoadingUsers } = useGetApiUsers();
 
     const poultryFarms = poultryFarmsData?.data || [];
     const vehicles = vehiclesData?.data || [];
+    const users = (usersData as any)?.data || [];
+    const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
 
     useEffect(() => {
         if (poultryOrder) {
             setFormData({
                 poultryFarmId: poultryOrder.poultryFarmId || 0,
                 vehicleId: poultryOrder.vehicleId || null,
+                driverId: poultryOrder.driverId || null,
                 date: poultryOrder.date ? new Date(poultryOrder.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                 birds: poultryOrder.birds || 0,
                 totalWeight: poultryOrder.totalWeight || 0,
@@ -96,18 +102,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
         }
     };
 
-    const handleNullableNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        if (name) {
-            const numValue = value === '' ? null : parseFloat(value);
-            setFormData((prev) => ({
-                ...prev,
-                [name]: numValue,
-            }));
-        }
-    };
-
-    const isLoading = isLoadingFarms || isLoadingVehicles;
+    const isLoading = isLoadingFarms || isLoadingVehicles || isLoadingUsers;
 
     return (
         <Dialog
@@ -174,6 +169,26 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 </Select>
                             </FormControl>
 
+                            <FormControl fullWidth required>
+                                <InputLabel id='driver-label'>Driver</InputLabel>
+                                <Select
+                                    labelId='driver-label'
+                                    name='driverId'
+                                    value={formData.driverId || ''}
+                                    label='Driver'
+                                    onChange={handleChange}
+                                >
+                                    <MenuItem value=''>
+                                        <em>Select a driver</em>
+                                    </MenuItem>
+                                    {drivers.map((driver: any) => (
+                                        <MenuItem key={driver.id} value={driver.id}>
+                                            {driver.firstName} {driver.lastName}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
                             <TextField
                                 required
                                 name='date'
@@ -212,17 +227,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                             />
 
                             <TextField
-                                name='deliveredWeight'
-                                label='Delivered Weight (kg)'
-                                type='number'
-                                fullWidth
-                                value={formData.deliveredWeight || ''}
-                                onChange={handleNullableNumberChange}
-                                inputProps={{ min: 0.01, step: 0.01 }}
-                                helperText='Optional - for sinkage calculation'
-                            />
-
-                            <TextField
                                 required
                                 name='tentativePrice'
                                 label='Tentative Price (₹/kg)'
@@ -232,17 +236,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 onChange={handleNumberChange}
                                 inputProps={{ min: 0, step: 0.01 }}
                                 helperText='Price per kg'
-                            />
-
-                            <TextField
-                                name='billingPrice'
-                                label='Billing Price (₹/kg)'
-                                type='number'
-                                fullWidth
-                                value={formData.billingPrice || ''}
-                                onChange={handleNumberChange}
-                                inputProps={{ min: 0, step: 0.01 }}
-                                helperText='Optional - Final price per kg'
                             />
                         </Box>
                     )}

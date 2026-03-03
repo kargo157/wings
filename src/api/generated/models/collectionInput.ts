@@ -19,6 +19,8 @@ import type { CollectionInputSource } from './collectionInputSource';
 export interface CollectionInput {
   /** The shop to record this payment against */
   shopId: number;
+  /** The specific order this collection is for (optional) */
+  orderId?: string;
   /**
    * Amount collected in this transaction
    * @minimum 0.01
@@ -37,6 +39,11 @@ export interface CollectionInput {
    * @nullable
    */
   vehicleId?: number | null;
+  /**
+   * Driver ID (when source=Vehicle)
+   * @nullable
+   */
+  driverId?: number | null;
   /** When the collection was made (defaults to now) */
   collectedAt?: string;
   /** @nullable */
