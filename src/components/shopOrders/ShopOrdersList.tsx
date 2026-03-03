@@ -22,7 +22,8 @@ import {
     type GridColDef,
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
-import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon } from '@mui/icons-material';
+import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import { InputAdornment, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     getGetApiOrdersQueryKey,
@@ -61,6 +62,7 @@ export default function ShopOrdersList() {
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<ShopOrderWithRelations | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const invalidateOrders = () => {
         queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
@@ -284,6 +286,17 @@ export default function ShopOrdersList() {
         [poultryOrdersData, vehiclesData],
     );
 
+    const rows = useMemo(() => {
+        const data = ordersData?.data || [];
+        if (!searchQuery) return data;
+        const q = searchQuery.toLowerCase();
+        return data.filter(o =>
+            o.shopName?.toLowerCase().includes(q) ||
+            o.orderCode?.toLowerCase().includes(q) ||
+            o.poultryOrderCode?.toLowerCase().includes(q)
+        );
+    }, [ordersData, searchQuery]);
+
     if (isLoading) {
         return (
             <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
@@ -300,22 +313,38 @@ export default function ShopOrdersList() {
         );
     }
 
-    const rows = ordersData?.data ?? [];
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ mb: 3, p: 2, bgcolor: 'background.paper', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
-                <Typography variant='h5' gutterBottom>
-                    Shop Orders
-                </Typography>
-                <Typography variant='body2' color='text.secondary'>
-                    <strong>Step 1:</strong> Create shop orders here. Then proceed to <strong>Poultry Orders</strong> to assign vehicles,
-                    followed by <strong>Delivery Routes</strong> to plan deliveries.
-                </Typography>
-            </Box>
-
-            <Box sx={{ mb: 2 }}>
-                <Button variant='contained' startIcon={<AddIcon />} onClick={handleAddClick}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        📦 Shop Orders
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Add Shop Order
                 </Button>
             </Box>
@@ -326,10 +355,10 @@ export default function ShopOrdersList() {
                         const status = order.delivery?.status || order.status || 'Ordered';
                         const orderDate = order.orderDate
                             ? new Date(order.orderDate).toLocaleString('en-US', {
-                                  year: 'numeric',
-                                  month: 'short',
-                                  day: 'numeric',
-                              })
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                            })
                             : '-';
 
                         return (

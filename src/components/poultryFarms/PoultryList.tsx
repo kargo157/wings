@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import { useState, useMemo, type FC } from 'react';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
 import {
     Alert,
@@ -15,10 +15,13 @@ import {
     Typography,
     useMediaQuery,
     useTheme,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     useGetApiPoultryFarms,
@@ -69,6 +72,7 @@ const PoultryList: FC = () => {
     const [openEdit, setOpenEdit] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
     const [selectedPoultry, setSelectedPoultry] = useState<PoultryFarm | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
 
     const handleAddPoultry = (newPoultry: PoultryFarmInput) => {
         addPoultry({ data: newPoultry });
@@ -93,6 +97,18 @@ const PoultryList: FC = () => {
             setSelectedPoultry(null);
         }
     };
+
+    const rows = useMemo(() => {
+        const data = poultryFarms?.data ?? [];
+        if (!searchQuery) return data;
+        const q = searchQuery.toLowerCase();
+        return data.filter(f =>
+            f.name?.toLowerCase().includes(q) ||
+            f.code?.toLowerCase().includes(q) ||
+            f.location?.toLowerCase().includes(q) ||
+            f.owner?.toLowerCase().includes(q)
+        );
+    }, [poultryFarms, searchQuery]);
 
     const columns: GridColDef[] = [
         { field: 'code', headerName: 'Code', width: 100 },
@@ -177,19 +193,42 @@ const PoultryList: FC = () => {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ mb: 2 }}>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={() => setOpenAdd(true)}
-                >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        🏠 Poultry Farms
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Add Poultry
                 </Button>
             </Box>
 
             {isMobile ? (
                 <Stack spacing={1.2}>
-                    {(poultryFarms?.data ?? []).map((farm) => {
+                    {rows.map((farm: PoultryFarm) => {
                         const statusLabel = farm.status
                             ? farm.status.charAt(0).toUpperCase() + farm.status.slice(1)
                             : 'Unknown';
@@ -257,7 +296,7 @@ const PoultryList: FC = () => {
                 </Stack>
             ) : (
                 <DataGrid
-                    rows={poultryFarms?.data ?? []}
+                    rows={rows}
                     columns={columns}
                     getRowId={(row: PoultryFarm) => row.id || 0}
                     initialState={{

@@ -134,9 +134,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
         });
     };
 
-    const handleNumberChange = (field: keyof DeliveryInput, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: Number(value) || 0 }));
-    };
+
 
     const handleChange = (field: keyof DeliveryInput, value: string) => {
         setFormData(prev => ({ ...prev, [field]: value }));

@@ -12,13 +12,18 @@ import {
     Typography,
     useMediaQuery,
     useTheme,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import {
     DataGrid,
     type GridColDef,
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
-import { Edit as EditIcon, Delete as DeleteIcon, Add as AddIcon } from '@mui/icons-material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
 import type { Vehicle } from '../../api/generated/models';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
@@ -42,6 +47,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
     const [isEditing, setIsEditing] = useState(false);
 
     const handleAddClick = () => {
@@ -81,6 +87,16 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             setSelectedVehicle(null);
         }
     };
+
+    const rows = useMemo(() => {
+        if (!searchQuery) return vehicles;
+        const q = searchQuery.toLowerCase();
+        return vehicles.filter(v =>
+            v.registrationNumber?.toLowerCase().includes(q) ||
+            v.model?.toLowerCase().includes(q) ||
+            v.vehicleType?.toLowerCase().includes(q)
+        );
+    }, [vehicles, searchQuery]);
 
     const columns = useMemo<GridColDef[]>(
         () => [
@@ -167,19 +183,42 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ mb: 2 }}>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={handleAddClick}
-                >
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        🚛 Vehicles
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 200,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                     Add Vehicle
                 </Button>
             </Box>
 
             {isMobile ? (
                 <Stack spacing={1.2}>
-                    {vehicles.map((vehicle) => {
+                    {rows.map((vehicle) => {
                         const statusLabel = vehicle.status
                             ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
                             : 'Unknown';
@@ -236,7 +275,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 </Stack>
             ) : (
                 <DataGrid
-                    rows={vehicles}
+                    rows={rows}
                     columns={columns}
                     getRowId={(row: Vehicle) => row.id || 0}
                     initialState={{

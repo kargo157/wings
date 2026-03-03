@@ -20,6 +20,8 @@ import {
     TableContainer,
     useMediaQuery,
     useTheme,
+    TextField,
+    InputAdornment,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -31,6 +33,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PendingIcon from '@mui/icons-material/Pending';
 import CancelIcon from '@mui/icons-material/Cancel';
 import EditIcon from '@mui/icons-material/Edit';
+import SearchIcon from '@mui/icons-material/Search';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     usePostApiCollections,
@@ -474,6 +477,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord }) => {
 
 const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const queryClient = useQueryClient();
+    const [searchQuery, setSearchQuery] = useState('');
     const [formOpen, setFormOpen] = useState(false);
     const [selectedShop, setSelectedShop] = useState<CollectionOrderView | null>(null);
     const [selectedRecord, setSelectedRecord] = useState<CollectionRecord | null>(null);
@@ -541,8 +545,17 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     }, [createMutation, updateMutation, selectedRecord]);
 
     // Group by shop
+    const filteredCollections = useMemo(() => {
+        if (!searchQuery) return collections;
+        const q = searchQuery.toLowerCase();
+        return collections.filter(c =>
+            c.shopName?.toLowerCase().includes(q) ||
+            c.shopCode?.toLowerCase().includes(q)
+        );
+    }, [collections, searchQuery]);
+
     const shopGroups = useMemo<ShopGroupRow[]>(() => {
-        return collections.map(c => ({
+        return filteredCollections.map(c => ({
             shopId: c.shopId || 0,
             shopCode: c.shopCode || '',
             shopName: c.shopName || 'Unknown Shop',
@@ -558,7 +571,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
             const p = { Unpaid: 0, Partial: 1, Paid: 2 } as any;
             return p[a.status] - p[b.status];
         });
-    }, [collections]);
+    }, [filteredCollections]);
 
     const collectionRate = summary?.totalAmount && summary.totalAmount > 0
         ? Math.min(100, Math.round((Number(summary.totalCollected ?? 0) / Number(summary.totalAmount)) * 100))
@@ -568,13 +581,38 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
-
-            {/* ── Page Header ── */}
+            {/* Header Row */}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+                        💸 Collections
+                    </Typography>
+                    <TextField
+                        size="small"
+                        placeholder="Search vehicles, shops..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            width: 250,
+                            '& .MuiInputBase-root': {
+                                height: 32,
+                                fontSize: '0.875rem',
+                                bgcolor: 'rgba(255,255,255,0.05)',
+                                borderRadius: 2,
+                            }
+                        }}
+                        InputProps={{
+                            startAdornment: (
+                                <InputAdornment position="start">
+                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                </InputAdornment>
+                            ),
+                        }}
+                    />
+                </Box>
+            </Box>
             <Box sx={{ mb: 3, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
                 <Box>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
-                        💰 Collections
-                    </Typography>
                     <Typography variant='body2' sx={{ color: 'text.secondary', mt: 0.5 }}>
                         All payments are stored in the collections table · grouped by shop below
                     </Typography>

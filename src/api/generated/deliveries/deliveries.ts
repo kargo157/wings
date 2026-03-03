@@ -37,6 +37,7 @@ import type {
   DeliveryInput,
   GetApiDeliveries200,
   GetApiDeliveriesId200,
+  GetApiDeliveriesSummary200,
   NotFoundResponse,
   PostApiDeliveries201,
   PutApiDeliveriesId200,
@@ -47,6 +48,99 @@ import { customInstance } from '../../../lib/api-client';
 
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+
+/**
+ * Retrieve shop orders grouped by scheduled delivery date and vehicle
+ * @summary Get delivery summary
+ */
+export const getApiDeliveriesSummary = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiDeliveriesSummary200>(
+      {url: `/api/deliveries/summary`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiDeliveriesSummaryQueryKey = () => {
+    return [
+    `/api/deliveries/summary`
+    ] as const;
+    }
+
+    
+export const getGetApiDeliveriesSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiDeliveriesSummaryQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiDeliveriesSummary>>> = ({ signal }) => getApiDeliveriesSummary(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiDeliveriesSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApiDeliveriesSummary>>>
+export type GetApiDeliveriesSummaryQueryError = unknown
+
+
+export function useGetApiDeliveriesSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiDeliveriesSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiDeliveriesSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiDeliveriesSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiDeliveriesSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiDeliveriesSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiDeliveriesSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get delivery summary
+ */
+
+export function useGetApiDeliveriesSummary<TData = Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiDeliveriesSummary>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiDeliveriesSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
 
 
 
