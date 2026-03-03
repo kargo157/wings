@@ -286,6 +286,17 @@ export default function ShopOrdersList() {
         [poultryOrdersData, vehiclesData],
     );
 
+    const rows = useMemo(() => {
+        const data = ordersData?.data || [];
+        if (!searchQuery) return data;
+        const q = searchQuery.toLowerCase();
+        return data.filter(o =>
+            o.shopName?.toLowerCase().includes(q) ||
+            o.orderCode?.toLowerCase().includes(q) ||
+            o.poultryOrderCode?.toLowerCase().includes(q)
+        );
+    }, [ordersData, searchQuery]);
+
     if (isLoading) {
         return (
             <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
@@ -302,16 +313,6 @@ export default function ShopOrdersList() {
         );
     }
 
-    const rows = useMemo(() => {
-        const data = ordersData?.data || [];
-        if (!searchQuery) return data;
-        const q = searchQuery.toLowerCase();
-        return data.filter(o =>
-            o.shopName?.toLowerCase().includes(q) ||
-            o.orderCode?.toLowerCase().includes(q) ||
-            o.poultryOrderCode?.toLowerCase().includes(q)
-        );
-    }, [ordersData, searchQuery]);
 
     return (
         <Box sx={{ width: '100%' }}>
