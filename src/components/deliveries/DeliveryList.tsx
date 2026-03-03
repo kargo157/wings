@@ -205,29 +205,29 @@ export const DeliveryList: FC = () => {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🚚 Delivery Management
                     </Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: 200,
-                            '& .MuiInputBase-root': {
-                                height: 32,
-                                fontSize: '0.875rem',
-                                bgcolor: 'rgba(255,255,255,0.05)',
-                                borderRadius: 2,
-                            }
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
                 </Box>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: 200,
+                        '& .MuiInputBase-root': {
+                            height: 32,
+                            fontSize: '0.875rem',
+                            bgcolor: 'rgba(255,255,255,0.05)',
+                            borderRadius: 2,
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
             </Box>
 
             {/* Dates Bar */}

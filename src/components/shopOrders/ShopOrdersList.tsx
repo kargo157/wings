@@ -9,8 +9,6 @@ import {
     CircularProgress,
     Divider,
     IconButton,
-    MenuItem,
-    Select,
     Stack,
     Tooltip,
     Typography,
@@ -87,14 +85,7 @@ export default function ShopOrdersList() {
         },
     });
 
-    const handlePoultryOrderChange = (orderId: string, code: string) => {
-        updateOrder({
-            id: orderId,
-            data: {
-                poultryOrderCode: code === '' ? null : code,
-            },
-        });
-    };
+
 
     const handleAddClick = () => {
         setSelectedOrder(null);
@@ -166,29 +157,20 @@ export default function ShopOrdersList() {
                 headerName: 'Poultry Order',
                 width: 200,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const orderId = params.row.orderID;
-                    if (!orderId) {
-                        return null;
-                    }
-
                     const currentCode = params.value || '';
+                    if (!currentCode) return <Typography variant="body2" color="text.disabled">—</Typography>;
                     return (
-                        <Select
-                            value={currentCode || ''}
-                            onChange={(event) => handlePoultryOrderChange(orderId, event.target.value)}
-                            size='small'
-                            sx={{ width: '100%' }}
-                            displayEmpty
-                        >
-                            <MenuItem value=''>
-                                <em>None</em>
-                            </MenuItem>
-                            {poultryOrdersData?.data?.map((po) => (
-                                <MenuItem key={po.id} value={po.poultryOrderCode}>
-                                    {po.poultryOrderCode}
-                                </MenuItem>
-                            ))}
-                        </Select>
+                        <Chip
+                            label={currentCode}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                                borderColor: 'primary.main',
+                                color: 'primary.light',
+                                fontWeight: 700,
+                                bgcolor: 'rgba(25, 118, 210, 0.08)'
+                            }}
+                        />
                     );
                 },
             },
@@ -321,32 +303,32 @@ export default function ShopOrdersList() {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         📦 Shop Orders
                     </Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: 200,
-                            '& .MuiInputBase-root': {
-                                height: 32,
-                                fontSize: '0.875rem',
-                                bgcolor: 'rgba(255,255,255,0.05)',
-                                borderRadius: 2,
-                            }
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
+                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                        Add Shop Order
+                    </Button>
                 </Box>
-                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
-                    Add Shop Order
-                </Button>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: 200,
+                        '& .MuiInputBase-root': {
+                            height: 32,
+                            fontSize: '0.875rem',
+                            bgcolor: 'rgba(255,255,255,0.05)',
+                            borderRadius: 2,
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
             </Box>
 
             {isMobile ? (
@@ -383,23 +365,13 @@ export default function ShopOrdersList() {
                                         <Typography variant='body2'>Amount: {order.amount !== null && order.amount !== undefined ? `₹${Number(order.amount).toLocaleString('en-IN')}` : '-'}</Typography>
                                         <Typography variant='body2'>Order Date: {orderDate}</Typography>
 
-                                        {order.orderID && (
-                                            <Select
-                                                value={order.poultryOrderCode || ''}
-                                                onChange={(event) => handlePoultryOrderChange(order.orderID as string, event.target.value)}
-                                                size='small'
-                                                displayEmpty
-                                                fullWidth
-                                            >
-                                                <MenuItem value=''>
-                                                    <em>Select poultry order</em>
-                                                </MenuItem>
-                                                {poultryOrdersData?.data?.map((po) => (
-                                                    <MenuItem key={po.id} value={po.poultryOrderCode}>
-                                                        {po.poultryOrderCode}
-                                                    </MenuItem>
-                                                ))}
-                                            </Select>
+                                        {order.poultryOrderCode && (
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <Typography variant='caption' color='text.secondary'>Poultry Order:</Typography>
+                                                <Typography variant='body2' fontWeight={700} color='primary.main'>
+                                                    {order.poultryOrderCode}
+                                                </Typography>
+                                            </Box>
                                         )}
 
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>

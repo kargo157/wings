@@ -109,30 +109,30 @@ export default function DeliveryExpenseList() {
                     <Typography variant="h5" fontWeight={800} sx={{ letterSpacing: -0.5 }}>
                         🧾 Delivery Expenses
                     </Typography>
-                    <TextField
+                    <Button
+                        variant="contained"
                         size="small"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: 220,
-                            '& .MuiInputBase-root': { height: 32, fontSize: '0.875rem', bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 2 }
-                        }}
-                        InputProps={{
-                            startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} /></InputAdornment>,
-                        }}
-                    />
+                        startIcon={<AddIcon />}
+                        onClick={() => { setSelectedExpense(null); setFormOpen(true); }}
+                        disabled={availablePoultryOrders.length === 0}
+                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+                    >
+                        Add Expense
+                    </Button>
                 </Box>
-                <Button
-                    variant="contained"
+                <TextField
                     size="small"
-                    startIcon={<AddIcon />}
-                    onClick={() => { setSelectedExpense(null); setFormOpen(true); }}
-                    disabled={availablePoultryOrders.length === 0}
-                    sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
-                >
-                    Add Expense
-                </Button>
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: 220,
+                        '& .MuiInputBase-root': { height: 32, fontSize: '0.875rem', bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 2 }
+                    }}
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} /></InputAdornment>,
+                    }}
+                />
             </Box>
 
             {/* Summary Banner */}

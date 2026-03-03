@@ -149,17 +149,18 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 </Select>
                             </FormControl>
 
-                            <FormControl fullWidth>
-                                <InputLabel id='vehicle-label'>Vehicle (Optional)</InputLabel>
+                            <FormControl fullWidth required>
+                                <InputLabel id='vehicle-label'>Vehicle</InputLabel>
                                 <Select
                                     labelId='vehicle-label'
                                     name='vehicleId'
                                     value={formData.vehicleId || ''}
-                                    label='Vehicle (Optional)'
+                                    label='Vehicle'
                                     onChange={handleChange}
+                                    required
                                 >
                                     <MenuItem value=''>
-                                        <em>None</em>
+                                        <em>Select a vehicle</em>
                                     </MenuItem>
                                     {vehicles.map((vehicle) => (
                                         <MenuItem key={vehicle.id} value={vehicle.id}>

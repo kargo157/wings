@@ -276,18 +276,20 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </FormControl>
                         )}
 
-                        {/* ── Collection Agent ── */}
-                        <FormControl fullWidth>
-                            <InputLabel>Collection Agent</InputLabel>
-                            <Select value={collectedById} label='Collection Agent' onChange={e => setCollectedById(e.target.value)}>
-                                <MenuItem value=''>— None —</MenuItem>
-                                {users.map((u: any) => (
-                                    <MenuItem key={u.id} value={String(u.id)}>
-                                        {u.firstName} {u.lastName} ({u.username})
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
+                        {/* ── Collection Agent (Hide if driver is collecting on delivery) ── */}
+                        {!isFromDeliveryPage && (
+                            <FormControl fullWidth>
+                                <InputLabel>Collection Agent</InputLabel>
+                                <Select value={collectedById} label='Collection Agent' onChange={e => setCollectedById(e.target.value)}>
+                                    <MenuItem value=''>— None —</MenuItem>
+                                    {users.map((u: any) => (
+                                        <MenuItem key={u.id} value={String(u.id)}>
+                                            {u.firstName} {u.lastName} ({u.username})
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        )}
 
                         {/* ── Amount ── */}
                         <TextField
