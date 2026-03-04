@@ -35,6 +35,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import SearchIcon from '@mui/icons-material/Search';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import HandshakeIcon from '@mui/icons-material/Handshake';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     usePostApiCollections,
@@ -136,11 +137,10 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
         <TableRow
             sx={{
                 opacity: isCancelled ? 0.45 : 1,
-                cursor: (isCancelled || isVerified) ? 'default' : 'pointer',
-                '&:hover': { bgcolor: (isCancelled || isVerified) ? undefined : 'rgba(255,255,255,0.03)' },
+                cursor: 'default', // No longer clickable row
+                '&:hover': { bgcolor: isCancelled ? undefined : 'rgba(255,255,255,0.015)' },
                 transition: 'background 0.15s',
             }}
-            onClick={() => !isCancelled && !isVerified && onEdit(record)}
         >
             {/* Date */}
             <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
@@ -170,7 +170,9 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
                     <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {`${record.collectedBy?.firstName || ''} ${record.collectedBy?.lastName || ''}`.trim() || 'Admin'}
+                        {record.source === 'Vehicle' && (record as any).driver
+                            ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`.trim()
+                            : `${record.collectedBy?.firstName || ''} ${record.collectedBy?.lastName || ''}`.trim() || 'Admin'}
                     </Typography>
                 </Box>
             </TableCell>
@@ -192,9 +194,6 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                                 border: '1px solid rgba(255, 255, 255, 0.1)'
                             }}
                         />
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.62rem', fontStyle: 'italic' }}>
-                            via {(record as any).driver?.firstName || 'Driver'}
-                        </Typography>
                     </Box>
                 ) : (
                     <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6, fontSize: '0.65rem' }}>Direct (Shop)</Typography>
@@ -245,6 +244,13 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                                 onClick={e => { e.stopPropagation(); onVerify(record); }}
                             >
                                 <HandshakeIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                    {isVerified && (
+                        <Tooltip title='View Receipt'>
+                            <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'info.main' } }} onClick={e => { e.stopPropagation(); onEdit(record); }}>
+                                <VisibilityIcon sx={{ fontSize: 16 }} />
                             </IconButton>
                         </Tooltip>
                     )}
@@ -410,7 +416,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                 <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
                                     <TableHead>
                                         <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
-                                            {['Date', 'Source', 'Name', 'Vehicle', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
+                                            {['Date', 'Source', 'Driver Collected', 'Vehicle No.', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
                                                     align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}

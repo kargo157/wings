@@ -20,7 +20,6 @@ import {
 } from '@mui/material';
 import StoreIcon from '@mui/icons-material/Storefront';
 import PersonIcon from '@mui/icons-material/Person';
-import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
@@ -79,13 +78,21 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
     const vehicles = (vehiclesData as any)?.data || [];
 
-    const preAssignedDriverName = (shop?.orders?.[0] as any)?.driverName;
+    const firstOrder = shop?.orders?.[0] as any;
+    const orderDriver = firstOrder?.driver;
+
+    const preAssignedDriverName = orderDriver
+        ? `${orderDriver.firstName} ${orderDriver.lastName}`.trim()
+        : (firstOrder?.driverName || '');
+
     const recordDriverName = (record as any)?.driver
-        ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`
+        ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`.trim()
         : '';
     const displayedDriverName = recordDriverName || preAssignedDriverName;
-    const hasDriverAssociated = Boolean(displayedDriverName);
-    const isFromDeliveryPage = Boolean(preAssignedDriverName);
+
+    // Check if we have an active driver/vehicle from either the order OR the record
+    const hasDriverAssociated = Boolean(displayedDriverName || firstOrder?.driverId || firstOrder?.assignedVehicleId || (record as any)?.driver?.id);
+    const isFromDeliveryPage = Boolean(preAssignedDriverName || firstOrder?.driverId);
 
     // Populate form when editing an existing record, or reset for a new one
     useEffect(() => {
@@ -104,13 +111,18 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setPaymentMode('Cash');
             setSource(hasDriverAssociated ? 'Vehicle' : 'Shop');
             setCollectedById('');
-            setVehicleId(shop?.orders?.[0]?.assignedVehicleId ? String(shop.orders[0].assignedVehicleId) : '');
-            setDriverId(shop?.orders?.[0]?.driverId ? String(shop.orders[0].driverId) : '');
+
+            // Get pre-assigned IDs with fallback to nested objects covers all possible field names (Id vs ID)
+            const vId = firstOrder?.vehicleId || firstOrder?.vehicleID || firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || '';
+            const dId = firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || '';
+
+            setVehicleId(vId ? String(vId) : '');
+            setDriverId(dId ? String(dId) : '');
             setBillNumber('');
             setNotes('');
             setCollectedAt(toDatetimeLocal(new Date()));
         }
-    }, [shop, record, open, hasDriverAssociated]);
+    }, [shop, record, open, hasDriverAssociated, firstOrder]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -119,7 +131,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
         const isDirect = source === 'Shop';
         const payload: any = {
             shopId: shop.shopId,
-            orderId: shop.orders?.[0]?.orderID,
+            orderId: (firstOrder as any)?.orderId || (firstOrder as any)?.orderID || (shop.orders?.[0] as any)?.orderId || (shop.orders?.[0] as any)?.orderID,
             amountCollected: parseFloat(amountCollected) || 0,
             paymentMode,
             source,
@@ -134,6 +146,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     };
 
     const isEditMode = Boolean(record);
+    const isVerified = record?.status === 'Verified';
     const totalAmount = Number(shop?.totalAmount ?? 0);
     const totalCollected = Number(shop?.totalCollected ?? 0);
     const pendingAmount = Number(shop?.pendingAmount ?? 0);
@@ -149,7 +162,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
         <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { bgcolor: '#1a1d22' } }}>
             <form onSubmit={handleSubmit}>
                 <DialogTitle sx={{ pb: 1, fontWeight: 700 }}>
-                    {isEditMode ? '✏️ Edit Collection Payment' : '💰 Record Collection'}
+                    {isVerified ? '📜 View Collection Receipt' : isEditMode ? '✏️ Edit Collection Payment' : '💰 Record Collection'}
                     {shop?.collectionStatus && !isEditMode && (
                         <Chip
                             label={shop.collectionStatus}
@@ -204,8 +217,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         <Divider sx={{ borderColor: 'rgba(255,255,255,0.07)' }} />
 
-                        {/* ── Source Toggle (Hide if from delivery page) ── */}
-                        {!isEditMode && !isFromDeliveryPage && (
+                        {/* ── Source Toggle ── */}
+                        {!isVerified && (
                             <Box>
                                 <Typography variant='caption' color='text.secondary' sx={{ mb: 0.75, display: 'block', fontWeight: 600 }}>
                                     Collecting From
@@ -217,6 +230,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                     size='small'
                                     color='primary'
                                     fullWidth
+                                    disabled={isEditMode}
                                 >
                                     <ToggleButton value='Shop'>
                                         <StoreIcon fontSize='small' sx={{ mr: 0.75 }} /> Shop Directly
@@ -228,8 +242,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </Box>
                         )}
 
-                        {/* ── Read-only Driver Display (if driver is associated) ── */}
-                        {hasDriverAssociated && (
+                        {/* ── Read-only Driver Display (if driver is associated AND source is Vehicle) ── */}
+                        {source === 'Vehicle' && (hasDriverAssociated || driverId) && (
                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                     <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
@@ -252,20 +266,37 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                     <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}>
                                         Handed over by Driver
                                     </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <PersonIcon sx={{ color: 'primary.main', fontSize: 20 }} />
-                                        <Typography variant='body2' fontWeight={600} color='white'>
-                                            {displayedDriverName}
-                                        </Typography>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <PersonIcon sx={{ color: 'primary.main', fontSize: 20 }} />
+                                            <Typography variant='body2' fontWeight={600} color='white'>
+                                                {displayedDriverName || (driverId ? `${drivers.find((d: any) => String(d.id) === driverId)?.firstName || ''} ${drivers.find((d: any) => String(d.id) === driverId)?.lastName || ''}`.trim() : 'Unknown Driver')}
+                                            </Typography>
+                                        </Box>
+                                        {(record?.vehicle?.registrationNumber || firstOrder?.vehicle?.registrationNumber || (vehicleId && vehicles.find((v: any) => String(v.id) === vehicleId)?.registrationNumber)) && (
+                                            <Chip
+                                                label={record?.vehicle?.registrationNumber || firstOrder?.vehicle?.registrationNumber || vehicles.find((v: any) => String(v.id) === vehicleId)?.registrationNumber}
+                                                size="small"
+                                                icon={<LocalShippingIcon sx={{ fontSize: '12px !important' }} />}
+                                                sx={{
+                                                    height: 20,
+                                                    fontSize: '0.65rem',
+                                                    fontWeight: 800,
+                                                    bgcolor: 'rgba(255,255,255,0.05)',
+                                                    color: 'info.light',
+                                                    borderRadius: 1
+                                                }}
+                                            />
+                                        )}
                                     </Box>
                                 </Box>
                             </Box>
                         )}
 
-                        {/* ── Driver Selector (Hide if driver is already associated/read-only) ── */}
+                        {/* ── Driver Selector (Hide if driver is already associated via metadata/read-only) ── */}
                         {source === 'Vehicle' && !hasDriverAssociated && (
                             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr' }}>
-                                <FormControl fullWidth>
+                                <FormControl fullWidth disabled={isVerified}>
                                     <InputLabel>Vehicle</InputLabel>
                                     <Select value={vehicleId} label='Vehicle' onChange={e => setVehicleId(e.target.value)}>
                                         <MenuItem value="">— None —</MenuItem>
@@ -276,7 +307,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                         ))}
                                     </Select>
                                 </FormControl>
-                                <FormControl fullWidth required>
+                                <FormControl fullWidth required disabled={isVerified}>
                                     <InputLabel>Driver</InputLabel>
                                     <Select value={driverId} label='Driver' onChange={e => setDriverId(e.target.value)}>
                                         <MenuItem value="">— Select Driver —</MenuItem>
@@ -292,7 +323,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         {/* ── Collection Agent (Hide if driver is collecting on delivery) ── */}
                         {!isFromDeliveryPage && (
-                            <FormControl fullWidth>
+                            <FormControl fullWidth disabled={isVerified}>
                                 <InputLabel>Collection Agent</InputLabel>
                                 <Select value={collectedById} label='Collection Agent' onChange={e => setCollectedById(e.target.value)}>
                                     <MenuItem value=''>— None —</MenuItem>
@@ -314,17 +345,16 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             value={amountCollected}
                             onChange={e => setAmountCollected(e.target.value)}
                             inputProps={{ min: 0.01, step: 0.01 }}
+                            disabled={isVerified}
                             InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position='start'>
-                                        <CurrencyRupeeIcon fontSize='small' />
-                                    </InputAdornment>
-                                ),
+                                startAdornment: <InputAdornment position='start'><Typography sx={{ color: 'text.secondary', fontWeight: 700 }}>₹</Typography></InputAdornment>,
+                                sx: { fontWeight: 700, fontSize: '1.2rem' },
+                                readOnly: isVerified
                             }}
                         />
 
                         {/* ── Payment Mode ── */}
-                        <FormControl fullWidth required>
+                        <FormControl fullWidth required disabled={isVerified}>
                             <InputLabel>Payment Mode</InputLabel>
                             <Select
                                 value={paymentMode}
@@ -371,6 +401,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             rows={2}
                             value={notes}
                             onChange={e => setNotes(e.target.value)}
+                            disabled={isVerified}
+                            InputProps={{ readOnly: isVerified }}
                         />
 
                         {/* ── Remaining Balance Preview ── */}
@@ -409,15 +441,17 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     <Button onClick={onClose} disabled={isSubmitting} sx={{ textTransform: 'none' }}>
                         Cancel
                     </Button>
-                    <Button
-                        type='submit'
-                        variant='contained'
-                        color='success'
-                        disabled={isSubmitting || !amountCollected || parseFloat(amountCollected) <= 0}
-                        sx={{ textTransform: 'none', fontWeight: 700 }}
-                    >
-                        {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Record Payment'}
-                    </Button>
+                    {!isVerified && (
+                        <Button
+                            type='submit'
+                            variant='contained'
+                            color='success'
+                            disabled={isSubmitting || !amountCollected || parseFloat(amountCollected) <= 0}
+                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                        >
+                            {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Record Payment'}
+                        </Button>
+                    )}
                 </DialogActions>
             </form>
         </Dialog>
