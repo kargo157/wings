@@ -634,14 +634,14 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                                 bgcolor: item.bg,
                                 border: '1px solid rgba(255,255,255,0.07)',
                                 borderRadius: 2,
-                                px: 2,
-                                py: 1.5,
+                                px: 1.5,
+                                py: 1,
                             }}
                         >
-                            <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5 }}>
+                            <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, display: 'block', mb: 0.2 }}>
                                 {item.label}
                             </Typography>
-                            <Typography variant='h6' fontWeight={800} sx={{ color: item.color, mt: 0.25, fontSize: '1.1rem' }}>
+                            <Typography variant='subtitle1' fontWeight={800} sx={{ color: item.color, lineHeight: 1.2 }}>
                                 {item.value}
                             </Typography>
                         </Box>
@@ -653,7 +653,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
             {summary?.totalAmount && summary.totalAmount > 0 && (
                 <Box
                     sx={{
-                        mb: 3, px: 2.5, py: 1.5,
+                        mb: 2, px: 2, py: 1,
                         bgcolor: '#16191e',
                         border: '1px solid rgba(255,255,255,0.07)',
                         borderRadius: 2,

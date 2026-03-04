@@ -145,11 +145,11 @@ export default function DeliveryExpenseList() {
                     { label: 'Total Expenses', value: formatCurrency(totalExpenses), color: '#f48fb1', bg: 'rgba(244,143,177,0.07)' },
                     { label: 'Total KM Covered', value: `${totalKm.toFixed(1)} km`, color: '#a5d6a7', bg: 'rgba(165,214,167,0.07)' },
                 ].map(item => (
-                    <Box key={item.label} sx={{ bgcolor: item.bg, border: '1px solid rgba(255,255,255,0.07)', borderRadius: 2, px: 2, py: 1.5 }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5 }}>
+                    <Box key={item.label} sx={{ bgcolor: item.bg, border: '1px solid rgba(255,255,255,0.07)', borderRadius: 2, px: 1.5, py: 1 }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, display: 'block', mb: 0.2 }}>
                             {item.label}
                         </Typography>
-                        <Typography variant="h6" fontWeight={800} sx={{ color: item.color, mt: 0.25, fontSize: '1.1rem' }}>
+                        <Typography variant="subtitle1" fontWeight={800} sx={{ color: item.color, lineHeight: 1.2 }}>
                             {item.value}
                         </Typography>
                     </Box>
@@ -180,11 +180,11 @@ export default function DeliveryExpenseList() {
                                 {/* Card Header */}
                                 <Box
                                     onClick={() => setExpandedId(isExpanded ? null : expense.id)}
-                                    sx={{ p: 2.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}
+                                    sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}
                                 >
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                        <Box sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#818cf8' }}>
-                                            <ReceiptIcon />
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                        <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#818cf8' }}>
+                                            <ReceiptIcon fontSize="small" />
                                         </Box>
                                         <Box>
                                             <Typography variant="body1" fontWeight={700} sx={{ color: 'white' }}>
