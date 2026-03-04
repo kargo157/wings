@@ -247,41 +247,6 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
     );
 };
 
-// ─── Order Row (Simplified) ─────────────────────────
-
-interface OrderRowProps {
-    order: any;
-}
-
-const OrderRow: FC<OrderRowProps> = ({ order }) => {
-    return (
-        <TableRow sx={{ '&:hover': { bgcolor: 'rgba(255,255,255,0.025)' } }}>
-            <TableCell sx={{ color: 'text.primary', fontWeight: 600, fontSize: '0.82rem', py: 1 }}>
-                {order.orderCode}
-            </TableCell>
-            <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', py: 1 }}>
-                {order.vehicle?.registrationNumber
-                    ? <Chip label={order.vehicle.registrationNumber} size='small' variant='outlined' sx={{ fontSize: '0.68rem', height: 20 }} />
-                    : order.assignedVehicleNo
-                        ? <Chip label={order.assignedVehicleNo} size='small' variant='outlined' sx={{ fontSize: '0.68rem', height: 20 }} />
-                        : '—'
-                }
-            </TableCell>
-            <TableCell sx={{ py: 1 }}>
-                <Chip
-                    label={order.status}
-                    size='small'
-                    color={orderStatusColors[order.status as keyof typeof orderStatusColors] || 'default'}
-                    sx={{ fontSize: '0.68rem', height: 20 }}
-                />
-            </TableCell>
-            <TableCell align='right' sx={{ color: 'text.primary', fontWeight: 700, py: 1 }}>
-                {formatCurrency(order.amount)}
-            </TableCell>
-        </TableRow>
-    );
-};
-
 // ─── Shop Card ─────────────────────────────────────────────────────────────────
 
 interface ShopCardProps {
@@ -342,7 +307,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                         {group.shopName}
                     </Typography>
                     <Typography variant='caption' sx={{ color: 'text.disabled' }}>
-                        {group.shopCode || '—'} · {group.ordersCount} order{group.ordersCount !== 1 ? 's' : ''} · {group.paymentsCount} payment{group.paymentsCount !== 1 ? 's' : ''}
+                        {group.shopCode || '—'} · {group.paymentsCount} payment{group.paymentsCount !== 1 ? 's' : ''}
                     </Typography>
                 </Box>
                 {/* Amount Summary (Auto-Corrected layout) */}
@@ -382,7 +347,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                     >
                         Collect
                     </Button>
-                    <Tooltip title={ordersOpen ? 'Hide Orders' : 'View Orders & History'}>
+                    <Tooltip title={ordersOpen ? 'Hide History' : 'View Payment History'}>
                         <IconButton
                             size='small'
                             onClick={() => setOrdersOpen(p => !p)}
@@ -418,41 +383,6 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                 <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
                 <Box sx={{ px: 0, pb: 2 }}>
 
-                    {/* Orders Section */}
-                    {group.ordersCount > 0 && (
-                        <>
-                            <Box sx={{ px: 2.5, py: 1.5 }}>
-                                <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                    Orders ({group.ordersCount})
-                                </Typography>
-                            </Box>
-                            <TableContainer sx={{ overflowX: isMobile ? 'auto' : 'visible' }}>
-                                <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
-                                    <TableHead>
-                                        <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
-                                            {['Order', 'Vehicle', 'Status', 'Total Bill'].map((h, i) => (
-                                                <TableCell
-                                                    key={h}
-                                                    align={i === 3 ? 'right' : 'left'}
-                                                    sx={{ color: 'text.secondary', fontSize: '0.68rem', fontWeight: 700, py: 0.75, borderColor: 'rgba(255,255,255,0.06)', textTransform: 'uppercase', letterSpacing: 0.5 }}
-                                                >
-                                                    {h}
-                                                </TableCell>
-                                            ))}
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {group.orders.map(order => (
-                                            <OrderRow
-                                                key={order.orderId}
-                                                order={order}
-                                            />
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </>
-                    )}
 
                     {/* Payments/Collections Section */}
                     {group.paymentsCount > 0 && (
@@ -494,10 +424,10 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                         </>
                     )}
 
-                    {group.ordersCount === 0 && group.paymentsCount === 0 && (
+                    {group.paymentsCount === 0 && (
                         <Box sx={{ px: 2.5, py: 3, textAlign: 'center' }}>
                             <Typography variant='body2' color='text.secondary'>
-                                No orders or payments found for this shop.
+                                No payments found for this shop.
                             </Typography>
                         </Box>
                     )}

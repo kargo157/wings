@@ -389,10 +389,10 @@ export const DeliveryList: FC = () => {
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, ml: 2 }}>
                                     <Box sx={{ textAlign: 'right' }}>
                                         <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, color: 'text.secondary' }}>
-                                            <StorefrontIcon sx={{ fontSize: 14 }} /> shops
+                                            <StorefrontIcon sx={{ fontSize: 14 }} /> {vehicle.totalAssigned} shops
                                         </Typography>
                                         <Typography variant="body2" sx={{ color: isComplete ? 'success.main' : 'warning.main', fontWeight: 600 }}>
-                                            {vehicle.totalDelivered} delivered • {(vehicle as any).totalBirds || 0} birds • {((vehicle as any).totalWeight || 0).toFixed(1)} kg
+                                            {vehicle.totalDelivered} delivered ({vehicle.totalBirds} / {(vehicle as any).plannedBirds || 0} birds • {vehicle.totalWeight.toFixed(1)} / {((vehicle as any).plannedWeight || 0).toFixed(1)} kg)
                                         </Typography>
                                     </Box>
 

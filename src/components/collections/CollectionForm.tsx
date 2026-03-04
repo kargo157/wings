@@ -98,11 +98,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setNotes(record.notes || '');
             setCollectedAt(record.collectedAt ? toDatetimeLocal(new Date(record.collectedAt)) : toDatetimeLocal(new Date()));
         } else {
-            setAmountCollected(
-                shop?.pendingAmount != null && shop.pendingAmount > 0
-                    ? String(shop.pendingAmount)
-                    : '',
-            );
+            setAmountCollected('');
             setPaymentMode('Cash');
             setSource('Shop');
             setCollectedById('');
@@ -340,7 +336,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         {/* ── Bill No ── */}
                         <TextField
-                            label='Bill No (Optional)'
+                            required
+                            label='Bill No'
                             fullWidth
                             value={billNumber}
                             onChange={e => setBillNumber(e.target.value)}
