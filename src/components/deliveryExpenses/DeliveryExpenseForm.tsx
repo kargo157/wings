@@ -19,6 +19,7 @@ interface Props {
     expense: any | null;
     poultryOrders: any[];
     isSubmitting: boolean;
+    initialDate?: string;
     onClose: () => void;
     onSubmit: (data: any) => void;
 }
@@ -37,7 +38,7 @@ const defaultForm = {
     notes: '',
 };
 
-export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSubmitting, onClose, onSubmit }: Props) {
+export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSubmitting, initialDate, onClose, onSubmit }: Props) {
     const [form, setForm] = useState(defaultForm);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -59,10 +60,14 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                 notes: expense.notes || '',
             });
         } else {
-            setForm(defaultForm);
+            setForm({
+                ...defaultForm,
+                poultryOrderId: poultryOrders.length === 1 ? String(poultryOrders[0].id) : '',
+                expenseDate: initialDate || new Date().toISOString().split('T')[0],
+            });
         }
         setErrors({});
-    }, [expense, open]);
+    }, [expense, open, poultryOrders]);
 
     const kmDifference = (() => {
         const s = parseFloat(form.startKm);
@@ -148,7 +153,8 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                         value={form.poultryOrderId}
                         onChange={(e) => handleChange('poultryOrderId', e.target.value)}
                         error={Boolean(errors.poultryOrderId)}
-                        helperText={errors.poultryOrderId || 'Only completed/delivered orders are shown'}
+                        disabled={poultryOrders.length === 1}
+                        helperText={errors.poultryOrderId || (poultryOrders.length === 1 ? 'Fixed based on selected delivery route' : 'Only completed/delivered orders are shown')}
                     >
                         {poultryOrders.length === 0 ? (
                             <MenuItem disabled>No completed orders available</MenuItem>

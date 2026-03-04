@@ -57,18 +57,27 @@ interface CollectionListProps {
 
 // ─── Status Colour Mappings ────────────────────────────────────────────────────
 
-const orderStatusColors = {
-    Ordered: 'default',
-    'Out For Delivery': 'info',
-    Delivered: 'success',
-    Cancelled: 'error',
-} as const;
 
-const recordStatusMeta: Record<string, { color: 'success' | 'warning' | 'default' | 'error' | 'info' | 'primary'; icon: React.ReactNode; label: string }> = {
-    Collected: { color: 'success', icon: <LocalShippingIcon sx={{ fontSize: 13 }} />, label: 'Driver Received' },
-    Verified: { color: 'info', icon: <VerifiedIcon sx={{ fontSize: 13 }} />, label: 'Secured/Verified' },
-    Pending: { color: 'warning', icon: <PendingIcon sx={{ fontSize: 13 }} />, label: 'In Queue' },
-    Cancelled: { color: 'error', icon: <CancelIcon sx={{ fontSize: 13 }} />, label: 'Cancelled' },
+
+const getRecordStatusMeta = (status: string, source: string) => {
+    const isVehicle = source === 'Vehicle';
+
+    switch (status) {
+        case 'Collected':
+            return {
+                color: 'success' as const,
+                icon: isVehicle ? <LocalShippingIcon sx={{ fontSize: 13 }} /> : <HandshakeIcon sx={{ fontSize: 13 }} />,
+                label: isVehicle ? 'Driver Received' : 'Directly Collected'
+            };
+        case 'Verified':
+            return { color: 'info' as const, icon: <VerifiedIcon sx={{ fontSize: 13 }} />, label: 'Verified & Secured' };
+        case 'Pending':
+            return { color: 'warning' as const, icon: <PendingIcon sx={{ fontSize: 13 }} />, label: 'In Queue' };
+        case 'Cancelled':
+            return { color: 'error' as const, icon: <CancelIcon sx={{ fontSize: 13 }} />, label: 'Cancelled' };
+        default:
+            return { color: 'default' as const, icon: <PendingIcon sx={{ fontSize: 13 }} />, label: status };
+    }
 };
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -121,7 +130,7 @@ interface RecordRowProps {
 const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
     const isCancelled = record.status === 'Cancelled';
     const isVerified = record.status === 'Verified';
-    const meta = recordStatusMeta[record.status || 'Collected'] ?? recordStatusMeta['Collected'];
+    const meta = getRecordStatusMeta(record.status || 'Collected', record.source || 'Shop');
 
     return (
         <TableRow
@@ -138,53 +147,58 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                 {formatDate(record.collectedAt)}
             </TableCell>
 
-            {/* Source badge */}
-            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
+            {/* Source label */}
+            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
                 <Chip
-                    icon={record.source === 'Vehicle' ? <LocalShippingIcon sx={{ fontSize: '0.75rem !important' }} /> : <StoreIcon sx={{ fontSize: '0.75rem !important' }} />}
-                    label={record.source || '—'}
+                    icon={record.source === 'Vehicle' ? <LocalShippingIcon sx={{ fontSize: '0.7rem !important' }} /> : <StoreIcon sx={{ fontSize: '0.7rem !important' }} />}
+                    label={record.source === 'Vehicle' ? 'Driver' : 'Shop'}
                     size='small'
-                    variant='outlined'
-                    color={record.source === 'Vehicle' ? 'info' : 'default'}
-                    sx={{ fontSize: '0.68rem', height: 20, '& .MuiChip-icon': { ml: '4px' } }}
+                    sx={{
+                        fontSize: '0.68rem',
+                        height: 22,
+                        bgcolor: record.source === 'Vehicle' ? 'rgba(3, 169, 244, 0.08)' : 'rgba(255, 255, 255, 0.05)',
+                        color: record.source === 'Vehicle' ? 'info.light' : 'text.secondary',
+                        borderColor: record.source === 'Vehicle' ? 'rgba(3, 169, 244, 0.2)' : 'rgba(255, 255, 255, 0.12)',
+                        variant: 'outlined',
+                        '& .MuiChip-icon': { ml: '4px', color: 'inherit' }
+                    }}
                 />
             </TableCell>
 
-            {/* Agent / Handover */}
-            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                    {record.collectedBy && (
-                        <Tooltip title={`Agent: ${(record.collectedBy as any).role ?? ''}`}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
-                                <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                    {`${record.collectedBy.firstName || ''} ${record.collectedBy.lastName || ''}`.trim() || record.collectedBy.username}
-                                </Typography>
-                            </Box>
-                        </Tooltip>
-                    )}
-                    {record.driver && (
-                        <Tooltip title="Handed over by Driver">
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pl: record.collectedBy ? 1 : 0 }}>
-                                <LocalShippingIcon sx={{ fontSize: 12, color: 'info.main', opacity: 0.6 }} />
-                                <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
-                                    {(record as any).driver.firstName} {(record as any).driver.lastName}
-                                </Typography>
-                            </Box>
-                        </Tooltip>
-                    )}
-                    {!record.collectedBy && !record.driver && (
-                        <Typography variant='caption' color='text.disabled'>Unassigned</Typography>
-                    )}
+            {/* Agent / Receiver */}
+            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                    <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
+                    <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {`${record.collectedBy?.firstName || ''} ${record.collectedBy?.lastName || ''}`.trim() || 'Admin'}
+                    </Typography>
                 </Box>
             </TableCell>
 
-            {/* Vehicle */}
-            <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
-                {record.vehicle?.registrationNumber
-                    ? <Chip label={record.vehicle.registrationNumber} size='small' variant='outlined' sx={{ fontSize: '0.65rem', height: 18, border: '1px solid rgba(255,255,255,0.2)' }} />
-                    : <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6 }}>Direct</Typography>
-                }
+            {/* Vehicle Origin */}
+            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
+                {record.source === 'Vehicle' ? (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                        <Chip
+                            label={record.vehicle?.registrationNumber || 'No VH'}
+                            size='small'
+                            sx={{
+                                fontSize: '0.65rem',
+                                height: 18,
+                                bgcolor: 'rgba(255, 255, 255, 0.05)',
+                                color: 'info.light',
+                                fontWeight: 700,
+                                borderRadius: 0.5,
+                                border: '1px solid rgba(255, 255, 255, 0.1)'
+                            }}
+                        />
+                        <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.62rem', fontStyle: 'italic' }}>
+                            via {(record as any).driver?.firstName || 'Driver'}
+                        </Typography>
+                    </Box>
+                ) : (
+                    <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6, fontSize: '0.65rem' }}>Direct (Shop)</Typography>
+                )}
             </TableCell>
 
             {/* Mode */}
@@ -400,7 +414,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
                                                     align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}
-                                                    sx={{ color: 'text.secondary', fontSize: '0.68rem', fontWeight: 700, py: 0.75, borderColor: 'rgba(255,255,255,0.06)', textTransform: 'uppercase', letterSpacing: 0.5 }}
+                                                    sx={{ color: 'text.secondary', fontSize: '0.68rem', fontWeight: 700, py: 1, borderColor: 'rgba(255,255,255,0.06)', textTransform: 'uppercase', letterSpacing: 0.5 }}
                                                 >
                                                     {h}
                                                 </TableCell>
@@ -408,11 +422,16 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
-                                        {(group.raw.collections || [])
-                                            .sort((a, b) => new Date(b.collectedAt || 0).getTime() - new Date(a.collectedAt || 0).getTime())
+                                        {[...(group.raw.collections || [])]
+                                            .sort((a, b) => {
+                                                const dateA = new Date(a.collectedAt || 0).getTime();
+                                                const dateB = new Date(b.collectedAt || 0).getTime();
+                                                if (dateA !== dateB) return dateB - dateA;
+                                                return Number(b.id || 0) - Number(a.id || 0); // Stable fallback
+                                            })
                                             .map(r => (
                                                 <RecordRow
-                                                    key={r.id}
+                                                    key={String(r.id)}
                                                     record={r as any}
                                                     onEdit={(rec) => onEditRecord(group, rec)}
                                                     onVerify={onVerifyRecord}

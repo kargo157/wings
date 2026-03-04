@@ -22,7 +22,7 @@ import StoreIcon from '@mui/icons-material/Storefront';
 import PersonIcon from '@mui/icons-material/Person';
 import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import type { CollectionInput, CollectionOrderView, CollectionRecord, ShopOrder } from '../../api/generated/models';
+import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
 import { useGetApiUsers } from '../../api/generated/users/users';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 
@@ -74,6 +74,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const { data: vehiclesData } = useGetApiVehicles();
 
     const users = (usersData as any)?.data || [];
+    const agents = users.filter((u: any) => u.role?.toLowerCase() !== 'driver');
     const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
     const vehicles = (vehiclesData as any)?.data || [];
 
@@ -114,20 +115,21 @@ const CollectionForm: FC<CollectionFormProps> = ({
         e.preventDefault();
         if (!shop?.shopId) return;
 
-        const payload: CollectionInput = {
+        const isDirect = source === 'Shop';
+        const payload: any = {
             shopId: shop.shopId,
             orderId: shop.orders?.[0]?.orderID,
             amountCollected: parseFloat(amountCollected) || 0,
             paymentMode,
             source,
             collectedById: collectedById ? parseInt(collectedById) : undefined,
-            vehicleId: vehicleId ? parseInt(vehicleId) : undefined,
-            driverId: driverId ? parseInt(driverId) : undefined,
+            vehicleId: isDirect ? undefined : (vehicleId ? parseInt(vehicleId) : undefined),
+            driverId: isDirect ? undefined : (driverId ? parseInt(driverId) : undefined),
             billNumber: billNumber || undefined,
             notes: notes || undefined,
             collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
         };
-        onSubmit(payload);
+        onSubmit(payload as CollectionInput);
     };
 
     const isEditMode = Boolean(record);
@@ -293,7 +295,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 <InputLabel>Collection Agent</InputLabel>
                                 <Select value={collectedById} label='Collection Agent' onChange={e => setCollectedById(e.target.value)}>
                                     <MenuItem value=''>— None —</MenuItem>
-                                    {users.map((u: any) => (
+                                    {agents.map((u: any) => (
                                         <MenuItem key={u.id} value={String(u.id)}>
                                             {u.firstName} {u.lastName} ({u.username})
                                         </MenuItem>

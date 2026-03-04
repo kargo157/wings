@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, type FC } from 'react';
+import { useEffect, useState, useMemo, type FC } from 'react';
 import {
     Dialog,
     DialogTitle,
@@ -46,29 +46,16 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
     preselectedOrderId,
 }) => {
     const { data: henTypesData } = useGetApiHenTypes();
-    const henTypeCodes = henTypesData?.data?.map(h => h.code || '') ?? [];
+    const henTypeCodes = useMemo(() =>
+        henTypesData?.data?.map(h => h.code || '') ?? [],
+        [henTypesData?.data]
+    );
     const isEditMode = Boolean(delivery);
 
     const [formData, setFormData] = useState<DeliveryInput>(makeInitialState(preselectedOrderId));
 
-    // Track which delivery ID we last initialized so we only re-initialize
-    // when the delivery actually changes (not on every render).
-    const lastInitRef = useRef<{ deliveryId: string | null; open: boolean }>({
-        deliveryId: null,
-        open: false,
-    });
-
     useEffect(() => {
-        if (!open) return; // don't reset while dialog is closed
-
-        const currentDeliveryId = delivery?.id ?? null;
-        const alreadyInit =
-            lastInitRef.current.open === open &&
-            lastInitRef.current.deliveryId === currentDeliveryId;
-
-        if (alreadyInit) return;
-
-        lastInitRef.current = { deliveryId: currentDeliveryId, open };
+        if (!open) return;
 
         if (delivery) {
             // ── Edit mode ────────────────────────────────────────────────────
@@ -88,7 +75,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                 }
             });
 
-            // Find the orderId from the matched order
+            // Find the orderId from the matched order or props
             const matchedOrder = orders.find(o => o.delivery?.id === delivery.id);
             const resolvedOrderId = (matchedOrder as any)?.orderID ?? (matchedOrder as any)?.orderId ?? (delivery as any).orderId ?? preselectedOrderId ?? '';
 
@@ -105,8 +92,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                 henDeliveries: henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
             });
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open, delivery?.id]);
+    }, [open, delivery, preselectedOrderId, henTypeCodes]);
 
     // When hen types load in create mode, populate the grid if still empty
     useEffect(() => {

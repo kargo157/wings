@@ -238,6 +238,29 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 inputProps={{ min: 0, step: 0.01 }}
                                 helperText='Price per kg'
                             />
+
+                            <TextField
+                                required
+                                name='billingPrice'
+                                label='Billing Price (₹/kg)'
+                                type='number'
+                                fullWidth
+                                value={formData.billingPrice || ''}
+                                onChange={handleNumberChange}
+                                inputProps={{ min: 0, step: 0.01 }}
+                                helperText='Final purchase price per kg'
+                            />
+
+                            <TextField
+                                name='deliveredWeight'
+                                label='Delivered Weight (kg)'
+                                type='number'
+                                fullWidth
+                                value={formData.deliveredWeight || ''}
+                                onChange={handleNumberChange}
+                                inputProps={{ min: 0, step: 0.01 }}
+                                helperText='Actual weight received at farm'
+                            />
                         </Box>
                     )}
                 </DialogContent>

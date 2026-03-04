@@ -49,7 +49,7 @@ export const DeliveryList: FC = () => {
     const { data: ordersData } = useGetApiOrders();
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [expandedVehicles, setExpandedVehicles] = useState<Record<number, boolean>>({});
+    const [expandedVehicles, setExpandedVehicles] = useState<Record<string, boolean>>({});
 
     // Edit/Create Modal State
     const [editModalOpen, setEditModalOpen] = useState(false);
@@ -185,8 +185,8 @@ export const DeliveryList: FC = () => {
         ) || [];
     }, [activeGroup, searchQuery]);
 
-    const toggleVehicle = (vehicleId: number) => {
-        setExpandedVehicles(prev => ({ ...prev, [vehicleId]: !prev[vehicleId] }));
+    const toggleVehicle = (tripId: string) => {
+        setExpandedVehicles(prev => ({ ...prev, [tripId]: !prev[tripId] }));
     };
 
     if (isLoading) {
@@ -305,15 +305,15 @@ export const DeliveryList: FC = () => {
 
             {/* Vehicles List */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {filteredVehicles?.map(vehicle => {
-                    const isExpanded = expandedVehicles[vehicle.vehicleId || 0];
-                    const vId = vehicle.vehicleId || 0;
+                {filteredVehicles?.map((vehicle, vIdx) => {
+                    const tripId = `${vehicle.vehicleId || 0}-${(vehicle as any).poultryOrderCode || 'direct'}`;
+                    const isExpanded = expandedVehicles[tripId];
                     const pct = vehicle.progress || 0;
                     const isComplete = pct === 100;
 
                     return (
                         <Box
-                            key={vId}
+                            key={`${tripId}-${vIdx}`}
                             sx={{
                                 border: '1px solid',
                                 borderColor: isComplete ? 'success.dark' : 'rgba(255,255,255,0.12)',
@@ -325,7 +325,7 @@ export const DeliveryList: FC = () => {
                         >
                             {/* Summary Header */}
                             <Box
-                                onClick={() => toggleVehicle(vId)}
+                                onClick={() => toggleVehicle(tripId)}
                                 sx={{
                                     p: 2.5,
                                     display: 'flex',
@@ -392,7 +392,7 @@ export const DeliveryList: FC = () => {
                                             <StorefrontIcon sx={{ fontSize: 14 }} /> {vehicle.totalAssigned} shops
                                         </Typography>
                                         <Typography variant="body2" sx={{ color: isComplete ? 'success.main' : 'warning.main', fontWeight: 600 }}>
-                                            {vehicle.totalDelivered} delivered ({vehicle.totalBirds} / {(vehicle as any).plannedBirds || 0} birds • {vehicle.totalWeight.toFixed(1)} / {((vehicle as any).plannedWeight || 0).toFixed(1)} kg)
+                                            {vehicle.totalDelivered} delivered ({(vehicle as any).totalBirds} / {(vehicle as any).plannedBirds || 0} birds • {(vehicle as any).totalWeight?.toFixed(1) || '0.0'} / {((vehicle as any).plannedWeight || 0).toFixed(1)} kg)
                                         </Typography>
                                     </Box>
 
@@ -523,9 +523,9 @@ export const DeliveryList: FC = () => {
                                                             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                                                                 {order.orderCode} • ₹{Number(order.amount).toLocaleString()}
                                                             </Typography>
-                                                            {order.totalCollected > 0 && (
+                                                            {(order as any).totalCollected > 0 && (
                                                                 <Chip
-                                                                    label={`Cash Collected: ₹${Number(order.totalCollected).toLocaleString()}`}
+                                                                    label={`Cash Collected: ₹${Number((order as any).totalCollected).toLocaleString()}`}
                                                                     size="small"
                                                                     sx={{ height: 18, fontSize: '0.65rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600 }}
                                                                 />
@@ -690,6 +690,7 @@ export const DeliveryList: FC = () => {
                                 status: 'Delivered',
                             }]
                     }
+                    initialDate={activeDate ?? undefined}
                     isSubmitting={createExpenseMutation.isPending || updateExpenseMutation.isPending}
                     onClose={() => { setExpenseFormOpen(false); setSelectedVehicleForExpense(null); }}
                     onSubmit={(data: Record<string, unknown>) => {
