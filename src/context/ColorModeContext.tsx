@@ -13,7 +13,7 @@ type ColorModeContextType = {
 };
 
 export const ColorModeContext = createContext<ColorModeContextType>({
-    toggleColorMode: () => {},
+    toggleColorMode: () => { },
     mode: 'light',
 });
 
@@ -38,34 +38,36 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
                 mode,
                 ...(mode === 'light'
                     ? {
-                          primary: {
-                              main: '#1f4fa0',
-                          },
-                          secondary: {
-                              main: '#0f766e',
-                          },
-                          background: {
-                              default: '#f4f7fb',
-                              paper: '#ffffffcc',
-                          },
-                      }
+                        primary: {
+                            main: '#1f4fa0',
+                        },
+                        secondary: {
+                            main: '#0f766e',
+                        },
+                        background: {
+                            default: '#f4f7fb',
+                            paper: '#ffffffcc',
+                        },
+                    }
                     : {
-                          primary: {
-                              main: '#9bc6ff',
-                          },
-                          secondary: {
-                              main: '#5eead4',
-                          },
-                          background: {
-                              default: '#0f1319',
-                              paper: '#151b23cc',
-                          },
-                      }),
+                        primary: {
+                            main: '#9bc6ff',
+                        },
+                        secondary: {
+                            main: '#5eead4',
+                        },
+                        background: {
+                            default: '#0f1319',
+                            paper: '#151b23cc',
+                        },
+                    }),
             },
             shape: {
                 borderRadius: 12,
             },
             typography: {
+                fontSize: 13,
+                htmlFontSize: 15,
                 fontFamily: [
                     'Manrope',
                     'IBM Plex Sans',
@@ -92,9 +94,10 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
                 MuiButton: {
                     styleOverrides: {
                         root: {
-                            borderRadius: 10,
-                            minHeight: 40,
-                            paddingInline: 14,
+                            borderRadius: 8,
+                            minHeight: 36,
+                            paddingInline: 12,
+                            fontSize: '0.85rem',
                         },
                     },
                 },
@@ -109,7 +112,31 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
                 MuiCard: {
                     styleOverrides: {
                         root: {
-                            borderRadius: 14,
+                            borderRadius: 12,
+                        },
+                    },
+                },
+                MuiCardContent: {
+                    styleOverrides: {
+                        root: {
+                            padding: '16px',
+                            '&:last-child': {
+                                paddingBottom: '16px',
+                            },
+                        },
+                    },
+                },
+                MuiTableCell: {
+                    styleOverrides: {
+                        root: {
+                            padding: '8px 12px',
+                        },
+                    },
+                },
+                MuiDialogContent: {
+                    styleOverrides: {
+                        root: {
+                            padding: '16px 20px',
                         },
                     },
                 },
