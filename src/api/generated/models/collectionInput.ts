@@ -37,6 +37,16 @@ export interface CollectionInput {
    * @nullable
    */
   vehicleId?: number | null;
+  /**
+   * Specific shop order ID (optional)
+   * @nullable
+   */
+  orderId?: string | null;
+  /**
+   * Driver ID (required when source=Vehicle)
+   * @nullable
+   */
+  driverId?: number | null;
   /** When the collection was made (defaults to now) */
   collectedAt?: string;
   /** @nullable */

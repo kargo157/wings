@@ -35,6 +35,7 @@ import RouteIcon from '@mui/icons-material/Route';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import MoneyOffIcon from '@mui/icons-material/MoneyOff';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
@@ -48,6 +49,7 @@ type NavItem = {
 const primaryNav: NavItem[] = [
     { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
     { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
+    { label: 'Poultry Stats', path: '/poultry-stats', icon: <AssessmentIcon /> },
     { label: 'Routes', path: '/delivery-routes', icon: <RouteIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
     { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },

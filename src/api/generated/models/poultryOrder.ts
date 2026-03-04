@@ -71,6 +71,8 @@ export interface PoultryOrder {
   /** Calculated as billingAmount - tentativeAmount */
   readonly difference?: number;
   status?: PoultryOrderStatus;
+  totalExpense?: number;
+  netMargin?: number;
   createdAt?: string;
   updatedAt?: string;
 }
