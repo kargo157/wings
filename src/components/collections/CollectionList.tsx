@@ -192,11 +192,11 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                 <Chip label={record.paymentMode || '—'} size='small' sx={{ fontSize: '0.68rem', height: 20, bgcolor: 'rgba(255,255,255,0.06)' }} />
             </TableCell>
 
-            {/* Reference */}
+            {/* Bill No. */}
             <TableCell
                 sx={{ color: 'text.secondary', fontSize: '0.75rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75, maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
             >
-                {record.referenceNumber || <Typography variant='caption' color='text.disabled'>—</Typography>}
+                {record.billNumber || <Typography variant='caption' color='text.disabled'>—</Typography>}
             </TableCell>
 
             {/* Amount */}
@@ -466,7 +466,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                 <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
                                     <TableHead>
                                         <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
-                                            {['Date', 'Source', 'Agent', 'Vehicle', 'Mode', 'Ref No.', 'Amount', 'Status', ''].map((h, i) => (
+                                            {['Date', 'Source', 'Agent', 'Vehicle', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
                                                     align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}
@@ -574,7 +574,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 vehicleId: data.vehicleId ?? null,
                 collectedAt: data.collectedAt,
                 notes: data.notes ?? null,
-                referenceNumber: data.referenceNumber ?? null,
+                billNumber: data.billNumber ?? null,
             };
             updateMutation.mutate({ id: String(selectedRecord.id), data: updatePayload });
         } else {

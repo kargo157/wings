@@ -66,7 +66,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const [collectedById, setCollectedById] = useState<string>('');
     const [vehicleId, setVehicleId] = useState<string>('');
     const [driverId, setDriverId] = useState<string>('');
-    const [referenceNumber, setReferenceNumber] = useState('');
+    const [billNumber, setBillNumber] = useState('');
     const [notes, setNotes] = useState('');
     const [collectedAt, setCollectedAt] = useState<string>(toDatetimeLocal(new Date()));
 
@@ -94,7 +94,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setCollectedById(record.collectedBy?.id ? String(record.collectedBy.id) : '');
             setVehicleId(record.vehicle?.id ? String(record.vehicle.id) : '');
             setDriverId((record as any).driver?.id ? String((record as any).driver.id) : '');
-            setReferenceNumber(record.referenceNumber || '');
+            setBillNumber(record.billNumber || '');
             setNotes(record.notes || '');
             setCollectedAt(record.collectedAt ? toDatetimeLocal(new Date(record.collectedAt)) : toDatetimeLocal(new Date()));
         } else {
@@ -108,7 +108,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setCollectedById('');
             setVehicleId(shop?.orders?.[0]?.assignedVehicleId ? String(shop.orders[0].assignedVehicleId) : '');
             setDriverId(shop?.orders?.[0]?.driverId ? String(shop.orders[0].driverId) : '');
-            setReferenceNumber('');
+            setBillNumber('');
             setNotes('');
             setCollectedAt(toDatetimeLocal(new Date()));
         }
@@ -127,7 +127,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
             collectedById: collectedById ? parseInt(collectedById) : undefined,
             vehicleId: vehicleId ? parseInt(vehicleId) : undefined,
             driverId: driverId ? parseInt(driverId) : undefined,
-            referenceNumber: referenceNumber || undefined,
+            billNumber: billNumber || undefined,
             notes: notes || undefined,
             collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
         };
@@ -145,7 +145,6 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
     const inputCollectedValue = parseFloat(amountCollected) || 0;
     const remainingAfterThis = Math.max(0, effectivePendingAmount - inputCollectedValue);
-    const needsReference = ['UPI', 'Bank Transfer', 'Cheque', 'NEFT', 'RTGS'].includes(paymentMode || '');
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { bgcolor: '#1a1d22' } }}>
@@ -339,16 +338,12 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </Select>
                         </FormControl>
 
-                        {/* ── Reference Number ── */}
+                        {/* ── Bill No ── */}
                         <TextField
-                            label={
-                                paymentMode === 'Cheque' ? 'Cheque Number'
-                                    : paymentMode === 'UPI' ? 'UPI Transaction ID'
-                                        : 'Reference / Receipt Number (Optional)'
-                            }
+                            label='Bill No (Optional)'
                             fullWidth
-                            value={referenceNumber}
-                            onChange={e => setReferenceNumber(e.target.value)}
+                            value={billNumber}
+                            onChange={e => setBillNumber(e.target.value)}
                         />
 
                         {/* ── Collected At (datetime picker) ── */}
