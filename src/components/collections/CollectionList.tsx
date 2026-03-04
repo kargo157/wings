@@ -152,27 +152,31 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
 
             {/* Agent / Handover */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
-                {record.collectedBy ? (
-                    <Tooltip title={`${(record.collectedBy as any).role ?? ''} · ${(record.collectedBy as any).phone ?? ''}`}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                            <AccountCircleIcon sx={{ fontSize: 15, color: 'primary.light', opacity: 0.7 }} />
-                            <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {`${record.collectedBy.firstName || ''} ${record.collectedBy.lastName || ''}`.trim() || record.collectedBy.username}
-                            </Typography>
-                        </Box>
-                    </Tooltip>
-                ) : record.driver ? (
-                    <Tooltip title="Collected via Vehicle Session">
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                            <LocalShippingIcon sx={{ fontSize: 13, color: 'info.main', opacity: 0.6 }} />
-                            <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                                {(record as any).driver.firstName} {(record as any).driver.lastName}
-                            </Typography>
-                        </Box>
-                    </Tooltip>
-                ) : (
-                    <Typography variant='caption' color='text.disabled'>Unassigned</Typography>
-                )}
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                    {record.collectedBy && (
+                        <Tooltip title={`Agent: ${(record.collectedBy as any).role ?? ''}`}>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
+                                <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                    {`${record.collectedBy.firstName || ''} ${record.collectedBy.lastName || ''}`.trim() || record.collectedBy.username}
+                                </Typography>
+                            </Box>
+                        </Tooltip>
+                    )}
+                    {record.driver && (
+                        <Tooltip title="Handed over by Driver">
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, pl: record.collectedBy ? 1 : 0 }}>
+                                <LocalShippingIcon sx={{ fontSize: 12, color: 'info.main', opacity: 0.6 }} />
+                                <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+                                    {(record as any).driver.firstName} {(record as any).driver.lastName}
+                                </Typography>
+                            </Box>
+                        </Tooltip>
+                    )}
+                    {!record.collectedBy && !record.driver && (
+                        <Typography variant='caption' color='text.disabled'>Unassigned</Typography>
+                    )}
+                </Box>
             </TableCell>
 
             {/* Vehicle */}
@@ -258,7 +262,9 @@ const OrderRow: FC<OrderRowProps> = ({ order }) => {
             <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', py: 1 }}>
                 {order.vehicle?.registrationNumber
                     ? <Chip label={order.vehicle.registrationNumber} size='small' variant='outlined' sx={{ fontSize: '0.68rem', height: 20 }} />
-                    : '—'
+                    : order.assignedVehicleNo
+                        ? <Chip label={order.assignedVehicleNo} size='small' variant='outlined' sx={{ fontSize: '0.68rem', height: 20 }} />
+                        : '—'
                 }
             </TableCell>
             <TableCell sx={{ py: 1 }}>

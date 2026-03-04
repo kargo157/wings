@@ -24,6 +24,7 @@ import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import type { CollectionInput, CollectionOrderView, CollectionRecord, ShopOrder } from '../../api/generated/models';
 import { useGetApiUsers } from '../../api/generated/users/users';
+import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 
 interface CollectionFormProps {
     open: boolean;
@@ -70,9 +71,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const [collectedAt, setCollectedAt] = useState<string>(toDatetimeLocal(new Date()));
 
     const { data: usersData } = useGetApiUsers();
+    const { data: vehiclesData } = useGetApiVehicles();
 
     const users = (usersData as any)?.data || [];
     const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
+    const vehicles = (vehiclesData as any)?.data || [];
 
     const preAssignedDriverName = (shop?.orders?.[0] as any)?.driverName;
     const recordDriverName = (record as any)?.driver
@@ -122,8 +125,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
             paymentMode,
             source,
             collectedById: collectedById ? parseInt(collectedById) : undefined,
-            vehicleId: source === 'Vehicle' && vehicleId ? parseInt(vehicleId) : undefined,
-            driverId: source === 'Vehicle' && driverId ? parseInt(driverId) : undefined,
+            vehicleId: vehicleId ? parseInt(vehicleId) : undefined,
+            driverId: driverId ? parseInt(driverId) : undefined,
             referenceNumber: referenceNumber || undefined,
             notes: notes || undefined,
             collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
@@ -263,17 +266,30 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         {/* ── Driver Selector (Hide if driver is already associated/read-only) ── */}
                         {source === 'Vehicle' && !hasDriverAssociated && (
-                            <FormControl fullWidth required>
-                                <InputLabel>Driver</InputLabel>
-                                <Select value={driverId} label='Driver' onChange={e => setDriverId(e.target.value)}>
-                                    <MenuItem value="">— Select Driver —</MenuItem>
-                                    {drivers.map((d: any) => (
-                                        <MenuItem key={d.id} value={String(d.id)}>
-                                            {d.firstName} {d.lastName} ({d.username})
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
+                            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr' }}>
+                                <FormControl fullWidth>
+                                    <InputLabel>Vehicle</InputLabel>
+                                    <Select value={vehicleId} label='Vehicle' onChange={e => setVehicleId(e.target.value)}>
+                                        <MenuItem value="">— None —</MenuItem>
+                                        {vehicles.map((v: any) => (
+                                            <MenuItem key={v.id} value={String(v.id)}>
+                                                {v.registrationNumber}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                                <FormControl fullWidth required>
+                                    <InputLabel>Driver</InputLabel>
+                                    <Select value={driverId} label='Driver' onChange={e => setDriverId(e.target.value)}>
+                                        <MenuItem value="">— Select Driver —</MenuItem>
+                                        {drivers.map((d: any) => (
+                                            <MenuItem key={d.id} value={String(d.id)}>
+                                                {d.firstName} {d.lastName} ({d.username})
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            </Box>
                         )}
 
                         {/* ── Collection Agent (Hide if driver is collecting on delivery) ── */}
@@ -323,19 +339,17 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </Select>
                         </FormControl>
 
-                        {/* ── Reference Number (non-cash) ── */}
-                        {needsReference && (
-                            <TextField
-                                label={
-                                    paymentMode === 'Cheque' ? 'Cheque Number'
-                                        : paymentMode === 'UPI' ? 'UPI Transaction ID'
-                                            : 'Reference / Transaction ID'
-                                }
-                                fullWidth
-                                value={referenceNumber}
-                                onChange={e => setReferenceNumber(e.target.value)}
-                            />
-                        )}
+                        {/* ── Reference Number ── */}
+                        <TextField
+                            label={
+                                paymentMode === 'Cheque' ? 'Cheque Number'
+                                    : paymentMode === 'UPI' ? 'UPI Transaction ID'
+                                        : 'Reference / Receipt Number (Optional)'
+                            }
+                            fullWidth
+                            value={referenceNumber}
+                            onChange={e => setReferenceNumber(e.target.value)}
+                        />
 
                         {/* ── Collected At (datetime picker) ── */}
                         <TextField
