@@ -34,6 +34,7 @@ import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import RouteIcon from '@mui/icons-material/Route';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
+import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
@@ -50,6 +51,7 @@ const primaryNav: NavItem[] = [
     { label: 'Routes', path: '/delivery-routes', icon: <RouteIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
     { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
+    { label: 'Expenses', path: '/delivery-expenses', icon: <MoneyOffIcon /> },
 ];
 
 const configNav: NavItem[] = [

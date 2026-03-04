@@ -316,32 +316,32 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🚚 Delivery Routes
                     </Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: 200,
-                            '& .MuiInputBase-root': {
-                                height: 32,
-                                fontSize: '0.875rem',
-                                bgcolor: 'rgba(255,255,255,0.05)',
-                                borderRadius: 2,
-                            }
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
+                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAssignClick} disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                        Assign Shops to Route
+                    </Button>
                 </Box>
-                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAssignClick} disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
-                    Assign Shops to Route
-                </Button>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: 200,
+                        '& .MuiInputBase-root': {
+                            height: 32,
+                            fontSize: '0.875rem',
+                            bgcolor: 'rgba(255,255,255,0.05)',
+                            borderRadius: 2,
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
             </Box>
 
             {routes.length === 0 ? (

@@ -14,29 +14,50 @@ import StorefrontIcon from '@mui/icons-material/Storefront';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import PersonIcon from '@mui/icons-material/Person';
 import EditIcon from '@mui/icons-material/Edit';
-import { useGetApiDeliveriesSummary } from '../../api/generated/deliveries/deliveries';
-import { usePutApiDeliveriesId } from '../../api/generated/deliveries/deliveries';
+import {
+    useGetApiDeliveriesSummary,
+    usePutApiDeliveriesId,
+    usePostApiDeliveries,
+    getGetApiDeliveriesSummaryQueryKey
+} from '../../api/generated/deliveries/deliveries';
+import {
+    usePutApiCollectionsId,
+    usePostApiCollections,
+    getGetApiCollectionsQueryKey,
+} from '../../api/generated/collections/collections';
 import { useGetApiOrders } from '../../api/generated/orders/orders';
 import { format, parseISO } from 'date-fns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { IconButton, Tooltip } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 import DeliveryForm from './DeliveryForm';
-import type { Delivery, ShopOrderWithRelations, DeliveryInput } from '../../api/generated/models';
+import DeliveryExpenseForm from '../deliveryExpenses/DeliveryExpenseForm';
+import {
+    usePostApiDeliveryExpenses,
+    usePutApiDeliveryExpensesId,
+    getGetApiDeliveryExpensesQueryKey,
+} from '../../api/generated/delivery-expenses/delivery-expenses';
+import type { CollectionInput, Delivery, ShopOrderWithRelations, DeliveryInput } from '../../api/generated/models';
+import CollectionForm from '../collections/CollectionForm';
 
 export const DeliveryList: FC = () => {
     const { data: summaryResponse, isLoading, refetch } = useGetApiDeliveriesSummary();
     const { data: ordersData } = useGetApiOrders();
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [expandedVehicles, setExpandedVehicles] = useState<Record<number, boolean>>({});
+    const [expandedVehicles, setExpandedVehicles] = useState<Record<string, boolean>>({});
 
-    // Edit Modal State
+    // Edit/Create Modal State
     const [editModalOpen, setEditModalOpen] = useState(false);
     const [selectedDelivery, setSelectedDelivery] = useState<Delivery | null>(null);
     const [associatedOrders, setAssociatedOrders] = useState<ShopOrderWithRelations[]>([]);
+    const [selectedOrderId, setSelectedOrderId] = useState<string>('');
+
+    const queryClient = useQueryClient();
 
     const { mutate: updateDelivery, isPending: isUpdating } = usePutApiDeliveriesId({
         mutation: {
@@ -47,14 +68,93 @@ export const DeliveryList: FC = () => {
         }
     });
 
-    const handleEditClick = (order: any) => {
-        if (order.deliveryDetails) {
-            setSelectedDelivery(order.deliveryDetails);
-            // Prepare the order list for the form (at least the one we're editing)
-            const fullOrder = ordersData?.data?.find(o => o.orderID === order.orderId);
-            setAssociatedOrders(fullOrder ? [fullOrder] : []);
-            setEditModalOpen(true);
+    const { mutate: createDelivery, isPending: isCreating } = usePostApiDeliveries({
+        mutation: {
+            onSuccess: () => {
+                setEditModalOpen(false);
+                refetch();
+            }
         }
+    });
+
+    // Expense State
+    const [expenseFormOpen, setExpenseFormOpen] = useState(false);
+    const [selectedVehicleForExpense, setSelectedVehicleForExpense] = useState<any>(null);
+
+    const createExpenseMutation = usePostApiDeliveryExpenses({
+        mutation: {
+            onSuccess: () => { setExpenseFormOpen(false); refetch(); queryClient.invalidateQueries({ queryKey: getGetApiDeliveryExpensesQueryKey() }); },
+        },
+    });
+    const updateExpenseMutation = usePutApiDeliveryExpensesId({
+        mutation: {
+            onSuccess: () => { setExpenseFormOpen(false); refetch(); queryClient.invalidateQueries({ queryKey: getGetApiDeliveryExpensesQueryKey() }); },
+        },
+    });
+
+    // Collection (Amount Collected) State
+    const [collectFormOpen, setCollectFormOpen] = useState(false);
+    const [selectedOrderForCollection, setSelectedOrderForCollection] = useState<any>(null);
+    const [selectedCollectionRecord, setSelectedCollectionRecord] = useState<any>(null);
+
+    const { mutate: updateCollection, isPending: isUpdatingCollection } = usePutApiCollectionsId({
+        mutation: {
+            onSuccess: () => {
+                setCollectFormOpen(false);
+                setSelectedOrderForCollection(null);
+                setSelectedCollectionRecord(null);
+                queryClient.invalidateQueries({ queryKey: getGetApiCollectionsQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesSummaryQueryKey() });
+            },
+        },
+    });
+
+    const createCollectionMutation = usePostApiCollections({
+        mutation: {
+            onSuccess: () => {
+                setCollectFormOpen(false);
+                setSelectedOrderForCollection(null);
+                setSelectedCollectionRecord(null);
+                queryClient.invalidateQueries({ queryKey: getGetApiCollectionsQueryKey() });
+                queryClient.invalidateQueries({ queryKey: getGetApiDeliveriesSummaryQueryKey() });
+            },
+        },
+    });
+
+    const handleCollectClick = (order: any, vehicleContext: any) => {
+        // Build a CollectionOrderView-compatible object from delivery summary data
+        setSelectedOrderForCollection({
+            shopId: order.shopId || null,
+            shopCode: order.orderCode,
+            shopName: order.shopName,
+            totalAmount: order.amount || 0,
+            totalCollected: order.totalCollected || 0,
+            pendingAmount: (parseFloat(order.amount) || 0) - (parseFloat(order.totalCollected) || 0),
+            collectionStatus: (order.totalCollected || 0) >= (order.amount || 0) ? 'Paid' : (order.totalCollected > 0 ? 'Partial' : 'Unpaid'),
+            collectionsCount: order.collectionRecord ? 1 : 0,
+            collections: order.collectionRecord ? [order.collectionRecord] : [],
+            orders: [{
+                orderID: order.orderId,
+                orderCode: order.orderCode,
+                shopName: order.shopName,
+                amount: order.amount,
+                status: order.status,
+                driverId: vehicleContext.driverId,
+                driverName: vehicleContext.driverName,
+                vehicleId: vehicleContext.vehicleId,
+            }],
+        });
+        setSelectedCollectionRecord(order.collectionRecord || null);
+        setCollectFormOpen(true);
+    };
+
+    const handleEditClick = (order: any) => {
+        // Always open — for both new (create) and existing (update) deliveries
+        setSelectedDelivery(order.deliveryDetails || null);
+        setSelectedOrderId(order.orderId || '');
+        // Pass ALL orders so the form can display the pre-selected order
+        setAssociatedOrders(ordersData?.data || []);
+        setEditModalOpen(true);
     };
 
     const rawData = summaryResponse?.data || [];
@@ -85,8 +185,8 @@ export const DeliveryList: FC = () => {
         ) || [];
     }, [activeGroup, searchQuery]);
 
-    const toggleVehicle = (vehicleId: number) => {
-        setExpandedVehicles(prev => ({ ...prev, [vehicleId]: !prev[vehicleId] }));
+    const toggleVehicle = (tripId: string) => {
+        setExpandedVehicles(prev => ({ ...prev, [tripId]: !prev[tripId] }));
     };
 
     if (isLoading) {
@@ -105,29 +205,29 @@ export const DeliveryList: FC = () => {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🚚 Delivery Management
                     </Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: 200,
-                            '& .MuiInputBase-root': {
-                                height: 32,
-                                fontSize: '0.875rem',
-                                bgcolor: 'rgba(255,255,255,0.05)',
-                                borderRadius: 2,
-                            }
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
                 </Box>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: 200,
+                        '& .MuiInputBase-root': {
+                            height: 32,
+                            fontSize: '0.875rem',
+                            bgcolor: 'rgba(255,255,255,0.05)',
+                            borderRadius: 2,
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
             </Box>
 
             {/* Dates Bar */}
@@ -205,15 +305,15 @@ export const DeliveryList: FC = () => {
 
             {/* Vehicles List */}
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                {filteredVehicles?.map(vehicle => {
-                    const isExpanded = expandedVehicles[vehicle.vehicleId || 0];
-                    const vId = vehicle.vehicleId || 0;
+                {filteredVehicles?.map((vehicle, vIdx) => {
+                    const tripId = `${vehicle.vehicleId || 0}-${(vehicle as any).poultryOrderCode || 'direct'}`;
+                    const isExpanded = expandedVehicles[tripId];
                     const pct = vehicle.progress || 0;
                     const isComplete = pct === 100;
 
                     return (
                         <Box
-                            key={vId}
+                            key={`${tripId}-${vIdx}`}
                             sx={{
                                 border: '1px solid',
                                 borderColor: isComplete ? 'success.dark' : 'rgba(255,255,255,0.12)',
@@ -225,7 +325,7 @@ export const DeliveryList: FC = () => {
                         >
                             {/* Summary Header */}
                             <Box
-                                onClick={() => toggleVehicle(vId)}
+                                onClick={() => toggleVehicle(tripId)}
                                 sx={{
                                     p: 2.5,
                                     display: 'flex',
@@ -254,8 +354,14 @@ export const DeliveryList: FC = () => {
                                         <Typography variant="h6" fontWeight={700} sx={{ color: 'white', lineHeight: 1.2 }}>
                                             {vehicle.registrationNumber}
                                         </Typography>
-                                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                                        <Typography variant="body2" sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                             {vehicle.vehicleType}
+                                            {(vehicle as any).driverName && (
+                                                <>
+                                                    <Box component="span" sx={{ mx: 0.5, opacity: 0.5 }}>•</Box>
+                                                    <PersonIcon sx={{ fontSize: 14 }} /> {(vehicle as any).driverName}
+                                                </>
+                                            )}
                                         </Typography>
                                     </Box>
                                 </Box>
@@ -280,15 +386,43 @@ export const DeliveryList: FC = () => {
                                 </Box>
 
                                 {/* Stats & Expand */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, ml: 2 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, ml: 2 }}>
                                     <Box sx={{ textAlign: 'right' }}>
                                         <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, color: 'text.secondary' }}>
-                                            <StorefrontIcon sx={{ fontSize: 14 }} /> shops
+                                            <StorefrontIcon sx={{ fontSize: 14 }} /> {vehicle.totalAssigned} shops
                                         </Typography>
                                         <Typography variant="body2" sx={{ color: isComplete ? 'success.main' : 'warning.main', fontWeight: 600 }}>
-                                            {vehicle.totalDelivered} delivered • {(vehicle as any).totalBirds || 0} birds • {((vehicle as any).totalWeight || 0).toFixed(1)} kg
+                                            {vehicle.totalDelivered} delivered ({(vehicle as any).totalBirds} / {(vehicle as any).plannedBirds || 0} birds • {(vehicle as any).totalWeight?.toFixed(1) || '0.0'} / {((vehicle as any).plannedWeight || 0).toFixed(1)} kg)
                                         </Typography>
                                     </Box>
+
+                                    {/* Expense Button */}
+                                    {(vehicle as any).poultryOrderId && (
+                                        <Tooltip title={(vehicle as any).expense ? 'Edit Expense' : 'Add Expense'}>
+                                            <Box
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedVehicleForExpense(vehicle);
+                                                    setExpenseFormOpen(true);
+                                                }}
+                                                sx={{
+                                                    px: 1.5, py: 0.6,
+                                                    borderRadius: 1.5,
+                                                    border: '1px solid',
+                                                    borderColor: (vehicle as any).expense ? 'success.dark' : 'rgba(255,255,255,0.15)',
+                                                    bgcolor: (vehicle as any).expense ? 'rgba(76,175,80,0.1)' : 'rgba(255,255,255,0.04)',
+                                                    cursor: 'pointer',
+                                                    display: 'flex', alignItems: 'center', gap: 0.5,
+                                                    '&:hover': { bgcolor: (vehicle as any).expense ? 'rgba(76,175,80,0.18)' : 'rgba(255,255,255,0.08)' },
+                                                    transition: 'all 0.2s',
+                                                }}
+                                            >
+                                                <Typography variant="caption" fontWeight={700} sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.7rem' }}>
+                                                    {(vehicle as any).expense ? '✅ Expense' : '+ Expense'}
+                                                </Typography>
+                                            </Box>
+                                        </Tooltip>
+                                    )}
 
                                     <Box sx={{
                                         width: 28, height: 28,
@@ -306,6 +440,55 @@ export const DeliveryList: FC = () => {
 
                             <Collapse in={isExpanded}>
                                 <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.08)', p: 0 }}>
+
+                                    {/* ── Driver Financial Settlement Banner ── */}
+                                    {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0) && (
+                                        <Box sx={{
+                                            mx: 2.5, mt: 2, mb: 1,
+                                            borderRadius: 2,
+                                            border: '1px solid rgba(255,193,7,0.2)',
+                                            bgcolor: 'rgba(255,193,7,0.04)',
+                                            overflow: 'hidden',
+                                        }}>
+                                            {/* Banner Title */}
+                                            <Box sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255,193,7,0.12)', display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <Typography variant="caption" fontWeight={800} sx={{ color: 'warning.main', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                                    💼 Driver Settlement Summary
+                                                </Typography>
+                                            </Box>
+                                            {/* 3 Tiles */}
+                                            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+                                                {/* Collected */}
+                                                <Box sx={{ p: 1.5, borderRight: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
+                                                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
+                                                        💰 Collected from Shops
+                                                    </Typography>
+                                                    <Typography variant="body1" fontWeight={800} sx={{ color: '#4ade80', mt: 0.25 }}>
+                                                        ₹{Number((vehicle as any).totalCollectedFromShops || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    </Typography>
+                                                </Box>
+                                                {/* Expenses */}
+                                                <Box sx={{ p: 1.5, borderRight: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
+                                                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
+                                                        🧾 Trip Expenses
+                                                    </Typography>
+                                                    <Typography variant="body1" fontWeight={800} sx={{ color: '#f87171', mt: 0.25 }}>
+                                                        − ₹{Number((vehicle as any).totalExpenses || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    </Typography>
+                                                </Box>
+                                                {/* Net Handover */}
+                                                <Box sx={{ p: 1.5, textAlign: 'center', bgcolor: 'rgba(255,193,7,0.08)' }}>
+                                                    <Typography variant="caption" sx={{ color: 'warning.main', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
+                                                        📤 Net to Hand Over
+                                                    </Typography>
+                                                    <Typography variant="body1" fontWeight={900} sx={{ color: 'warning.light', mt: 0.25 }}>
+                                                        ₹{Number((vehicle as any).netHandover || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                                    </Typography>
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                    )}
+
                                     {vehicle.orders?.map((order, idx) => {
                                         const isOrdDelivered = order.status === 'Delivered';
                                         const delivery = order.deliveryDetails;
@@ -329,16 +512,25 @@ export const DeliveryList: FC = () => {
                                                 }}
                                             >
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                                                    <Box>
-                                                        <Typography variant="body1" fontWeight={700} sx={{ color: 'white', display: 'flex', alignItems: 'center' }}>
-                                                            {order.shopName}
-                                                            {isOrdDelivered && (
-                                                                <CheckCircleIcon sx={{ fontSize: 16, color: 'success.main', ml: 1 }} />
+                                                    <Box sx={{ flex: 1 }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                                                            <Typography variant="subtitle2" fontWeight={700} color="white">
+                                                                {order.shopName}
+                                                            </Typography>
+                                                            {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 16, color: 'success.main' }} />}
+                                                        </Box>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                                                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                                {order.orderCode} • ₹{Number(order.amount).toLocaleString()}
+                                                            </Typography>
+                                                            {(order as any).totalCollected > 0 && (
+                                                                <Chip
+                                                                    label={`Cash Collected: ₹${Number((order as any).totalCollected).toLocaleString()}`}
+                                                                    size="small"
+                                                                    sx={{ height: 18, fontSize: '0.65rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600 }}
+                                                                />
                                                             )}
-                                                        </Typography>
-                                                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                                                            {order.orderCode} • ₹{order.amount?.toLocaleString('en-IN') || 0}
-                                                        </Typography>
+                                                        </Box>
                                                     </Box>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                                         <Tooltip title="Edit Delivery">
@@ -353,6 +545,42 @@ export const DeliveryList: FC = () => {
                                                                 <EditIcon fontSize="small" />
                                                             </IconButton>
                                                         </Tooltip>
+                                                        {/* Record Collection Button — only for delivered orders */}
+                                                        {isOrdDelivered && (
+                                                            <Tooltip title={(order as any).collectionRecord ? "Edit Payment Collected" : "Record Payment Collected"}>
+                                                                <Box
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        handleCollectClick(order, vehicle);
+                                                                    }}
+                                                                    sx={{
+                                                                        px: 1.2, py: 0.4,
+                                                                        borderRadius: 1.5,
+                                                                        border: (order as any).collectionRecord
+                                                                            ? '1px solid rgba(255,193,7,0.4)'
+                                                                            : '1px solid rgba(76,175,80,0.4)',
+                                                                        bgcolor: (order as any).collectionRecord
+                                                                            ? 'rgba(255,193,7,0.08)'
+                                                                            : 'rgba(76,175,80,0.08)',
+                                                                        cursor: 'pointer',
+                                                                        display: 'flex', alignItems: 'center', gap: 0.5,
+                                                                        '&:hover': {
+                                                                            bgcolor: (order as any).collectionRecord
+                                                                                ? 'rgba(255,193,7,0.18)'
+                                                                                : 'rgba(76,175,80,0.18)'
+                                                                        },
+                                                                        transition: 'all 0.2s',
+                                                                    }}
+                                                                >
+                                                                    <Typography variant="caption" fontWeight={700} sx={{
+                                                                        color: (order as any).collectionRecord ? 'warning.light' : 'success.light',
+                                                                        fontSize: '0.7rem'
+                                                                    }}>
+                                                                        {(order as any).collectionRecord ? '✏️ Edit Pay' : '💰 Collect'}
+                                                                    </Typography>
+                                                                </Box>
+                                                            </Tooltip>
+                                                        )}
                                                         <Chip
                                                             label={order.status}
                                                             size="small"
@@ -373,7 +601,7 @@ export const DeliveryList: FC = () => {
                                                         <Box sx={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1.5fr', p: 1, bgcolor: 'rgba(255,255,255,0.02)' }}>
                                                             <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase' }}>Item</Typography>
                                                             <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Ordered</Typography>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Collected</Typography>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Delivered</Typography>
                                                             <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Pending</Typography>
                                                         </Box>
                                                         {henTypes.map((type: any, hIdx) => {
@@ -432,14 +660,67 @@ export const DeliveryList: FC = () => {
                 open={editModalOpen}
                 delivery={selectedDelivery}
                 orders={associatedOrders}
-                isSubmitting={isUpdating}
-                onClose={() => setEditModalOpen(false)}
+                preselectedOrderId={selectedOrderId}
+                isSubmitting={isUpdating || isCreating}
+                onClose={() => { setEditModalOpen(false); setSelectedOrderId(''); }}
                 onSubmit={(data) => {
                     if (selectedDelivery?.id) {
+                        // Update existing delivery
                         updateDelivery({ id: selectedDelivery.id, data: data as DeliveryInput });
+                    } else {
+                        // Create new delivery
+                        createDelivery({ data: data as DeliveryInput });
                     }
                 }}
             />
+
+            {/* Expense Form Dialog */}
+            {expenseFormOpen && selectedVehicleForExpense && (
+                <DeliveryExpenseForm
+                    open={expenseFormOpen}
+                    expense={(selectedVehicleForExpense as any).expense || null}
+                    poultryOrders={
+                        (selectedVehicleForExpense as any).expense
+                            ? []
+                            : [{
+                                id: (selectedVehicleForExpense as any).poultryOrderId,
+                                poultryOrderCode: (selectedVehicleForExpense as any).poultryOrderCode,
+                                poultryFarmName: '',
+                                driverName: (selectedVehicleForExpense as any).driverName || '',
+                                status: 'Delivered',
+                            }]
+                    }
+                    initialDate={activeDate ?? undefined}
+                    isSubmitting={createExpenseMutation.isPending || updateExpenseMutation.isPending}
+                    onClose={() => { setExpenseFormOpen(false); setSelectedVehicleForExpense(null); }}
+                    onSubmit={(data: Record<string, unknown>) => {
+                        const existing = (selectedVehicleForExpense as any).expense;
+                        if (existing?.id) {
+                            updateExpenseMutation.mutate({ id: existing.id, data });
+                        } else {
+                            createExpenseMutation.mutate({ data: { ...data, poultryOrderId: (selectedVehicleForExpense as any).poultryOrderId } });
+                        }
+                    }}
+                />
+            )}
+
+            {/* Collection (Amount Collected) Dialog */}
+            {collectFormOpen && selectedOrderForCollection && (
+                <CollectionForm
+                    open={collectFormOpen}
+                    shop={selectedOrderForCollection}
+                    record={selectedCollectionRecord}
+                    isSubmitting={createCollectionMutation.isPending || isUpdatingCollection}
+                    onClose={() => { setCollectFormOpen(false); setSelectedOrderForCollection(null); setSelectedCollectionRecord(null); }}
+                    onSubmit={(data: CollectionInput) => {
+                        if (selectedCollectionRecord?.id) {
+                            updateCollection({ id: selectedCollectionRecord.id, data: data as any });
+                        } else {
+                            createCollectionMutation.mutate({ data });
+                        }
+                    }}
+                />
+            )}
         </Box>
     );
 };

@@ -1378,7 +1378,7 @@ paths:
                   source: Vehicle
                   vehicleId: 2
                   collectedById: 3
-                  referenceNumber: "TXN123456"
+                  billNumber: "TXN123456"
       responses:
         "201":
           description: Collection recorded successfully
@@ -2258,7 +2258,7 @@ components:
         notes:
           type: string
           nullable: true
-        referenceNumber:
+        billNumber:
           type: string
           nullable: true
           description: Cheque no, UPI TXN ID, bank ref, etc.
@@ -2389,7 +2389,7 @@ components:
         notes:
           type: string
           nullable: true
-        referenceNumber:
+        billNumber:
           type: string
           nullable: true
           description: Cheque no, UPI TXN ID, bank ref, etc.
@@ -2422,7 +2422,7 @@ components:
         notes:
           type: string
           nullable: true
-        referenceNumber:
+        billNumber:
           type: string
           nullable: true
 

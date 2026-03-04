@@ -16,6 +16,7 @@ const Delivery = lazy(() => import('./pages/Delivery'));
 const PoultryOrders = lazy(() => import('./pages/PoultryOrders'));
 const DeliveryRoutes = lazy(() => import('./pages/DeliveryRoutes'));
 const Collections = lazy(() => import('./pages/Collections'));
+const DeliveryExpenses = lazy(() => import('./pages/DeliveryExpenses'));
 
 const LoadingFallback = () => (
     <Box
@@ -56,6 +57,7 @@ function App() {
                                 <Route path='/poultryorders' element={<PoultryOrders />} />
                                 <Route path='/delivery-routes' element={<DeliveryRoutes />} />
                                 <Route path='/collections' element={<Collections />} />
+                                <Route path='/delivery-expenses' element={<DeliveryExpenses />} />
                             </Routes>
                         </Box>
                     </Suspense>

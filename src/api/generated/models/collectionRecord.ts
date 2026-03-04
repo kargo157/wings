@@ -44,7 +44,7 @@ export interface CollectionRecord {
    * Cheque no, UPI TXN ID, bank ref, etc.
    * @nullable
    */
-  referenceNumber?: string | null;
+  billNumber?: string | null;
   /** @nullable */
   collectedBy?: CollectionRecordCollectedBy;
   /** @nullable */

@@ -31,5 +31,5 @@ export interface CollectionUpdateInput {
   /** @nullable */
   notes?: string | null;
   /** @nullable */
-  referenceNumber?: string | null;
+  billNumber?: string | null;
 }

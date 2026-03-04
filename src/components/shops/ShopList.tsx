@@ -158,32 +158,32 @@ export default function ShopList(): React.ReactElement {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🏪 Shops
                     </Typography>
-                    <TextField
-                        size="small"
-                        placeholder="Search..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: 200,
-                            '& .MuiInputBase-root': {
-                                height: 32,
-                                fontSize: '0.875rem',
-                                bgcolor: 'rgba(255,255,255,0.05)',
-                                borderRadius: 2,
-                            }
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
+                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                        Add Shop
+                    </Button>
                 </Box>
-                <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
-                    Add Shop
-                </Button>
+                <TextField
+                    size="small"
+                    placeholder="Search..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: 200,
+                        '& .MuiInputBase-root': {
+                            height: 32,
+                            fontSize: '0.875rem',
+                            bgcolor: 'rgba(255,255,255,0.05)',
+                            borderRadius: 2,
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
             </Box>
 
             {isMobile ? (
