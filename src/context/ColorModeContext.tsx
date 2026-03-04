@@ -66,7 +66,7 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
                 borderRadius: 12,
             },
             typography: {
-                fontSize: 13,
+                fontSize: 12,
                 htmlFontSize: 15,
                 fontFamily: [
                     'Manrope',
