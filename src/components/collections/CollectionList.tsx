@@ -410,7 +410,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                 <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
                                     <TableHead>
                                         <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
-                                            {['Date', 'Source', 'Agent', 'Vehicle', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
+                                            {['Date', 'Source', 'Name', 'Vehicle', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
                                                     align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}

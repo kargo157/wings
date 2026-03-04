@@ -22,6 +22,7 @@ import StoreIcon from '@mui/icons-material/Storefront';
 import PersonIcon from '@mui/icons-material/Person';
 import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
 import { useGetApiUsers } from '../../api/generated/users/users';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
@@ -101,7 +102,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
         } else {
             setAmountCollected('');
             setPaymentMode('Cash');
-            setSource('Shop');
+            setSource(hasDriverAssociated ? 'Vehicle' : 'Shop');
             setCollectedById('');
             setVehicleId(shop?.orders?.[0]?.assignedVehicleId ? String(shop.orders[0].assignedVehicleId) : '');
             setDriverId(shop?.orders?.[0]?.driverId ? String(shop.orders[0].driverId) : '');
@@ -109,7 +110,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
             setNotes('');
             setCollectedAt(toDatetimeLocal(new Date()));
         }
-    }, [shop, record, open]);
+    }, [shop, record, open, hasDriverAssociated]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -235,13 +236,13 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                         Collecting From
                                     </Typography>
                                     <Chip
-                                        icon={<StoreIcon sx={{ fontSize: '14px !important' }} />}
-                                        label="Shop Directly"
+                                        icon={<LocalShippingIcon sx={{ fontSize: '14px !important' }} />}
+                                        label="Driver Handover"
                                         size="small"
                                         sx={{
-                                            bgcolor: 'rgba(76,175,80,0.1)',
-                                            color: '#4ade80',
-                                            border: '1px solid rgba(76,175,80,0.2)',
+                                            bgcolor: 'rgba(33,150,243,0.1)',
+                                            color: '#64b5f6',
+                                            border: '1px solid rgba(33,150,243,0.2)',
                                             fontWeight: 700,
                                             height: 24
                                         }}
