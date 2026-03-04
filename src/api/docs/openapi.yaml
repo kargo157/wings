@@ -45,7 +45,8 @@ tags:
     description: Grouped delivery management and shop assignments
   - name: Collections
     description: Payment collection tracking per shop order
-
+  - name: Poultry Stats
+    description: Dashboard KPIs for global poultry operations
 
 paths:
   /:
@@ -1138,6 +1139,25 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/poultry-stats:
+    get:
+      tags:
+        - Poultry Stats
+      summary: Get all KPI stats for poultry orders
+      description: Returns aggregated key performance indicators such as total birds, total billing amounts, profits, etc.
+      responses:
+        "200":
+          description: Successful stats retrieval
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PoultryStats"
+
   /api/delivery-routes:
     get:
       tags:
@@ -2149,6 +2169,12 @@ components:
           type: string
           enum: [Pending, Loaded, In Transit, Completed]
           default: Loaded
+        totalExpense:
+          type: number
+          format: float
+        netMargin:
+          type: number
+          format: float
         createdAt:
           type: string
           format: date-time
@@ -2382,6 +2408,15 @@ components:
           type: integer
           nullable: true
           description: Vehicle ID (required when source=Vehicle)
+        orderId:
+          type: string
+          format: uuid
+          nullable: true
+          description: "Specific shop order ID (optional)"
+        driverId:
+          type: integer
+          nullable: true
+          description: "Driver ID (required when source=Vehicle)"
         collectedAt:
           type: string
           format: date-time
@@ -2497,6 +2532,27 @@ components:
           items:
             $ref: "#/components/schemas/CollectionRecord"
 
+    PoultryStats:
+      type: object
+      properties:
+        totalOrders:
+          type: integer
+        totalBirds:
+          type: integer
+        totalWeight:
+          type: number
+        totalDeliveredWeight:
+          type: number
+        averageBirdWeight:
+          type: number
+        totalTentativeAmount:
+          type: number
+        totalBillingAmount:
+          type: number
+        totalExpenseAmount:
+          type: number
+        differenceAmount:
+          type: number
 
   responses:
     NotFound:
