@@ -205,14 +205,14 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             },
             {
                 field: 'billingPrice',
-                headerName: 'Billing Price',
+                headerName: 'Bill Rate (₹)',
                 width: 120,
                 type: 'number',
                 valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
             },
             {
                 field: 'billingAmount',
-                headerName: 'Billing Amount',
+                headerName: 'Total Rev (₹)',
                 width: 140,
                 type: 'number',
                 valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
@@ -239,8 +239,8 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             },
             {
                 field: 'difference',
-                headerName: 'Difference',
-                width: 130,
+                headerName: 'Gross Diff (₹)',
+                width: 140,
                 type: 'number',
                 valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
             },

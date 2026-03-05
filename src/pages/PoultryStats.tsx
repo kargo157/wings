@@ -48,6 +48,7 @@ export default function PoultryStats() {
         { field: 'averageBirdWeight', headerName: 'Avg Bird (kg)', width: 130, type: 'number', valueFormatter: (val) => val ? Number(val).toFixed(2) : '-' },
         { field: 'tentativePrice', headerName: 'Mkt Rate', width: 110, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toFixed(2)}` : '-' },
         { field: 'billingPrice', headerName: 'Bill Rate', width: 110, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toFixed(2)}` : '-' },
+        { field: 'billingAmount', headerName: 'Total Rev (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
         { field: 'difference', headerName: 'Gross Diff (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
         {
             field: 'totalExpense', headerName: 'Expense (₹)', width: 130, type: 'number', renderCell: (params) => {
