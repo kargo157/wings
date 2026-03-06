@@ -100,7 +100,7 @@ const PoultryList: FC = () => {
 
     const rows = useMemo(() => {
         const data = poultryFarms?.data ?? [];
-        if (!searchQuery) {return data;}
+        if (!searchQuery) { return data; }
         const q = searchQuery.toLowerCase();
         return data.filter(f =>
             f.name?.toLowerCase().includes(q) ||
@@ -152,6 +152,7 @@ const PoultryList: FC = () => {
                                 setOpenEdit(true);
                             }}
                             color='primary'
+                            aria-label='Edit poultry'
                         >
                             <EditIcon />
                         </IconButton>
@@ -164,6 +165,7 @@ const PoultryList: FC = () => {
                                 setOpenDelete(true);
                             }}
                             color='error'
+                            aria-label='Delete poultry'
                         >
                             <DeleteIcon />
                         </IconButton>
@@ -271,6 +273,7 @@ const PoultryList: FC = () => {
                                                         setOpenEdit(true);
                                                     }}
                                                     color='primary'
+                                                    aria-label='Edit poultry'
                                                 >
                                                     <EditIcon />
                                                 </IconButton>
@@ -283,6 +286,7 @@ const PoultryList: FC = () => {
                                                         setOpenDelete(true);
                                                     }}
                                                     color='error'
+                                                    aria-label='Delete poultry'
                                                 >
                                                     <DeleteIcon />
                                                 </IconButton>

@@ -1,0 +1,45 @@
+name: CI - Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests with coverage
+        run: npm run test:coverage -- --coverageProvider=v8 --coverage=true --reporter=dot --coverageSummary
+
+      - name: Enforce coverage thresholds
+        # Read coverage-summary.json and fail if below thresholds
+        run: |
+          node -e "
+          const fs=require('fs');
+          const p='coverage/coverage-summary.json';
+          if(!fs.existsSync(p)){console.error('coverage summary not found');process.exit(1)}
+          const s=JSON.parse(fs.readFileSync(p,'utf8'));
+          const totals=s.total||{};
+          const min=80;
+          const check=(k)=>{const val=totals[k]?.pct; if(typeof val!=='number'){console.error('missing',k);process.exit(1);} if(val<min){console.error(`${k} coverage ${val}% is below ${min}%`);process.exit(2);}};
+          ['lines','statements','functions','branches'].forEach(check);
+          console.log('Coverage thresholds met.');
+          "
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-coverage
+          path: coverage

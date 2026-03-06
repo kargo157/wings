@@ -191,6 +191,7 @@ export default function AppBar() {
                         <IconButton
                             onClick={(event) => setSettingsAnchorEl(event.currentTarget)}
                             size='small'
+                            aria-label='Settings'
                             aria-controls={settingsOpen ? 'settings-menu' : undefined}
                             aria-haspopup='true'
                             aria-expanded={settingsOpen ? 'true' : undefined}

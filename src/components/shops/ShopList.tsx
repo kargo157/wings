@@ -57,7 +57,7 @@ export default function ShopList(): React.ReactElement {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) {return shops;}
+        if (!searchQuery) { return shops; }
         const q = searchQuery.toLowerCase();
         return shops.filter(s =>
             s.name?.toLowerCase().includes(q) ||
@@ -114,6 +114,7 @@ export default function ShopList(): React.ReactElement {
                                 setOpenEdit(true);
                             }}
                             color='primary'
+                            aria-label='Edit shop'
                         >
                             <EditIcon />
                         </IconButton>
@@ -126,6 +127,7 @@ export default function ShopList(): React.ReactElement {
                                 setOpenDelete(true);
                             }}
                             color='error'
+                            aria-label='Delete shop'
                         >
                             <DeleteIcon />
                         </IconButton>
@@ -224,6 +226,7 @@ export default function ShopList(): React.ReactElement {
                                                     setOpenEdit(true);
                                                 }}
                                                 color='primary'
+                                                aria-label='Edit shop'
                                             >
                                                 <EditIcon />
                                             </IconButton>
@@ -236,6 +239,7 @@ export default function ShopList(): React.ReactElement {
                                                     setOpenDelete(true);
                                                 }}
                                                 color='error'
+                                                aria-label='Delete shop'
                                             >
                                                 <DeleteIcon />
                                             </IconButton>

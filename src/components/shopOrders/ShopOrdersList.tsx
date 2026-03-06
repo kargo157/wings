@@ -20,7 +20,10 @@ import {
     type GridColDef,
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
-import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
+import SearchIcon from '@mui/icons-material/Search';
 import { InputAdornment, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -156,7 +159,7 @@ export default function ShopOrdersList() {
                 width: 200,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const currentCode = params.value || '';
-                    if (!currentCode) {return <Typography variant='body2' color='text.disabled'>—</Typography>;}
+                    if (!currentCode) { return <Typography variant='body2' color='text.disabled'>—</Typography>; }
                     return (
                         <Chip
                             label={currentCode}
@@ -253,10 +256,10 @@ export default function ShopOrdersList() {
                 width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => (
                     <Box>
-                        <IconButton onClick={() => handleEditClick(params.row)} color='primary' size='small'>
+                        <IconButton onClick={() => handleEditClick(params.row)} color='primary' size='small' aria-label='Edit order'>
                             <EditIcon />
                         </IconButton>
-                        <IconButton onClick={() => handleDeleteClick(params.row)} color='error' size='small'>
+                        <IconButton onClick={() => handleDeleteClick(params.row)} color='error' size='small' aria-label='Delete order'>
                             <DeleteIcon />
                         </IconButton>
                     </Box>
@@ -268,7 +271,7 @@ export default function ShopOrdersList() {
 
     const rows = useMemo(() => {
         const data = ordersData?.data || [];
-        if (!searchQuery) {return data;}
+        if (!searchQuery) { return data; }
         const q = searchQuery.toLowerCase();
         return data.filter(o =>
             o.shopName?.toLowerCase().includes(q) ||
@@ -373,12 +376,12 @@ export default function ShopOrdersList() {
 
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                                             <Tooltip title='Edit'>
-                                                <IconButton size='small' onClick={() => handleEditClick(order)} color='primary'>
+                                                <IconButton size='small' onClick={() => handleEditClick(order)} color='primary' aria-label='Edit order'>
                                                     <EditIcon />
                                                 </IconButton>
                                             </Tooltip>
                                             <Tooltip title='Delete'>
-                                                <IconButton size='small' onClick={() => handleDeleteClick(order)} color='error'>
+                                                <IconButton size='small' onClick={() => handleDeleteClick(order)} color='error' aria-label='Delete order'>
                                                     <DeleteIcon />
                                                 </IconButton>
                                             </Tooltip>
