@@ -138,13 +138,13 @@ const UserList: FC<UserListProps> = ({ users }) => {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return users;
+        if (!searchQuery) {return users;}
         const q = searchQuery.toLowerCase();
         return users.filter(u =>
             u.fullName?.toLowerCase().includes(q) ||
             u.username?.toLowerCase().includes(q) ||
             u.email?.toLowerCase().includes(q) ||
-            u.role?.toLowerCase().includes(q)
+            u.role?.toLowerCase().includes(q),
         );
     }, [users, searchQuery]);
 
@@ -258,13 +258,13 @@ const UserList: FC<UserListProps> = ({ users }) => {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         👥 Users
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} disabled={createMutation.isPending} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button variant='contained' size='small' startIcon={<AddIcon />} onClick={handleAddClick} disabled={createMutation.isPending} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                         Add User
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -274,11 +274,11 @@ const UserList: FC<UserListProps> = ({ users }) => {
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

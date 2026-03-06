@@ -126,7 +126,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!shop?.shopId) return;
+        if (!shop?.shopId) {return;}
 
         const isDirect = source === 'Shop';
         const payload: any = {
@@ -251,14 +251,14 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                     </Typography>
                                     <Chip
                                         icon={<LocalShippingIcon sx={{ fontSize: '14px !important' }} />}
-                                        label="Driver Handover"
-                                        size="small"
+                                        label='Driver Handover'
+                                        size='small'
                                         sx={{
                                             bgcolor: 'rgba(33,150,243,0.1)',
                                             color: '#64b5f6',
                                             border: '1px solid rgba(33,150,243,0.2)',
                                             fontWeight: 700,
-                                            height: 24
+                                            height: 24,
                                         }}
                                     />
                                 </Box>
@@ -276,7 +276,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                         {(record?.vehicle?.registrationNumber || firstOrder?.vehicle?.registrationNumber || (vehicleId && vehicles.find((v: any) => String(v.id) === vehicleId)?.registrationNumber)) && (
                                             <Chip
                                                 label={record?.vehicle?.registrationNumber || firstOrder?.vehicle?.registrationNumber || vehicles.find((v: any) => String(v.id) === vehicleId)?.registrationNumber}
-                                                size="small"
+                                                size='small'
                                                 icon={<LocalShippingIcon sx={{ fontSize: '12px !important' }} />}
                                                 sx={{
                                                     height: 20,
@@ -284,7 +284,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                     fontWeight: 800,
                                                     bgcolor: 'action.hover',
                                                     color: 'info.light',
-                                                    borderRadius: 1
+                                                    borderRadius: 1,
                                                 }}
                                             />
                                         )}
@@ -299,7 +299,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 <FormControl fullWidth disabled={isVerified}>
                                     <InputLabel>Vehicle</InputLabel>
                                     <Select value={vehicleId} label='Vehicle' onChange={e => setVehicleId(e.target.value)}>
-                                        <MenuItem value="">— None —</MenuItem>
+                                        <MenuItem value=''>— None —</MenuItem>
                                         {vehicles.map((v: any) => (
                                             <MenuItem key={v.id} value={String(v.id)}>
                                                 {v.registrationNumber}
@@ -310,7 +310,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 <FormControl fullWidth required disabled={isVerified}>
                                     <InputLabel>Driver</InputLabel>
                                     <Select value={driverId} label='Driver' onChange={e => setDriverId(e.target.value)}>
-                                        <MenuItem value="">— Select Driver —</MenuItem>
+                                        <MenuItem value=''>— Select Driver —</MenuItem>
                                         {drivers.map((d: any) => (
                                             <MenuItem key={d.id} value={String(d.id)}>
                                                 {d.firstName} {d.lastName} ({d.username})
@@ -349,7 +349,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             InputProps={{
                                 startAdornment: <InputAdornment position='start'><Typography sx={{ color: 'text.secondary', fontWeight: 700 }}>₹</Typography></InputAdornment>,
                                 sx: { fontWeight: 700, fontSize: '1.2rem' },
-                                readOnly: isVerified
+                                readOnly: isVerified,
                             }}
                         />
 
@@ -414,7 +414,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 border: '1px solid',
                                 borderColor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.2)' : 'rgba(255,152,0,0.2)',
                                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                mt: 1
+                                mt: 1,
                             }}
                         >
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
@@ -422,7 +422,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                     Balance Summary
                                 </Typography>
                                 {remainingAfterThis <= 0 && (
-                                    <Chip label="Fully Settled" size="small" color="success" sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800 }} />
+                                    <Chip label='Fully Settled' size='small' color='success' sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800 }} />
                                 )}
                             </Box>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>

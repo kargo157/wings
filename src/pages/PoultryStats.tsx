@@ -15,8 +15,8 @@ export default function PoultryStats() {
     const { data: statsData, isLoading: isLoadingStats, isError } = useGetApiPoultryStats();
     const { data: ordersData, isLoading: isLoadingOrders } = useGetApiPoultryOrders();
 
-    if (isLoadingStats) return <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}><CircularProgress /></Box>;
-    if (isError || !statsData?.data) return <Typography color="error" sx={{ p: 5 }}>Failed to load poultry stats.</Typography>;
+    if (isLoadingStats) {return <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}><CircularProgress /></Box>;}
+    if (isError || !statsData?.data) {return <Typography color='error' sx={{ p: 5 }}>Failed to load poultry stats.</Typography>;}
 
     const stats = statsData.data;
     const ordersArray = ordersData?.data || [];
@@ -29,14 +29,14 @@ export default function PoultryStats() {
         : '0.00';
 
     const kpiCards = [
-        { title: 'Total Orders', value: stats.totalOrders?.toLocaleString(), icon: <AssessmentIcon fontSize="medium" color="primary" /> },
-        { title: 'Total Birds', value: stats.totalBirds?.toLocaleString(), icon: <PetsIcon fontSize="medium" color="secondary" /> },
-        { title: 'Total Net Wt (kg)', value: stats.totalWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize="medium" color="info" /> },
-        { title: 'Avg Bird Wt (kg)', value: stats.averageBirdWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <TrendingUpIcon fontSize="medium" color="success" /> },
-        { title: 'Delivered Wt (kg)', value: stats.totalDeliveredWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize="medium" color="warning" /> },
-        { title: 'Total Revenue (₹)', value: stats.totalBillingAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize="medium" color="success" /> },
-        { title: 'Total Expenses (₹)', value: `${stats.totalExpenseAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${expensePct}%)`, icon: <MoneyOffIcon fontSize="medium" color="error" /> },
-        { title: 'Net Margin/Diff (₹)', value: `${stats.differenceAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${marginPct}%)`, icon: <AttachMoneyIcon fontSize="medium" sx={{ color: stats.differenceAmount && stats.differenceAmount > 0 ? 'success.main' : 'error.main' }} /> },
+        { title: 'Total Orders', value: stats.totalOrders?.toLocaleString(), icon: <AssessmentIcon fontSize='medium' color='primary' /> },
+        { title: 'Total Birds', value: stats.totalBirds?.toLocaleString(), icon: <PetsIcon fontSize='medium' color='secondary' /> },
+        { title: 'Total Net Wt (kg)', value: stats.totalWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize='medium' color='info' /> },
+        { title: 'Avg Bird Wt (kg)', value: stats.averageBirdWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <TrendingUpIcon fontSize='medium' color='success' /> },
+        { title: 'Delivered Wt (kg)', value: stats.totalDeliveredWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize='medium' color='warning' /> },
+        { title: 'Total Revenue (₹)', value: stats.totalBillingAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize='medium' color='success' /> },
+        { title: 'Total Expenses (₹)', value: `${stats.totalExpenseAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${expensePct}%)`, icon: <MoneyOffIcon fontSize='medium' color='error' /> },
+        { title: 'Net Margin/Diff (₹)', value: `${stats.differenceAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${marginPct}%)`, icon: <AttachMoneyIcon fontSize='medium' sx={{ color: stats.differenceAmount && stats.differenceAmount > 0 ? 'success.main' : 'error.main' }} /> },
     ];
 
     const columns: GridColDef[] = [
@@ -56,7 +56,7 @@ export default function PoultryStats() {
                 const billAmt = Number(params.row.billingAmount || 0);
                 const pct = billAmt ? ((exp / billAmt) * 100).toFixed(1) : '0.0';
                 return <Box>₹{exp.toFixed(2)} <span style={{ opacity: 0.6, fontSize: '0.8em' }}>({pct}%)</span></Box>;
-            }
+            },
         },
         {
             field: 'netMargin', headerName: 'Net Margin (₹)', width: 150, type: 'number', renderCell: (params) => {
@@ -65,13 +65,13 @@ export default function PoultryStats() {
                 const pct = billAmt ? ((margin / billAmt) * 100).toFixed(1) : '0.0';
                 const color = margin > 0 ? 'success.main' : margin < 0 ? 'error.main' : 'inherit';
                 return <Box sx={{ color, fontWeight: 600 }}>₹{margin.toLocaleString('en-IN', { minimumFractionDigits: 2 })} <span style={{ opacity: 0.7, fontSize: '0.8em', fontWeight: 400 }}>({pct}%)</span></Box>;
-            }
+            },
         },
     ];
 
     return (
         <Box sx={{ p: { xs: 2, md: 4 } }}>
-            <Typography variant="h4" sx={{ mb: 4, fontWeight: 'bold' }}>Poultry Stats Overview</Typography>
+            <Typography variant='h4' sx={{ mb: 4, fontWeight: 'bold' }}>Poultry Stats Overview</Typography>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
                 {kpiCards.map((card, idx) => (
                     <Box key={idx}>
@@ -90,10 +90,10 @@ export default function PoultryStats() {
                                     {card.icon}
                                 </Box>
                                 <Box>
-                                    <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.2, fontWeight: 700, display: 'block' }}>
+                                    <Typography variant='caption' color='text.secondary' sx={{ textTransform: 'uppercase', letterSpacing: 0.5, mb: 0.2, fontWeight: 700, display: 'block' }}>
                                         {card.title}
                                     </Typography>
-                                    <Typography variant="subtitle1" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+                                    <Typography variant='subtitle1' sx={{ fontWeight: 800, lineHeight: 1.2 }}>
                                         {card.value}
                                     </Typography>
                                 </Box>
@@ -104,7 +104,7 @@ export default function PoultryStats() {
             </Box>
 
             {/* ── Per-Order Stats ── */}
-            <Typography variant="h6" sx={{ mt: 4, mb: 2, fontWeight: 'bold' }}>Per-Order Breakdown</Typography>
+            <Typography variant='h6' sx={{ mt: 4, mb: 2, fontWeight: 'bold' }}>Per-Order Breakdown</Typography>
             <Card sx={{ borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
                 <DataGrid
                     rows={ordersArray}
@@ -113,7 +113,7 @@ export default function PoultryStats() {
                     initialState={{ pagination: { paginationModel: { pageSize: 15 } } }}
                     pageSizeOptions={[15, 30, 50]}
                     disableRowSelectionOnClick
-                    density="compact"
+                    density='compact'
                     sx={{
                         border: 'none',
                     }}

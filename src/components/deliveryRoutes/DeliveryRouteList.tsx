@@ -162,12 +162,12 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
     const isSubmitting = assignMutation.isPending || updateMutation.isPending || deleteMutation.isPending;
 
     const rows = useMemo(() => {
-        if (!searchQuery) return routes;
+        if (!searchQuery) {return routes;}
         const q = searchQuery.toLowerCase();
         return routes.filter(r =>
             r.poultryOrderCode?.toLowerCase().includes(q) ||
             r.registrationNumber?.toLowerCase().includes(q) ||
-            r.driverName?.toLowerCase().includes(q)
+            r.driverName?.toLowerCase().includes(q),
         );
     }, [routes, searchQuery]);
 
@@ -183,7 +183,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 headerName: 'Vehicle',
                 width: 150,
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) return <Typography variant='body2' color='text.disabled'>—</Typography>;
+                    if (!params.value) {return <Typography variant='body2' color='text.disabled'>—</Typography>;}
                     return (
                         <Chip
                             label={params.value}
@@ -220,7 +220,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 headerName: 'Status',
                 width: 140,
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) return null;
+                    if (!params.value) {return null;}
                     const statusValue = params.value as keyof typeof statusColors;
                     const color = statusColors[statusValue] || 'default';
                     return (
@@ -257,7 +257,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 headerName: 'Date',
                 width: 140,
                 valueFormatter: (value: string | undefined) => {
-                    if (!value) return '—';
+                    if (!value) {return '—';}
                     const date = new Date(value);
                     return date.toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -316,13 +316,13 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🚚 Delivery Routes
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAssignClick} disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button variant='contained' size='small' startIcon={<AddIcon />} onClick={handleAssignClick} disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                         Assign Shops to Route
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -332,11 +332,11 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

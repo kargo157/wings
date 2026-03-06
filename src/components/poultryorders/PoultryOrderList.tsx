@@ -124,12 +124,12 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return poultryOrders;
+        if (!searchQuery) {return poultryOrders;}
         const q = searchQuery.toLowerCase();
         return poultryOrders.filter(o =>
             o.poultryOrderCode?.toLowerCase().includes(q) ||
             o.poultryFarmName?.toLowerCase().includes(q) ||
-            o.registrationNumber?.toLowerCase().includes(q)
+            o.registrationNumber?.toLowerCase().includes(q),
         );
     }, [poultryOrders, searchQuery]);
 
@@ -284,14 +284,14 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🐓 Poultry Orders
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button variant='contained' size='small' startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                         Add Poultry Order
                     </Button>
                 </Box>
 
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -301,11 +301,11 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

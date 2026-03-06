@@ -85,8 +85,6 @@ export default function ShopOrdersList() {
         },
     });
 
-
-
     const handleAddClick = () => {
         setSelectedOrder(null);
         setIsEditing(false);
@@ -158,17 +156,17 @@ export default function ShopOrdersList() {
                 width: 200,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const currentCode = params.value || '';
-                    if (!currentCode) return <Typography variant="body2" color="text.disabled">—</Typography>;
+                    if (!currentCode) {return <Typography variant='body2' color='text.disabled'>—</Typography>;}
                     return (
                         <Chip
                             label={currentCode}
-                            size="small"
-                            variant="outlined"
+                            size='small'
+                            variant='outlined'
                             sx={{
                                 borderColor: 'primary.main',
                                 color: 'primary.light',
                                 fontWeight: 700,
-                                bgcolor: 'rgba(25, 118, 210, 0.08)'
+                                bgcolor: 'rgba(25, 118, 210, 0.08)',
                             }}
                         />
                     );
@@ -270,12 +268,12 @@ export default function ShopOrdersList() {
 
     const rows = useMemo(() => {
         const data = ordersData?.data || [];
-        if (!searchQuery) return data;
+        if (!searchQuery) {return data;}
         const q = searchQuery.toLowerCase();
         return data.filter(o =>
             o.shopName?.toLowerCase().includes(q) ||
             o.orderCode?.toLowerCase().includes(q) ||
-            o.poultryOrderCode?.toLowerCase().includes(q)
+            o.poultryOrderCode?.toLowerCase().includes(q),
         );
     }, [ordersData, searchQuery]);
 
@@ -295,7 +293,6 @@ export default function ShopOrdersList() {
         );
     }
 
-
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -303,13 +300,13 @@ export default function ShopOrdersList() {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         📦 Shop Orders
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button variant='contained' size='small' startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                         Add Shop Order
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -319,11 +316,11 @@ export default function ShopOrdersList() {
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

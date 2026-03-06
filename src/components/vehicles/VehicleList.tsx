@@ -89,12 +89,12 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return vehicles;
+        if (!searchQuery) {return vehicles;}
         const q = searchQuery.toLowerCase();
         return vehicles.filter(v =>
             v.registrationNumber?.toLowerCase().includes(q) ||
             v.model?.toLowerCase().includes(q) ||
-            v.vehicleType?.toLowerCase().includes(q)
+            v.vehicleType?.toLowerCase().includes(q),
         );
     }, [vehicles, searchQuery]);
 
@@ -188,13 +188,13 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
                         🚛 Vehicles
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button variant='contained' size='small' startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
                         Add Vehicle
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -204,11 +204,11 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

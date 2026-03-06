@@ -48,14 +48,14 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
     const { data: henTypesData } = useGetApiHenTypes();
     const henTypeCodes = useMemo(() =>
         henTypesData?.data?.map(h => h.code || '') ?? [],
-        [henTypesData?.data]
+        [henTypesData?.data],
     );
     const isEditMode = Boolean(delivery);
 
     const [formData, setFormData] = useState<DeliveryInput>(makeInitialState(preselectedOrderId));
 
     useEffect(() => {
-        if (!open) return;
+        if (!open) {return;}
 
         if (delivery) {
             // ── Edit mode ────────────────────────────────────────────────────
@@ -96,9 +96,9 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
 
     // When hen types load in create mode, populate the grid if still empty
     useEffect(() => {
-        if (!open || isEditMode || henTypeCodes.length === 0) return;
+        if (!open || isEditMode || henTypeCodes.length === 0) {return;}
         setFormData(prev => {
-            if ((prev.henDeliveries?.length ?? 0) > 0) return prev;
+            if ((prev.henDeliveries?.length ?? 0) > 0) {return prev;}
             return {
                 ...prev,
                 henDeliveries: henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
@@ -119,8 +119,6 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
             return { ...prev, henDeliveries: updated };
         });
     };
-
-
 
     const handleChange = (field: keyof DeliveryInput, value: string) => {
         setFormData(prev => ({ ...prev, [field]: value }));
@@ -240,8 +238,6 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                                 </Paper>
                             ))}
                         </Box>
-
-
 
                         {/* ── Delivery Date ───────────────────────────────── */}
                         <DatePicker

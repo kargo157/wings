@@ -20,7 +20,7 @@ import {
     useGetApiDeliveriesSummary,
     usePutApiDeliveriesId,
     usePostApiDeliveries,
-    getGetApiDeliveriesSummaryQueryKey
+    getGetApiDeliveriesSummaryQueryKey,
 } from '../../api/generated/deliveries/deliveries';
 import {
     usePutApiCollectionsId,
@@ -64,8 +64,8 @@ export const DeliveryList: FC = () => {
             onSuccess: () => {
                 setEditModalOpen(false);
                 refetch();
-            }
-        }
+            },
+        },
     });
 
     const { mutate: createDelivery, isPending: isCreating } = usePostApiDeliveries({
@@ -73,8 +73,8 @@ export const DeliveryList: FC = () => {
             onSuccess: () => {
                 setEditModalOpen(false);
                 refetch();
-            }
-        }
+            },
+        },
     });
 
     // Expense State
@@ -167,21 +167,19 @@ export const DeliveryList: FC = () => {
         return rawData.length > 0 ? rawData[0].date : null;
     }, [selectedDate, rawData]);
 
-    const activeGroup = useMemo(() => {
-        return rawData.find(g => g.date === activeDate);
-    }, [rawData, activeDate]);
+    const activeGroup = useMemo(() => rawData.find(g => g.date === activeDate), [rawData, activeDate]);
 
     const filteredVehicles = useMemo(() => {
-        if (!activeGroup) return [];
-        if (!searchQuery) return activeGroup.vehicles;
+        if (!activeGroup) {return [];}
+        if (!searchQuery) {return activeGroup.vehicles;}
         const lowerSearch = searchQuery.toLowerCase();
         return activeGroup.vehicles?.filter(v =>
             v.registrationNumber?.toLowerCase().includes(lowerSearch) ||
             v.vehicleType?.toLowerCase().includes(lowerSearch) ||
             v.orders?.some(o =>
                 o.shopName?.toLowerCase().includes(lowerSearch) ||
-                o.orderCode?.toLowerCase().includes(lowerSearch)
-            )
+                o.orderCode?.toLowerCase().includes(lowerSearch),
+            ),
         ) || [];
     }, [activeGroup, searchQuery]);
 
@@ -207,8 +205,8 @@ export const DeliveryList: FC = () => {
                     </Typography>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -218,11 +216,11 @@ export const DeliveryList: FC = () => {
                             fontSize: '0.875rem',
                             bgcolor: 'rgba(255,255,255,0.05)',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),
@@ -234,7 +232,7 @@ export const DeliveryList: FC = () => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, overflowX: 'auto', pb: 1 }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                        label="Select Date"
+                        label='Select Date'
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
                             if (date) {
@@ -252,11 +250,11 @@ export const DeliveryList: FC = () => {
                                         bgcolor: 'background.paper',
                                         '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
                                         '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
-                                        width: '180px'
+                                        width: '180px',
                                     },
-                                    '& .MuiInputLabel-root': { color: 'text.secondary', fontSize: '0.85rem' }
-                                }
-                            }
+                                    '& .MuiInputLabel-root': { color: 'text.secondary', fontSize: '0.85rem' },
+                                },
+                            },
                         }}
                     />
                 </LocalizationProvider>
@@ -283,11 +281,11 @@ export const DeliveryList: FC = () => {
                                 whiteSpace: 'nowrap',
                                 '&:hover': {
                                     bgcolor: 'action.hover',
-                                    color: 'primary.main'
-                                }
+                                    color: 'primary.main',
+                                },
                             }}
                         >
-                            <Typography variant="body2" fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
+                            <Typography variant='body2' fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
                                 {format(parsedDate, 'MMM d')}
                             </Typography>
                         </Box>
@@ -295,10 +293,9 @@ export const DeliveryList: FC = () => {
                 })}
             </Box>
 
-
             {/* Active Date Header */}
             {activeDate && (
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
+                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Deliveries
                 </Typography>
             )}
@@ -332,7 +329,7 @@ export const DeliveryList: FC = () => {
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     cursor: 'pointer',
-                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }
+                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
                                 }}
                             >
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '40%' }}>
@@ -351,14 +348,14 @@ export const DeliveryList: FC = () => {
                                         <LocalShippingIcon />
                                     </Box>
                                     <Box>
-                                        <Typography variant="h6" fontWeight={700} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                                        <Typography variant='h6' fontWeight={700} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
                                             {vehicle.registrationNumber}
                                         </Typography>
-                                        <Typography variant="body2" sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                        <Typography variant='body2' sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                             {vehicle.vehicleType}
                                             {(vehicle as any).driverName && (
                                                 <>
-                                                    <Box component="span" sx={{ mx: 0.5, opacity: 0.5 }}>•</Box>
+                                                    <Box component='span' sx={{ mx: 0.5, opacity: 0.5 }}>•</Box>
                                                     <PersonIcon sx={{ fontSize: 14 }} /> {(vehicle as any).driverName}
                                                 </>
                                             )}
@@ -369,18 +366,18 @@ export const DeliveryList: FC = () => {
                                 {/* Progress Section */}
                                 <Box sx={{ flex: 1, px: 4 }}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>Delivery Progress</Typography>
-                                        <Typography variant="caption" fontWeight={700} sx={{ color: 'text.primary' }}>{pct}%</Typography>
+                                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>Delivery Progress</Typography>
+                                        <Typography variant='caption' fontWeight={700} sx={{ color: 'text.primary' }}>{pct}%</Typography>
                                     </Box>
                                     <LinearProgress
-                                        variant="determinate"
+                                        variant='determinate'
                                         value={pct}
                                         color={isComplete ? 'success' : 'primary'}
                                         sx={{
                                             height: 6,
                                             borderRadius: 3,
                                             bgcolor: 'rgba(255,255,255,0.08)',
-                                            '& .MuiLinearProgress-bar': { borderRadius: 3 }
+                                            '& .MuiLinearProgress-bar': { borderRadius: 3 },
                                         }}
                                     />
                                 </Box>
@@ -388,10 +385,10 @@ export const DeliveryList: FC = () => {
                                 {/* Stats & Expand */}
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, ml: 2 }}>
                                     <Box sx={{ textAlign: 'right' }}>
-                                        <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, color: 'text.secondary' }}>
+                                        <Typography variant='caption' sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, color: 'text.secondary' }}>
                                             <StorefrontIcon sx={{ fontSize: 14 }} /> {vehicle.totalAssigned} shops
                                         </Typography>
-                                        <Typography variant="body2" sx={{ color: isComplete ? 'success.main' : 'warning.main', fontWeight: 600 }}>
+                                        <Typography variant='body2' sx={{ color: isComplete ? 'success.main' : 'warning.main', fontWeight: 600 }}>
                                             {vehicle.totalDelivered} delivered ({(vehicle as any).totalBirds} / {(vehicle as any).plannedBirds || 0} birds • {(vehicle as any).totalWeight?.toFixed(1) || '0.0'} / {((vehicle as any).plannedWeight || 0).toFixed(1)} kg)
                                         </Typography>
                                     </Box>
@@ -417,7 +414,7 @@ export const DeliveryList: FC = () => {
                                                     transition: 'all 0.2s',
                                                 }}
                                             >
-                                                <Typography variant="caption" fontWeight={700} sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.7rem' }}>
+                                                <Typography variant='caption' fontWeight={700} sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.7rem' }}>
                                                     {(vehicle as any).expense ? '✅ Expense' : '+ Expense'}
                                                 </Typography>
                                             </Box>
@@ -431,9 +428,9 @@ export const DeliveryList: FC = () => {
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        border: '1px solid rgba(255,255,255,0.1)'
+                                        border: '1px solid rgba(255,255,255,0.1)',
                                     }}>
-                                        {isExpanded ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
+                                        {isExpanded ? <KeyboardArrowUpIcon fontSize='small' /> : <KeyboardArrowDownIcon fontSize='small' />}
                                     </Box>
                                 </Box>
                             </Box>
@@ -452,7 +449,7 @@ export const DeliveryList: FC = () => {
                                         }}>
                                             {/* Banner Title */}
                                             <Box sx={{ px: 2, py: 1, borderBottom: '1px solid rgba(255,193,7,0.12)', display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <Typography variant="caption" fontWeight={800} sx={{ color: 'warning.main', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                                <Typography variant='caption' fontWeight={800} sx={{ color: 'warning.main', textTransform: 'uppercase', letterSpacing: 0.5 }}>
                                                     💼 Driver Settlement Summary
                                                 </Typography>
                                             </Box>
@@ -460,28 +457,28 @@ export const DeliveryList: FC = () => {
                                             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
                                                 {/* Collected */}
                                                 <Box sx={{ p: 1.5, borderRight: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
-                                                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
+                                                    <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
                                                         💰 Collected from Shops
                                                     </Typography>
-                                                    <Typography variant="body1" fontWeight={800} sx={{ color: '#4ade80', mt: 0.25 }}>
+                                                    <Typography variant='body1' fontWeight={800} sx={{ color: '#4ade80', mt: 0.25 }}>
                                                         ₹{Number((vehicle as any).totalCollectedFromShops || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </Typography>
                                                 </Box>
                                                 {/* Expenses */}
                                                 <Box sx={{ p: 1.5, borderRight: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
-                                                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
+                                                    <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
                                                         🧾 Trip Expenses
                                                     </Typography>
-                                                    <Typography variant="body1" fontWeight={800} sx={{ color: '#f87171', mt: 0.25 }}>
+                                                    <Typography variant='body1' fontWeight={800} sx={{ color: '#f87171', mt: 0.25 }}>
                                                         − ₹{Number((vehicle as any).totalExpenses || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </Typography>
                                                 </Box>
                                                 {/* Net Handover */}
                                                 <Box sx={{ p: 1.5, textAlign: 'center', bgcolor: 'rgba(255,193,7,0.08)' }}>
-                                                    <Typography variant="caption" sx={{ color: 'warning.main', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
+                                                    <Typography variant='caption' sx={{ color: 'warning.main', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
                                                         📤 Net to Hand Over
                                                     </Typography>
-                                                    <Typography variant="body1" fontWeight={900} sx={{ color: 'warning.light', mt: 0.25 }}>
+                                                    <Typography variant='body1' fontWeight={900} sx={{ color: 'warning.light', mt: 0.25 }}>
                                                         ₹{Number((vehicle as any).netHandover || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                                     </Typography>
                                                 </Box>
@@ -498,7 +495,7 @@ export const DeliveryList: FC = () => {
                                         // Merge to show comparative list
                                         const henTypes = Array.from(new Set([
                                             ...ordered.map((o: any) => o.henType),
-                                            ...collected.map((c: any) => c.henType)
+                                            ...collected.map((c: any) => c.henType),
                                         ]));
 
                                         return (
@@ -508,46 +505,46 @@ export const DeliveryList: FC = () => {
                                                     p: 2.5,
                                                     px: 3,
                                                     borderBottom: idx === (vehicle.orders?.length || 0) - 1 ? 'none' : '1px solid rgba(255,255,255,0.05)',
-                                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }
+                                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
                                                 }}
                                             >
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                                                     <Box sx={{ flex: 1 }}>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                                            <Typography variant="subtitle2" fontWeight={700} color="text.primary">
+                                                            <Typography variant='subtitle2' fontWeight={700} color='text.primary'>
                                                                 {order.shopName}
                                                             </Typography>
                                                             {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 16, color: 'success.main' }} />}
                                                         </Box>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-                                                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                            <Typography variant='caption' sx={{ color: 'text.secondary' }}>
                                                                 {order.orderCode} • ₹{Number(order.amount).toLocaleString()}
                                                             </Typography>
                                                             {(order as any).totalCollected > 0 && (
                                                                 <Chip
                                                                     label={`Cash Collected: ₹${Number((order as any).totalCollected).toLocaleString()}`}
-                                                                    size="small"
+                                                                    size='small'
                                                                     sx={{ height: 18, fontSize: '0.65rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600 }}
                                                                 />
                                                             )}
                                                         </Box>
                                                     </Box>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                        <Tooltip title="Edit Delivery">
+                                                        <Tooltip title='Edit Delivery'>
                                                             <IconButton
-                                                                size="small"
+                                                                size='small'
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     handleEditClick(order);
                                                                 }}
                                                                 sx={{ color: 'rgba(255,255,255,0.4)', '&:hover': { color: 'primary.main' } }}
                                                             >
-                                                                <EditIcon fontSize="small" />
+                                                                <EditIcon fontSize='small' />
                                                             </IconButton>
                                                         </Tooltip>
                                                         {/* Record Collection Button — only for delivered orders */}
                                                         {isOrdDelivered && (
-                                                            <Tooltip title={(order as any).collectionRecord ? "Edit Payment Collected" : "Record Payment Collected"}>
+                                                            <Tooltip title={(order as any).collectionRecord ? 'Edit Payment Collected' : 'Record Payment Collected'}>
                                                                 <Box
                                                                     onClick={(e) => {
                                                                         e.stopPropagation();
@@ -567,14 +564,14 @@ export const DeliveryList: FC = () => {
                                                                         '&:hover': {
                                                                             bgcolor: (order as any).collectionRecord
                                                                                 ? 'rgba(255,193,7,0.18)'
-                                                                                : 'rgba(76,175,80,0.18)'
+                                                                                : 'rgba(76,175,80,0.18)',
                                                                         },
                                                                         transition: 'all 0.2s',
                                                                     }}
                                                                 >
-                                                                    <Typography variant="caption" fontWeight={700} sx={{
+                                                                    <Typography variant='caption' fontWeight={700} sx={{
                                                                         color: (order as any).collectionRecord ? 'warning.light' : 'success.light',
-                                                                        fontSize: '0.7rem'
+                                                                        fontSize: '0.7rem',
                                                                     }}>
                                                                         {(order as any).collectionRecord ? '✏️ Edit Pay' : '💰 Collect'}
                                                                     </Typography>
@@ -583,7 +580,7 @@ export const DeliveryList: FC = () => {
                                                         )}
                                                         <Chip
                                                             label={order.status}
-                                                            size="small"
+                                                            size='small'
                                                             color={isOrdDelivered ? 'success' : 'warning'}
                                                             sx={{ fontWeight: 700, fontSize: '0.7rem', height: 24 }}
                                                         />
@@ -596,7 +593,7 @@ export const DeliveryList: FC = () => {
                                                         bgcolor: 'rgba(0,0,0,0.3)',
                                                         borderRadius: 2,
                                                         overflow: 'hidden',
-                                                        border: '1px solid rgba(255,255,255,0.05)'
+                                                        border: '1px solid rgba(255,255,255,0.05)',
                                                     }}>
                                                         <Box sx={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1.5fr', p: 1, bgcolor: 'rgba(255,255,255,0.02)' }}>
                                                             <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase' }}>Item</Typography>
@@ -622,24 +619,24 @@ export const DeliveryList: FC = () => {
                                                                     gridTemplateColumns: '2fr 1.5fr 1.5fr 1.5fr',
                                                                     p: 1.2,
                                                                     borderTop: '1px solid rgba(255,255,255,0.03)',
-                                                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.01)' }
+                                                                    '&:hover': { bgcolor: 'rgba(255,255,255,0.01)' },
                                                                 }}>
-                                                                    <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                                                    <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                                                                         {type.replace(/_/g, ' ')}
                                                                     </Typography>
                                                                     <Box sx={{ textAlign: 'center' }}>
-                                                                        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>{ordQty} birds</Typography>
-                                                                        {ordWeight > 0 && <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>{ordWeight}kg</Typography>}
+                                                                        <Typography variant='body2' sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>{ordQty} birds</Typography>
+                                                                        {ordWeight > 0 && <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>{ordWeight}kg</Typography>}
                                                                     </Box>
                                                                     <Box sx={{ textAlign: 'center' }}>
-                                                                        <Typography variant="body2" sx={{ color: colQty > 0 ? 'success.light' : 'text.disabled', fontSize: '0.75rem', fontWeight: colQty > 0 ? 600 : 400 }}>{colQty} birds</Typography>
-                                                                        {colWeight > 0 && <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>{colWeight}kg</Typography>}
+                                                                        <Typography variant='body2' sx={{ color: colQty > 0 ? 'success.light' : 'text.disabled', fontSize: '0.75rem', fontWeight: colQty > 0 ? 600 : 400 }}>{colQty} birds</Typography>
+                                                                        {colWeight > 0 && <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>{colWeight}kg</Typography>}
                                                                     </Box>
                                                                     <Box sx={{ textAlign: 'center' }}>
-                                                                        <Typography variant="body2" sx={{ color: pendQty > 0 ? 'warning.light' : 'success.main', fontSize: '0.75rem', fontWeight: 600 }}>
+                                                                        <Typography variant='body2' sx={{ color: pendQty > 0 ? 'warning.light' : 'success.main', fontSize: '0.75rem', fontWeight: 600 }}>
                                                                             {pendQty} birds
                                                                         </Typography>
-                                                                        {pendWeight > 0 && <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>{pendWeight}kg</Typography>}
+                                                                        {pendWeight > 0 && <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>{pendWeight}kg</Typography>}
                                                                     </Box>
                                                                 </Box>
                                                             );

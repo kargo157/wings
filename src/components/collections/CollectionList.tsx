@@ -58,8 +58,6 @@ interface CollectionListProps {
 
 // ─── Status Colour Mappings ────────────────────────────────────────────────────
 
-
-
 const getRecordStatusMeta = (status: string, source: string) => {
     const isVehicle = source === 'Vehicle';
 
@@ -68,7 +66,7 @@ const getRecordStatusMeta = (status: string, source: string) => {
             return {
                 color: 'success' as const,
                 icon: isVehicle ? <LocalShippingIcon sx={{ fontSize: 13 }} /> : <HandshakeIcon sx={{ fontSize: 13 }} />,
-                label: isVehicle ? 'Driver Received' : 'Directly Collected'
+                label: isVehicle ? 'Driver Received' : 'Directly Collected',
             };
         case 'Verified':
             return { color: 'info' as const, icon: <VerifiedIcon sx={{ fontSize: 13 }} />, label: 'Verified & Secured' };
@@ -161,7 +159,7 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                         color: record.source === 'Vehicle' ? 'info.light' : 'text.secondary',
                         borderColor: record.source === 'Vehicle' ? 'rgba(3, 169, 244, 0.2)' : 'rgba(255, 255, 255, 0.12)',
                         variant: 'outlined',
-                        '& .MuiChip-icon': { ml: '4px', color: 'inherit' }
+                        '& .MuiChip-icon': { ml: '4px', color: 'inherit' },
                     }}
                 />
             </TableCell>
@@ -192,7 +190,7 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
                                 color: 'info.light',
                                 fontWeight: 700,
                                 borderRadius: 0.5,
-                                border: '1px solid rgba(255, 255, 255, 0.1)'
+                                border: '1px solid rgba(255, 255, 255, 0.1)',
                             }}
                         />
                     </Box>
@@ -223,7 +221,7 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
 
             {/* Status */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
-                <Tooltip title={isVerified ? "Payment confirmed and secured" : "Payment tracked, pending verification by office"}>
+                <Tooltip title={isVerified ? 'Payment confirmed and secured' : 'Payment tracked, pending verification by office'}>
                     <Chip
                         icon={meta.icon as any}
                         label={meta.label}
@@ -412,7 +410,6 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                 <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
                 <Box sx={{ px: 0, pb: 2 }}>
 
-
                     {/* Payments/Collections Section */}
                     {group.paymentsCount > 0 && (
                         <>
@@ -441,7 +438,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                             .sort((a, b) => {
                                                 const dateA = new Date(a.collectedAt || 0).getTime();
                                                 const dateB = new Date(b.collectedAt || 0).getTime();
-                                                if (dateA !== dateB) return dateB - dateA;
+                                                if (dateA !== dateB) {return dateB - dateA;}
                                                 return Number(b.id || 0) - Number(a.id || 0); // Stable fallback
                                             })
                                             .map(r => (
@@ -548,16 +545,15 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
     // Group by shop
     const filteredCollections = useMemo(() => {
-        if (!searchQuery) return collections;
+        if (!searchQuery) {return collections;}
         const q = searchQuery.toLowerCase();
         return collections.filter(c =>
             c.shopName?.toLowerCase().includes(q) ||
-            c.shopCode?.toLowerCase().includes(q)
+            c.shopCode?.toLowerCase().includes(q),
         );
     }, [collections, searchQuery]);
 
-    const shopGroups = useMemo<ShopGroupRow[]>(() => {
-        return filteredCollections.map(c => {
+    const shopGroups = useMemo<ShopGroupRow[]>(() => filteredCollections.map(c => {
             const unverifiedAmnt = (c.collections || [])
                 .filter((r: any) => r.status === 'Collected' && r.source === 'Vehicle')
                 .reduce((sum: number, r: any) => sum + Number(r.amountCollected || 0), 0);
@@ -574,26 +570,23 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 ordersCount: (c.orders || []).length,
                 orders: c.orders as any || [],
                 status: c.collectionStatus as any || 'Paid',
-                raw: c
+                raw: c,
             };
         }).sort((a, b) => {
             const p = { Unpaid: 0, Partial: 1, Paid: 2 } as any;
             return p[a.status] - p[b.status];
-        });
-    }, [filteredCollections]);
+        }), [filteredCollections]);
 
     const collectionRate = summary?.totalAmount && summary.totalAmount > 0
         ? Math.min(100, Math.round((Number(summary.totalCollected ?? 0) / Number(summary.totalAmount)) * 100))
         : 0;
 
-    const totalUnverified = useMemo(() => {
-        return collections.reduce((acc, c) => {
+    const totalUnverified = useMemo(() => collections.reduce((acc, c) => {
             const u = (c.collections || [])
                 .filter((r: any) => r.status === 'Collected' && r.source === 'Vehicle')
                 .reduce((sum: number, r: any) => sum + Number(r.amountCollected || 0), 0);
             return acc + u;
-        }, 0);
-    }, [collections]);
+        }, 0), [collections]);
 
     const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
@@ -607,8 +600,8 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     </Typography>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search vehicles, shops..."
+                    size='small'
+                    placeholder='Search vehicles, shops...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -618,11 +611,11 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                             fontSize: '0.875rem',
                             bgcolor: 'rgba(255,255,255,0.05)',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),
