@@ -299,8 +299,8 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                 borderRadius: 2.5,
                 overflow: 'hidden',
                 border: '1px solid',
-                borderColor: isComplete ? 'rgba(76,175,80,0.3)' : hasPending ? 'rgba(239,83,80,0.2)' : 'rgba(255,255,255,0.08)',
-                bgcolor: '#16191e',
+                borderColor: isComplete ? 'success.main' : hasPending ? 'error.main' : 'divider',
+                bgcolor: 'background.paper',
                 mb: 2,
                 transition: 'border-color 0.2s',
             }}
@@ -311,8 +311,8 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                 <Avatar
                     sx={{
                         width: 42, height: 42,
-                        bgcolor: isComplete ? 'success.dark' : '#1e2a3a',
-                        color: isComplete ? 'success.light' : 'primary.light',
+                        bgcolor: isComplete ? 'success.dark' : 'action.hover',
+                        color: isComplete ? 'success.light' : 'primary.main',
                         border: '2px solid',
                         borderColor: isComplete ? 'success.main' : 'rgba(255,255,255,0.12)',
                         flexShrink: 0,
@@ -623,10 +623,10 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     }}
                 >
                     {[
-                        { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: '#e1e1e1', bg: 'rgba(255,255,255,0.04)' },
-                        { label: 'Collected', value: formatCurrency(summary.totalCollected), color: '#4caf50', bg: 'rgba(76,175,80,0.07)' },
-                        { label: 'Pending', value: formatCurrency(summary.totalPending), color: '#ef5350', bg: 'rgba(239,83,80,0.07)' },
-                        { label: `${collectionRate}% Collected`, value: `${summary.paidCount ?? 0} Paid · ${summary.partialCount ?? 0} Partial · ${summary.unpaidCount ?? 0} Unpaid`, color: '#42a5f5', bg: 'rgba(66,165,245,0.07)' },
+                        { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: 'action.hover' },
+                        { label: 'Collected', value: formatCurrency(summary.totalCollected), color: 'success.main', bg: 'action.hover' },
+                        { label: 'Pending', value: formatCurrency(summary.totalPending), color: 'error.main', bg: 'action.hover' },
+                        { label: `${collectionRate}% Collected`, value: `${summary.paidCount ?? 0} Paid · ${summary.partialCount ?? 0} Partial · ${summary.unpaidCount ?? 0} Unpaid`, color: 'info.main', bg: 'action.hover' },
                     ].map(item => (
                         <Box
                             key={item.label}
@@ -654,8 +654,8 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 <Box
                     sx={{
                         mb: 2, px: 2, py: 1,
-                        bgcolor: '#16191e',
-                        border: '1px solid rgba(255,255,255,0.07)',
+                        bgcolor: 'background.paper',
+                        border: '1px solid', borderColor: 'divider',
                         borderRadius: 2,
                         display: 'flex',
                         alignItems: 'center',
@@ -678,9 +678,9 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
             )}
 
             {/* ── Shop Cards ── */}
-            {collections.length === 0 ? (
-                <Alert severity='info' sx={{ bgcolor: '#16191e', color: 'text.primary', border: '1px solid rgba(255,255,255,0.08)' }}>
-                    No orders found. All payments will appear here once orders are created.
+            {filteredCollections.length === 0 ? (
+                <Alert severity='info' sx={{ bgcolor: 'action.hover', color: 'text.primary', border: '1px solid', borderColor: 'divider' }}>
+                    No collections matching criteria.
                 </Alert>
             ) : (
                 shopGroups.map(group => (

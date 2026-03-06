@@ -63,6 +63,14 @@ const configNav: NavItem[] = [
     { label: 'Shops', path: '/shops', icon: <StoreIcon /> },
 ];
 
+const headerNav: NavItem[] = [
+    { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
+    { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
+    { label: 'Routes', path: '/delivery-routes', icon: <RouteIcon /> },
+    { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
+    { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
+];
+
 export default function AppBar() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -138,7 +146,7 @@ export default function AppBar() {
 
                     {!isMobile && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexGrow: 1 }}>
-                            {primaryNav.map((item) => {
+                            {headerNav.map((item) => {
                                 const active = isActive(item.path);
                                 return (
                                     <ListItemButton

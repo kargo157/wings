@@ -247,9 +247,9 @@ export const DeliveryList: FC = () => {
                                 size: 'small',
                                 sx: {
                                     '& .MuiOutlinedInput-root': {
-                                        color: 'white',
+                                        color: 'text.primary',
                                         borderRadius: 2,
-                                        bgcolor: 'rgba(30, 41, 59, 0.5)',
+                                        bgcolor: 'background.paper',
                                         '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
                                         '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
                                         width: '180px'
@@ -277,13 +277,13 @@ export const DeliveryList: FC = () => {
                                 border: '1px solid',
                                 borderColor: isSelected ? 'primary.main' : 'rgba(255,255,255,0.08)',
                                 bgcolor: isSelected ? 'rgba(59, 130, 246, 0.15)' : 'transparent',
-                                color: isSelected ? 'white' : 'text.secondary',
+                                color: isSelected ? 'primary.contrastText' : 'text.secondary',
                                 cursor: 'pointer',
                                 transition: 'all 0.2s',
                                 whiteSpace: 'nowrap',
                                 '&:hover': {
-                                    bgcolor: 'rgba(255,255,255,0.05)',
-                                    color: 'white'
+                                    bgcolor: 'action.hover',
+                                    color: 'primary.main'
                                 }
                             }}
                         >
@@ -298,7 +298,7 @@ export const DeliveryList: FC = () => {
 
             {/* Active Date Header */}
             {activeDate && (
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'white', mb: 1 }}>
+                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Deliveries
                 </Typography>
             )}
@@ -316,9 +316,9 @@ export const DeliveryList: FC = () => {
                             key={`${tripId}-${vIdx}`}
                             sx={{
                                 border: '1px solid',
-                                borderColor: isComplete ? 'success.dark' : 'rgba(255,255,255,0.12)',
+                                borderColor: isComplete ? 'success.dark' : 'divider',
                                 borderRadius: 2.5,
-                                bgcolor: '#1a1d22',
+                                bgcolor: 'background.paper',
                                 overflow: 'hidden',
                                 transition: 'all 0.2s',
                             }}
@@ -351,7 +351,7 @@ export const DeliveryList: FC = () => {
                                         <LocalShippingIcon />
                                     </Box>
                                     <Box>
-                                        <Typography variant="h6" fontWeight={700} sx={{ color: 'white', lineHeight: 1.2 }}>
+                                        <Typography variant="h6" fontWeight={700} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
                                             {vehicle.registrationNumber}
                                         </Typography>
                                         <Typography variant="body2" sx={{ color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -370,7 +370,7 @@ export const DeliveryList: FC = () => {
                                 <Box sx={{ flex: 1, px: 4 }}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Delivery Progress</Typography>
-                                        <Typography variant="caption" fontWeight={700} sx={{ color: 'white' }}>{pct}%</Typography>
+                                        <Typography variant="caption" fontWeight={700} sx={{ color: 'text.primary' }}>{pct}%</Typography>
                                     </Box>
                                     <LinearProgress
                                         variant="determinate"
@@ -514,7 +514,7 @@ export const DeliveryList: FC = () => {
                                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                                                     <Box sx={{ flex: 1 }}>
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                                                            <Typography variant="subtitle2" fontWeight={700} color="white">
+                                                            <Typography variant="subtitle2" fontWeight={700} color="text.primary">
                                                                 {order.shopName}
                                                             </Typography>
                                                             {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 16, color: 'success.main' }} />}
@@ -624,7 +624,7 @@ export const DeliveryList: FC = () => {
                                                                     borderTop: '1px solid rgba(255,255,255,0.03)',
                                                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.01)' }
                                                                 }}>
-                                                                    <Typography variant="body2" sx={{ color: 'white', fontWeight: 600 }}>
+                                                                    <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                                                                         {type.replace(/_/g, ' ')}
                                                                     </Typography>
                                                                     <Box sx={{ textAlign: 'center' }}>

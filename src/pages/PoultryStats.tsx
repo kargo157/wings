@@ -105,20 +105,13 @@ export default function PoultryStats() {
 
             {/* ── Per-Order Stats ── */}
             <Typography variant="h6" sx={{ mt: 4, mb: 2, fontWeight: 'bold' }}>Per-Order Breakdown</Typography>
-            <Card sx={{ borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.1)', bgcolor: 'background.paper', overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+            <Card sx={{ overflow: 'hidden' }}>
                 <DataGrid
                     rows={ordersArray}
                     columns={columns}
                     loading={isLoadingOrders}
                     initialState={{ pagination: { paginationModel: { pageSize: 15 } } }}
                     pageSizeOptions={[15, 30, 50]}
-                    disableRowSelectionOnClick
-                    density="compact"
-                    sx={{
-                        border: 'none',
-                        '& .MuiDataGrid-cell': { fontSize: '0.8rem' },
-                        '& .MuiDataGrid-columnHeaders': { bgcolor: 'rgba(255,255,255,0.02)', fontWeight: 700 },
-                    }}
                 />
             </Card>
         </Box>

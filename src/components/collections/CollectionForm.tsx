@@ -159,7 +159,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const remainingAfterThis = Math.max(0, effectivePendingAmount - inputCollectedValue);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { bgcolor: '#1a1d22' } }}>
+        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { bgcolor: 'background.paper' } }}>
             <form onSubmit={handleSubmit}>
                 <DialogTitle sx={{ pb: 1, fontWeight: 700 }}>
                     {isVerified ? '📜 View Collection Receipt' : isEditMode ? '✏️ Edit Collection Payment' : '💰 Record Collection'}
@@ -180,8 +180,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         <Box
                             sx={{
                                 p: 2, borderRadius: 2,
-                                bgcolor: 'rgba(255,255,255,0.04)',
-                                border: '1px solid rgba(255,255,255,0.08)',
+                                bgcolor: 'action.hover',
+                                border: '1px solid', borderColor: 'divider',
                                 display: 'grid',
                                 gridTemplateColumns: '1fr 1fr 1fr',
                                 gap: 1.5,
@@ -215,7 +215,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             </Box>
                         </Box>
 
-                        <Divider sx={{ borderColor: 'rgba(255,255,255,0.07)' }} />
+                        <Divider sx={{ borderColor: 'divider' }} />
 
                         {/* ── Source Toggle ── */}
                         {!isVerified && (
@@ -262,7 +262,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                         }}
                                     />
                                 </Box>
-                                <Box sx={{ p: 1.5, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.08)' }}>
+                                <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
                                     <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}>
                                         Handed over by Driver
                                     </Typography>
@@ -282,7 +282,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                     height: 20,
                                                     fontSize: '0.65rem',
                                                     fontWeight: 800,
-                                                    bgcolor: 'rgba(255,255,255,0.05)',
+                                                    bgcolor: 'action.hover',
                                                     color: 'info.light',
                                                     borderRadius: 1
                                                 }}

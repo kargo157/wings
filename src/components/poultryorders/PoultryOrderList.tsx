@@ -299,7 +299,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         '& .MuiInputBase-root': {
                             height: 32,
                             fontSize: '0.875rem',
-                            bgcolor: 'rgba(255,255,255,0.05)',
+                            bgcolor: 'action.hover',
                             borderRadius: 2,
                         }
                     }}
@@ -378,18 +378,19 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     })}
                 </Stack>
             ) : (
-                <DataGrid
-                    rows={rows}
-                    columns={columns}
-                    getRowId={(row: PoultryOrder) => row.id || 0}
-                    initialState={{
-                        pagination: {
-                            paginationModel: { pageSize: 10 },
-                        },
-                    }}
-                    pageSizeOptions={[5, 10, 25]}
-                    disableRowSelectionOnClick
-                />
+                <Card sx={{ overflow: 'hidden' }}>
+                    <DataGrid
+                        rows={rows}
+                        columns={columns}
+                        getRowId={(row: PoultryOrder) => row.id || 0}
+                        initialState={{
+                            pagination: {
+                                paginationModel: { pageSize: 15 },
+                            },
+                        }}
+                        pageSizeOptions={[15, 30, 50]}
+                    />
+                </Card>
             )}
 
             <PoultryOrderForm

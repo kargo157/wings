@@ -131,7 +131,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
     );
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth PaperProps={{ sx: { bgcolor: '#1a1d22', backgroundImage: 'none', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 3 } }}>
+        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth >
             <DialogTitle sx={{ pb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <RouteIcon sx={{ color: '#818cf8' }} />
@@ -140,7 +140,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                     </Typography>
                 </Box>
             </DialogTitle>
-            <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
+            <Divider sx={{ borderColor: 'divider' }} />
 
             <DialogContent sx={{ pt: 2.5, pb: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {/* Poultry Order Selection */}
@@ -169,7 +169,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                 )}
 
                 {isEditing && (
-                    <Box sx={{ bgcolor: 'rgba(255,255,255,0.04)', borderRadius: 1.5, p: 1.5, border: '1px solid rgba(255,255,255,0.07)' }}>
+                    <Box sx={{ bgcolor: 'action.hover', borderRadius: 1.5, p: 1.5, border: '1px solid', borderColor: 'divider' }}>
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Poultry Order</Typography>
                         <Typography variant="body1" fontWeight={700}>{expense.poultryOrderCode}</Typography>
                     </Box>
@@ -246,7 +246,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                 />
             </DialogContent>
 
-            <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
+            <Divider sx={{ borderColor: 'divider' }} />
             <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
                 <Button onClick={onClose} variant="outlined" size="small" sx={{ borderRadius: 2, textTransform: 'none' }}>
                     Cancel
