@@ -330,7 +330,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                         '& .MuiInputBase-root': {
                             height: 32,
                             fontSize: '0.875rem',
-                            bgcolor: 'rgba(255,255,255,0.05)',
+                            bgcolor: 'action.hover',
                             borderRadius: 2,
                         }
                     }}

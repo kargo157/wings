@@ -127,7 +127,7 @@ export default function DeliveryExpenseList() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
                         width: 220,
-                        '& .MuiInputBase-root': { height: 32, fontSize: '0.875rem', bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 2 }
+                        '& .MuiInputBase-root': { height: 32, fontSize: '0.875rem', bgcolor: 'action.hover', borderRadius: 2 }
                     }}
                     InputProps={{
                         startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} /></InputAdornment>,
@@ -141,11 +141,11 @@ export default function DeliveryExpenseList() {
                 gap: 1.5, mb: 3,
             }}>
                 {[
-                    { label: 'Total Records', value: expenses.length, color: '#90caf9', bg: 'rgba(144,202,249,0.07)' },
-                    { label: 'Total Expenses', value: formatCurrency(totalExpenses), color: '#f48fb1', bg: 'rgba(244,143,177,0.07)' },
-                    { label: 'Total KM Covered', value: `${totalKm.toFixed(1)} km`, color: '#a5d6a7', bg: 'rgba(165,214,167,0.07)' },
+                    { label: 'Total Records', value: expenses.length, color: 'info.main', bg: 'rgba(144,202,249,0.07)' },
+                    { label: 'Total Expenses', value: formatCurrency(totalExpenses), color: 'error.main', bg: 'rgba(244,143,177,0.07)' },
+                    { label: 'Total KM Covered', value: `${totalKm.toFixed(1)} km`, color: 'success.main', bg: 'rgba(165,214,167,0.07)' },
                 ].map(item => (
-                    <Box key={item.label} sx={{ bgcolor: item.bg, border: '1px solid rgba(255,255,255,0.07)', borderRadius: 2, px: 1.5, py: 1 }}>
+                    <Box key={item.label} sx={{ bgcolor: item.bg, border: '1px solid', borderColor: 'divider', borderRadius: 2, px: 1.5, py: 1 }}>
                         <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, display: 'block', mb: 0.2 }}>
                             {item.label}
                         </Typography>
@@ -158,7 +158,7 @@ export default function DeliveryExpenseList() {
 
             {/* Expense Cards */}
             {filtered.length === 0 ? (
-                <Alert severity="info" sx={{ bgcolor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }}>
+                <Alert severity="info" sx={{ bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
                     {availablePoultryOrders.length === 0 && expenses.length === 0
                         ? 'No completed poultry orders found. Expenses can only be added after delivery is completed.'
                         : 'No expenses found.'}
@@ -172,22 +172,22 @@ export default function DeliveryExpenseList() {
 
                         return (
                             <Box key={expense.id} sx={{
-                                border: '1px solid rgba(255,255,255,0.1)',
+                                border: '1px solid', borderColor: 'divider',
                                 borderRadius: 2.5,
-                                bgcolor: '#1a1d22',
+                                bgcolor: 'background.paper',
                                 overflow: 'hidden',
                             }}>
                                 {/* Card Header */}
                                 <Box
                                     onClick={() => setExpandedId(isExpanded ? null : expense.id)}
-                                    sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' } }}
+                                    sx={{ p: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', '&:hover': { bgcolor: 'action.hover' } }}
                                 >
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                         <Box sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: 'rgba(99,102,241,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#818cf8' }}>
                                             <ReceiptIcon fontSize="small" />
                                         </Box>
                                         <Box>
-                                            <Typography variant="body1" fontWeight={700} sx={{ color: 'white' }}>
+                                            <Typography variant="body1" fontWeight={700} sx={{ color: 'text.primary' }}>
                                                 {expense.poultryOrderCode}
                                             </Typography>
                                             <Typography variant="caption" sx={{ color: 'text.secondary' }}>
@@ -206,16 +206,16 @@ export default function DeliveryExpenseList() {
                                             </Typography>
                                         </Box>
                                         <Tooltip title="Edit">
-                                            <IconButton size="small" onClick={(e) => { e.stopPropagation(); setSelectedExpense(expense); setFormOpen(true); }} sx={{ color: 'rgba(255,255,255,0.4)', '&:hover': { color: 'primary.main' } }}>
+                                            <IconButton size="small" onClick={(e) => { e.stopPropagation(); setSelectedExpense(expense); setFormOpen(true); }} sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main' } }}>
                                                 <EditIcon fontSize="small" />
                                             </IconButton>
                                         </Tooltip>
                                         <Tooltip title="Delete">
-                                            <IconButton size="small" onClick={(e) => { e.stopPropagation(); if (window.confirm('Delete this expense?')) deleteMutation.mutate({ id: expense.id }); }} sx={{ color: 'rgba(255,255,255,0.4)', '&:hover': { color: 'error.main' } }}>
+                                            <IconButton size="small" onClick={(e) => { e.stopPropagation(); if (window.confirm('Delete this expense?')) deleteMutation.mutate({ id: expense.id }); }} sx={{ color: 'text.secondary', '&:hover': { color: 'error.main' } }}>
                                                 <DeleteIcon fontSize="small" />
                                             </IconButton>
                                         </Tooltip>
-                                        <Box sx={{ width: 26, height: 26, borderRadius: 1.5, bgcolor: 'rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Box sx={{ width: 26, height: 26, borderRadius: 1.5, bgcolor: 'action.hover', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                             {isExpanded ? <KeyboardArrowUpIcon fontSize="small" /> : <KeyboardArrowDownIcon fontSize="small" />}
                                         </Box>
                                     </Box>
@@ -223,7 +223,7 @@ export default function DeliveryExpenseList() {
 
                                 {/* Expanded Detail */}
                                 <Collapse in={isExpanded}>
-                                    <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
+                                    <Divider sx={{ borderColor: 'divider' }} />
                                     <Box sx={{ p: 2.5 }}>
                                         {/* KM Row */}
                                         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5, mb: 2 }}>
@@ -232,7 +232,7 @@ export default function DeliveryExpenseList() {
                                                 { label: 'End KM', value: `${parseFloat(expense.endKm).toFixed(1)} km` },
                                                 { label: 'KM Difference', value: `${km.toFixed(1)} km`, highlight: true },
                                             ].map(item => (
-                                                <Box key={item.label} sx={{ bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, p: 1.5, border: '1px solid rgba(255,255,255,0.06)' }}>
+                                                <Box key={item.label} sx={{ bgcolor: 'action.hover', borderRadius: 1.5, p: 1.5, border: '1px solid', borderColor: 'divider' }}>
                                                     <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>{item.label}</Typography>
                                                     <Typography variant="body1" fontWeight={700} sx={{ color: item.highlight ? '#a5d6a7' : 'white' }}>
                                                         {item.value}
@@ -254,7 +254,7 @@ export default function DeliveryExpenseList() {
                                                 { label: 'Fine', value: expense.fine },
                                                 { label: 'Extra Charges', value: expense.extraCharges },
                                             ].map(item => (
-                                                <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 1.5, py: 1, bgcolor: 'rgba(0,0,0,0.2)', borderRadius: 1.5 }}>
+                                                <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 1.5, py: 1, bgcolor: 'action.hover', borderRadius: 1.5 }}>
                                                     <Typography variant="caption" sx={{ color: 'text.secondary' }}>{item.label}</Typography>
                                                     <Typography variant="body2" fontWeight={600} sx={{ color: parseFloat(item.value) > 0 ? 'white' : 'text.disabled' }}>
                                                         {formatCurrency(item.value)}
@@ -263,7 +263,7 @@ export default function DeliveryExpenseList() {
                                             ))}
                                         </Box>
 
-                                        <Divider sx={{ my: 1.5, borderColor: 'rgba(255,255,255,0.06)' }} />
+                                        <Divider sx={{ my: 1.5, borderColor: 'divider' }} />
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 2 }}>
                                             <Typography variant="body2" sx={{ color: 'text.secondary' }}>Total Expense</Typography>
                                             <Typography variant="h6" fontWeight={800} sx={{ color: '#f48fb1' }}>
@@ -272,7 +272,7 @@ export default function DeliveryExpenseList() {
                                         </Box>
 
                                         {expense.notes && (
-                                            <Box sx={{ mt: 1.5, p: 1.5, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.05)' }}>
+                                            <Box sx={{ mt: 1.5, p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
                                                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>Notes: </Typography>
                                                 <Typography variant="body2" sx={{ color: 'text.primary' }}>{expense.notes}</Typography>
                                             </Box>

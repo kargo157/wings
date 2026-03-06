@@ -34,7 +34,7 @@ export default function PoultryStats() {
         { title: 'Total Net Wt (kg)', value: stats.totalWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize="medium" color="info" /> },
         { title: 'Avg Bird Wt (kg)', value: stats.averageBirdWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <TrendingUpIcon fontSize="medium" color="success" /> },
         { title: 'Delivered Wt (kg)', value: stats.totalDeliveredWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize="medium" color="warning" /> },
-        { title: 'Billing Amount (₹)', value: stats.totalBillingAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize="medium" color="success" /> },
+        { title: 'Total Revenue (₹)', value: stats.totalBillingAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize="medium" color="success" /> },
         { title: 'Total Expenses (₹)', value: `${stats.totalExpenseAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${expensePct}%)`, icon: <MoneyOffIcon fontSize="medium" color="error" /> },
         { title: 'Net Margin/Diff (₹)', value: `${stats.differenceAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${marginPct}%)`, icon: <AttachMoneyIcon fontSize="medium" sx={{ color: stats.differenceAmount && stats.differenceAmount > 0 ? 'success.main' : 'error.main' }} /> },
     ];
@@ -48,6 +48,7 @@ export default function PoultryStats() {
         { field: 'averageBirdWeight', headerName: 'Avg Bird (kg)', width: 130, type: 'number', valueFormatter: (val) => val ? Number(val).toFixed(2) : '-' },
         { field: 'tentativePrice', headerName: 'Mkt Rate', width: 110, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toFixed(2)}` : '-' },
         { field: 'billingPrice', headerName: 'Bill Rate', width: 110, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toFixed(2)}` : '-' },
+        { field: 'billingAmount', headerName: 'Total Rev (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
         { field: 'difference', headerName: 'Gross Diff (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
         {
             field: 'totalExpense', headerName: 'Expense (₹)', width: 130, type: 'number', renderCell: (params) => {
@@ -104,7 +105,7 @@ export default function PoultryStats() {
 
             {/* ── Per-Order Stats ── */}
             <Typography variant="h6" sx={{ mt: 4, mb: 2, fontWeight: 'bold' }}>Per-Order Breakdown</Typography>
-            <Card sx={{ borderRadius: 2, boxShadow: '0 2px 8px rgba(0,0,0,0.1)', bgcolor: 'background.paper', overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
+            <Card sx={{ borderRadius: 2, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
                 <DataGrid
                     rows={ordersArray}
                     columns={columns}
@@ -115,8 +116,6 @@ export default function PoultryStats() {
                     density="compact"
                     sx={{
                         border: 'none',
-                        '& .MuiDataGrid-cell': { fontSize: '0.8rem' },
-                        '& .MuiDataGrid-columnHeaders': { bgcolor: 'rgba(255,255,255,0.02)', fontWeight: 700 },
                     }}
                 />
             </Card>
