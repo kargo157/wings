@@ -113,6 +113,7 @@ interface ShopGroupRow {
     totalAmount: number;
     totalCollected: number;
     pendingAmount: number;
+    unverifiedAmount: number;
     paymentsCount: number;
     ordersCount: number;
     orders: any[];
@@ -346,6 +347,14 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                             {formatCurrency(group.pendingAmount)}
                         </Typography>
                     </Box>
+                    {group.unverifiedAmount > 0 && (
+                        <Box sx={{ textAlign: 'right', minWidth: 80, pl: 2, borderLeft: '1px solid', borderColor: 'divider' }}>
+                            <Typography variant='caption' color='warning.main' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>To Verify</Typography>
+                            <Typography variant='body1' fontWeight={900} color='warning.main' sx={{ fontSize: '1.05rem', letterSpacing: -0.2 }}>
+                                {formatCurrency(group.unverifiedAmount)}
+                            </Typography>
+                        </Box>
+                    )}
                 </Box>
 
                 {/* Status + Actions */}
@@ -548,19 +557,26 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     }, [collections, searchQuery]);
 
     const shopGroups = useMemo<ShopGroupRow[]>(() => {
-        return filteredCollections.map(c => ({
-            shopId: c.shopId || 0,
-            shopCode: c.shopCode || '',
-            shopName: c.shopName || 'Unknown Shop',
-            totalAmount: Number(c.totalAmount || 0),
-            totalCollected: Number(c.totalCollected || 0),
-            pendingAmount: Number(c.pendingAmount || 0),
-            paymentsCount: c.collectionsCount || 0,
-            ordersCount: (c.orders || []).length,
-            orders: c.orders as any || [],
-            status: c.collectionStatus as any || 'Paid',
-            raw: c
-        })).sort((a, b) => {
+        return filteredCollections.map(c => {
+            const unverifiedAmnt = (c.collections || [])
+                .filter((r: any) => r.status === 'Collected' && r.source === 'Vehicle')
+                .reduce((sum: number, r: any) => sum + Number(r.amountCollected || 0), 0);
+
+            return {
+                shopId: c.shopId || 0,
+                shopCode: c.shopCode || '',
+                shopName: c.shopName || 'Unknown Shop',
+                totalAmount: Number(c.totalAmount || 0),
+                totalCollected: Number(c.totalCollected || 0),
+                pendingAmount: Number(c.pendingAmount || 0),
+                unverifiedAmount: unverifiedAmnt,
+                paymentsCount: c.collectionsCount || 0,
+                ordersCount: (c.orders || []).length,
+                orders: c.orders as any || [],
+                status: c.collectionStatus as any || 'Paid',
+                raw: c
+            };
+        }).sort((a, b) => {
             const p = { Unpaid: 0, Partial: 1, Paid: 2 } as any;
             return p[a.status] - p[b.status];
         });
@@ -569,6 +585,15 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const collectionRate = summary?.totalAmount && summary.totalAmount > 0
         ? Math.min(100, Math.round((Number(summary.totalCollected ?? 0) / Number(summary.totalAmount)) * 100))
         : 0;
+
+    const totalUnverified = useMemo(() => {
+        return collections.reduce((acc, c) => {
+            const u = (c.collections || [])
+                .filter((r: any) => r.status === 'Collected' && r.source === 'Vehicle')
+                .reduce((sum: number, r: any) => sum + Number(r.amountCollected || 0), 0);
+            return acc + u;
+        }, 0);
+    }, [collections]);
 
     const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
@@ -625,7 +650,8 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     {[
                         { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: 'action.hover' },
                         { label: 'Collected', value: formatCurrency(summary.totalCollected), color: 'success.main', bg: 'action.hover' },
-                        { label: 'Pending', value: formatCurrency(summary.totalPending), color: 'error.main', bg: 'action.hover' },
+                        { label: 'Missing / Due', value: formatCurrency(summary.totalPending), color: 'error.main', bg: 'action.hover' },
+                        { label: 'To Verify', value: formatCurrency(totalUnverified), color: 'warning.main', bg: totalUnverified > 0 ? 'rgba(255,152,0,0.1)' : 'action.hover' },
                         { label: `${collectionRate}% Collected`, value: `${summary.paidCount ?? 0} Paid · ${summary.partialCount ?? 0} Partial · ${summary.unpaidCount ?? 0} Unpaid`, color: 'info.main', bg: 'action.hover' },
                     ].map(item => (
                         <Box
