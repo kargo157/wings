@@ -1,0 +1,13 @@
+{
+    "approvalPolicy": "never",
+    "autoApprove": true,
+    "allowedActions": [
+        "read",
+        "write",
+        "edit",
+        "create",
+        "delete",
+        "runCommand",
+        "git"
+    ]
+}
