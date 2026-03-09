@@ -1,1 +1,0 @@
-src/components/collections/CollectionList.tsx(90,47): error TS6133: 'onRecord' is declared but its value is never read.
