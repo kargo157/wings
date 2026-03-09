@@ -60,15 +60,15 @@ interface CollectionListProps {
 
 
 
-const getRecordStatusMeta = (status: string, source: string) => {
-    const isVehicle = source === 'Vehicle';
+const getRecordStatusMeta = (status: string, source: string, isDriver: boolean = false) => {
+    const isVehicleCollection = source === 'Vehicle' || isDriver;
 
     switch (status) {
         case 'Collected':
             return {
-                color: 'success' as const,
-                icon: isVehicle ? <LocalShippingIcon sx={{ fontSize: 13 }} /> : <HandshakeIcon sx={{ fontSize: 13 }} />,
-                label: isVehicle ? 'Driver Received' : 'Directly Collected'
+                color: 'warning' as const,
+                icon: <PendingIcon sx={{ fontSize: 13 }} />,
+                label: isVehicleCollection ? 'To Verify (Driver)' : 'To Verify (Shop)'
             };
         case 'Verified':
             return { color: 'info' as const, icon: <VerifiedIcon sx={{ fontSize: 13 }} />, label: 'Verified & Secured' };
@@ -125,14 +125,18 @@ interface ShopGroupRow {
 
 interface RecordRowProps {
     record: CollectionRecord;
+    group: ShopGroupRow;
     onEdit: (r: CollectionRecord) => void;
     onVerify: (r: CollectionRecord) => void;
 }
 
-const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
+const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
     const isCancelled = record.status === 'Cancelled';
     const isVerified = record.status === 'Verified';
-    const meta = getRecordStatusMeta(record.status || 'Collected', record.source || 'Shop');
+    const isDriverAgent = record.collectedBy?.role?.toLowerCase() === 'driver';
+    const isVehicleContext = record.source === 'Vehicle' || isDriverAgent || !!record.vehicleId;
+
+    const meta = getRecordStatusMeta(record.status || 'Collected', record.source || 'Shop', isVehicleContext);
 
     return (
         <TableRow
@@ -151,15 +155,15 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
             {/* Source label */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
                 <Chip
-                    icon={record.source === 'Vehicle' ? <LocalShippingIcon sx={{ fontSize: '0.7rem !important' }} /> : <StoreIcon sx={{ fontSize: '0.7rem !important' }} />}
-                    label={record.source === 'Vehicle' ? 'Driver' : 'Shop'}
+                    icon={isVehicleContext ? <LocalShippingIcon sx={{ fontSize: '0.7rem !important' }} /> : <StoreIcon sx={{ fontSize: '0.7rem !important' }} />}
+                    label={isVehicleContext ? 'Driver' : 'Shop'}
                     size='small'
                     sx={{
                         fontSize: '0.68rem',
                         height: 22,
-                        bgcolor: record.source === 'Vehicle' ? 'rgba(3, 169, 244, 0.08)' : 'rgba(255, 255, 255, 0.05)',
-                        color: record.source === 'Vehicle' ? 'info.light' : 'text.secondary',
-                        borderColor: record.source === 'Vehicle' ? 'rgba(3, 169, 244, 0.2)' : 'rgba(255, 255, 255, 0.12)',
+                        bgcolor: isVehicleContext ? 'rgba(3, 169, 244, 0.08)' : 'rgba(255, 255, 255, 0.05)',
+                        color: isVehicleContext ? 'info.light' : 'text.secondary',
+                        borderColor: isVehicleContext ? 'rgba(3, 169, 244, 0.2)' : 'rgba(255, 255, 255, 0.12)',
                         variant: 'outlined',
                         '& .MuiChip-icon': { ml: '4px', color: 'inherit' }
                     }}
@@ -180,25 +184,41 @@ const RecordRow: FC<RecordRowProps> = ({ record, onEdit, onVerify }) => {
 
             {/* Vehicle Origin */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
-                {record.source === 'Vehicle' ? (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                        <Chip
-                            label={record.vehicle?.registrationNumber || 'No VH'}
-                            size='small'
-                            sx={{
-                                fontSize: '0.65rem',
-                                height: 18,
-                                bgcolor: 'rgba(255, 255, 255, 0.05)',
-                                color: 'info.light',
-                                fontWeight: 700,
-                                borderRadius: 0.5,
-                                border: '1px solid rgba(255, 255, 255, 0.1)'
-                            }}
-                        />
-                    </Box>
-                ) : (
-                    <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6, fontSize: '0.65rem' }}>Direct (Shop)</Typography>
-                )}
+                {(() => {
+                    // Only show vehicle if it was a driver collection
+                    const vehicleReg = record.vehicle?.registrationNumber ||
+                        group.orders?.find(o => o.orderId === record.orderId)?.vehicle?.registrationNumber ||
+                        group.orders?.find(o => o.orderId === record.orderId)?.assignedVehicleNo;
+
+                    if (isVehicleContext && vehicleReg) {
+                        return (
+                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                <Chip
+                                    label={vehicleReg}
+                                    size='small'
+                                    sx={{
+                                        fontSize: '0.65rem',
+                                        height: 18,
+                                        bgcolor: 'rgba(255, 255, 255, 0.05)',
+                                        color: 'info.light',
+                                        fontWeight: 700,
+                                        borderRadius: 0.5,
+                                        border: '1px solid rgba(255, 255, 255, 0.1)'
+                                    }}
+                                />
+                                {record.source === 'Shop' && (
+                                    <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.5, fontSize: '0.6rem', ml: 0.5 }}>Via Shop</Typography>
+                                )}
+                            </Box>
+                        );
+                    }
+
+                    return (
+                        <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6, fontSize: '0.65rem' }}>
+                            Direct (Shop)
+                        </Typography>
+                    );
+                })()}
             </TableCell>
 
             {/* Mode */}
@@ -425,7 +445,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                 <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
                                     <TableHead>
                                         <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
-                                            {['Date', 'Source', 'Driver Collected', 'Vehicle No.', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
+                                            {['Date', 'Source', 'Collected By', 'Vehicle No.', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
                                                     align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}
@@ -448,6 +468,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                                 <RecordRow
                                                     key={String(r.id)}
                                                     record={r as any}
+                                                    group={group}
                                                     onEdit={(rec) => onEditRecord(group, rec)}
                                                     onVerify={onVerifyRecord}
                                                 />

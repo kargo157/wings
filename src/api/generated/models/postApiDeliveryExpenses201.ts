@@ -13,12 +13,10 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
+import type { DeliveryExpense } from './deliveryExpense';
 
-/**
- * @nullable
- */
-export type CollectionOrderViewVehicle = {
-  id?: number;
-  registrationNumber?: string;
-  vehicleType?: string;
-} | null;
+export type PostApiDeliveryExpenses201 = {
+  success?: boolean;
+  message?: string;
+  data?: DeliveryExpense;
+};

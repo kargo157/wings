@@ -59,7 +59,6 @@ interface ShopDeliveryItem {
     shopCode: string;
     shopId?: number | null;
     status: string;
-    scheduledDeliveryDate?: string | null;
     deliveredAt?: string | null;
     amount?: number | null;
     poultryOrderCode?: string | null;
@@ -444,7 +443,6 @@ const VehicleDeliveryDashboard: FC<VehicleDeliveryDashboardProps> = ({ vehicleGr
                                             <TableCell sx={{ fontWeight: 700 }}>Shop</TableCell>
                                             <TableCell sx={{ fontWeight: 700 }}>Order Code</TableCell>
                                             <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
-                                            <TableCell sx={{ fontWeight: 700 }}>Scheduled</TableCell>
                                             <TableCell sx={{ fontWeight: 700 }}>Delivered At</TableCell>
                                             <TableCell sx={{ fontWeight: 700 }}>Amount</TableCell>
                                             <TableCell sx={{ fontWeight: 700, pr: 3 }} align='right'>
@@ -508,13 +506,6 @@ const VehicleDeliveryDashboard: FC<VehicleDeliveryDashboardProps> = ({ vehicleGr
                                                         color={getStatusColor(shop.status)}
                                                         sx={{ fontWeight: 600 }}
                                                     />
-                                                </TableCell>
-
-                                                {/* Scheduled date */}
-                                                <TableCell>
-                                                    <Typography variant='body2' color='text.secondary'>
-                                                        {formatDate(shop.scheduledDeliveryDate)}
-                                                    </Typography>
                                                 </TableCell>
 
                                                 {/* Delivered at */}

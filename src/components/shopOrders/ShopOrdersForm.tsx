@@ -30,13 +30,11 @@ interface ShopOrdersFormProps {
     initialData?: ShopOrderWithRelations;
 }
 
-// Default initial state
 const defaultFormState: ShopOrderInput = {
     shopName: '',
     shopCode: '',
     status: 'Ordered',
     orderDate: new Date().toISOString(),
-    scheduledDeliveryDate: '',
     orderDetails: [],
     assignedVehicleId: undefined,
     poultryOrderCode: undefined,
@@ -46,11 +44,11 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     const { data: shopsData, isLoading: shopsLoading, isError: shopsError } = useGetApiShops();
     const { data: henTypesData, isLoading: henTypesLoading, isError: henTypesError } = useGetApiHenTypes();
 
-    // Map API data to format expected by UI
     const henTypesList = henTypesData?.data?.map(ht => ({
         value: ht.code || '',
         label: ht.name || '',
     })) || [];
+
     const [formData, setFormData] = useState<ShopOrderInput>(defaultFormState);
     const isEditMode = Boolean(initialData);
 
@@ -61,7 +59,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 shopCode: initialData.shopCode || '',
                 status: initialData.status as ShopOrderInputStatus || 'Ordered',
                 orderDate: initialData.orderDate || new Date().toISOString(),
-                scheduledDeliveryDate: initialData.scheduledDeliveryDate || '',
                 assignedVehicleId: initialData.assignedVehicleId || undefined,
                 poultryOrderCode: initialData.poultryOrderCode || undefined,
                 orderDetails: initialData.orderDetails?.map(d => ({
@@ -71,10 +68,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 })) || [],
             });
         } else {
-            setFormData({
-                ...defaultFormState,
-                orderDate: new Date().toISOString(),
-            });
+            setFormData({ ...defaultFormState, orderDate: new Date().toISOString() });
         }
     }, [initialData, open]);
 
@@ -93,17 +87,11 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         setFormData((prev) => {
             const currentDetails = prev.orderDetails || [];
             const existingIndex = currentDetails.findIndex(d => d.henType === henType);
-
             const newDetails = [...currentDetails];
 
             if (existingIndex >= 0) {
-                // Update existing
-                newDetails[existingIndex] = {
-                    ...newDetails[existingIndex],
-                    [field]: value,
-                };
+                newDetails[existingIndex] = { ...newDetails[existingIndex], [field]: value };
             } else {
-                // Add new
                 newDetails.push({
                     henType,
                     birdCount: field === 'birdCount' ? (value as number) : undefined,
@@ -120,25 +108,17 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             alert('Please select a shop');
             return;
         }
-        if (!formData.scheduledDeliveryDate) {
-            alert('Please select a scheduled delivery date');
-            return;
-        }
 
-        // Clean up order details: remove entries with no count and no weight
         const validDetails = formData.orderDetails?.filter(
             d => (d.birdCount !== undefined && d.birdCount > 0) || (d.weightKg !== undefined && d.weightKg > 0),
         ) || [];
 
         if (validDetails.length === 0) {
-            alert('Please select at least one hen type quantity');
+            alert('Please add at least one hen type quantity');
             return;
         }
 
-        onSubmit({
-            ...formData,
-            orderDetails: validDetails,
-        });
+        onSubmit({ ...formData, orderDetails: validDetails });
     };
 
     const getDetailValue = (henType: string, field: 'birdCount' | 'weightKg') => {
@@ -154,7 +134,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         return <Dialog open={open} onClose={onClose}><DialogContent><Alert severity='error'>Error loading data</Alert></DialogContent></Dialog>;
     }
 
-    // Helper to find selected shop ID from shopCode (since ID is not input param)
     const selectedShopId = shopsData?.data?.find(s => s.code === formData.shopCode)?.id || '';
 
     return (
@@ -163,37 +142,8 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
 
-
+                    {/* Shop + Shop Code */}
                     <Box sx={{ display: 'flex', gap: 2 }}>
-                        {/* Order Code */}
-                        <TextField
-                            fullWidth
-                            label='Order Code'
-                            value={initialData?.orderCode || '-'}
-                            disabled={!isEditMode} // Only enabled in edit mode if system generated
-                            slotProps={{
-                                input: { readOnly: !isEditMode },
-                            }}
-                        />
-
-                        {/* Status */}
-                        <FormControl fullWidth>
-                            <InputLabel>Status</InputLabel>
-                            <Select
-                                value={formData.status || 'Ordered'}
-                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
-                                label='Status'
-                            >
-                                <MenuItem value='Ordered'>Ordered</MenuItem>
-                                <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
-                                <MenuItem value='Delivered'>Delivered</MenuItem>
-                                <MenuItem value='Cancelled'>Cancelled</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-
-                    <Box sx={{ display: 'flex', gap: 2 }}>
-                        {/* Shop Selection */}
                         <FormControl fullWidth required>
                             <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
@@ -210,16 +160,16 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             </Select>
                         </FormControl>
 
-                        {/* Shop Code */}
+                        {/* Shop Code — auto-filled, read-only */}
                         <TextField
                             fullWidth
                             label='Shop Code'
                             value={formData.shopCode}
-                            disabled={false}
+                            slotProps={{ input: { readOnly: true } }}
                         />
                     </Box>
 
-                    {/* Dates */}
+                    {/* Order Date + Status */}
                     <Box sx={{ display: 'flex', gap: 2 }}>
                         <DatePicker
                             label='Order Date'
@@ -230,38 +180,29 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     orderDate: date?.toISOString() || new Date().toISOString(),
                                 }))
                             }
-                            disabled={false}
-                            slotProps={{
-                                textField: {
-                                    fullWidth: true,
-                                },
-                            }}
+                            slotProps={{ textField: { fullWidth: true } }}
                         />
 
-                        <DatePicker
-                            label='Scheduled Delivery Date'
-                            value={formData.scheduledDeliveryDate ? new Date(formData.scheduledDeliveryDate) : null}
-                            onChange={(date) =>
-                                setFormData((prev) => ({
-                                    ...prev,
-                                    scheduledDeliveryDate: date?.toISOString() || '',
-                                }))
-                            }
-                            slotProps={{
-                                textField: {
-                                    fullWidth: true,
-                                    required: true,
-                                },
-                            }}
-                        />
+                        <FormControl fullWidth>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={formData.status || 'Ordered'}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
+                                label='Status'
+                            >
+                                <MenuItem value='Ordered'>Ordered</MenuItem>
+                                <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
+                                <MenuItem value='Delivered'>Delivered</MenuItem>
+                                <MenuItem value='Cancelled'>Cancelled</MenuItem>
+                            </Select>
+                        </FormControl>
                     </Box>
 
-                    {/* Order Details Grid */}
+                    {/* Order Details */}
                     <Box>
                         <Typography variant='h6' gutterBottom>
                             Order Details
                         </Typography>
-
                         <Grid container spacing={2}>
                             {henTypesList.map((type) => (
                                 <Grid size={{ xs: 12, sm: 6 }} key={type.value}>
@@ -277,7 +218,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'birdCount')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'birdCount', e.target.value ? Number(e.target.value) : undefined)}
-                                                disabled={false}
                                                 inputProps={{ min: 0 }}
                                             />
                                             <TextField
@@ -287,7 +227,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                                 fullWidth
                                                 value={getDetailValue(type.value, 'weightKg')}
                                                 onChange={(e) => handleOrderDetailChange(type.value, 'weightKg', e.target.value ? Number(e.target.value) : undefined)}
-                                                disabled={false}
                                                 inputProps={{ min: 0, step: 0.1 }}
                                             />
                                         </Box>

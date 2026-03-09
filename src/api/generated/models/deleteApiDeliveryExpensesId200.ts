@@ -14,13 +14,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 
-export type CollectionOrderStatus = typeof CollectionOrderStatus[keyof typeof CollectionOrderStatus];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const CollectionOrderStatus = {
-  Ordered: 'Ordered',
-  Out_For_Delivery: 'Out For Delivery',
-  Delivered: 'Delivered',
-  Cancelled: 'Cancelled',
-} as const;
+export type DeleteApiDeliveryExpensesId200 = {
+  success?: boolean;
+  message?: string;
+};

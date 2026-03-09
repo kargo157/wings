@@ -711,6 +711,7 @@ export const DeliveryList: FC = () => {
                     shop={selectedOrderForCollection}
                     record={selectedCollectionRecord}
                     isSubmitting={createCollectionMutation.isPending || isUpdatingCollection}
+                    fromDelivery={true}
                     onClose={() => { setCollectFormOpen(false); setSelectedOrderForCollection(null); setSelectedCollectionRecord(null); }}
                     onSubmit={(data: CollectionInput) => {
                         if (selectedCollectionRecord?.id) {

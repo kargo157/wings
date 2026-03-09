@@ -13,9 +13,10 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.2.0
  */
-import type { Collection } from './collection';
+import type { DeliveryExpense } from './deliveryExpense';
 
-export type GetApiCollectionsOrderId200 = {
+export type GetApiDeliveryExpenses200 = {
   success?: boolean;
-  data?: Collection;
+  count?: number;
+  data?: DeliveryExpense[];
 };
