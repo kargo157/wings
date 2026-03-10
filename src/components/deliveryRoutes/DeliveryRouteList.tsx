@@ -32,6 +32,10 @@ import { getGetApiOrdersQueryKey } from '../../api/generated/orders/orders';
 import { getGetApiPoultryOrdersQueryKey } from '../../api/generated/poultry-orders/poultry-orders';
 import type { PoultryOrder, ShopOrder } from '../../api/generated/models';
 import DeliveryRouteForm from './DeliveryRouteForm';
+import { format, parseISO } from 'date-fns';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 
 export interface DeliveryRouteWithOrders extends Omit<PoultryOrder, 'status'> {
     assignedOrders?: ShopOrder[];
@@ -65,6 +69,24 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+    // Collect unique dates (desc) from all routes
+    const allDates = useMemo(() => {
+        const dateSet = new Set<string>();
+        routes.forEach(r => {
+            if (r.date) {
+                try { dateSet.add(format(parseISO(r.date), 'yyyy-MM-dd')); } catch {}
+            }
+        });
+        return [...dateSet].sort((a, b) => b.localeCompare(a));
+    }, [routes]);
+
+    // Default to the most recent date
+    const activeDate = useMemo(() => {
+        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
+        return allDates[0] || null;
+    }, [selectedDate, allDates]);
 
     const invalidateAll = useCallback(() => {
         queryClient.invalidateQueries({ queryKey: getGetApiDeliveryRoutesQueryKey() });
@@ -162,14 +184,25 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
     const isSubmitting = assignMutation.isPending || updateMutation.isPending || deleteMutation.isPending;
 
     const rows = useMemo(() => {
-        if (!searchQuery) return routes;
-        const q = searchQuery.toLowerCase();
-        return routes.filter(r =>
-            r.poultryOrderCode?.toLowerCase().includes(q) ||
-            r.registrationNumber?.toLowerCase().includes(q) ||
-            r.driverName?.toLowerCase().includes(q)
-        );
-    }, [routes, searchQuery]);
+        let data = routes;
+        // Filter by selected date
+        if (activeDate) {
+            data = data.filter(r => {
+                if (!r.date) return false;
+                try { return format(parseISO(r.date), 'yyyy-MM-dd') === activeDate; } catch { return false; }
+            });
+        }
+        // Filter by search query
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            data = data.filter(r =>
+                r.poultryOrderCode?.toLowerCase().includes(q) ||
+                r.registrationNumber?.toLowerCase().includes(q) ||
+                r.driverName?.toLowerCase().includes(q)
+            );
+        }
+        return data;
+    }, [routes, searchQuery, activeDate]);
 
     const columns = useMemo<GridColDef[]>(
         () => [
@@ -343,6 +376,68 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                     }}
                 />
             </Box>
+
+            {/* Date Navigation Bar */}
+            {routes.length > 0 && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, overflowX: 'auto', pb: 1 }}>
+                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <DatePicker
+                            label="Select Date"
+                            value={activeDate ? parseISO(activeDate) : null}
+                            onChange={(date) => {
+                                if (date) {
+                                    try { setSelectedDate(format(date, 'yyyy-MM-dd')); } catch {}
+                                }
+                            }}
+                            slotProps={{
+                                textField: {
+                                    size: 'small',
+                                    sx: {
+                                        '& .MuiOutlinedInput-root': {
+                                            color: 'text.primary',
+                                            borderRadius: 2,
+                                            bgcolor: 'background.paper',
+                                            '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
+                                            '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
+                                            width: '180px',
+                                        },
+                                        '& .MuiInputLabel-root': { color: 'text.secondary', fontSize: '0.85rem' },
+                                    },
+                                },
+                            }}
+                        />
+                    </LocalizationProvider>
+                    <Box sx={{ height: '30px', width: '1px', bgcolor: 'divider', mx: 1 }} />
+                    {allDates.slice(0, 5).map(dateStr => {
+                        const isSelected = dateStr === activeDate;
+                        const parsed = parseISO(dateStr);
+                        return (
+                            <Box
+                                key={dateStr}
+                                onClick={() => setSelectedDate(dateStr)}
+                                sx={{
+                                    px: 2.5, py: 0.8, borderRadius: 2, border: '1px solid',
+                                    borderColor: isSelected ? 'primary.main' : 'rgba(255,255,255,0.08)',
+                                    bgcolor: isSelected ? 'rgba(59,130,246,0.15)' : 'transparent',
+                                    color: isSelected ? 'primary.contrastText' : 'text.secondary',
+                                    cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap',
+                                    '&:hover': { bgcolor: 'action.hover', color: 'primary.main' },
+                                }}
+                            >
+                                <Typography variant="body2" fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
+                                    {format(parsed, 'MMM d')}
+                                </Typography>
+                            </Box>
+                        );
+                    })}
+                </Box>
+            )}
+
+            {activeDate && routes.length > 0 && (
+                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
+                    {format(parseISO(activeDate), 'MMMM d')} Routes
+                </Typography>
+            )}
 
             {routes.length === 0 ? (
                 <Alert severity='info' sx={{ mt: 2 }}>
