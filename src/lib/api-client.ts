@@ -1,4 +1,5 @@
 import Axios, { type AxiosRequestConfig } from 'axios';
+import toast from 'react-hot-toast';
 
 export const AXIOS_INSTANCE = Axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
@@ -27,17 +28,28 @@ AXIOS_INSTANCE.interceptors.response.use(
             return Promise.reject(error);
         }
 
+        let message = 'An unexpected error occurred';
+
         // Handle common errors
         if (error.response) {
             // Server responded with error status
+            message = error.response.data?.message || `Error ${error.response.status}: ${error.response.statusText}`;
             console.error('API Error:', error.response.data);
         } else if (error.request) {
             // Request was made but no response
+            message = 'Unable to connect to the server. Please check your internet connection.';
             console.error('Network Error:', error.message);
         } else {
             // Something else happened
+            message = error.message;
             console.error('Error:', error.message);
         }
+
+        toast.error(message, {
+            id: 'api-error', // Prevent duplicate toasts
+            duration: 4000
+        });
+
         return Promise.reject(error);
     },
 );

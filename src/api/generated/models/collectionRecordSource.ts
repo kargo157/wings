@@ -23,5 +23,5 @@ export type CollectionRecordSource = typeof CollectionRecordSource[keyof typeof 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CollectionRecordSource = {
   Shop: 'Shop',
-  Driver: 'Driver',
+  Vehicle: 'Vehicle',
 } as const;
