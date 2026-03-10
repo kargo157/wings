@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 /**
- * Shop = collected from shop directly, Vehicle = collected from vehicle driver
+ * Shop = collected from shop directly by collection agent, Driver = collected from shop by the delivery driver
  */
 export type CollectionRecordSource = typeof CollectionRecordSource[keyof typeof CollectionRecordSource];
 
@@ -23,5 +23,5 @@ export type CollectionRecordSource = typeof CollectionRecordSource[keyof typeof 
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const CollectionRecordSource = {
   Shop: 'Shop',
-  Vehicle: 'Vehicle',
+  Driver: 'Driver',
 } as const;

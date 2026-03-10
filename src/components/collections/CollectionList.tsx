@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, type FC } from 'react';
+import { alpha } from '@mui/material/styles';
 import {
     Box,
     Chip,
@@ -133,7 +134,7 @@ interface RecordRowProps {
 const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
     const isCancelled = record.status === 'Cancelled';
     const isVerified = record.status === 'Verified';
-    const isDriverAgent = record.collectedBy?.role?.toLowerCase() === 'driver';
+    const isDriverAgent = (record.collectedBy as any)?.role?.toLowerCase() === 'driver';
     const isVehicleContext = record.source === 'Vehicle' || isDriverAgent || !!record.vehicleId;
 
     const meta = getRecordStatusMeta(record.status || 'Collected', record.source || 'Shop', isVehicleContext);
@@ -175,7 +176,7 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                     <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
                     <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {record.source === 'Vehicle' && (record as any).driver
+                        {(record.source as any) === 'Vehicle' && (record as any).driver
                             ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`.trim()
                             : `${record.collectedBy?.firstName || ''} ${record.collectedBy?.lastName || ''}`.trim() || 'Admin'}
                     </Typography>
@@ -206,8 +207,8 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                                         border: '1px solid rgba(255, 255, 255, 0.1)'
                                     }}
                                 />
-                                {record.source === 'Shop' && (
-                                    <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.5, fontSize: '0.6rem', ml: 0.5 }}>Via Shop</Typography>
+                                {(record.source as any) === 'Vehicle' && (
+                                    <Typography variant='caption' color='text.secondary' sx={{ opacity: 0.7, fontSize: '0.6rem', ml: 0.5 }}>Driver Vehicle</Typography>
                                 )}
                             </Box>
                         );
@@ -434,11 +435,14 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
 
 
                     {/* Payments/Collections Section */}
-                    {group.paymentsCount > 0 && (
+                    {(group.raw.collections?.length ?? 0) > 0 && (
                         <>
-                            <Box sx={{ px: 2.5, py: 1.5, mt: 1 }}>
+                            <Box sx={{ px: 2.5, py: 1.5, mt: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                    Payments History ({group.paymentsCount})
+                                    Payments History ({group.paymentsCount} active
+                                    {(group.raw.collections?.length ?? 0) > group.paymentsCount
+                                        ? ` · ${(group.raw.collections?.length ?? 0) - group.paymentsCount} cancelled`
+                                        : ''})
                                 </Typography>
                             </Box>
                             <TableContainer sx={{ overflowX: isMobile ? 'auto' : 'visible' }}>
@@ -479,7 +483,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                         </>
                     )}
 
-                    {group.paymentsCount === 0 && (
+                    {(group.raw.collections?.length ?? 0) === 0 && (
                         <Box sx={{ px: 2.5, py: 3, textAlign: 'center' }}>
                             <Typography variant='body2' color='text.secondary'>
                                 No payments found for this shop.
@@ -496,6 +500,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
 
 const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const queryClient = useQueryClient();
+    const theme = useTheme();
     const [searchQuery, setSearchQuery] = useState('');
     const [formOpen, setFormOpen] = useState(false);
     const [selectedShop, setSelectedShop] = useState<CollectionOrderView | null>(null);
@@ -672,7 +677,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                         { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: 'action.hover' },
                         { label: 'Collected', value: formatCurrency(summary.totalCollected), color: 'success.main', bg: 'action.hover' },
                         { label: 'Missing / Due', value: formatCurrency(summary.totalPending), color: 'error.main', bg: 'action.hover' },
-                        { label: 'To Verify', value: formatCurrency(totalUnverified), color: 'warning.main', bg: totalUnverified > 0 ? 'rgba(255,152,0,0.1)' : 'action.hover' },
+                        { label: 'To Verify', value: formatCurrency(totalUnverified), color: 'warning.main', bg: totalUnverified > 0 ? alpha(theme.palette.warning.main, 0.1) : 'action.hover' },
                         { label: `${collectionRate}% Collected`, value: `${summary.paidCount ?? 0} Paid · ${summary.partialCount ?? 0} Partial · ${summary.unpaidCount ?? 0} Unpaid`, color: 'info.main', bg: 'action.hover' },
                     ].map(item => (
                         <Box

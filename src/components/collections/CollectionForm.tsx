@@ -1,4 +1,5 @@
 import { useEffect, useState, type FC } from 'react';
+import { alpha } from '@mui/material/styles';
 import {
     Dialog,
     DialogTitle,
@@ -33,7 +34,7 @@ interface CollectionFormProps {
     onClose: () => void;
     onSubmit: (data: CollectionInput) => void;
     isSubmitting?: boolean;
-    /** When true (Delivery route): no source toggle, always Vehicle, driver auto-populated read-only.
+    /** When true (Delivery route): no source toggle, always Driver, driver auto-populated read-only.
      *  When false/undefined (Collections page): show Shop Directly + Driver toggle tabs. */
     fromDelivery?: boolean;
 }
@@ -72,6 +73,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const [billNumber, setBillNumber] = useState('');
     const [notes, setNotes] = useState('');
     const [collectedAt, setCollectedAt] = useState<string>(toDatetimeLocal(new Date()));
+    const [collectedByError, setCollectedByError] = useState<string>('');
 
     const { data: usersData } = useGetApiUsers();
     const { data: vehiclesData } = useGetApiVehicles();
@@ -135,7 +137,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
             }
         }
 
-        // Delivery context: always lock to Vehicle + driver as collector
+        // Delivery context: driver collected from the shop; source is 'Vehicle'
+        // (office will later collect from the vehicle driver, not directly from the shop)
         if (fromDelivery) {
             setSource('Vehicle');
             setCollectedById(orderDriverId);
@@ -147,6 +150,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const handleSourceChange = (_: React.MouseEvent, newSource: 'Shop' | 'Vehicle' | null) => {
         if (!newSource) return;
         setSource(newSource);
+        setCollectedByError(''); // Clear error when switching tabs
         if (newSource === 'Vehicle') {
             setVehicleId(orderVehicleId);
             setCollectedById(orderDriverId);
@@ -160,6 +164,12 @@ const CollectionForm: FC<CollectionFormProps> = ({
         e.preventDefault();
         if (!shop?.shopId) return;
 
+        // Validate collectedById is required
+        if (!collectedById) {
+            setCollectedByError('Please select a collection agent');
+            return;
+        }
+
         const payload: any = {
             shopId: shop.shopId,
             orderId: (firstOrder as any)?.orderId || (firstOrder as any)?.orderID
@@ -167,9 +177,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
             amountCollected: parseFloat(amountCollected) || 0,
             paymentMode,
             source,
-            collectedById: collectedById ? parseInt(collectedById) : undefined,
+            collectedById: parseInt(collectedById),
             ...(source === 'Vehicle' && vehicleId ? { vehicleId: parseInt(vehicleId) } : {}),
-            ...(source === 'Vehicle' && collectedById ? { driverId: parseInt(collectedById) } : {}),
             billNumber: billNumber || undefined,
             notes: notes || undefined,
             collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
@@ -249,12 +258,12 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         {/* ── SOURCE SECTION ── */}
                         {fromDelivery ? (
-                            /* ── Delivery Route: read-only Shop + auto-driver ── */
+                            /* ── Delivery Route: driver collected from shop; office will collect from driver ── */
                             <Box sx={{ display: 'grid', gap: 1.5 }}>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <StoreIcon fontSize='small' sx={{ color: 'primary.main' }} />
-                                    <Typography variant='body2' fontWeight={600}>Shop Directly</Typography>
-                                    <Chip label='Shop' size='small' color='primary' sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }} />
+                                    <LocalShippingIcon fontSize='small' sx={{ color: 'info.main' }} />
+                                    <Typography variant='body2' fontWeight={600}>Via Driver</Typography>
+                                    <Chip label='Vehicle' size='small' color='info' sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }} />
                                 </Box>
 
                                 {/* Driver info — always shown, sourced from the order */}
@@ -339,19 +348,22 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                                 {/* ── Shop Directly: Collected By dropdown ── */}
                                 {source === 'Shop' && (
-                                    <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
-                                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
-                                            Collected By
+                                    <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: collectedByError ? 'error.main' : 'divider' }}>
+                                        <Typography variant='caption' color={collectedByError ? 'error' : 'text.secondary'} sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
+                                            Collected By *
                                         </Typography>
-                                        <FormControl fullWidth size='small' disabled={isVerified}>
+                                        <FormControl fullWidth size='small' disabled={isVerified} error={Boolean(collectedByError)}>
                                             <InputLabel>Collected By</InputLabel>
                                             <Select
                                                 value={collectedById}
                                                 label='Collected By'
-                                                onChange={e => setCollectedById(e.target.value)}
+                                                onChange={e => {
+                                                    setCollectedById(e.target.value);
+                                                    setCollectedByError('');
+                                                }}
                                             >
                                                 <MenuItem value=''>
-                                                    <em>— None / Admin —</em>
+                                                    <em>— Select Agent —</em>
                                                 </MenuItem>
                                                 {users.filter((u: any) => ['admin', 'manager', 'owner'].includes(u.role?.toLowerCase?.())).map((u: any) => (
                                                     <MenuItem key={u.id} value={String(u.id)}>
@@ -361,6 +373,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                 ))}
                                             </Select>
                                         </FormControl>
+                                        {collectedByError && (
+                                            <Typography variant='caption' color='error' sx={{ display: 'block', mt: 0.5 }}>
+                                                {collectedByError}
+                                            </Typography>
+                                        )}
                                     </Box>
                                 )}
 
@@ -368,16 +385,19 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 {source === 'Vehicle' && (
                                     <Box sx={{ display: 'grid', gap: 2 }}>
                                         {/* Collector (Driver) Selector */}
-                                        <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
-                                            <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
-                                                Collected By (Driver)
+                                        <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: collectedByError ? 'error.main' : 'divider' }}>
+                                            <Typography variant='caption' color={collectedByError ? 'error' : 'text.secondary'} sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
+                                                Collected By (Driver) *
                                             </Typography>
-                                            <FormControl fullWidth size='small' disabled={isVerified}>
+                                            <FormControl fullWidth size='small' disabled={isVerified} error={Boolean(collectedByError)}>
                                                 <InputLabel>Select Driver</InputLabel>
                                                 <Select
                                                     value={collectedById}
                                                     label='Select Driver'
-                                                    onChange={e => setCollectedById(e.target.value)}
+                                                    onChange={e => {
+                                                        setCollectedById(e.target.value);
+                                                        setCollectedByError('');
+                                                    }}
                                                 >
                                                     {users.filter((u: any) => u.role?.toLowerCase() === 'driver').map((u: any) => (
                                                         <MenuItem key={u.id} value={String(u.id)}>
@@ -386,6 +406,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                     ))}
                                                 </Select>
                                             </FormControl>
+                                            {collectedByError && (
+                                                <Typography variant='caption' color='error' sx={{ display: 'block', mt: 0.5 }}>
+                                                    {collectedByError}
+                                                </Typography>
+                                            )}
                                         </Box>
 
                                         {/* Vehicle Selector */}
@@ -449,8 +474,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         {/* ── Bill No ── */}
                         <TextField
-                            required
-                            label='Bill No'
+                            label='Bill No (optional)'
                             fullWidth
                             value={billNumber}
                             onChange={e => setBillNumber(e.target.value)}
@@ -491,15 +515,19 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         {/* ── Remaining Balance Preview ── */}
                         <Box
-                            sx={{
+                            sx={(theme) => ({
                                 p: 2,
                                 borderRadius: 2,
-                                bgcolor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.08)' : 'rgba(255,152,0,0.08)',
+                                bgcolor: remainingAfterThis <= 0
+                                    ? alpha(theme.palette.success.main, 0.08)
+                                    : alpha(theme.palette.warning.main, 0.08),
                                 border: '1px solid',
-                                borderColor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.2)' : 'rgba(255,152,0,0.2)',
+                                borderColor: remainingAfterThis <= 0
+                                    ? alpha(theme.palette.success.main, 0.2)
+                                    : alpha(theme.palette.warning.main, 0.2),
                                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                 mt: 1,
-                            }}
+                            })}
                         >
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
                                 <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase' }}>
@@ -530,8 +558,9 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             type='submit'
                             variant='contained'
                             color='success'
-                            disabled={isSubmitting || !amountCollected || parseFloat(amountCollected) <= 0}
+                            disabled={isSubmitting || !amountCollected || parseFloat(amountCollected) <= 0 || !collectedById}
                             sx={{ textTransform: 'none', fontWeight: 700 }}
+                            title={!collectedById ? 'Please select a collection agent' : undefined}
                         >
                             {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Record Payment'}
                         </Button>
