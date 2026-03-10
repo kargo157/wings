@@ -14,11 +14,18 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 
-/**
- * @nullable
- */
-export type CollectionVehicle = {
-  id?: number;
-  registrationNumber?: string;
-  vehicleType?: string;
-} | null;
+export interface DeliveryExpenseUpdateInput {
+  expenseDate?: string;
+  tiffin?: number;
+  lunch?: number;
+  dinner?: number;
+  tea?: number;
+  fine?: number;
+  extraCharges?: number;
+  /** @minimum 0 */
+  startKm?: number;
+  /** @minimum 0 */
+  endKm?: number;
+  /** @nullable */
+  notes?: string | null;
+}

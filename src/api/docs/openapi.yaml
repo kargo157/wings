@@ -45,6 +45,8 @@ tags:
     description: Grouped delivery management and shop assignments
   - name: Collections
     description: Payment collection tracking per shop order
+  - name: Delivery Expenses
+    description: Driver expense tracking per poultry order delivery
   - name: Poultry Stats
     description: Dashboard KPIs for global poultry operations
 
@@ -653,7 +655,6 @@ paths:
                   shopCode: SH001
                   status: Delivered
                   orderDate: "2025-12-18T08:00:00Z"
-                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
                   assignedVehicleId: v001-uuid-1234
                   orderDetails:
                     - henType: boiler
@@ -1127,6 +1128,148 @@ paths:
       responses:
         "200":
           description: Poultry order deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/delivery-expenses:
+    get:
+      tags:
+        - Delivery Expenses
+      summary: Get all delivery expenses
+      description: List all delivery expense records with related poultry order, vehicle, and driver info
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DeliveryExpense"
+
+    post:
+      tags:
+        - Delivery Expenses
+      summary: Create a delivery expense record
+      description: Record expenses for a completed poultry order delivery (one record per poultry order)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryExpenseInput"
+      responses:
+        "201":
+          description: Expense created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DeliveryExpense"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/delivery-expenses/{id}:
+    get:
+      tags:
+        - Delivery Expenses
+      summary: Get a delivery expense by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/DeliveryExpense"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    put:
+      tags:
+        - Delivery Expenses
+      summary: Update a delivery expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryExpenseUpdateInput"
+      responses:
+        "200":
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    $ref: "#/components/schemas/DeliveryExpense"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      tags:
+        - Delivery Expenses
+      summary: Delete a delivery expense
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Deleted successfully
           content:
             application/json:
               schema:
@@ -1884,9 +2027,6 @@ components:
         orderDate:
           type: string
           format: date-time
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
           nullable: true
@@ -1953,9 +2093,6 @@ components:
         orderDate:
           type: string
           format: date-time
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
@@ -1986,9 +2123,6 @@ components:
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
@@ -2531,6 +2665,199 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/CollectionRecord"
+
+    DeliveryExpense:
+      type: object
+      description: Expense record for a single poultry order delivery run
+      properties:
+        id:
+          type: string
+          format: uuid
+        poultryOrderId:
+          type: integer
+        poultryOrderCode:
+          type: string
+        driverName:
+          type: string
+          nullable: true
+        driverId:
+          type: integer
+          nullable: true
+        vehicleId:
+          type: integer
+          nullable: true
+        registrationNumber:
+          type: string
+          nullable: true
+        expenseDate:
+          type: string
+          format: date
+        tiffin:
+          type: number
+          format: float
+          default: 0
+        lunch:
+          type: number
+          format: float
+          default: 0
+        dinner:
+          type: number
+          format: float
+          default: 0
+        tea:
+          type: number
+          format: float
+          default: 0
+        fine:
+          type: number
+          format: float
+          default: 0
+        extraCharges:
+          type: number
+          format: float
+          default: 0
+        startKm:
+          type: number
+          format: float
+        endKm:
+          type: number
+          format: float
+        kmDifference:
+          type: string
+          nullable: true
+          description: Auto-calculated (endKm - startKm)
+          readOnly: true
+        totalExpense:
+          type: string
+          nullable: true
+          description: Auto-calculated sum of all expense fields
+          readOnly: true
+        notes:
+          type: string
+          nullable: true
+        poultryOrder:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            poultryOrderCode:
+              type: string
+            date:
+              type: string
+              format: date-time
+            status:
+              type: string
+            birds:
+              type: integer
+            totalWeight:
+              type: number
+            deliveredWeight:
+              type: number
+              nullable: true
+        vehicle:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            registrationNumber:
+              type: string
+            vehicleType:
+              type: string
+        driver:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+            firstName:
+              type: string
+            lastName:
+              type: string
+            username:
+              type: string
+
+    DeliveryExpenseInput:
+      type: object
+      properties:
+        poultryOrderId:
+          type: integer
+          description: ID of the poultry order this expense belongs to
+        expenseDate:
+          type: string
+          format: date
+        tiffin:
+          type: number
+          format: float
+          default: 0
+        lunch:
+          type: number
+          format: float
+          default: 0
+        dinner:
+          type: number
+          format: float
+          default: 0
+        tea:
+          type: number
+          format: float
+          default: 0
+        fine:
+          type: number
+          format: float
+          default: 0
+        extraCharges:
+          type: number
+          format: float
+          default: 0
+        startKm:
+          type: number
+          format: float
+          minimum: 0
+        endKm:
+          type: number
+          format: float
+          minimum: 0
+        notes:
+          type: string
+          nullable: true
+
+    DeliveryExpenseUpdateInput:
+      type: object
+      properties:
+        expenseDate:
+          type: string
+          format: date
+        tiffin:
+          type: number
+          format: float
+        lunch:
+          type: number
+          format: float
+        dinner:
+          type: number
+          format: float
+        tea:
+          type: number
+          format: float
+        fine:
+          type: number
+          format: float
+        extraCharges:
+          type: number
+          format: float
+        startKm:
+          type: number
+          format: float
+          minimum: 0
+        endKm:
+          type: number
+          format: float
+          minimum: 0
+        notes:
+          type: string
+          nullable: true
 
     PoultryStats:
       type: object

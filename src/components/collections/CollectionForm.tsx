@@ -33,6 +33,9 @@ interface CollectionFormProps {
     onClose: () => void;
     onSubmit: (data: CollectionInput) => void;
     isSubmitting?: boolean;
+    /** When true (Delivery route): no source toggle, always Vehicle, driver auto-populated read-only.
+     *  When false/undefined (Collections page): show Shop Directly + Driver toggle tabs. */
+    fromDelivery?: boolean;
 }
 
 const PAYMENT_MODES = ['Cash', 'UPI', 'Bank Transfer', 'Cheque', 'NEFT', 'RTGS', 'Other'] as const;
@@ -59,13 +62,13 @@ const CollectionForm: FC<CollectionFormProps> = ({
     onClose,
     onSubmit,
     isSubmitting = false,
+    fromDelivery = false,
 }) => {
     const [amountCollected, setAmountCollected] = useState('');
     const [paymentMode, setPaymentMode] = useState<CollectionInput['paymentMode']>('Cash');
-    const [source, setSource] = useState<CollectionInput['source']>('Shop');
+    const [source, setSource] = useState<'Shop' | 'Vehicle'>('Shop');
     const [collectedById, setCollectedById] = useState<string>('');
     const [vehicleId, setVehicleId] = useState<string>('');
-    const [driverId, setDriverId] = useState<string>('');
     const [billNumber, setBillNumber] = useState('');
     const [notes, setNotes] = useState('');
     const [collectedAt, setCollectedAt] = useState<string>(toDatetimeLocal(new Date()));
@@ -74,70 +77,99 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const { data: vehiclesData } = useGetApiVehicles();
 
     const users = (usersData as any)?.data || [];
-    const agents = users.filter((u: any) => u.role?.toLowerCase() !== 'driver');
-    const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
     const vehicles = (vehiclesData as any)?.data || [];
 
+    // Driver and vehicle always come from the ORDER
     const firstOrder = shop?.orders?.[0] as any;
-    const orderDriver = firstOrder?.driver;
+    const orderDriverId = String(
+        firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || ''
+    );
+    const orderVehicleId = String(
+        firstOrder?.vehicleId || firstOrder?.vehicleID ||
+        firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || ''
+    );
 
-    const preAssignedDriverName = orderDriver
-        ? `${orderDriver.firstName} ${orderDriver.lastName}`.trim()
-        : (firstOrder?.driverName || '');
+    // Resolve driver from users list
+    const resolvedDriver = orderDriverId
+        ? users.find((u: any) => String(u.id) === orderDriverId)
+        : null;
+    const driverDisplayName = resolvedDriver
+        ? `${resolvedDriver.firstName} ${resolvedDriver.lastName}`.trim()
+        : (firstOrder?.driverName ||
+            (firstOrder?.driver
+                ? `${firstOrder?.driver?.firstName || ''} ${firstOrder?.driver?.lastName || ''}`.trim()
+                : ''));
 
-    const recordDriverName = (record as any)?.driver
-        ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`.trim()
-        : '';
-    const displayedDriverName = recordDriverName || preAssignedDriverName;
+    // Resolve vehicle reg number
+    const resolvedVehicle = orderVehicleId
+        ? vehicles.find((v: any) => String(v.id) === orderVehicleId)
+        : null;
+    const vehicleRegNo = resolvedVehicle?.registrationNumber
+        || firstOrder?.vehicle?.registrationNumber
+        || '';
 
-    // Check if we have an active driver/vehicle from either the order OR the record
-    const hasDriverAssociated = Boolean(displayedDriverName || firstOrder?.driverId || firstOrder?.assignedVehicleId || (record as any)?.driver?.id);
-    const isFromDeliveryPage = Boolean(preAssignedDriverName || firstOrder?.driverId);
-
-    // Populate form when editing an existing record, or reset for a new one
+    // Populate form on open
     useEffect(() => {
         if (record) {
             setAmountCollected(record.amountCollected != null ? String(record.amountCollected) : '');
             setPaymentMode(record.paymentMode as CollectionInput['paymentMode'] || 'Cash');
-            setSource(record.source as CollectionInput['source'] || 'Shop');
-            setCollectedById(record.collectedBy?.id ? String(record.collectedBy.id) : '');
-            setVehicleId(record.vehicle?.id ? String(record.vehicle.id) : '');
-            setDriverId((record as any).driver?.id ? String((record as any).driver.id) : '');
             setBillNumber(record.billNumber || '');
             setNotes(record.notes || '');
             setCollectedAt(record.collectedAt ? toDatetimeLocal(new Date(record.collectedAt)) : toDatetimeLocal(new Date()));
+            // Restore source from existing record (only for Collections page)
+            if (!fromDelivery) {
+                setSource((record.source as 'Shop' | 'Vehicle') || 'Shop');
+                setVehicleId(String((record as any).vehicleId || orderVehicleId || ''));
+                setCollectedById(String(record.collectedById || orderDriverId || ''));
+            }
         } else {
             setAmountCollected('');
             setPaymentMode('Cash');
-            setSource(hasDriverAssociated ? 'Vehicle' : 'Shop');
-            setCollectedById('');
-
-            // Get pre-assigned IDs with fallback to nested objects covers all possible field names (Id vs ID)
-            const vId = firstOrder?.vehicleId || firstOrder?.vehicleID || firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || '';
-            const dId = firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || '';
-
-            setVehicleId(vId ? String(vId) : '');
-            setDriverId(dId ? String(dId) : '');
             setBillNumber('');
             setNotes('');
             setCollectedAt(toDatetimeLocal(new Date()));
+            if (!fromDelivery) {
+                setSource('Shop');
+                setVehicleId('');
+                setCollectedById('');
+            }
         }
-    }, [shop, record, open, hasDriverAssociated, firstOrder]);
+
+        // Delivery context: always lock to Vehicle + driver as collector
+        if (fromDelivery) {
+            setSource('Vehicle');
+            setCollectedById(orderDriverId);
+            setVehicleId(orderVehicleId);
+        }
+    }, [shop, record, open, orderDriverId, orderVehicleId, fromDelivery]);
+
+    // When source tab changes in Collections page, reset vehicleId/collectedById to order defaults
+    const handleSourceChange = (_: React.MouseEvent, newSource: 'Shop' | 'Vehicle' | null) => {
+        if (!newSource) return;
+        setSource(newSource);
+        if (newSource === 'Vehicle') {
+            setVehicleId(orderVehicleId);
+            setCollectedById(orderDriverId);
+        } else {
+            setVehicleId('');
+            setCollectedById('');
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!shop?.shopId) return;
 
-        const isDirect = source === 'Shop';
         const payload: any = {
             shopId: shop.shopId,
-            orderId: (firstOrder as any)?.orderId || (firstOrder as any)?.orderID || (shop.orders?.[0] as any)?.orderId || (shop.orders?.[0] as any)?.orderID,
+            orderId: (firstOrder as any)?.orderId || (firstOrder as any)?.orderID
+                || (shop.orders?.[0] as any)?.orderId || (shop.orders?.[0] as any)?.orderID,
             amountCollected: parseFloat(amountCollected) || 0,
             paymentMode,
             source,
             collectedById: collectedById ? parseInt(collectedById) : undefined,
-            vehicleId: isDirect ? undefined : (vehicleId ? parseInt(vehicleId) : undefined),
-            driverId: isDirect ? undefined : (driverId ? parseInt(driverId) : undefined),
+            ...(source === 'Vehicle' && vehicleId ? { vehicleId: parseInt(vehicleId) } : {}),
+            ...(source === 'Vehicle' && collectedById ? { driverId: parseInt(collectedById) } : {}),
             billNumber: billNumber || undefined,
             notes: notes || undefined,
             collectedAt: collectedAt ? new Date(collectedAt).toISOString() : undefined,
@@ -151,10 +183,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const totalCollected = Number(shop?.totalCollected ?? 0);
     const pendingAmount = Number(shop?.pendingAmount ?? 0);
 
-    // For validation and remaining math, "Amount Collected" must exclude the record being edited.
     const originalRecordAmount = isEditMode ? Number(record?.amountCollected || 0) : 0;
     const effectivePendingAmount = Math.max(0, pendingAmount + originalRecordAmount);
-
     const inputCollectedValue = parseFloat(amountCollected) || 0;
     const remainingAfterThis = Math.max(0, effectivePendingAmount - inputCollectedValue);
 
@@ -217,123 +247,173 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
                         <Divider sx={{ borderColor: 'divider' }} />
 
-                        {/* ── Source Toggle ── */}
-                        {!isVerified && (
-                            <Box>
-                                <Typography variant='caption' color='text.secondary' sx={{ mb: 0.75, display: 'block', fontWeight: 600 }}>
-                                    Collecting From
-                                </Typography>
-                                <ToggleButtonGroup
-                                    exclusive
-                                    value={source}
-                                    onChange={(_, val) => val && setSource(val)}
-                                    size='small'
-                                    color='primary'
-                                    fullWidth
-                                    disabled={isEditMode}
-                                >
-                                    <ToggleButton value='Shop'>
-                                        <StoreIcon fontSize='small' sx={{ mr: 0.75 }} /> Shop Directly
-                                    </ToggleButton>
-                                    <ToggleButton value='Vehicle'>
-                                        <PersonIcon fontSize='small' sx={{ mr: 0.75 }} /> Driver
-                                    </ToggleButton>
-                                </ToggleButtonGroup>
-                            </Box>
-                        )}
-
-                        {/* ── Read-only Driver Display (if driver is associated AND source is Vehicle) ── */}
-                        {source === 'Vehicle' && (hasDriverAssociated || driverId) && (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <Typography variant='caption' color='text.secondary' sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                        Collecting From
-                                    </Typography>
-                                    <Chip
-                                        icon={<LocalShippingIcon sx={{ fontSize: '14px !important' }} />}
-                                        label="Driver Handover"
-                                        size="small"
-                                        sx={{
-                                            bgcolor: 'rgba(33,150,243,0.1)',
-                                            color: '#64b5f6',
-                                            border: '1px solid rgba(33,150,243,0.2)',
-                                            fontWeight: 700,
-                                            height: 24
-                                        }}
-                                    />
+                        {/* ── SOURCE SECTION ── */}
+                        {fromDelivery ? (
+                            /* ── Delivery Route: read-only Shop + auto-driver ── */
+                            <Box sx={{ display: 'grid', gap: 1.5 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                    <StoreIcon fontSize='small' sx={{ color: 'primary.main' }} />
+                                    <Typography variant='body2' fontWeight={600}>Shop Directly</Typography>
+                                    <Chip label='Shop' size='small' color='primary' sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }} />
                                 </Box>
+
+                                {/* Driver info — always shown, sourced from the order */}
                                 <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
                                     <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.5, fontWeight: 600 }}>
-                                        Handed over by Driver
+                                        Collected By
                                     </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                            <PersonIcon sx={{ color: 'primary.main', fontSize: 20 }} />
-                                            <Typography variant='body2' fontWeight={600} color='white'>
-                                                {displayedDriverName || (driverId ? `${drivers.find((d: any) => String(d.id) === driverId)?.firstName || ''} ${drivers.find((d: any) => String(d.id) === driverId)?.lastName || ''}`.trim() : 'Unknown Driver')}
-                                            </Typography>
+                                    {driverDisplayName || orderDriverId ? (
+                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <PersonIcon sx={{ color: 'primary.main', fontSize: 20 }} />
+                                                <Typography variant='body2' fontWeight={600}>
+                                                    {driverDisplayName || '—'}
+                                                </Typography>
+                                            </Box>
+                                            {vehicleRegNo && (
+                                                <Chip
+                                                    label={vehicleRegNo}
+                                                    size='small'
+                                                    icon={<LocalShippingIcon sx={{ fontSize: '12px !important' }} />}
+                                                    sx={{ height: 20, fontSize: '0.65rem', fontWeight: 800, bgcolor: 'action.hover', color: 'info.light', borderRadius: 1 }}
+                                                />
+                                            )}
                                         </Box>
-                                        {(record?.vehicle?.registrationNumber || firstOrder?.vehicle?.registrationNumber || (vehicleId && vehicles.find((v: any) => String(v.id) === vehicleId)?.registrationNumber)) && (
-                                            <Chip
-                                                label={record?.vehicle?.registrationNumber || firstOrder?.vehicle?.registrationNumber || vehicles.find((v: any) => String(v.id) === vehicleId)?.registrationNumber}
-                                                size="small"
-                                                icon={<LocalShippingIcon sx={{ fontSize: '12px !important' }} />}
-                                                sx={{
-                                                    height: 20,
-                                                    fontSize: '0.65rem',
-                                                    fontWeight: 800,
-                                                    bgcolor: 'action.hover',
-                                                    color: 'info.light',
-                                                    borderRadius: 1
-                                                }}
-                                            />
-                                        )}
-                                    </Box>
+                                    ) : (
+                                        <Typography variant='body2' color='text.disabled'>
+                                            No driver assigned to this order
+                                        </Typography>
+                                    )}
                                 </Box>
                             </Box>
-                        )}
+                        ) : (
+                            /* ── Collections Page: Shop Directly | Driver toggle ── */
+                            <Box sx={{ display: 'grid', gap: 1.5 }}>
+                                {!isVerified && (
+                                    <ToggleButtonGroup
+                                        value={source}
+                                        exclusive
+                                        onChange={handleSourceChange}
+                                        size='small'
+                                        sx={{ width: '100%' }}
+                                    >
+                                        <ToggleButton
+                                            value='Shop'
+                                            sx={{
+                                                flex: 1,
+                                                textTransform: 'none',
+                                                fontWeight: 700,
+                                                gap: 1,
+                                                '&.Mui-selected': { bgcolor: 'primary.dark', color: 'primary.contrastText' },
+                                            }}
+                                        >
+                                            <StoreIcon fontSize='small' />
+                                            Shop Directly
+                                        </ToggleButton>
+                                        <ToggleButton
+                                            value='Vehicle'
+                                            sx={{
+                                                flex: 1,
+                                                textTransform: 'none',
+                                                fontWeight: 700,
+                                                gap: 1,
+                                                '&.Mui-selected': { bgcolor: 'info.dark', color: 'info.contrastText' },
+                                            }}
+                                        >
+                                            <LocalShippingIcon fontSize='small' />
+                                            Driver
+                                        </ToggleButton>
+                                    </ToggleButtonGroup>
+                                )}
 
-                        {/* ── Driver Selector (Hide if driver is already associated via metadata/read-only) ── */}
-                        {source === 'Vehicle' && !hasDriverAssociated && (
-                            <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr' }}>
-                                <FormControl fullWidth disabled={isVerified}>
-                                    <InputLabel>Vehicle</InputLabel>
-                                    <Select value={vehicleId} label='Vehicle' onChange={e => setVehicleId(e.target.value)}>
-                                        <MenuItem value="">— None —</MenuItem>
-                                        {vehicles.map((v: any) => (
-                                            <MenuItem key={v.id} value={String(v.id)}>
-                                                {v.registrationNumber}
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                                <FormControl fullWidth required disabled={isVerified}>
-                                    <InputLabel>Driver</InputLabel>
-                                    <Select value={driverId} label='Driver' onChange={e => setDriverId(e.target.value)}>
-                                        <MenuItem value="">— Select Driver —</MenuItem>
-                                        {drivers.map((d: any) => (
-                                            <MenuItem key={d.id} value={String(d.id)}>
-                                                {d.firstName} {d.lastName} ({d.username})
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
+                                {/* Show current source as read-only chip when verified */}
+                                {isVerified && (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        {source === 'Shop'
+                                            ? <><StoreIcon fontSize='small' sx={{ color: 'primary.main' }} /><Typography variant='body2' fontWeight={600}>Shop Directly</Typography></>
+                                            : <><LocalShippingIcon fontSize='small' sx={{ color: 'info.main' }} /><Typography variant='body2' fontWeight={600}>Driver</Typography></>
+                                        }
+                                        <Chip label={source === 'Shop' ? 'Shop' : 'Vehicle'} size='small' color={source === 'Shop' ? 'primary' : 'info'} sx={{ height: 20, fontSize: '0.65rem', fontWeight: 700 }} />
+                                    </Box>
+                                )}
+
+                                {/* ── Shop Directly: Collected By dropdown ── */}
+                                {source === 'Shop' && (
+                                    <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+                                        <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
+                                            Collected By
+                                        </Typography>
+                                        <FormControl fullWidth size='small' disabled={isVerified}>
+                                            <InputLabel>Collected By</InputLabel>
+                                            <Select
+                                                value={collectedById}
+                                                label='Collected By'
+                                                onChange={e => setCollectedById(e.target.value)}
+                                            >
+                                                <MenuItem value=''>
+                                                    <em>— None / Admin —</em>
+                                                </MenuItem>
+                                                {users.filter((u: any) => ['admin', 'manager', 'owner'].includes(u.role?.toLowerCase?.())).map((u: any) => (
+                                                    <MenuItem key={u.id} value={String(u.id)}>
+                                                        {u.firstName} {u.lastName}
+                                                        {u.role ? ` (${u.role})` : ''}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
+                                    </Box>
+                                )}
+
+                                {/* ── Driver tab: show driver + vehicle from order ── */}
+                                {source === 'Vehicle' && (
+                                    <Box sx={{ display: 'grid', gap: 2 }}>
+                                        {/* Collector (Driver) Selector */}
+                                        <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+                                            <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
+                                                Collected By (Driver)
+                                            </Typography>
+                                            <FormControl fullWidth size='small' disabled={isVerified}>
+                                                <InputLabel>Select Driver</InputLabel>
+                                                <Select
+                                                    value={collectedById}
+                                                    label='Select Driver'
+                                                    onChange={e => setCollectedById(e.target.value)}
+                                                >
+                                                    {users.filter((u: any) => u.role?.toLowerCase() === 'driver').map((u: any) => (
+                                                        <MenuItem key={u.id} value={String(u.id)}>
+                                                            {u.firstName} {u.lastName}
+                                                        </MenuItem>
+                                                    ))}
+                                                </Select>
+                                            </FormControl>
+                                        </Box>
+
+                                        {/* Vehicle Selector */}
+                                        <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1.5, border: '1px solid', borderColor: 'divider' }}>
+                                            <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 0.75, fontWeight: 600 }}>
+                                                Vehicle Account
+                                            </Typography>
+                                            <FormControl fullWidth size='small' disabled={isVerified}>
+                                                <InputLabel>Select Vehicle</InputLabel>
+                                                <Select
+                                                    value={vehicleId}
+                                                    label='Select Vehicle'
+                                                    onChange={e => setVehicleId(e.target.value)}
+                                                >
+                                                    <MenuItem value=''>
+                                                        <em>— None —</em>
+                                                    </MenuItem>
+                                                    {vehicles.map((v: any) => (
+                                                        <MenuItem key={v.id} value={String(v.id)}>
+                                                            {v.registrationNumber} {v.vehicleType ? `· ${v.vehicleType}` : ''}
+                                                        </MenuItem>
+                                                    ))}
+                                                </Select>
+                                            </FormControl>
+                                        </Box>
+                                    </Box>
+                                )}
                             </Box>
-                        )}
-
-                        {/* ── Collection Agent (Hide if driver is collecting on delivery) ── */}
-                        {!isFromDeliveryPage && (
-                            <FormControl fullWidth disabled={isVerified}>
-                                <InputLabel>Collection Agent</InputLabel>
-                                <Select value={collectedById} label='Collection Agent' onChange={e => setCollectedById(e.target.value)}>
-                                    <MenuItem value=''>— None —</MenuItem>
-                                    {agents.map((u: any) => (
-                                        <MenuItem key={u.id} value={String(u.id)}>
-                                            {u.firstName} {u.lastName} ({u.username})
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
                         )}
 
                         {/* ── Amount ── */}
@@ -349,7 +429,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             InputProps={{
                                 startAdornment: <InputAdornment position='start'><Typography sx={{ color: 'text.secondary', fontWeight: 700 }}>₹</Typography></InputAdornment>,
                                 sx: { fontWeight: 700, fontSize: '1.2rem' },
-                                readOnly: isVerified
+                                readOnly: isVerified,
                             }}
                         />
 
@@ -374,9 +454,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             fullWidth
                             value={billNumber}
                             onChange={e => setBillNumber(e.target.value)}
+                            disabled={isVerified}
+                            InputProps={{ readOnly: isVerified }}
                         />
 
-                        {/* ── Collected At (datetime picker) ── */}
+                        {/* ── Collected At ── */}
                         <TextField
                             label='Collection Date & Time'
                             type='datetime-local'
@@ -384,12 +466,14 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             value={collectedAt}
                             onChange={e => setCollectedAt(e.target.value)}
                             InputLabelProps={{ shrink: true }}
+                            disabled={isVerified}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position='start'>
                                         <CalendarTodayIcon fontSize='small' />
                                     </InputAdornment>
                                 ),
+                                readOnly: isVerified,
                             }}
                         />
 
@@ -414,7 +498,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 border: '1px solid',
                                 borderColor: remainingAfterThis <= 0 ? 'rgba(76,175,80,0.2)' : 'rgba(255,152,0,0.2)',
                                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                mt: 1
+                                mt: 1,
                             }}
                         >
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
@@ -422,7 +506,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                     Balance Summary
                                 </Typography>
                                 {remainingAfterThis <= 0 && (
-                                    <Chip label="Fully Settled" size="small" color="success" sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800 }} />
+                                    <Chip label='Fully Settled' size='small' color='success' sx={{ height: 18, fontSize: '0.6rem', fontWeight: 800 }} />
                                 )}
                             </Box>
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>

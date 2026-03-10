@@ -15,15 +15,10 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 /**
- * Paid=fully collected, Partial=partially collected, Unpaid=delivered but not collected, Pending=not yet delivered
+ * @nullable
  */
-export type CollectionCollectionStatus = typeof CollectionCollectionStatus[keyof typeof CollectionCollectionStatus];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const CollectionCollectionStatus = {
-  Paid: 'Paid',
-  Partial: 'Partial',
-  Unpaid: 'Unpaid',
-  Pending: 'Pending',
-} as const;
+export type DeliveryExpenseVehicle = {
+  id?: number;
+  registrationNumber?: string;
+  vehicleType?: string;
+} | null;

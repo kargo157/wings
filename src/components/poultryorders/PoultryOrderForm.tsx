@@ -102,6 +102,12 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
         }
     };
 
+    // Computed view-only: average bird weight
+    const avgWeight =
+        formData.birds && formData.birds > 0 && formData.totalWeight
+            ? (formData.totalWeight / formData.birds).toFixed(2)
+            : '';
+
     const isLoading = isLoadingFarms || isLoadingVehicles || isLoadingUsers;
 
     return (
@@ -227,6 +233,17 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 helperText='Minimum: 0.01 kg'
                             />
 
+                            {/* Avg Bird Weight — computed, view only */}
+                            <TextField
+                                label='Avg Bird Weight (kg)'
+                                type='number'
+                                fullWidth
+                                value={avgWeight}
+                                slotProps={{ input: { readOnly: true } }}
+                                helperText='Auto-calculated: Total Weight ÷ Birds'
+                                sx={{ '& .MuiInputBase-input': { color: 'text.secondary' } }}
+                            />
+
                             <TextField
                                 required
                                 name='tentativePrice'
@@ -251,16 +268,18 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 helperText='Final purchase price per kg'
                             />
 
-                            <TextField
-                                name='deliveredWeight'
-                                label='Delivered Weight (kg)'
-                                type='number'
-                                fullWidth
-                                value={formData.deliveredWeight || ''}
-                                onChange={handleNumberChange}
-                                inputProps={{ min: 0, step: 0.01 }}
-                                helperText='Actual weight received at farm'
-                            />
+                            {/* Delivered Weight — view only, populated from deliveries */}
+                            {isEditMode && (
+                                <TextField
+                                    label='Delivered Weight (kg)'
+                                    type='number'
+                                    fullWidth
+                                    value={formData.deliveredWeight ?? ''}
+                                    slotProps={{ input: { readOnly: true } }}
+                                    helperText='Auto-updated from delivery records'
+                                    sx={{ '& .MuiInputBase-input': { color: 'text.secondary' } }}
+                                />
+                            )}
                         </Box>
                     )}
                 </DialogContent>

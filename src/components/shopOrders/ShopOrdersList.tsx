@@ -44,7 +44,6 @@ const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error'
     'Out For Delivery': 'warning',
     Delivered: 'success',
     Cancelled: 'error',
-    Completed: 'success',
 };
 
 export default function ShopOrdersList() {
@@ -110,7 +109,6 @@ export default function ShopOrdersList() {
                 id: selectedOrder.orderID,
                 data: {
                     status: orderData.status,
-                    scheduledDeliveryDate: orderData.scheduledDeliveryDate,
                     assignedVehicleId: orderData.assignedVehicleId,
                     poultryOrderCode: orderData.poultryOrderCode,
                 },

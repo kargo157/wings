@@ -17,8 +17,13 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 /**
  * @nullable
  */
-export type CollectionDriver = {
+export type DeliveryExpensePoultryOrder = {
   id?: number;
-  fullName?: string;
-  phone?: string;
+  poultryOrderCode?: string;
+  date?: string;
+  status?: string;
+  birds?: number;
+  totalWeight?: number;
+  /** @nullable */
+  deliveredWeight?: number | null;
 } | null;

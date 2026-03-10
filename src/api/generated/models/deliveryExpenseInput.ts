@@ -14,9 +14,20 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 
-/**
- * @nullable
- */
-export type ShopOrderDelivery = {
-  status?: string;
-} | null;
+export interface DeliveryExpenseInput {
+  /** ID of the poultry order this expense belongs to */
+  poultryOrderId?: number;
+  expenseDate?: string;
+  tiffin?: number;
+  lunch?: number;
+  dinner?: number;
+  tea?: number;
+  fine?: number;
+  extraCharges?: number;
+  /** @minimum 0 */
+  startKm?: number;
+  /** @minimum 0 */
+  endKm?: number;
+  /** @nullable */
+  notes?: string | null;
+}
