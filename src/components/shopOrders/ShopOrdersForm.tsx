@@ -18,6 +18,7 @@ import {
     Grid,
     Paper,
 } from '@mui/material';
+import toast from 'react-hot-toast';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
 import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderInputOrderDetailsItem, ShopOrderInputStatus } from '../../api/generated/models';
@@ -105,7 +106,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
     const handleSubmit = () => {
         if (!formData.shopCode) {
-            alert('Please select a shop');
+            toast.error('Please select a shop');
             return;
         }
 
@@ -114,7 +115,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         ) || [];
 
         if (validDetails.length === 0) {
-            alert('Please add at least one hen type quantity');
+            toast.error('Please add at least one hen type quantity');
             return;
         }
 

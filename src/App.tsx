@@ -4,7 +4,9 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { Box, CircularProgress } from '@mui/material';
 import AppBar from './components/AppBar';
+import ErrorBoundary from './components/ErrorBoundary';
 import './App.css';
+import { Toaster } from 'react-hot-toast';
 import { ColorModeProvider } from './context/ColorModeContext';
 
 const Users = lazy(() => import('./pages/Users'));
@@ -38,31 +40,34 @@ function App() {
             <LocalizationProvider dateAdapter={AdapterDateFns}>
                 <div className='App'>
                     <AppBar />
-                    <Suspense fallback={<LoadingFallback />}>
-                        <Box
-                            component='main'
-                            sx={{
-                                px: { xs: 1, sm: 2, md: 2 },
-                                pb: { xs: 11, md: 4 },
-                                pt: { xs: 1, md: 1 },
-                            }}
-                        >
-                            <Routes>
-                                <Route path='/' element={<Navigate to='/shoporders' replace />} />
-                                <Route path='/users' element={<Users />} />
-                                <Route path='/shops' element={<Shops />} />
-                                <Route path='/poultry' element={<Poultry />} />
-                                <Route path='/vehicles' element={<Vehicles />} />
-                                <Route path='/shoporders' element={<ShopOrders />} />
-                                <Route path='/delivery' element={<Delivery />} />
-                                <Route path='/poultryorders' element={<PoultryOrders />} />
-                                <Route path='/delivery-routes' element={<DeliveryRoutes />} />
-                                <Route path='/collections' element={<Collections />} />
-                                <Route path='/delivery-expenses' element={<DeliveryExpenses />} />
-                                <Route path='/poultry-stats' element={<PoultryStats />} />
-                            </Routes>
-                        </Box>
-                    </Suspense>
+                    <ErrorBoundary>
+                        <Suspense fallback={<LoadingFallback />}>
+                            <Box
+                                component='main'
+                                sx={{
+                                    px: { xs: 1, sm: 2, md: 2 },
+                                    pb: { xs: 11, md: 4 },
+                                    pt: { xs: 1, md: 1 },
+                                }}
+                            >
+                                <Routes>
+                                    <Route path='/' element={<Navigate to='/shoporders' replace />} />
+                                    <Route path='/users' element={<Users />} />
+                                    <Route path='/shops' element={<Shops />} />
+                                    <Route path='/poultry' element={<Poultry />} />
+                                    <Route path='/vehicles' element={<Vehicles />} />
+                                    <Route path='/shoporders' element={<ShopOrders />} />
+                                    <Route path='/delivery' element={<Delivery />} />
+                                    <Route path='/poultryorders' element={<PoultryOrders />} />
+                                    <Route path='/delivery-routes' element={<DeliveryRoutes />} />
+                                    <Route path='/collections' element={<Collections />} />
+                                    <Route path='/delivery-expenses' element={<DeliveryExpenses />} />
+                                    <Route path='/poultry-stats' element={<PoultryStats />} />
+                                </Routes>
+                            </Box>
+                        </Suspense>
+                    </ErrorBoundary>
+                    <Toaster position="top-right" />
                 </div>
             </LocalizationProvider>
         </ColorModeProvider>

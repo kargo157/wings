@@ -33,6 +33,10 @@ import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models
 import { useQueryClient } from '@tanstack/react-query';
 import PoultryOrderForm from './PoultryOrderForm';
 import DeletePoultryOrder from './DeletePoultryOrder';
+import { format, parseISO } from 'date-fns';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 
 interface PoultryOrderListProps {
     poultryOrders: PoultryOrder[];
@@ -47,6 +51,24 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const [selectedOrder, setSelectedOrder] = useState<PoultryOrder | null>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+    // Collect unique dates (desc) from all poultry orders
+    const allDates = useMemo(() => {
+        const dateSet = new Set<string>();
+        poultryOrders.forEach(o => {
+            if (o.date) {
+                try { dateSet.add(format(parseISO(o.date), 'yyyy-MM-dd')); } catch {}
+            }
+        });
+        return [...dateSet].sort((a, b) => b.localeCompare(a));
+    }, [poultryOrders]);
+
+    // Default to the most recent date
+    const activeDate = useMemo(() => {
+        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
+        return allDates[0] || null;
+    }, [selectedDate, allDates]);
 
     const createMutation = usePostApiPoultryOrders({
         mutation: {
@@ -124,14 +146,25 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return poultryOrders;
-        const q = searchQuery.toLowerCase();
-        return poultryOrders.filter(o =>
-            o.poultryOrderCode?.toLowerCase().includes(q) ||
-            o.poultryFarmName?.toLowerCase().includes(q) ||
-            o.registrationNumber?.toLowerCase().includes(q)
-        );
-    }, [poultryOrders, searchQuery]);
+        let data = poultryOrders;
+        // Filter by selected date
+        if (activeDate) {
+            data = data.filter(o => {
+                if (!o.date) return false;
+                try { return format(parseISO(o.date), 'yyyy-MM-dd') === activeDate; } catch { return false; }
+            });
+        }
+        // Filter by search query
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            data = data.filter(o =>
+                o.poultryOrderCode?.toLowerCase().includes(q) ||
+                o.poultryFarmName?.toLowerCase().includes(q) ||
+                o.registrationNumber?.toLowerCase().includes(q)
+            );
+        }
+        return data;
+    }, [poultryOrders, searchQuery, activeDate]);
 
     const columns = useMemo<GridColDef[]>(
         () => [
@@ -312,6 +345,66 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     }}
                 />
             </Box>
+
+            {/* Date Navigation Bar */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, overflowX: 'auto', pb: 1 }}>
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
+                    <DatePicker
+                        label="Select Date"
+                        value={activeDate ? parseISO(activeDate) : null}
+                        onChange={(date) => {
+                            if (date) {
+                                try { setSelectedDate(format(date, 'yyyy-MM-dd')); } catch {}
+                            }
+                        }}
+                        slotProps={{
+                            textField: {
+                                size: 'small',
+                                sx: {
+                                    '& .MuiOutlinedInput-root': {
+                                        color: 'text.primary',
+                                        borderRadius: 2,
+                                        bgcolor: 'background.paper',
+                                        '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
+                                        '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
+                                        width: '180px',
+                                    },
+                                    '& .MuiInputLabel-root': { color: 'text.secondary', fontSize: '0.85rem' },
+                                },
+                            },
+                        }}
+                    />
+                </LocalizationProvider>
+                <Box sx={{ height: '30px', width: '1px', bgcolor: 'divider', mx: 1 }} />
+                {allDates.slice(0, 5).map(dateStr => {
+                    const isSelected = dateStr === activeDate;
+                    const parsed = parseISO(dateStr);
+                    return (
+                        <Box
+                            key={dateStr}
+                            onClick={() => setSelectedDate(dateStr)}
+                            sx={{
+                                px: 2.5, py: 0.8, borderRadius: 2, border: '1px solid',
+                                borderColor: isSelected ? 'primary.main' : 'rgba(255,255,255,0.08)',
+                                bgcolor: isSelected ? 'rgba(59,130,246,0.15)' : 'transparent',
+                                color: isSelected ? 'primary.contrastText' : 'text.secondary',
+                                cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap',
+                                '&:hover': { bgcolor: 'action.hover', color: 'primary.main' },
+                            }}
+                        >
+                            <Typography variant="body2" fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
+                                {format(parsed, 'MMM d')}
+                            </Typography>
+                        </Box>
+                    );
+                })}
+            </Box>
+
+            {activeDate && (
+                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
+                    {format(parseISO(activeDate), 'MMMM d')} Poultry Orders
+                </Typography>
+            )}
 
             {isMobile ? (
                 <Stack spacing={1.2}>

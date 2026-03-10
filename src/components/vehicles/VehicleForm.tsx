@@ -89,7 +89,6 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             <MenuItem value='truck'>Truck</MenuItem>
                             <MenuItem value='van'>Van</MenuItem>
                             <MenuItem value='pickup'>Pickup</MenuItem>
-                            <MenuItem value='motorcycle'>Motorcycle</MenuItem>
                         </Select>
                     </FormControl>
 

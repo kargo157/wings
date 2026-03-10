@@ -15,7 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 /**
- * Shop = collected from shop, Vehicle = collected from vehicle driver
+ * Shop = collected from shop by collection agent, Driver = collected from shop by the delivery driver
  */
 export type CollectionInputSource = typeof CollectionInputSource[keyof typeof CollectionInputSource];
 
