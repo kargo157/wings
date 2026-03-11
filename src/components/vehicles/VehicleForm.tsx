@@ -179,7 +179,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                 </Select>
                             </FormControl>
 
-                            <Box sx={{ display: 'flex', gap: 2 }}>
+                            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                                 <TextField
                                     fullWidth
                                     label='Make'
@@ -198,7 +198,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                 />
                             </Box>
 
-                            <Box sx={{ display: 'flex', gap: 2 }}>
+                            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                                 <TextField
                                     fullWidth
                                     label='Year'
