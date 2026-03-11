@@ -8,6 +8,8 @@ import {
     TextField,
     Stack,
     Alert,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import type { VehicleMaintenanceItem } from '../../api/generated/models';
 
@@ -24,6 +26,8 @@ export default function QuickAddMaintenanceDialog({
     onAdd,
     vehicleRegistration,
 }: QuickAddMaintenanceDialogProps) {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<VehicleMaintenanceItem>({
         date: new Date().toISOString().slice(0, 16),
         price: 0,
@@ -66,18 +70,19 @@ export default function QuickAddMaintenanceDialog({
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
-            <DialogTitle>Add Maintenance Record - {vehicleRegistration}</DialogTitle>
-            <DialogContent>
+        <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth>
+            <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>Add Maintenance Record - {vehicleRegistration}</DialogTitle>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 <Stack spacing={2} sx={{ mt: 2 }}>
                     {validationError && <Alert severity='error'>{validationError}</Alert>}
-                    
+
                     <TextField
                         fullWidth
                         label='Date & Time'
                         name='date'
                         type='datetime-local'
                         value={formData.date || ''}
+                        size='small'
                         onChange={handleInputChange}
                         InputLabelProps={{ shrink: true }}
                         required
@@ -91,6 +96,7 @@ export default function QuickAddMaintenanceDialog({
                         onChange={handleInputChange}
                         inputProps={{ step: '0.01', min: '0' }}
                         required
+                        size='small'
                     />
                     <TextField
                         fullWidth
@@ -102,12 +108,13 @@ export default function QuickAddMaintenanceDialog({
                         onChange={handleInputChange}
                         placeholder='e.g., Oil change and filter replacement'
                         required
+                        size='small'
                     />
                 </Stack>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button onClick={handleAdd} variant='contained' color='primary'>
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                <Button onClick={onClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
+                <Button onClick={handleAdd} variant='contained' color='primary' sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     Add Record
                 </Button>
             </DialogActions>
