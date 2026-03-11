@@ -23,12 +23,16 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import BuildIcon from '@mui/icons-material/Build';
+import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
 import WarningIcon from '@mui/icons-material/Warning';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import type { Vehicle } from '../../api/generated/models';
+import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
+import QuickAddMaintenanceDialog from './QuickAddMaintenanceDialog';
+import QuickAddDieselDialog from './QuickAddDieselDialog';
 
 interface VehicleListProps {
     vehicles: Vehicle[];
@@ -50,11 +54,12 @@ const getServiceStatusColor = (daysUntilService?: number | null): 'error' | 'war
     return 'success'; // Good
 };
 
-const getServiceStatusLabel = (daysUntilService?: number | null): string => {
+const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: string | null): string => {
     if (daysUntilService === null || daysUntilService === undefined) return 'No service date';
-    if (daysUntilService < 0) return `Overdue by ${Math.abs(daysUntilService)} days`;
-    if (daysUntilService === 0) return 'Due today';
-    return `Due in ${daysUntilService} days`;
+    const date = serviceDate ? new Date(serviceDate).toLocaleDateString('en-IN') : '';
+    if (daysUntilService < 0) return `Overdue by ${Math.abs(daysUntilService)} days (${date})`;
+    if (daysUntilService === 0) return `Due today (${date})`;
+    return `Due in ${daysUntilService} days (${date})`;
 };
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
@@ -65,6 +70,10 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [isEditing, setIsEditing] = useState(false);
+    const [maintenanceDialogOpen, setMaintenanceDialogOpen] = useState(false);
+    const [dieselDialogOpen, setDieselDialogOpen] = useState(false);
+    const [maintenanceTarget, setMaintenanceTarget] = useState<Vehicle | null>(null);
+    const [dieselTarget, setDieselTarget] = useState<Vehicle | null>(null);
 
     const handleAddClick = () => {
         setSelectedVehicle(null);
@@ -81,6 +90,38 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const handleDeleteClick = (vehicle: Vehicle) => {
         setSelectedVehicle(vehicle);
         setDeleteOpen(true);
+    };
+
+    const handleMaintenanceClick = (vehicle: Vehicle) => {
+        setMaintenanceTarget(vehicle);
+        setMaintenanceDialogOpen(true);
+    };
+
+    const handleDieselClick = (vehicle: Vehicle) => {
+        setDieselTarget(vehicle);
+        setDieselDialogOpen(true);
+    };
+
+    const handleAddMaintenance = (record: VehicleMaintenanceItem) => {
+        if (!maintenanceTarget) return;
+        const updatedVehicle: Vehicle = {
+            ...maintenanceTarget,
+            maintenance: [...(maintenanceTarget.maintenance || []), record],
+        };
+        onEditVehicle(updatedVehicle);
+        setMaintenanceDialogOpen(false);
+        setMaintenanceTarget(null);
+    };
+
+    const handleAddDiesel = (record: VehicleDieselItem) => {
+        if (!dieselTarget) return;
+        const updatedVehicle: Vehicle = {
+            ...dieselTarget,
+            diesel: [...(dieselTarget.diesel || []), record],
+        };
+        onEditVehicle(updatedVehicle);
+        setDieselDialogOpen(false);
+        setDieselTarget(null);
     };
 
     const handleFormSubmit = (vehicleData: Vehicle) => {
@@ -149,12 +190,13 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             {
                 field: 'daysUntilService',
                 headerName: 'Service Status',
-                flex: 1.2,
-                minWidth: 180,
+                flex: 1.3,
+                minWidth: 220,
                 renderCell: (params: GridRenderCellParams<Vehicle, number | null>) => {
                     const daysUntilService = params.value;
+                    const serviceDate = params.row.serviceDate;
                     const color = getServiceStatusColor(daysUntilService);
-                    const label = getServiceStatusLabel(daysUntilService);
+                    const label = getServiceStatusLabel(daysUntilService, serviceDate);
                     const icon = daysUntilService && daysUntilService < 0 ? <WarningIcon /> : <CheckCircleIcon />;
                     return (
                         <Chip
@@ -188,18 +230,36 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 120,
+                width: 220,
                 sortable: false,
                 filterable: false,
                 renderCell: (params: GridRenderCellParams<Vehicle>) => (
-                    <Box>
+                    <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        <Tooltip title='Add Maintenance'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleMaintenanceClick(params.row)}
+                                color='warning'
+                            >
+                                <BuildIcon fontSize='small' />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title='Add Diesel'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleDieselClick(params.row)}
+                                color='info'
+                            >
+                                <LocalGasStationIcon fontSize='small' />
+                            </IconButton>
+                        </Tooltip>
                         <Tooltip title='Edit'>
                             <IconButton
                                 size='small'
                                 onClick={() => handleEditClick(params.row)}
                                 color='primary'
                             >
-                                <EditIcon />
+                                <EditIcon fontSize='small' />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title='Delete'>
@@ -208,7 +268,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                 onClick={() => handleDeleteClick(params.row)}
                                 color='error'
                             >
-                                <DeleteIcon />
+                                <DeleteIcon fontSize='small' />
                             </IconButton>
                         </Tooltip>
                     </Box>
@@ -259,7 +319,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                         const statusLabel = vehicle.status
                             ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
                             : 'Unknown';
-                        const serviceStatusLabel = getServiceStatusLabel(vehicle.daysUntilService);
+                        const serviceStatusLabel = getServiceStatusLabel(vehicle.daysUntilService, vehicle.serviceDate);
                         const serviceStatusColor = getServiceStatusColor(vehicle.daysUntilService);
                         return (
                             <Card key={vehicle.id || vehicle.registrationNumber} variant='outlined'>
@@ -295,14 +355,32 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                                 sx={{ alignSelf: 'flex-start' }}
                                             />
                                         )}
-                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, flexWrap: 'wrap' }}>
+                                            <Tooltip title='Add Maintenance'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleMaintenanceClick(vehicle)}
+                                                    color='warning'
+                                                >
+                                                    <BuildIcon fontSize='small' />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='Add Diesel'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleDieselClick(vehicle)}
+                                                    color='info'
+                                                >
+                                                    <LocalGasStationIcon fontSize='small' />
+                                                </IconButton>
+                                            </Tooltip>
                                             <Tooltip title='Edit'>
                                                 <IconButton
                                                     size='small'
                                                     onClick={() => handleEditClick(vehicle)}
                                                     color='primary'
                                                 >
-                                                    <EditIcon />
+                                                    <EditIcon fontSize='small' />
                                                 </IconButton>
                                             </Tooltip>
                                             <Tooltip title='Delete'>
@@ -311,7 +389,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                                     onClick={() => handleDeleteClick(vehicle)}
                                                     color='error'
                                                 >
-                                                    <DeleteIcon />
+                                                    <DeleteIcon fontSize='small' />
                                                 </IconButton>
                                             </Tooltip>
                                         </Box>
@@ -355,6 +433,26 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 }}
                 onConfirm={handleConfirmDelete}
                 vehicleId={selectedVehicle?.id || 0}
+            />
+
+            <QuickAddMaintenanceDialog
+                open={maintenanceDialogOpen}
+                onClose={() => {
+                    setMaintenanceDialogOpen(false);
+                    setMaintenanceTarget(null);
+                }}
+                onAdd={handleAddMaintenance}
+                vehicleRegistration={maintenanceTarget?.registrationNumber || ''}
+            />
+
+            <QuickAddDieselDialog
+                open={dieselDialogOpen}
+                onClose={() => {
+                    setDieselDialogOpen(false);
+                    setDieselTarget(null);
+                }}
+                onAdd={handleAddDiesel}
+                vehicleRegistration={dieselTarget?.registrationNumber || ''}
             />
         </Box>
     );
