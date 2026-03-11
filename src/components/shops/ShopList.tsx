@@ -153,12 +153,19 @@ export default function ShopList(): React.ReactElement {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 1.5, sm: 2 },
+                mb: 2
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, whiteSpace: 'nowrap' }}>
                         🏪 Shops
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={() => setOpenAdd(true)} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap', padding: { xs: '4px 8px', sm: '6px 16px' } }}>
                         Add Shop
                     </Button>
                 </Box>
@@ -168,9 +175,9 @@ export default function ShopList(): React.ReactElement {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 200,
+                        width: { xs: '100%', sm: 200 },
                         '& .MuiInputBase-root': {
-                            height: 32,
+                            height: { xs: 32, sm: 32 },
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
@@ -179,7 +186,7 @@ export default function ShopList(): React.ReactElement {
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                <SearchIcon sx={{ fontSize: { xs: 16, sm: 18 }, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),
                     }}

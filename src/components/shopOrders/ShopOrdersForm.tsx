@@ -17,6 +17,8 @@ import {
     Alert,
     Grid,
     Paper,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import toast from 'react-hot-toast';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -42,6 +44,8 @@ const defaultFormState: ShopOrderInput = {
 };
 
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const { data: shopsData, isLoading: shopsLoading, isError: shopsError } = useGetApiShops();
     const { data: henTypesData, isLoading: henTypesLoading, isError: henTypesError } = useGetApiHenTypes();
 
@@ -138,13 +142,13 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     const selectedShopId = shopsData?.data?.find(s => s.code === formData.shopCode)?.id || '';
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
-            <DialogTitle>{isEditMode ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
-            <DialogContent>
+        <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'md'} fullWidth>
+            <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>{isEditMode ? 'Edit Shop Order' : 'Add Shop Order'}</DialogTitle>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 <Stack spacing={3} sx={{ mt: 1 }}>
 
                     {/* Shop + Shop Code */}
-                    <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                         <FormControl fullWidth required>
                             <InputLabel id='shop-select-label'>Shop Name</InputLabel>
                             <Select
@@ -152,6 +156,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                 value={selectedShopId}
                                 onChange={(e) => handleShopChange(Number(e.target.value))}
                                 label='Shop Name'
+                                size='small'
                             >
                                 {shopsData?.data?.map((shop) => (
                                     <MenuItem key={shop.id} value={shop.id}>
@@ -167,11 +172,12 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             label='Shop Code'
                             value={formData.shopCode}
                             slotProps={{ input: { readOnly: true } }}
+                            size='small'
                         />
                     </Box>
 
                     {/* Order Date + Status */}
-                    <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                         <DatePicker
                             label='Order Date'
                             value={new Date(formData.orderDate || new Date())}
@@ -181,7 +187,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     orderDate: date?.toISOString() || new Date().toISOString(),
                                 }))
                             }
-                            slotProps={{ textField: { fullWidth: true } }}
+                            slotProps={{ textField: { fullWidth: true, size: 'small' } }}
                         />
 
                         <FormControl fullWidth>
@@ -190,6 +196,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                 value={formData.status || 'Ordered'}
                                 onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as ShopOrderInputStatus }))}
                                 label='Status'
+                                size='small'
                             >
                                 <MenuItem value='Ordered'>Ordered</MenuItem>
                                 <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
@@ -238,9 +245,9 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                     </Box>
                 </Stack>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained' color='primary'>
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                <Button onClick={onClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
+                <Button onClick={handleSubmit} variant='contained' color='primary' sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     {isEditMode ? 'Update' : 'Add'} Order
                 </Button>
             </DialogActions>

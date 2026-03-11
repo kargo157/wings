@@ -201,17 +201,18 @@ export const DeliveryList: FC = () => {
 
     return (
         <Box sx={{ maxWidth: '100%', mx: 'auto', p: 1 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 3 }, mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography 
-                        variant='h4' 
-                        sx={{ 
-                            fontWeight: 900, 
-                            color: 'text.primary', 
+                    <Typography
+                        variant='h4'
+                        sx={{
+                            fontWeight: 900,
+                            color: 'text.primary',
                             letterSpacing: '-0.02em',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5
+                            gap: 1.5,
+                            fontSize: { xs: '1.25rem', sm: '2.125rem' }
                         }}
                     >
                         <Box component="span" sx={{ fontSize: '1.2em' }}>🚚</Box> Delivery Management
@@ -223,7 +224,7 @@ export const DeliveryList: FC = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 280,
+                        width: { xs: '100%', sm: 280 },
                         '& .MuiInputBase-root': {
                             height: 44,
                             bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
@@ -235,7 +236,7 @@ export const DeliveryList: FC = () => {
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
+                                <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}
@@ -243,7 +244,7 @@ export const DeliveryList: FC = () => {
             </Box>
 
             {/* Premium Date Navigation Bar */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, overflowX: 'auto', pb: 1, py: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 4, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                         label="Filter by Date"
@@ -263,15 +264,16 @@ export const DeliveryList: FC = () => {
                                         height: 44,
                                         bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
                                         '& fieldset': { border: '1px solid rgba(255, 255, 255, 0.05)' },
-                                        width: '180px',
+                                        width: { xs: 'auto', sm: '180px' },
+                                        minWidth: { xs: '120px', sm: '180px' },
                                     },
                                 },
                             },
                         }}
                     />
                 </LocalizationProvider>
-                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto' }} />
-                <Stack direction="row" spacing={1.5}>
+                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
+                <Stack direction="row" spacing={{ xs: 0.75, sm: 1.5 }}>
                     {rawData.slice(0, 5).map(group => {
                         const isSelected = group.date === activeDate;
                         const parsedDate = group.date ? parseISO(group.date) : new Date();
@@ -280,20 +282,20 @@ export const DeliveryList: FC = () => {
                                 key={group.date}
                                 onClick={() => setSelectedDate(group.date || null)}
                                 sx={{
-                                    px: 2.5, 
-                                    py: 1.2, 
-                                    borderRadius: '14px', 
+                                    px: { xs: 1.5, sm: 2.5 },
+                                    py: { xs: 0.8, sm: 1.2 },
+                                    borderRadius: '14px',
                                     border: '1px solid',
                                     borderColor: isSelected ? 'primary.main' : 'rgba(255, 255, 255, 0.03)',
                                     bgcolor: isSelected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(30, 41, 59, 0.3)',
                                     color: isSelected ? 'primary.main' : 'text.secondary',
-                                    cursor: 'pointer', 
-                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
+                                    cursor: 'pointer',
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                     whiteSpace: 'nowrap',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
-                                    minWidth: 80,
+                                    minWidth: { xs: 65, sm: 80 },
                                     '&:hover': { 
                                         bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
                                         transform: 'translateY(-2px)',
@@ -353,7 +355,7 @@ export const DeliveryList: FC = () => {
                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }
                                 }}
                             >
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: '40%' }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, width: { xs: '100%', sm: '40%' }, flex: { xs: 1, sm: 'auto' } }}>
                                     <Box
                                         sx={{
                                             width: 48,

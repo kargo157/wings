@@ -104,9 +104,9 @@ export default function DeliveryExpenseList() {
     return (
         <Box sx={{ width: '100%' }}>
             {/* Header */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant="h5" fontWeight={800} sx={{ letterSpacing: -0.5 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+                    <Typography variant="h5" fontWeight={800} sx={{ letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                         🧾 Delivery Expenses
                     </Typography>
                     <Button
@@ -115,7 +115,7 @@ export default function DeliveryExpenseList() {
                         startIcon={<AddIcon />}
                         onClick={() => { setSelectedExpense(null); setFormOpen(true); }}
                         disabled={availablePoultryOrders.length === 0}
-                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' }, padding: { xs: '4px 8px', sm: '6px 16px' } }}
                     >
                         Add Expense
                     </Button>
@@ -126,11 +126,11 @@ export default function DeliveryExpenseList() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 220,
+                        width: { xs: '100%', sm: 220 },
                         '& .MuiInputBase-root': { height: 32, fontSize: '0.875rem', bgcolor: 'action.hover', borderRadius: 2 }
                     }}
                     InputProps={{
-                        startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} /></InputAdornment>,
+                        startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: { xs: 16, sm: 18 }, color: 'text.secondary' }} /></InputAdornment>,
                     }}
                 />
             </Box>

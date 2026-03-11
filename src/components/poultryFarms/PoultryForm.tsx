@@ -11,6 +11,8 @@ import {
     Select,
     MenuItem,
     Box,
+    useTheme,
+    useMediaQuery,
     type SelectChangeEvent,
 } from '@mui/material';
 import type { PoultryFarm, PoultryFarmInput } from '../../api/generated/models';
@@ -39,6 +41,8 @@ const PoultryForm: FC<PoultryFormProps> = ({
     onClose,
     onSubmit,
 }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<PoultryFarmInput>(initialFormState);
     const isEditMode = Boolean(poultry);
 
@@ -88,14 +92,14 @@ const PoultryForm: FC<PoultryFormProps> = ({
         <Dialog
             open={open}
             onClose={onClose}
-            maxWidth='md'
+            maxWidth={isMobile ? 'xs' : 'md'}
             fullWidth
         >
             <form onSubmit={handleSubmit}>
-                <DialogTitle>
+                <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>
                     {isEditMode ? 'Edit Poultry' : 'Add New Poultry'}
                 </DialogTitle>
-                <DialogContent>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                     <Box
                         sx={{
                             display: 'grid',
@@ -111,6 +115,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             value={formData.code}
                             onChange={handleChange}
                             helperText='Required and must be unique'
+                            size='small'
                         />
                         <TextField
                             required
@@ -119,6 +124,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             fullWidth
                             value={formData.name}
                             onChange={handleChange}
+                            size='small'
                         />
                         <TextField
                             required
@@ -127,6 +133,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             fullWidth
                             value={formData.location || ''}
                             onChange={handleChange}
+                            size='small'
                         />
                         <TextField
                             required
@@ -135,6 +142,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             fullWidth
                             value={formData.owner || ''}
                             onChange={handleChange}
+                            size='small'
                         />
                         <TextField
                             required
@@ -143,6 +151,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             fullWidth
                             value={formData.pointOfContactName || ''}
                             onChange={handleChange}
+                            size='small'
                         />
                         <TextField
                             required
@@ -152,6 +161,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             value={formData.pointOfContactPhone || ''}
                             onChange={handleChange}
                             type='tel'
+                            size='small'
                         />
                         <TextField
                             name='phone'
@@ -160,6 +170,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             value={formData.phone || ''}
                             onChange={handleChange}
                             type='tel'
+                            size='small'
                         />
                         <FormControl fullWidth required>
                             <InputLabel id='status-label'>Status</InputLabel>
@@ -169,6 +180,7 @@ const PoultryForm: FC<PoultryFormProps> = ({
                                 value={formData.status || 'active'}
                                 label='Status'
                                 onChange={handleSelectChange}
+                                size='small'
                             >
                                 <MenuItem value='Active'>Active</MenuItem>
                                 <MenuItem value='Inactive'>Inactive</MenuItem>
@@ -176,12 +188,13 @@ const PoultryForm: FC<PoultryFormProps> = ({
                         </FormControl>
                     </Box>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={onClose}>Cancel</Button>
+                <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                    <Button onClick={onClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
                     <Button
                         type='submit'
                         variant='contained'
                         color='primary'
+                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                     >
                         {isEditMode ? 'Save Changes' : 'Add Poultry'}
                     </Button>

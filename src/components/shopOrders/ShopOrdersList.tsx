@@ -262,7 +262,7 @@ export default function ShopOrdersList() {
                     return (
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
                             {details.map((detail, index) => (
-                                <Typography key={`${detail.henType}-${index}`} variant='body2' sx={{ whiteSpace: 'nowrap' }}>
+                                <Typography key={`${detail.henType}-${index}`} variant='body2' sx={{ whiteSpace: 'normal', wordBreak: 'break-word', fontSize: '0.85rem' }}>
                                     {`${detail.henType}: ${detail.birdCount ? `${detail.birdCount} birds` : `${detail.weightKg} kg`}`}
                                 </Typography>
                             ))}
@@ -329,20 +329,29 @@ export default function ShopOrdersList() {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography 
-                        variant='h4' 
-                        sx={{ 
-                            fontWeight: 900, 
-                            color: 'text.primary', 
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 2, sm: 3 },
+                mb: 3
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, width: { xs: '100%', sm: 'auto' } }}>
+                    <Typography
+                        variant='h4'
+                        sx={{
+                            fontWeight: 900,
+                            color: 'text.primary',
                             letterSpacing: '-0.02em',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5
+                            gap: { xs: 0.5, sm: 1.5 },
+                            fontSize: { xs: '1.5rem', sm: '2.125rem' },
+                            whiteSpace: 'nowrap',
                         }}
                     >
-                        <Box component="span" sx={{ fontSize: '1.2em' }}>📦</Box> Shop Orders
+                        <Box component="span" sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>📦</Box> Shop Orders
                     </Typography>
                 </Box>
                 <TextField
@@ -351,9 +360,9 @@ export default function ShopOrdersList() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 280,
+                        width: { xs: '100%', sm: 280 },
                         '& .MuiInputBase-root': {
-                            height: 44,
+                            height: { xs: 36, sm: 44 },
                             bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
                             borderRadius: '14px',
                             backdropFilter: 'blur(8px)',
@@ -363,7 +372,7 @@ export default function ShopOrdersList() {
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
+                                <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}
@@ -371,7 +380,7 @@ export default function ShopOrdersList() {
             </Box>
 
             {/* Premium Date Navigation Bar */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, overflowX: 'auto', pb: 1, py: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 4, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                         label="Filter by Date"
@@ -390,15 +399,16 @@ export default function ShopOrdersList() {
                                         height: 44,
                                         bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
                                         '& fieldset': { border: '1px solid rgba(255, 255, 255, 0.05)' },
-                                        width: '180px',
+                                        width: { xs: 'auto', sm: '180px' },
+                                        minWidth: { xs: '120px', sm: '180px' },
                                     },
                                 },
                             },
                         }}
                     />
                 </LocalizationProvider>
-                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto' }} />
-                <Stack direction="row" spacing={1.5}>
+                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
+                <Stack direction="row" spacing={{ xs: 0.75, sm: 1.5 }}>
                     {allDates.slice(0, 5).map(dateStr => {
                         const isSelected = dateStr === activeDate;
                         const parsed = parseISO(dateStr);
@@ -407,20 +417,20 @@ export default function ShopOrdersList() {
                                 key={dateStr}
                                 onClick={() => setSelectedDate(dateStr)}
                                 sx={{
-                                    px: 2.5, 
-                                    py: 1.2, 
-                                    borderRadius: '14px', 
+                                    px: { xs: 1.5, sm: 2.5 },
+                                    py: { xs: 0.8, sm: 1.2 },
+                                    borderRadius: '14px',
                                     border: '1px solid',
                                     borderColor: isSelected ? 'primary.main' : 'rgba(255, 255, 255, 0.03)',
                                     bgcolor: isSelected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(30, 41, 59, 0.3)',
                                     color: isSelected ? 'primary.main' : 'text.secondary',
-                                    cursor: 'pointer', 
-                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
+                                    cursor: 'pointer',
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                     whiteSpace: 'nowrap',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
-                                    minWidth: 80,
+                                    minWidth: { xs: 65, sm: 80 },
                                     '&:hover': { 
                                         bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
                                         transform: 'translateY(-2px)',
@@ -438,16 +448,18 @@ export default function ShopOrdersList() {
                         );
                     })}
                 </Stack>
-                <Button 
-                    variant="outlined" 
-                    startIcon={<AddIcon />} 
-                    onClick={handleAddClick} 
-                    sx={{ 
-                        borderRadius: '14px', 
-                        height: 48, 
-                        px: 3, 
-                        ml: 'auto',
+                <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={handleAddClick}
+                    sx={{
+                        borderRadius: '14px',
+                        height: { xs: 40, sm: 48 },
+                        px: { xs: 2, sm: 3 },
+                        ml: { xs: 0, sm: 'auto' },
+                        width: { xs: '100%', sm: 'auto' },
                         borderWidth: '2px',
+                        fontSize: { xs: '0.875rem', sm: '1rem' },
                         '&:hover': { borderWidth: '2px' }
                     }}
                 >
