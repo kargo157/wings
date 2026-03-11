@@ -329,20 +329,29 @@ export default function ShopOrdersList() {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography 
-                        variant='h4' 
-                        sx={{ 
-                            fontWeight: 900, 
-                            color: 'text.primary', 
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 2, sm: 3 },
+                mb: 3
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, width: { xs: '100%', sm: 'auto' } }}>
+                    <Typography
+                        variant='h4'
+                        sx={{
+                            fontWeight: 900,
+                            color: 'text.primary',
                             letterSpacing: '-0.02em',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5
+                            gap: { xs: 0.5, sm: 1.5 },
+                            fontSize: { xs: '1.5rem', sm: '2.125rem' },
+                            whiteSpace: 'nowrap',
                         }}
                     >
-                        <Box component="span" sx={{ fontSize: '1.2em' }}>📦</Box> Shop Orders
+                        <Box component="span" sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>📦</Box> Shop Orders
                     </Typography>
                 </Box>
                 <TextField
@@ -351,9 +360,9 @@ export default function ShopOrdersList() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 280,
+                        width: { xs: '100%', sm: 280 },
                         '& .MuiInputBase-root': {
-                            height: 44,
+                            height: { xs: 36, sm: 44 },
                             bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
                             borderRadius: '14px',
                             backdropFilter: 'blur(8px)',
@@ -363,7 +372,7 @@ export default function ShopOrdersList() {
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
+                                <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}

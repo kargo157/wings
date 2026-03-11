@@ -124,9 +124,16 @@ export default function HenTypeList(): React.ReactElement {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 2, sm: 2 },
+                mb: 2
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, whiteSpace: 'nowrap', fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                         🐔 Hen Types
                     </Typography>
                     <Button
@@ -134,7 +141,7 @@ export default function HenTypeList(): React.ReactElement {
                         size='small'
                         startIcon={<AddIcon />}
                         onClick={() => setOpenAdd(true)}
-                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}
+                        sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap', padding: { xs: '4px 8px', sm: '6px 16px' } }}
                     >
                         Add Hen Type
                     </Button>
@@ -145,7 +152,7 @@ export default function HenTypeList(): React.ReactElement {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 200,
+                        width: { xs: '100%', sm: 200 },
                         '& .MuiInputBase-root': {
                             height: 32,
                             fontSize: '0.875rem',
