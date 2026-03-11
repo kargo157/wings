@@ -226,7 +226,7 @@ export default function DeliveryExpenseList() {
                                     <Divider sx={{ borderColor: 'divider' }} />
                                     <Box sx={{ p: 2.5 }}>
                                         {/* KM Row */}
-                                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5, mb: 2 }}>
+                                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5, mb: 2 }}>
                                             {[
                                                 { label: 'Start KM', value: `${parseFloat(expense.startKm).toFixed(1)} km` },
                                                 { label: 'End KM', value: `${parseFloat(expense.endKm).toFixed(1)} km` },
@@ -245,7 +245,7 @@ export default function DeliveryExpenseList() {
                                         <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
                                             Expense Breakdown
                                         </Typography>
-                                        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1 }}>
+                                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)' }, gap: 1 }}>
                                             {[
                                                 { label: 'Tiffin', value: expense.tiffin },
                                                 { label: 'Lunch', value: expense.lunch },
