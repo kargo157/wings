@@ -24,6 +24,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import type { VehicleDieselItem } from '../../api/generated/models';
+import { formatDate } from '../../utils/formatters';
 
 interface DieselRefillTableProps {
     records: VehicleDieselItem[];
@@ -40,7 +41,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     });
 
     const handleAddRecord = () => {
-        if (formData.date && formData.amount) {
+        if (formData.date && (formData.amount ?? 0) > 0) {
             if (editIndex !== null) {
                 // Update existing record
                 const updatedRecords = [...records];
@@ -83,16 +84,6 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
         }));
     };
 
-    const formatDate = (dateString?: string) => {
-        if (!dateString) return '-';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-IN', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        });
-    };
-
     const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
 
     return (
@@ -121,18 +112,17 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                 </Button>
             </Box>
 
-            {records && records.length > 0 ? (
-                <>
-                    <TableContainer 
-                        component={Box} 
-                        sx={{ 
-                            borderRadius: '16px', 
-                            overflow: 'hidden',
-                            border: '1px solid rgba(255, 255, 255, 0.05)',
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
-                            backdropFilter: 'blur(10px)',
-                        }}
-                    >
+            {records.length > 0 ? (
+                <TableContainer
+                    component={Box}
+                    sx={{
+                        borderRadius: '16px',
+                        overflow: 'hidden',
+                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
+                        backdropFilter: 'blur(10px)',
+                    }}
+                >
                         <Table size='small'>
                             <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
                                 <TableRow>
@@ -185,8 +175,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                 </TableRow>
                             </TableBody>
                         </Table>
-                    </TableContainer>
-                </>
+                </TableContainer>
             ) : (
                 <Paper variant='outlined' sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
                     No diesel refills recorded yet

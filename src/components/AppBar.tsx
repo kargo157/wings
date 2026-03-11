@@ -201,11 +201,13 @@ export default function AppBar() {
                                     >
                                         <ListItemText
                                             primary={item.label}
-                                            primaryTypographyProps={{
-                                                variant: 'body2',
-                                                sx: {
-                                                    fontWeight: active ? 700 : 500,
-                                                    letterSpacing: '0.01em',
+                                            slotProps={{
+                                                primary: {
+                                                    variant: 'body2',
+                                                    sx: {
+                                                        fontWeight: active ? 700 : 500,
+                                                        letterSpacing: '0.01em',
+                                                    },
                                                 },
                                             }}
                                         />

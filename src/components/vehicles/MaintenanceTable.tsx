@@ -24,6 +24,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import type { VehicleMaintenanceItem } from '../../api/generated/models';
+import { formatDate, formatPrice } from '../../utils/formatters';
 
 interface MaintenanceTableProps {
     records: VehicleMaintenanceItem[];
@@ -84,21 +85,6 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
         }));
     };
 
-    const formatDate = (dateString?: string) => {
-        if (!dateString) return '-';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-IN', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-        });
-    };
-
-    const formatPrice = (price?: number) => {
-        if (price === undefined) return '-';
-        return `₹${price.toFixed(2)}`;
-    };
-
     const totalCost = records.reduce((sum, record) => sum + (record.price || 0), 0);
 
     return (
@@ -127,18 +113,17 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
                 </Button>
             </Box>
 
-            {records && records.length > 0 ? (
-                <>
-                    <TableContainer 
-                        component={Box} 
-                        sx={{ 
-                            borderRadius: '16px', 
-                            overflow: 'hidden',
-                            border: '1px solid rgba(255, 255, 255, 0.05)',
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
-                            backdropFilter: 'blur(10px)',
-                        }}
-                    >
+            {records.length > 0 ? (
+                <TableContainer
+                    component={Box}
+                    sx={{
+                        borderRadius: '16px',
+                        overflow: 'hidden',
+                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
+                        backdropFilter: 'blur(10px)',
+                    }}
+                >
                         <Table size='small'>
                             <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
                                 <TableRow>
@@ -195,8 +180,7 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
                                 </TableRow>
                             </TableBody>
                         </Table>
-                    </TableContainer>
-                </>
+                </TableContainer>
             ) : (
                 <Paper variant='outlined' sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
                     No maintenance records yet
