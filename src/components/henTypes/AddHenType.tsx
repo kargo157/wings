@@ -22,6 +22,7 @@ const initialHenType: HenTypeInput = {
     code: '',
     name: '',
     description: '',
+    avgWeightPerHen: undefined,
 };
 
 const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
@@ -54,7 +55,7 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
         onClose();
     };
 
-    const handleChange = (field: keyof HenTypeInput, value: string) => {
+    const handleChange = (field: keyof HenTypeInput, value: string | number | undefined) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -97,6 +98,15 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
                         margin='normal'
                         multiline
                         rows={2}
+                    />
+                    <TextField
+                        fullWidth
+                        label='Avg Weight Per Hen (kg)'
+                        type='number'
+                        value={formData.avgWeightPerHen || ''}
+                        onChange={(e) => handleChange('avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)}
+                        margin='normal'
+                        inputProps={{ step: '0.01', min: '0' }}
                     />
                 </Box>
             </DialogContent>

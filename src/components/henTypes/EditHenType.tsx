@@ -24,6 +24,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
         code: henType.code || '',
         name: henType.name || '',
         description: henType.description || '',
+        avgWeightPerHen: henType.avgWeightPerHen,
     });
     const [errors, setErrors] = useState<Partial<Record<keyof HenTypeInput, string>>>({});
     const { mutate: updateHenType, isPending, error: apiError } = usePutApiHenTypesId();
@@ -34,6 +35,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                 code: henType.code || '',
                 name: henType.name || '',
                 description: henType.description || '',
+                avgWeightPerHen: henType.avgWeightPerHen,
             });
         }
     }, [henType]);
@@ -61,12 +63,13 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
             code: henType.code || '',
             name: henType.name || '',
             description: henType.description || '',
+            avgWeightPerHen: henType.avgWeightPerHen,
         });
         setErrors({});
         onClose();
     };
 
-    const handleChange = (field: keyof HenTypeInput, value: string) => {
+    const handleChange = (field: keyof HenTypeInput, value: string | number | undefined) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -109,6 +112,15 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         margin='normal'
                         multiline
                         rows={2}
+                    />
+                    <TextField
+                        fullWidth
+                        label='Avg Weight Per Hen (kg)'
+                        type='number'
+                        value={formData.avgWeightPerHen || ''}
+                        onChange={(e) => handleChange('avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)}
+                        margin='normal'
+                        inputProps={{ step: '0.01', min: '0' }}
                     />
                 </Box>
             </DialogContent>
