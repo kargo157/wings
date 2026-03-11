@@ -280,33 +280,59 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
-                        🚛 Vehicles
+                    <Typography 
+                        variant='h4' 
+                        sx={{ 
+                            fontWeight: 900, 
+                            color: 'text.primary', 
+                            letterSpacing: '-0.02em',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5
+                        }}
+                    >
+                        <Box component="span" sx={{ fontSize: '1.2em' }}>🚛</Box> Vehicles
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button 
+                        variant='contained' 
+                        startIcon={<AddIcon />} 
+                        onClick={handleAddClick} 
+                        sx={{ 
+                            borderRadius: '12px', 
+                            textTransform: 'none', 
+                            fontWeight: 700,
+                            height: 44,
+                            px: 3,
+                            boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
+                            '&:hover': {
+                                boxShadow: '0 6px 20px rgba(99, 102, 241, 0.23)',
+                            }
+                        }}
+                    >
                         Add Vehicle
                     </Button>
                 </Box>
                 <TextField
                     size="small"
-                    placeholder="Search..."
+                    placeholder="Search vehicles..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 200,
+                        width: 280,
                         '& .MuiInputBase-root': {
-                            height: 32,
-                            fontSize: '0.875rem',
-                            bgcolor: 'action.hover',
-                            borderRadius: 2,
+                            height: 44,
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '14px',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
                         }
                     }}
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}

@@ -110,41 +110,58 @@ export default function AppBar() {
                 position='sticky'
                 color='default'
                 elevation={0}
+                className='glass-panel'
                 sx={{
-                    borderBottom: `1px solid ${theme.palette.divider}`,
-                    backdropFilter: 'blur(8px)',
-                    backgroundColor: theme.palette.background.paper,
+                    top: 0,
+                    zIndex: (theme) => theme.zIndex.drawer + 1,
+                    background: theme.palette.mode === 'dark' 
+                        ? 'rgba(15, 23, 42, 0.75) !important' 
+                        : 'rgba(255, 255, 255, 0.75) !important',
                 }}
             >
                 <Toolbar
                     sx={{
-                        minHeight: { xs: 64, md: 72 },
-                        px: { xs: 1, sm: 2, md: 3 },
-                        gap: 1,
+                        minHeight: { xs: 64, md: 80 },
+                        px: { xs: 2, sm: 3, md: 4 },
+                        gap: 1.5,
                     }}
                 >
                     <IconButton
                         color='inherit'
                         onClick={() => setDrawerOpen(true)}
                         aria-label='Open navigation'
+                        sx={{ ml: -1, mr: 1 }}
                     >
                         <MenuIcon />
                     </IconButton>
 
-                    <Typography
-                        variant='h6'
-                        component={Link}
-                        to='/shoporders'
-                        sx={{
-                            textDecoration: 'none',
-                            color: 'text.primary',
-                            fontWeight: 800,
-                            letterSpacing: '0.03em',
-                            mr: { xs: 0, md: 2 },
-                        }}
-                    >
-                        WINGS
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mr: 4 }}>
+                        <Avatar 
+                            sx={{ 
+                                bgcolor: 'primary.main', 
+                                width: 32, 
+                                height: 32,
+                                background: 'linear-gradient(135deg, #6366F1 0%, #A855F7 100%)',
+                                boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)'
+                            }}
+                        >
+                            <EggAltIcon sx={{ fontSize: 18 }} />
+                        </Avatar>
+                        <Typography
+                            variant='h5'
+                            component={Link}
+                            to='/shoporders'
+                            className='gradient-text'
+                            sx={{
+                                textDecoration: 'none',
+                                fontWeight: 900,
+                                letterSpacing: '-0.02em',
+                                display: { xs: 'none', sm: 'block' }
+                            }}
+                        >
+                            WINGS
+                        </Typography>
+                    </Box>
 
                     {!isMobile && (
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexGrow: 1 }}>
@@ -157,17 +174,38 @@ export default function AppBar() {
                                         selected={active}
                                         sx={{
                                             width: 'auto',
-                                            borderRadius: 2,
-                                            px: 1.5,
-                                            py: 0.5,
+                                            borderRadius: '12px',
+                                            px: 2,
+                                            py: 0.8,
+                                            mx: 0.5,
+                                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                                            color: active ? 'primary.main' : 'text.secondary',
+                                            '&.Mui-selected': {
+                                                backgroundColor: theme.palette.mode === 'dark' 
+                                                    ? 'rgba(99, 102, 241, 0.12)' 
+                                                    : 'rgba(79, 70, 229, 0.08)',
+                                                color: 'primary.main',
+                                                '&:hover': {
+                                                    backgroundColor: theme.palette.mode === 'dark' 
+                                                        ? 'rgba(99, 102, 241, 0.2)' 
+                                                        : 'rgba(79, 70, 229, 0.12)',
+                                                },
+                                            },
+                                            '&:hover': {
+                                                backgroundColor: theme.palette.mode === 'dark' 
+                                                    ? 'rgba(255, 255, 255, 0.03)' 
+                                                    : 'rgba(0, 0, 0, 0.03)',
+                                                transform: 'translateY(-1px)',
+                                            },
                                         }}
                                     >
                                         <ListItemText
                                             primary={item.label}
-                                            slotProps={{
-                                                primary: {
-                                                    variant: 'body2',
+                                            primaryTypographyProps={{
+                                                variant: 'body2',
+                                                sx: {
                                                     fontWeight: active ? 700 : 500,
+                                                    letterSpacing: '0.01em',
                                                 },
                                             }}
                                         />

@@ -17,9 +17,12 @@ import {
     AccordionDetails,
     Typography,
     Paper,
+    useTheme,
     type SelectChangeEvent,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import BuildIcon from '@mui/icons-material/Build';
+import GasMeterIcon from '@mui/icons-material/GasMeter';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import MaintenanceTable from './MaintenanceTable';
 import DieselRefillTable from './DieselRefillTable';
@@ -45,6 +48,7 @@ const emptyVehicle: Vehicle = {
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
+    const theme = useTheme();
     const [formData, setFormData] = useState<Vehicle>(initialData || emptyVehicle);
 
     useEffect(() => {
@@ -112,9 +116,29 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
     const dieselTotalAmount = (formData.diesel || []).reduce((sum, record) => sum + (record.amount || 0), 0);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
-            <DialogTitle>{initialData ? 'Edit Vehicle' : 'Add Vehicle'}</DialogTitle>
-            <DialogContent sx={{ maxHeight: '85vh', overflowY: 'auto' }}>
+        <Dialog 
+            open={open} 
+            onClose={onClose} 
+            maxWidth='sm' 
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: '24px',
+                    bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                    backdropFilter: 'blur(16px)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    backgroundImage: 'none',
+                    boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+                }
+            }}
+        >
+            <DialogTitle sx={{ p: 3, pb: 2 }}>
+                <Typography variant="h5" sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                    <Box component="span" sx={{ fontSize: '1.2em' }}>{initialData ? '📝' : '🚛'}</Box>
+                    {initialData ? 'Edit Vehicle' : 'Add New Vehicle'}
+                </Typography>
+            </DialogTitle>
+            <DialogContent sx={{ p: 3, pb: 1, maxHeight: '80vh' }}>
                 <Stack spacing={2} sx={{ mt: 2 }}>
                     {/* Basic Information */}
                     <Box>
@@ -202,10 +226,19 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     </Box>
 
                     {/* Maintenance & Service Information */}
-                    <Accordion defaultExpanded={initialData ? true : false}>
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                            <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                                🔧 Maintenance & Service
+                    <Accordion 
+                        defaultExpanded={initialData ? true : false}
+                        sx={{
+                            bgcolor: 'rgba(255, 255, 255, 0.03)',
+                            borderRadius: '16px !important',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                            '&:before': { display: 'none' },
+                            overflow: 'hidden'
+                        }}
+                    >
+                        <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />}>
+                            <Typography variant='subtitle2' sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <BuildIcon sx={{ fontSize: 18, color: 'primary.main' }} /> Maintenance & Service
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails sx={{ pt: 2 }}>
@@ -262,10 +295,19 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     </Accordion>
 
                     {/* Fuel Information */}
-                    <Accordion defaultExpanded={initialData ? true : false}>
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                            <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                                ⛽ Fuel Management
+                    <Accordion 
+                        defaultExpanded={initialData ? true : false}
+                        sx={{
+                            bgcolor: 'rgba(255, 255, 255, 0.03)',
+                            borderRadius: '16px !important',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                            '&:before': { display: 'none' },
+                            overflow: 'hidden'
+                        }}
+                    >
+                        <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />}>
+                            <Typography variant='subtitle2' sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <GasMeterIcon sx={{ fontSize: 18, color: 'primary.main' }} /> Fuel Management
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails sx={{ pt: 2 }}>
@@ -318,10 +360,32 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     )}
                 </Stack>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained' color='primary'>
-                    {initialData ? 'Update' : 'Add'} Vehicle
+            <DialogActions sx={{ p: 3, pt: 1 }}>
+                <Button 
+                    onClick={onClose}
+                    sx={{ 
+                        borderRadius: '12px', 
+                        textTransform: 'none', 
+                        fontWeight: 600,
+                        px: 3,
+                        color: 'text.secondary'
+                    }}
+                >
+                    Cancel
+                </Button>
+                <Button 
+                    onClick={handleSubmit} 
+                    variant='contained' 
+                    sx={{ 
+                        borderRadius: '12px', 
+                        textTransform: 'none', 
+                        fontWeight: 700,
+                        height: 44,
+                        px: 4,
+                        boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
+                    }}
+                >
+                    {initialData ? 'Update Vehicle' : 'Create Vehicle'}
                 </Button>
             </DialogActions>
         </Dialog>

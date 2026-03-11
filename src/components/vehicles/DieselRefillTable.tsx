@@ -17,6 +17,8 @@ import {
     Tooltip,
     Paper,
     Stack,
+    Typography,
+    useTheme,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
@@ -29,6 +31,7 @@ interface DieselRefillTableProps {
 }
 
 export default function DieselRefillTable({ records, onRecordsChange }: DieselRefillTableProps) {
+    const theme = useTheme();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editIndex, setEditIndex] = useState<number | null>(null);
     const [formData, setFormData] = useState<VehicleDieselItem>({
@@ -95,12 +98,24 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>Diesel Refills</span>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box component="span" sx={{ fontSize: '1.2em' }}>⛽</Box> Diesel Refills
+                </Typography>
                 <Button
                     variant='outlined'
                     size='small'
                     startIcon={<AddIcon />}
                     onClick={handleOpenDialog}
+                    sx={{ 
+                        borderRadius: '10px',
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        '&:hover': {
+                            borderColor: 'primary.main',
+                            bgcolor: 'rgba(99, 102, 241, 0.05)'
+                        }
+                    }}
                 >
                     Add Refill
                 </Button>
@@ -108,27 +123,42 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
 
             {records && records.length > 0 ? (
                 <>
-                    <TableContainer component={Paper} variant='outlined'>
+                    <TableContainer 
+                        component={Box} 
+                        sx={{ 
+                            borderRadius: '16px', 
+                            overflow: 'hidden',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
+                            backdropFilter: 'blur(10px)',
+                        }}
+                    >
                         <Table size='small'>
-                            <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
+                            <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
                                 <TableRow>
-                                    <TableCell>Date</TableCell>
-                                    <TableCell align='right'>Amount</TableCell>
-                                    <TableCell align='center' width={80}>
+                                    <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Date</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>Amount</TableCell>
+                                    <TableCell align='center' width={100} sx={{ fontWeight: 700, py: 1.5 }}>
                                         Actions
                                     </TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
                                 {records.map((record, index) => (
-                                    <TableRow key={index}>
-                                        <TableCell>{formatDate(record.date)}</TableCell>
-                                        <TableCell align='right'>{record.amount?.toFixed(2) || '0.00'}</TableCell>
-                                        <TableCell align='center'>
+                                    <TableRow 
+                                        key={index}
+                                        sx={{ 
+                                            '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
+                                            transition: 'background-color 0.2s'
+                                        }}
+                                    >
+                                        <TableCell sx={{ py: 1.5, color: 'text.secondary' }}>{formatDate(record.date)}</TableCell>
+                                        <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.amount?.toFixed(2) || '0.00'}</TableCell>
+                                        <TableCell align='center' sx={{ py: 1.5 }}>
                                             <Tooltip title='Edit'>
                                                 <IconButton
                                                     size='small'
-                                                    color='primary'
+                                                    sx={{ color: 'primary.main', mr: 1 }}
                                                     onClick={() => handleEditRecord(index)}
                                                 >
                                                     <EditIcon fontSize='small' />
@@ -137,7 +167,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                             <Tooltip title='Delete'>
                                                 <IconButton
                                                     size='small'
-                                                    color='error'
+                                                    sx={{ color: 'error.main' }}
                                                     onClick={() => handleDeleteRecord(index)}
                                                 >
                                                     <DeleteIcon fontSize='small' />
@@ -146,9 +176,9 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                <TableRow sx={{ backgroundColor: '#f9f9f9', fontWeight: 600 }}>
-                                    <TableCell sx={{ fontWeight: 600 }}>Total</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600 }}>
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
                                         {totalAmount.toFixed(2)}
                                     </TableCell>
                                     <TableCell />
