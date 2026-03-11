@@ -9,7 +9,7 @@ import {
     useDeleteApiVehiclesId,
     getGetApiVehiclesQueryKey,
 } from '../../api/generated/vehicles/vehicles';
-import type { Vehicle, VehicleInput } from '../../api/generated/models';
+import type { Vehicle, VehicleInput, VehicleMaintenanceItem, VehicleDieselItem, VehicleInputMaintenanceItem, VehicleInputDieselItem } from '../../api/generated/models';
 
 const VehiclesDetails: FC = () => {
     const queryClient = useQueryClient();
@@ -35,6 +35,29 @@ const VehiclesDetails: FC = () => {
         },
     });
 
+    // Helper to convert maintenance items to input format
+    const sanitizeMaintenanceRecords = (records?: VehicleMaintenanceItem[]): VehicleInputMaintenanceItem[] | undefined => {
+        if (!records || records.length === 0) return undefined;
+        return records
+            .filter((record) => record.date && record.price && record.details)
+            .map((record) => ({
+                date: record.date as string,
+                price: record.price as number,
+                details: record.details as string,
+            }));
+    };
+
+    // Helper to convert diesel items to input format
+    const sanitizeDieselRecords = (records?: VehicleDieselItem[]): VehicleInputDieselItem[] | undefined => {
+        if (!records || records.length === 0) return undefined;
+        return records
+            .filter((record) => record.date && record.amount)
+            .map((record) => ({
+                date: record.date as string,
+                amount: record.amount as number,
+            }));
+    };
+
     const handleAddVehicle = (vehicleData: Omit<Vehicle, 'id'>) => {
         // Validate required fields for VehicleInput
         if (
@@ -52,7 +75,12 @@ const VehiclesDetails: FC = () => {
             henCapacity: vehicleData.henCapacity,
             make: vehicleData.make,
             model: vehicleData.model,
+            year: vehicleData.year,
             status: vehicleData.status,
+            maintenance: sanitizeMaintenanceRecords(vehicleData.maintenance),
+            serviceDate: vehicleData.serviceDate,
+            avgMileage: vehicleData.avgMileage,
+            diesel: sanitizeDieselRecords(vehicleData.diesel),
         };
 
         addVehicle({ data: input });
@@ -76,7 +104,12 @@ const VehiclesDetails: FC = () => {
             henCapacity: updatedVehicle.henCapacity,
             make: updatedVehicle.make,
             model: updatedVehicle.model,
+            year: updatedVehicle.year,
             status: updatedVehicle.status,
+            maintenance: sanitizeMaintenanceRecords(updatedVehicle.maintenance),
+            serviceDate: updatedVehicle.serviceDate,
+            avgMileage: updatedVehicle.avgMileage,
+            diesel: sanitizeDieselRecords(updatedVehicle.diesel),
         };
 
         updateVehicle({ id: updatedVehicle.id, data: input });

@@ -24,6 +24,8 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
+import WarningIcon from '@mui/icons-material/Warning';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import type { Vehicle } from '../../api/generated/models';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
@@ -39,6 +41,20 @@ const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'd
     'Active': 'success',
     'Inactive': 'error',
     'Maintenance': 'warning',
+};
+
+const getServiceStatusColor = (daysUntilService?: number | null): 'error' | 'warning' | 'success' => {
+    if (daysUntilService === null || daysUntilService === undefined) return 'success';
+    if (daysUntilService < 0) return 'error'; // Overdue
+    if (daysUntilService <= 30) return 'warning'; // Due soon
+    return 'success'; // Good
+};
+
+const getServiceStatusLabel = (daysUntilService?: number | null): string => {
+    if (daysUntilService === null || daysUntilService === undefined) return 'No service date';
+    if (daysUntilService < 0) return `Overdue by ${Math.abs(daysUntilService)} days`;
+    if (daysUntilService === 0) return 'Due today';
+    return `Due in ${daysUntilService} days`;
 };
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
@@ -129,6 +145,27 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 headerName: 'Hen Capacity',
                 flex: 1,
                 minWidth: 120,
+            },
+            {
+                field: 'daysUntilService',
+                headerName: 'Service Status',
+                flex: 1.2,
+                minWidth: 180,
+                renderCell: (params: GridRenderCellParams<Vehicle, number | null>) => {
+                    const daysUntilService = params.value;
+                    const color = getServiceStatusColor(daysUntilService);
+                    const label = getServiceStatusLabel(daysUntilService);
+                    const icon = daysUntilService && daysUntilService < 0 ? <WarningIcon /> : <CheckCircleIcon />;
+                    return (
+                        <Chip
+                            icon={icon}
+                            label={label}
+                            color={color}
+                            size='small'
+                            variant='outlined'
+                        />
+                    );
+                },
             },
             {
                 field: 'status',
@@ -222,6 +259,8 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                         const statusLabel = vehicle.status
                             ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
                             : 'Unknown';
+                        const serviceStatusLabel = getServiceStatusLabel(vehicle.daysUntilService);
+                        const serviceStatusColor = getServiceStatusColor(vehicle.daysUntilService);
                         return (
                             <Card key={vehicle.id || vehicle.registrationNumber} variant='outlined'>
                                 <CardContent sx={{ pb: '12px !important' }}>
@@ -247,6 +286,15 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                         <Typography variant='body2'>
                                             Hen Capacity: {vehicle.henCapacity || '-'}
                                         </Typography>
+                                        {vehicle.daysUntilService !== undefined && vehicle.daysUntilService !== null && (
+                                            <Chip
+                                                label={serviceStatusLabel}
+                                                color={serviceStatusColor}
+                                                size='small'
+                                                variant='outlined'
+                                                sx={{ alignSelf: 'flex-start' }}
+                                            />
+                                        )}
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                                             <Tooltip title='Edit'>
                                                 <IconButton

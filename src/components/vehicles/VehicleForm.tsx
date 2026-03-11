@@ -12,9 +12,16 @@ import {
     InputLabel,
     Box,
     Stack,
+    Accordion,
+    AccordionSummary,
+    AccordionDetails,
+    Typography,
     type SelectChangeEvent,
 } from '@mui/material';
-import type { Vehicle } from '../../api/generated/models';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
+import MaintenanceTable from './MaintenanceTable';
+import DieselRefillTable from './DieselRefillTable';
 
 interface VehicleFormProps {
     open: boolean;
@@ -30,6 +37,10 @@ const emptyVehicle: Vehicle = {
     model: '',
     henCapacity: 0,
     status: 'Active',
+    maintenance: [],
+    serviceDate: undefined,
+    avgMileage: undefined,
+    diesel: [],
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
@@ -47,7 +58,14 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name]: name === 'henCapacity' ? Number(value) : value,
+            [name]:
+                name === 'henCapacity'
+                    ? Number(value)
+                    : name === 'avgMileage'
+                      ? parseFloat(value) || undefined
+                      : name === 'serviceDate'
+                        ? value || undefined
+                        : value,
         }));
     };
 
@@ -59,81 +77,179 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         }));
     };
 
+    const handleMaintenanceChange = (maintenance: VehicleMaintenanceItem[]) => {
+        setFormData((prev) => ({
+            ...prev,
+            maintenance,
+        }));
+    };
+
+    const handleDieselChange = (diesel: VehicleDieselItem[]) => {
+        setFormData((prev) => ({
+            ...prev,
+            diesel,
+        }));
+    };
+
     const handleSubmit = () => {
         onSubmit(formData);
         onClose();
     };
 
+    const formatServiceDate = () => {
+        if (!formData.serviceDate) return '';
+        const date = new Date(formData.serviceDate);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
     return (
         <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
             <DialogTitle>{initialData ? 'Edit Vehicle' : 'Add Vehicle'}</DialogTitle>
-            <DialogContent>
+            <DialogContent sx={{ maxHeight: '80vh', overflowY: 'auto' }}>
                 <Stack spacing={2} sx={{ mt: 2 }}>
-                    <TextField
-                        fullWidth
-                        label='Registration Number'
-                        name='registrationNumber'
-                        value={formData.registrationNumber || ''}
-                        onChange={handleInputChange}
-                        placeholder='e.g., TN-01-AB-1234'
-                    />
+                    {/* Basic Information */}
+                    <Box>
+                        <Typography variant='subtitle2' sx={{ fontWeight: 600, mb: 1.5, color: 'text.primary' }}>
+                            Basic Information
+                        </Typography>
+                        <Stack spacing={2}>
+                            <TextField
+                                fullWidth
+                                label='Registration Number'
+                                name='registrationNumber'
+                                value={formData.registrationNumber || ''}
+                                onChange={handleInputChange}
+                                placeholder='e.g., TN-01-AB-1234'
+                            />
 
-                    <FormControl fullWidth>
-                        <InputLabel>Vehicle Type</InputLabel>
-                        <Select
-                            name='vehicleType'
-                            value={formData.vehicleType || 'truck'}
-                            onChange={handleSelectChange}
-                            label='Vehicle Type'
-                        >
-                            <MenuItem value='truck'>Truck</MenuItem>
-                            <MenuItem value='van'>Van</MenuItem>
-                            <MenuItem value='pickup'>Pickup</MenuItem>
-                        </Select>
-                    </FormControl>
+                            <FormControl fullWidth>
+                                <InputLabel>Vehicle Type</InputLabel>
+                                <Select
+                                    name='vehicleType'
+                                    value={formData.vehicleType || 'truck'}
+                                    onChange={handleSelectChange}
+                                    label='Vehicle Type'
+                                >
+                                    <MenuItem value='truck'>Truck</MenuItem>
+                                    <MenuItem value='van'>Van</MenuItem>
+                                    <MenuItem value='pickup'>Pickup</MenuItem>
+                                </Select>
+                            </FormControl>
 
-                    <Box sx={{ display: 'flex', gap: 2 }}>
-                        <TextField
-                            fullWidth
-                            label='Make'
-                            name='make'
-                            value={formData.make || ''}
-                            onChange={handleInputChange}
-                            placeholder='e.g., Tata'
-                        />
-                        <TextField
-                            fullWidth
-                            label='Model'
-                            name='model'
-                            value={formData.model || ''}
-                            onChange={handleInputChange}
-                            placeholder='e.g., 407'
-                        />
+                            <Box sx={{ display: 'flex', gap: 2 }}>
+                                <TextField
+                                    fullWidth
+                                    label='Make'
+                                    name='make'
+                                    value={formData.make || ''}
+                                    onChange={handleInputChange}
+                                    placeholder='e.g., Tata'
+                                />
+                                <TextField
+                                    fullWidth
+                                    label='Model'
+                                    name='model'
+                                    value={formData.model || ''}
+                                    onChange={handleInputChange}
+                                    placeholder='e.g., 407'
+                                />
+                            </Box>
+
+                            <Box sx={{ display: 'flex', gap: 2 }}>
+                                <TextField
+                                    fullWidth
+                                    label='Year'
+                                    name='year'
+                                    type='number'
+                                    value={formData.year || ''}
+                                    onChange={handleInputChange}
+                                    inputProps={{ min: 1900, max: new Date().getFullYear() + 1 }}
+                                />
+                                <TextField
+                                    fullWidth
+                                    label='Hen Capacity (units)'
+                                    name='henCapacity'
+                                    type='number'
+                                    value={formData.henCapacity || 0}
+                                    onChange={handleInputChange}
+                                    inputProps={{ min: 0 }}
+                                />
+                            </Box>
+
+                            <FormControl fullWidth>
+                                <InputLabel>Status</InputLabel>
+                                <Select
+                                    name='status'
+                                    value={formData.status || 'Active'}
+                                    onChange={handleSelectChange}
+                                    label='Status'
+                                >
+                                    <MenuItem value='Active'>Active</MenuItem>
+                                    <MenuItem value='Inactive'>Inactive</MenuItem>
+                                    <MenuItem value='Maintenance'>Maintenance</MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Stack>
                     </Box>
 
-                    <TextField
-                        fullWidth
-                        label='Hen Capacity (units)'
-                        name='henCapacity'
-                        type='number'
-                        value={formData.henCapacity || 0}
-                        onChange={handleInputChange}
-                        inputProps={{ min: 0 }}
-                    />
+                    {/* Maintenance & Service Information */}
+                    <Accordion defaultExpanded={initialData ? true : false}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                            <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
+                                🔧 Maintenance & Service
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <Stack spacing={2} sx={{ width: '100%' }}>
+                                <TextField
+                                    fullWidth
+                                    label='Next Service Date'
+                                    name='serviceDate'
+                                    type='date'
+                                    value={formatServiceDate()}
+                                    onChange={handleInputChange}
+                                    InputLabelProps={{ shrink: true }}
+                                />
 
-                    <FormControl fullWidth>
-                        <InputLabel>Status</InputLabel>
-                        <Select
-                            name='status'
-                            value={formData.status || 'Active'}
-                            onChange={handleSelectChange}
-                            label='Status'
-                        >
-                            <MenuItem value='Active'>Active</MenuItem>
-                            <MenuItem value='Inactive'>Inactive</MenuItem>
-                            <MenuItem value='Maintenance'>Maintenance</MenuItem>
-                        </Select>
-                    </FormControl>
+                                <TextField
+                                    fullWidth
+                                    label='Average Mileage (km/L)'
+                                    name='avgMileage'
+                                    type='number'
+                                    value={formData.avgMileage || ''}
+                                    onChange={handleInputChange}
+                                    inputProps={{ step: '0.1', min: '0' }}
+                                />
+
+                                <Box sx={{ mt: 2 }}>
+                                    <MaintenanceTable
+                                        records={formData.maintenance || []}
+                                        onRecordsChange={handleMaintenanceChange}
+                                    />
+                                </Box>
+                            </Stack>
+                        </AccordionDetails>
+                    </Accordion>
+
+                    {/* Fuel Information */}
+                    <Accordion defaultExpanded={initialData ? true : false}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                            <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
+                                ⛽ Fuel Management
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                            <Box sx={{ width: '100%' }}>
+                                <DieselRefillTable
+                                    records={formData.diesel || []}
+                                    onRecordsChange={handleDieselChange}
+                                />
+                            </Box>
+                        </AccordionDetails>
+                    </Accordion>
                 </Stack>
             </DialogContent>
             <DialogActions>
