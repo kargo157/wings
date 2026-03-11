@@ -48,9 +48,9 @@ const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'd
 const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: string | null): string => {
     if (daysUntilService === null || daysUntilService === undefined) {return 'No service date';}
     const date = serviceDate ? new Date(serviceDate) : null;
-    const dateStr = date ? date.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '') : '';
-    if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)})`;}
-    return `${dateStr}(${daysUntilService})`;
+    const dateStr = date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)}d ago)`;}
+    return `${dateStr}(${daysUntilService}d)`;
 };
 
 const getComplianceDateInfo = (dateStr?: string | null): { label: string; urgent: boolean } => {
@@ -196,8 +196,11 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 headerName: 'Service Status',
                 flex: 1.3,
                 minWidth: 220,
-                renderCell: (params: GridRenderCellParams<Vehicle, number | null>) =>
-                    getServiceStatusLabel(params.value, params.row.serviceDate),
+                renderCell: (params: GridRenderCellParams<Vehicle, number | null>) => {
+                    const label = getServiceStatusLabel(params.value, params.row.serviceDate);
+                    const urgent = params.value !== null && params.value !== undefined && params.value <= 10;
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
             },
             {
                 field: 'insuranceDate',
@@ -411,11 +414,11 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                         <Typography variant='body2'>
                                             Hen Capacity: {vehicle.henCapacity || '-'}
                                         </Typography>
-                                        {vehicle.serviceDate && (
-                                            <Typography variant='body2'>
+                                        {vehicle.serviceDate && (() => { const urgent = vehicle.daysUntilService !== null && vehicle.daysUntilService !== undefined && vehicle.daysUntilService <= 10; return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
                                                 Service: {serviceStatusLabel}
                                             </Typography>
-                                        )}
+                                        ); })()}
                                         {vehicle.insuranceDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.insuranceDate); return (
                                             <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
                                                 Insurance Exp: {label}
