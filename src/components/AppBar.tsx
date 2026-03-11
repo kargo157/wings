@@ -36,6 +36,7 @@ import PaymentsIcon from '@mui/icons-material/Payments';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 import AssessmentIcon from '@mui/icons-material/Assessment';
+import CategoryIcon from '@mui/icons-material/Category';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
@@ -61,6 +62,7 @@ const configNav: NavItem[] = [
     { label: 'Vehicles', path: '/vehicles', icon: <DirectionsCarIcon /> },
     { label: 'Poultry', path: '/poultry', icon: <EggIcon /> },
     { label: 'Shops', path: '/shops', icon: <StoreIcon /> },
+    { label: 'Hen Types', path: '/hen-types', icon: <CategoryIcon /> },
 ];
 
 const headerNav: NavItem[] = [
