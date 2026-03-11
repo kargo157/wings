@@ -347,11 +347,13 @@ export const DeliveryList: FC = () => {
                             <Box
                                 onClick={() => toggleVehicle(tripId)}
                                 sx={{
-                                    p: 2.5,
+                                    p: { xs: 1.5, sm: 2.5 },
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     cursor: 'pointer',
+                                    flexDirection: { xs: 'column', sm: 'row' },
+                                    gap: { xs: 2, sm: 0 },
                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }
                                 }}
                             >
@@ -387,7 +389,7 @@ export const DeliveryList: FC = () => {
                                 </Box>
 
                                 {/* Progress Section */}
-                                <Box sx={{ flex: 1, px: 4 }}>
+                                <Box sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, px: { xs: 1.5, sm: 4 } }}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Delivery Progress</Typography>
                                         <Typography variant="caption" fontWeight={700} sx={{ color: 'text.primary' }}>{pct}%</Typography>
@@ -406,7 +408,7 @@ export const DeliveryList: FC = () => {
                                 </Box>
 
                                 {/* Stats & Expand */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, ml: 2 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: { xs: 0, sm: 2 }, flexDirection: { xs: 'column', sm: 'row' }, width: { xs: '100%', sm: 'auto' } }}>
                                     <Box sx={{ textAlign: 'right' }}>
                                         <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, color: 'text.secondary' }}>
                                             <StorefrontIcon sx={{ fontSize: 14 }} /> {vehicle.totalAssigned} shops
@@ -477,7 +479,7 @@ export const DeliveryList: FC = () => {
                                                 </Typography>
                                             </Box>
                                             {/* 3 Tiles */}
-                                            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+                                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 0 }}>
                                                 {/* Collected */}
                                                 <Box sx={{ p: 1.5, borderRight: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
                                                     <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
@@ -615,14 +617,14 @@ export const DeliveryList: FC = () => {
                                                     <Box sx={{
                                                         bgcolor: 'rgba(0,0,0,0.3)',
                                                         borderRadius: 2,
-                                                        overflow: 'hidden',
+                                                        overflow: { xs: 'auto', sm: 'hidden' },
                                                         border: '1px solid rgba(255,255,255,0.05)'
                                                     }}>
-                                                        <Box sx={{ display: 'grid', gridTemplateColumns: '2fr 1.5fr 1.5fr 1.5fr', p: 1, bgcolor: 'rgba(255,255,255,0.02)' }}>
+                                                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '2fr 1.5fr 1.5fr 1.5fr' }, p: 1, bgcolor: 'rgba(255,255,255,0.02)' }}>
                                                             <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase' }}>Item</Typography>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Ordered</Typography>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>Ordered</Typography>
                                                             <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Delivered</Typography>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Pending</Typography>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>Pending</Typography>
                                                         </Box>
                                                         {henTypes.map((type: any, hIdx) => {
                                                             const ord = ordered.find((o: any) => o.henType === type);
@@ -639,7 +641,7 @@ export const DeliveryList: FC = () => {
                                                             return (
                                                                 <Box key={`${type}-${hIdx}`} sx={{
                                                                     display: 'grid',
-                                                                    gridTemplateColumns: '2fr 1.5fr 1.5fr 1.5fr',
+                                                                    gridTemplateColumns: { xs: '1fr 1fr', sm: '2fr 1.5fr 1.5fr 1.5fr' },
                                                                     p: 1.2,
                                                                     borderTop: '1px solid rgba(255,255,255,0.03)',
                                                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.01)' }
@@ -647,7 +649,7 @@ export const DeliveryList: FC = () => {
                                                                     <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                                                                         {type.replace(/_/g, ' ')}
                                                                     </Typography>
-                                                                    <Box sx={{ textAlign: 'center' }}>
+                                                                    <Box sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
                                                                         <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>{ordQty} birds</Typography>
                                                                         {ordWeight > 0 && <Typography variant="caption" sx={{ color: 'text.disabled', fontSize: '0.65rem' }}>{ordWeight}kg</Typography>}
                                                                     </Box>
@@ -655,7 +657,7 @@ export const DeliveryList: FC = () => {
                                                                         <Typography variant="body2" sx={{ color: colQty > 0 ? 'success.light' : 'text.disabled', fontSize: '0.75rem', fontWeight: colQty > 0 ? 600 : 400 }}>{colQty} birds</Typography>
                                                                         {colWeight > 0 && <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>{colWeight}kg</Typography>}
                                                                     </Box>
-                                                                    <Box sx={{ textAlign: 'center' }}>
+                                                                    <Box sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
                                                                         <Typography variant="body2" sx={{ color: pendQty > 0 ? 'warning.light' : 'success.main', fontSize: '0.75rem', fontWeight: 600 }}>
                                                                             {pendQty} birds
                                                                         </Typography>

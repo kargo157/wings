@@ -366,18 +366,18 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                 </Box>
 
                 {/* Amount Summary */}
-                <Box sx={{ display: 'flex', gap: { xs: 2, sm: 4 }, flexWrap: 'wrap', alignItems: 'center', ml: { xs: 0, sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
-                    <Box sx={{ textAlign: 'right' }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, auto)' }, gap: { xs: 1.5, sm: 4 }, alignItems: 'center', ml: { xs: 0, sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
+                    <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
                         <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Total Bill</Typography>
-                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.1rem' }}>{formatCurrency(group.totalAmount)}</Typography>
+                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1rem' }}>{formatCurrency(group.totalAmount)}</Typography>
                     </Box>
-                    <Box sx={{ textAlign: 'right' }}>
+                    <Box sx={{ textAlign: { xs: 'right', sm: 'right' } }}>
                         <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Collected</Typography>
-                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'success.main', fontSize: '1.1rem' }}>{formatCurrency(group.totalCollected)}</Typography>
+                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'success.main', fontSize: '1rem' }}>{formatCurrency(group.totalCollected)}</Typography>
                     </Box>
-                    <Box sx={{ textAlign: 'right', minWidth: 90 }}>
+                    <Box sx={{ textAlign: 'right', minWidth: { xs: 'auto', sm: 90 } }}>
                         <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Pending</Typography>
-                        <Typography variant='body1' sx={{ fontWeight: 900, color: hasPending ? 'error.main' : 'success.main', fontSize: '1.1rem' }}>
+                        <Typography variant='body1' sx={{ fontWeight: 900, color: hasPending ? 'error.main' : 'success.main', fontSize: '1rem' }}>
                             {formatCurrency(group.pendingAmount)}
                         </Typography>
                     </Box>

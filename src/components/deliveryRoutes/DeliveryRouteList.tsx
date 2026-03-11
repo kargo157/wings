@@ -414,7 +414,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
 
             {/* Date Navigation Bar */}
             {routes.length > 0 && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, overflowX: 'auto', pb: 1 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 2, overflowX: 'auto', pb: 1 }}>
                     <LocalizationProvider dateAdapter={AdapterDateFns}>
                         <DatePicker
                             label="Select Date"
@@ -434,7 +434,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                                             bgcolor: 'background.paper',
                                             '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
                                             '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
-                                            width: '180px',
+                                            width: { xs: '140px', sm: '180px' },
                                         },
                                         '& .MuiInputLabel-root': { color: 'text.secondary', fontSize: '0.85rem' },
                                     },
@@ -442,7 +442,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                             }}
                         />
                     </LocalizationProvider>
-                    <Box sx={{ height: '30px', width: '1px', bgcolor: 'divider', mx: 1 }} />
+                    <Box sx={{ height: '30px', width: '1px', bgcolor: 'divider', mx: { xs: 0.5, sm: 1 } }} />
                     {allDates.slice(0, 5).map(dateStr => {
                         const isSelected = dateStr === activeDate;
                         const parsed = parseISO(dateStr);
@@ -451,7 +451,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                                 key={dateStr}
                                 onClick={() => setSelectedDate(dateStr)}
                                 sx={{
-                                    px: 2.5, py: 0.8, borderRadius: 2, border: '1px solid',
+                                    px: { xs: 1.5, sm: 2.5 }, py: { xs: 0.5, sm: 0.8 }, borderRadius: 2, border: '1px solid',
                                     borderColor: isSelected ? 'primary.main' : 'rgba(255,255,255,0.08)',
                                     bgcolor: isSelected ? 'rgba(59,130,246,0.15)' : 'transparent',
                                     color: isSelected ? 'primary.contrastText' : 'text.secondary',

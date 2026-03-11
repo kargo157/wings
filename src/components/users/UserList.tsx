@@ -265,7 +265,24 @@ const UserList: FC<UserListProps> = ({ users }) => {
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, whiteSpace: 'nowrap' }}>
                         👥 Users
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} disabled={createMutation.isPending} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap', padding: { xs: '4px 8px', sm: '6px 16px' } }}>
+                    <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={handleAddClick}
+                        disabled={createMutation.isPending}
+                        sx={{
+                            borderRadius: '10px',
+                            height: { xs: 36, sm: 40 },
+                            px: { xs: 1.5, sm: 2.5 },
+                            fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                            fontWeight: 700,
+                            textTransform: 'none',
+                            boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
+                            '&:hover': {
+                                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+                            }
+                        }}
+                    >
                         Add User
                     </Button>
                 </Box>

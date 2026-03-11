@@ -194,7 +194,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                     <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
                         Kilometer Tracking
                     </Typography>
-                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1.5 }}>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
                         {numField('Start KM', 'startKm', '🛣️')}
                         {numField('End KM', 'endKm', '🏁')}
                         <TextField
@@ -214,7 +214,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                     <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
                         Expenses (₹)
                     </Typography>
-                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1.5 }}>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
                         {numField('Tiffin', 'tiffin', '☕')}
                         {numField('Lunch', 'lunch', '🍱')}
                         {numField('Dinner', 'dinner', '🍽️')}

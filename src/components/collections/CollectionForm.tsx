@@ -226,7 +226,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 bgcolor: 'action.hover',
                                 border: '1px solid', borderColor: 'divider',
                                 display: 'grid',
-                                gridTemplateColumns: '1fr 1fr 1fr',
+                                gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
                                 gap: 1.5,
                             }}
                         >
