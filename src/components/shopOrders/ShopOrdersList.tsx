@@ -334,15 +334,16 @@ export default function ShopOrdersList() {
 
     return (
         <Box sx={{ width: '100%' }}>
+            {/* Title Row with Action Button */}
             <Box sx={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                alignItems: { xs: 'flex-start', sm: 'center' },
+                alignItems: 'center',
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 2, sm: 3 },
                 mb: 3
             }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, width: { xs: '100%', sm: 'auto' } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2.5 }, width: { xs: '100%', sm: 'auto' } }}>
                     <Typography
                         variant='h4'
                         sx={{
@@ -358,6 +359,25 @@ export default function ShopOrdersList() {
                     >
                         <Box component="span" sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>📦</Box> Shop Orders
                     </Typography>
+                    <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={handleAddClick}
+                        sx={{
+                            borderRadius: '10px',
+                            height: { xs: 36, sm: 40 },
+                            px: { xs: 1.5, sm: 2.5 },
+                            fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                            fontWeight: 700,
+                            textTransform: 'none',
+                            boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
+                            '&:hover': {
+                                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+                            }
+                        }}
+                    >
+                        New Order
+                    </Button>
                 </Box>
                 <TextField
                     size="small"
@@ -453,24 +473,6 @@ export default function ShopOrdersList() {
                         );
                     })}
                 </Stack>
-                <Button
-                    variant="outlined"
-                    startIcon={<AddIcon />}
-                    onClick={handleAddClick}
-                    sx={{
-                        borderRadius: '14px',
-                        height: { xs: 40, sm: 48 },
-                        px: { xs: 2, sm: 3 },
-                        ml: { xs: 0, sm: 'auto' },
-                        width: { xs: '100%', sm: 'auto' },
-                        borderWidth: '2px',
-                        fontSize: { xs: '0.875rem', sm: '1rem' },
-                        mt: { xs: 2, sm: 0 },
-                        '&:hover': { borderWidth: '2px' }
-                    }}
-                >
-                    New Order
-                </Button>
             </Box>
 
             {activeDate && (

@@ -312,8 +312,8 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 3 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2.5 }, width: { xs: '100%', sm: 'auto' } }}>
                     <Typography
                         variant='h4'
                         sx={{
@@ -328,6 +328,25 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     >
                         <Box component="span" sx={{ fontSize: '1.2em' }}>🐓</Box> Poultry Orders
                     </Typography>
+                    <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={() => { setSelectedOrder(null); setIsEditing(false); setFormOpen(true); }}
+                        sx={{
+                            borderRadius: '10px',
+                            height: { xs: 36, sm: 40 },
+                            px: { xs: 1.5, sm: 2.5 },
+                            fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                            fontWeight: 700,
+                            textTransform: 'none',
+                            boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
+                            '&:hover': {
+                                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+                            }
+                        }}
+                    >
+                        New Order
+                    </Button>
                 </Box>
                 <TextField
                     size="small"
