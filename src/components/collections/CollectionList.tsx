@@ -337,34 +337,36 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
             }}
         >
             {/* ── Card Header ── */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, px: 3, py: 2.5, flexWrap: 'wrap' }}>
-                {/* Avatar */}
-                <Avatar
-                    sx={{
-                        width: 48, height: 48,
-                        bgcolor: isComplete ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                        color: isComplete ? 'success.main' : 'primary.main',
-                        border: '1px solid',
-                        borderColor: isComplete ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 255, 255, 0.1)',
-                        boxShadow: isComplete ? '0 0 15px rgba(34, 197, 94, 0.1)' : 'none',
-                        flexShrink: 0,
-                    }}
-                >
-                    <StoreIcon fontSize='medium' />
-                </Avatar>
+            <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: { xs: 1.5, sm: 2.5 }, px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 2.5 }, flexWrap: 'wrap', flexDirection: { xs: 'column', sm: 'row' } }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2.5 }, width: { xs: '100%', sm: 'auto' }, flex: { xs: 1, sm: 'none' } }}>
+                    {/* Avatar */}
+                    <Avatar
+                        sx={{
+                            width: 48, height: 48,
+                            bgcolor: isComplete ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                            color: isComplete ? 'success.main' : 'primary.main',
+                            border: '1px solid',
+                            borderColor: isComplete ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 255, 255, 0.1)',
+                            boxShadow: isComplete ? '0 0 15px rgba(34, 197, 94, 0.1)' : 'none',
+                            flexShrink: 0,
+                        }}
+                    >
+                        <StoreIcon fontSize='medium' />
+                    </Avatar>
 
-                {/* Shop Info */}
-                <Box sx={{ flex: 1, minWidth: 150 }}>
-                    <Typography variant='subtitle1' sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
-                        {group.shopName}
-                    </Typography>
-                    <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                        {group.shopCode || '—'} · {group.paymentsCount} payments tracked
-                    </Typography>
+                    {/* Shop Info */}
+                    <Box sx={{ flex: 1, minWidth: 150 }}>
+                        <Typography variant='subtitle1' sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2, letterSpacing: '-0.01em', fontSize: { xs: '0.95rem', sm: '1rem' } }}>
+                            {group.shopName}
+                        </Typography>
+                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 500, fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
+                            {group.shopCode || '—'} · {group.paymentsCount} payments tracked
+                        </Typography>
+                    </Box>
                 </Box>
 
                 {/* Amount Summary */}
-                <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center', ml: 'auto' }}>
+                <Box sx={{ display: 'flex', gap: { xs: 2, sm: 4 }, flexWrap: 'wrap', alignItems: 'center', ml: { xs: 0, sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
                     <Box sx={{ textAlign: 'right' }}>
                         <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Total Bill</Typography>
                         <Typography variant='body1' sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.1rem' }}>{formatCurrency(group.totalAmount)}</Typography>
@@ -382,19 +384,20 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                 </Box>
 
                 {/* Actions */}
-                <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexShrink: 0, ml: 2 }}>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexShrink: 0, ml: { xs: 0, sm: 2 }, width: { xs: '100%', sm: 'auto' } }}>
                     <Button
-                        size='medium'
+                        size={ isMobile ? 'small' : 'medium'}
                         variant='contained'
                         color='primary'
                         startIcon={<AddIcon />}
                         disabled={group.orders.length === 0}
                         onClick={() => onRecord(group as any)}
-                        sx={{ 
-                            textTransform: 'none', 
-                            fontWeight: 700, 
+                        sx={{
+                            textTransform: 'none',
+                            fontWeight: 700,
                             borderRadius: '12px',
-                            px: 2.5,
+                            px: { xs: 1.5, sm: 2.5 },
+                            width: { xs: '100%', sm: 'auto' },
                             boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 6px 16px rgba(99, 102, 241, 0.3)',
