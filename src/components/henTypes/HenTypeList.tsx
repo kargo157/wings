@@ -67,7 +67,7 @@ export default function HenTypeList(): React.ReactElement {
             headerName: 'Avg Weight (kg)',
             width: 140,
             renderCell: (params: GridRenderCellParams<HenType>) =>
-                params.value ? `${params.value.toFixed(2)}` : '-',
+                params.value ? `${Number(params.value).toFixed(2)}` : '-',
         },
         {
             field: 'actions',
@@ -175,7 +175,7 @@ export default function HenTypeList(): React.ReactElement {
                                         </Typography>
                                     </Box>
                                     <Typography variant='caption' color='text.secondary'>
-                                        Code: {henType.code || '-'} • Weight: {henType.avgWeightPerHen ? `${henType.avgWeightPerHen.toFixed(2)} kg` : '-'}
+                                        Code: {henType.code || '-'} • Weight: {henType.avgWeightPerHen ? `${Number(henType.avgWeightPerHen).toFixed(2)} kg` : '-'}
                                     </Typography>
                                     {henType.description && (
                                         <>
