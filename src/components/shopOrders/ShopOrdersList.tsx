@@ -359,50 +359,29 @@ export default function ShopOrdersList() {
                         <Box component="span" sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>📦</Box> Shop Orders
                     </Typography>
                 </Box>
-                <Box sx={{ display: 'flex', gap: 2, width: { xs: '100%', sm: 'auto' }, alignItems: 'center', flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
-                    <TextField
-                        size="small"
-                        placeholder="Search orders..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        sx={{
-                            width: { xs: '100%', sm: 280 },
-                            '& .MuiInputBase-root': {
-                                height: { xs: 36, sm: 44 },
-                                bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
-                                borderRadius: '14px',
-                                backdropFilter: 'blur(8px)',
-                                border: '1px solid rgba(255, 255, 255, 0.05)',
-                            }
-                        }}
-                        InputProps={{
-                            startAdornment: (
-                                <InputAdornment position="start">
-                                    <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
-                                </InputAdornment>
-                            ),
-                        }}
-                    />
-                    {!isMobile && (
-                        <Button
-                            variant="outlined"
-                            startIcon={<AddIcon />}
-                            onClick={handleAddClick}
-                            sx={{
-                                borderRadius: '14px',
-                                height: 44,
-                                px: 3,
-                                borderWidth: '2px',
-                                fontSize: '1rem',
-                                fontWeight: 700,
-                                whiteSpace: 'nowrap',
-                                '&:hover': { borderWidth: '2px' }
-                            }}
-                        >
-                            New Order
-                        </Button>
-                    )}
-                </Box>
+                <TextField
+                    size="small"
+                    placeholder="Search orders..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{
+                        width: { xs: '100%', sm: 280 },
+                        '& .MuiInputBase-root': {
+                            height: { xs: 36, sm: 44 },
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '14px',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
             </Box>
 
             {/* Premium Date Navigation Bar */}
@@ -474,29 +453,25 @@ export default function ShopOrdersList() {
                         );
                     })}
                 </Stack>
+                <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={handleAddClick}
+                    sx={{
+                        borderRadius: '14px',
+                        height: { xs: 40, sm: 48 },
+                        px: { xs: 2, sm: 3 },
+                        ml: { xs: 0, sm: 'auto' },
+                        width: { xs: '100%', sm: 'auto' },
+                        borderWidth: '2px',
+                        fontSize: { xs: '0.875rem', sm: '1rem' },
+                        mt: { xs: 2, sm: 0 },
+                        '&:hover': { borderWidth: '2px' }
+                    }}
+                >
+                    New Order
+                </Button>
             </Box>
-
-            {/* New Order Button - Moved to separate row on mobile */}
-            {isMobile && (
-                <Box sx={{ mb: 3 }}>
-                    <Button
-                        variant="outlined"
-                        startIcon={<AddIcon />}
-                        onClick={handleAddClick}
-                        fullWidth
-                        sx={{
-                            borderRadius: '14px',
-                            height: 48,
-                            borderWidth: '2px',
-                            fontSize: '1rem',
-                            fontWeight: 700,
-                            '&:hover': { borderWidth: '2px' }
-                        }}
-                    >
-                        New Order
-                    </Button>
-                </Box>
-            )}
 
             {activeDate && (
                 <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
