@@ -14,6 +14,8 @@ import {
     Typography,
     Paper,
     Divider,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
@@ -45,6 +47,8 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
     isSubmitting = false,
     preselectedOrderId,
 }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const { data: henTypesData } = useGetApiHenTypes();
     const henTypeCodes = useMemo(() =>
         henTypesData?.data?.map(h => h.code || '') ?? [],
@@ -152,13 +156,13 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
         : orders.filter(o => !o.delivery); // create: only orders without a delivery
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='md' fullWidth>
+        <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'md'} fullWidth>
             <form onSubmit={handleSubmit}>
-                <DialogTitle sx={{ fontWeight: 700 }}>
+                <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>
                     {isEditMode ? 'Edit Delivery' : 'Record Delivery'}
                 </DialogTitle>
 
-                <DialogContent>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                     <Box sx={{ display: 'grid', gap: 2.5, pt: 1 }}>
 
                         {/* ── Order + Status ──────────────────────────────── */}
@@ -170,6 +174,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                                     value={formData.orderId}
                                     label='Order'
                                     onChange={(e) => handleChange('orderId', e.target.value)}
+                                    size='small'
                                 >
                                     {orderOptions.map((order) => (
                                         <MenuItem
@@ -195,6 +200,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                                     value={formData.status ?? ''}
                                     label='Status'
                                     onChange={(e) => handleChange('status', e.target.value)}
+                                    size='small'
                                 >
                                     <MenuItem value='Ordered'>Ordered</MenuItem>
                                     <MenuItem value='Out For Delivery'>Out For Delivery</MenuItem>
@@ -257,8 +263,8 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                     </Box>
                 </DialogContent>
 
-                <DialogActions sx={{ px: 3, pb: 2 }}>
-                    <Button onClick={onClose} disabled={isSubmitting} color='inherit'>
+                <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                    <Button onClick={onClose} disabled={isSubmitting} color='inherit' sx={{ width: { xs: '100%', sm: 'auto' } }}>
                         Cancel
                     </Button>
                     <Button
@@ -266,6 +272,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                         variant='contained'
                         color='primary'
                         disabled={isSubmitting}
+                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                     >
                         {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Record Delivery'}
                     </Button>

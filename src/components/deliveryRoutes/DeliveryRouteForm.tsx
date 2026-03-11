@@ -13,6 +13,8 @@ import {
     Typography,
     CircularProgress,
     Alert,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
 import type { PoultryOrder, ShopOrder } from '../../api/generated/models';
@@ -47,6 +49,8 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
     isSubmitting = false,
     loading = false,
 }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [selectedPoultryOrder, setSelectedPoultryOrder] = useState<string>('');
     const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
 
@@ -176,12 +180,12 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
     }, [isEditMode, initialData?.assignedOrders, availableOrders]);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='lg' fullWidth>
+        <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'lg'} fullWidth>
             <form onSubmit={handleSubmit}>
-                <DialogTitle>
+                <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>
                     {isEditMode ? 'Edit Delivery Route' : 'Assign Shops to Delivery Route'}
                 </DialogTitle>
-                <DialogContent>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                     <Box sx={{ display: 'grid', gap: 2, py: 2 }}>
                         {/* Poultry Order / Vehicle selector */}
                         <FormControl fullWidth required>
@@ -194,6 +198,7 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
                                 label='Select Poultry Order / Vehicle'
                                 onChange={(e) => setSelectedPoultryOrder(e.target.value)}
                                 disabled={isEditMode}
+                                size='small'
                             >
                                 {poultryOrdersWithVehicles.map((po) => (
                                     <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
@@ -253,8 +258,8 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
                         )}
                     </Box>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={onClose} disabled={isSubmitting}>
+                <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                    <Button onClick={onClose} disabled={isSubmitting} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                         Cancel
                     </Button>
                     <Button
@@ -262,6 +267,7 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
                         variant='contained'
                         color='primary'
                         disabled={isSubmitting || loading || selectedOrderIds.length === 0}
+                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                     >
                         {isSubmitting
                             ? 'Saving…'

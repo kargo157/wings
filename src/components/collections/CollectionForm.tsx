@@ -18,6 +18,8 @@ import {
     InputAdornment,
     ToggleButtonGroup,
     ToggleButton,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import StoreIcon from '@mui/icons-material/Storefront';
 import PersonIcon from '@mui/icons-material/Person';
@@ -65,6 +67,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
     isSubmitting = false,
     fromDelivery = false,
 }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [amountCollected, setAmountCollected] = useState('');
     const [paymentMode, setPaymentMode] = useState<CollectionInput['paymentMode']>('Cash');
     const [source, setSource] = useState<'Shop' | 'Vehicle'>('Shop');
@@ -198,9 +202,9 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const remainingAfterThis = Math.max(0, effectivePendingAmount - inputCollectedValue);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth PaperProps={{ sx: { bgcolor: 'background.paper' } }}>
+        <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth PaperProps={{ sx: { bgcolor: 'background.paper' } }}>
             <form onSubmit={handleSubmit}>
-                <DialogTitle sx={{ pb: 1, fontWeight: 700 }}>
+                <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 }, pb: 1 }}>
                     {isVerified ? '📜 View Collection Receipt' : isEditMode ? '✏️ Edit Collection Payment' : '💰 Record Collection'}
                     {shop?.collectionStatus && !isEditMode && (
                         <Chip
@@ -212,7 +216,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     )}
                 </DialogTitle>
 
-                <DialogContent>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                     <Box sx={{ display: 'grid', gap: 2, pt: 1 }}>
 
                         {/* ── Order Summary Banner ── */}
@@ -361,6 +365,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                     setCollectedById(e.target.value);
                                                     setCollectedByError('');
                                                 }}
+                                                size='small'
                                             >
                                                 <MenuItem value=''>
                                                     <em>— Select Agent —</em>
@@ -398,6 +403,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                         setCollectedById(e.target.value);
                                                         setCollectedByError('');
                                                     }}
+                                                    size='small'
                                                 >
                                                     {users.filter((u: any) => u.role?.toLowerCase() === 'driver').map((u: any) => (
                                                         <MenuItem key={u.id} value={String(u.id)}>
@@ -424,6 +430,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                     value={vehicleId}
                                                     label='Select Vehicle'
                                                     onChange={e => setVehicleId(e.target.value)}
+                                                    size='small'
                                                 >
                                                     <MenuItem value=''>
                                                         <em>— None —</em>
@@ -447,6 +454,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             label='Amount Collected (₹)'
                             type='number'
                             fullWidth
+                            size='small'
                             value={amountCollected}
                             onChange={e => setAmountCollected(e.target.value)}
                             inputProps={{ min: 0.01, step: 0.01 }}
@@ -465,6 +473,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                 value={paymentMode}
                                 label='Payment Mode'
                                 onChange={e => setPaymentMode(e.target.value as CollectionInput['paymentMode'])}
+                                size='small'
                             >
                                 {PAYMENT_MODES.map(m => (
                                     <MenuItem key={m} value={m}>{m}</MenuItem>
@@ -476,6 +485,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         <TextField
                             label='Bill No (optional)'
                             fullWidth
+                            size='small'
                             value={billNumber}
                             onChange={e => setBillNumber(e.target.value)}
                             disabled={isVerified}
@@ -487,6 +497,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             label='Collection Date & Time'
                             type='datetime-local'
                             fullWidth
+                            size='small'
                             value={collectedAt}
                             onChange={e => setCollectedAt(e.target.value)}
                             InputLabelProps={{ shrink: true }}
@@ -505,6 +516,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         <TextField
                             label='Notes (optional)'
                             fullWidth
+                            size='small'
                             multiline
                             rows={2}
                             value={notes}
@@ -549,8 +561,8 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     </Box>
                 </DialogContent>
 
-                <DialogActions sx={{ px: 3, pb: 2 }}>
-                    <Button onClick={onClose} disabled={isSubmitting} sx={{ textTransform: 'none' }}>
+                <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                    <Button onClick={onClose} disabled={isSubmitting} sx={{ textTransform: 'none', width: { xs: '100%', sm: 'auto' } }}>
                         Cancel
                     </Button>
                     {!isVerified && (
@@ -559,7 +571,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             variant='contained'
                             color='success'
                             disabled={isSubmitting || !amountCollected || parseFloat(amountCollected) <= 0 || !collectedById}
-                            sx={{ textTransform: 'none', fontWeight: 700 }}
+                            sx={{ textTransform: 'none', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}
                             title={!collectedById ? 'Please select a collection agent' : undefined}
                         >
                             {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Record Payment'}

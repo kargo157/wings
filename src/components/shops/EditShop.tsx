@@ -12,6 +12,8 @@ import {
     Select,
     TextField,
     Alert,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import { usePutApiShopsId } from '../../api/generated/shops/shops';
 import type { Shop, ShopInput, ShopInputStatus } from '../../api/generated/models';
@@ -24,6 +26,8 @@ interface EditShopProps {
 }
 
 const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     // Initialize with partial data if needed, or default values
     const [formData, setFormData] = useState<ShopInput>({
         code: shop.code || '',
@@ -118,9 +122,9 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
     };
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
-            <DialogTitle>Edit Shop</DialogTitle>
-            <DialogContent>
+        <Dialog open={open} onClose={handleClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth>
+            <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>Edit Shop</DialogTitle>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 {apiError && (
                     <Alert severity='error' sx={{ mb: 2 }}>
                         Failed to update shop: {apiError.message}
@@ -130,6 +134,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     <TextField
                         fullWidth
                         label='Code'
+                        size='small'
                         value={formData.code}
                         onChange={(e) => handleChange('code', e.target.value)}
                         error={!!errors.code}
@@ -139,6 +144,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     <TextField
                         fullWidth
                         label='Name'
+                        size='small'
                         value={formData.name}
                         onChange={(e) => handleChange('name', e.target.value)}
                         error={!!errors.name}
@@ -148,6 +154,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     <TextField
                         fullWidth
                         label='Owner'
+                        size='small'
                         value={formData.owner}
                         onChange={(e) => handleChange('owner', e.target.value)}
                         error={!!errors.owner}
@@ -157,6 +164,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     <TextField
                         fullWidth
                         label='Phone Number'
+                        size='small'
                         value={formData.phoneNumber}
                         onChange={(e) => handleChange('phoneNumber', e.target.value)}
                         error={!!errors.phoneNumber}
@@ -167,6 +175,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                         fullWidth
                         type='number'
                         label='Discount Price'
+                        size='small'
                         value={formData.discountPrice ?? 0}
                         onChange={(e) => handleDiscountPriceChange(e.target.value)}
                         error={!!errors.discountPrice}
@@ -177,6 +186,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     <TextField
                         fullWidth
                         label='Location'
+                        size='small'
                         value={formData.location}
                         onChange={(e) => handleChange('location', e.target.value)}
                         error={!!errors.location}
@@ -189,6 +199,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                             value={formData.status || 'Active'}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
+                            size='small'
                         >
                             <MenuItem value='Active'>Active</MenuItem>
                             <MenuItem value='Inactive'>Inactive</MenuItem>
@@ -196,9 +207,9 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                     </FormControl>
                 </Box>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={handleClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained' disabled={isPending}>
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                <Button onClick={handleClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
+                <Button onClick={handleSubmit} variant='contained' disabled={isPending} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     {isPending ? 'Saving...' : 'Save Changes'}
                 </Button>
             </DialogActions>

@@ -12,6 +12,8 @@ import {
     Select,
     TextField,
     Alert,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import { usePostApiShops } from '../../api/generated/shops/shops';
 import type { Shop, ShopInput } from '../../api/generated/models';
@@ -32,6 +34,8 @@ const initialShop: ShopInput = {
 };
 
 const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<ShopInput>(initialShop);
     const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
     const { mutate: createShop, isPending, error: apiError } = usePostApiShops();
@@ -77,9 +81,9 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     };
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
-            <DialogTitle>Add New Shop</DialogTitle>
-            <DialogContent>
+        <Dialog open={open} onClose={handleClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth>
+            <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>Add New Shop</DialogTitle>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 {apiError && (
                     <Alert severity='error' sx={{ mb: 2 }}>
                         Failed to create shop: {apiError.message}
@@ -89,6 +93,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <TextField
                         fullWidth
                         label='Code'
+                        size='small'
                         value={formData.code}
                         onChange={(e) => handleChange('code', e.target.value)}
                         error={!!errors.code}
@@ -98,6 +103,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <TextField
                         fullWidth
                         label='Name'
+                        size='small'
                         value={formData.name}
                         onChange={(e) => handleChange('name', e.target.value)}
                         error={!!errors.name}
@@ -107,6 +113,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <TextField
                         fullWidth
                         label='Owner'
+                        size='small'
                         value={formData.owner}
                         onChange={(e) => handleChange('owner', e.target.value)}
                         error={!!errors.owner}
@@ -116,6 +123,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <TextField
                         fullWidth
                         label='Phone Number'
+                        size='small'
                         value={formData.phoneNumber}
                         onChange={(e) => handleChange('phoneNumber', e.target.value)}
                         error={!!errors.phoneNumber}
@@ -125,6 +133,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <TextField
                         fullWidth
                         label='Location'
+                        size='small'
                         value={formData.location}
                         onChange={(e) => handleChange('location', e.target.value)}
                         error={!!errors.location}
@@ -137,6 +146,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                             value={formData.status || 'Active'}
                             label='Status'
                             onChange={(e) => handleChange('status', e.target.value)}
+                            size='small'
                         >
                             <MenuItem value='Active'>Active</MenuItem>
                             <MenuItem value='Inactive'>Inactive</MenuItem>
@@ -144,9 +154,9 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     </FormControl>
                 </Box>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={handleClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained' disabled={isPending}>
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                <Button onClick={handleClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
+                <Button onClick={handleSubmit} variant='contained' disabled={isPending} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     {isPending ? 'Adding...' : 'Add Shop'}
                 </Button>
             </DialogActions>
