@@ -27,7 +27,6 @@ import BuildIcon from '@mui/icons-material/Build';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
-import { formatDate } from '../../utils/formatters';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
 import QuickAddMaintenanceDialog from './QuickAddMaintenanceDialog';
@@ -52,6 +51,19 @@ const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: s
     const dateStr = date ? date.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '') : '';
     if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)})`;}
     return `${dateStr}(${daysUntilService})`;
+};
+
+const getComplianceDateInfo = (dateStr?: string | null): { label: string; urgent: boolean } => {
+    if (!dateStr) {return { label: '-', urgent: false };}
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const date = new Date(dateStr);
+    date.setHours(0, 0, 0, 0);
+    const diffDays = Math.floor((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const label = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (diffDays < 0) {return { label: `${label} (${Math.abs(diffDays)}d ago)`, urgent: true };}
+    if (diffDays <= 10) {return { label: `${label} (${diffDays}d)`, urgent: true };}
+    return { label: `${label} (${diffDays}d)`, urgent: false };
 };
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
@@ -191,41 +203,51 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 field: 'insuranceDate',
                 headerName: 'Insurance Exp',
                 flex: 1,
-                minWidth: 130,
-                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
-                    formatDate(params.value ?? undefined),
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
             },
             {
                 field: 'fcDueDate',
                 headerName: 'FC Due',
                 flex: 1,
-                minWidth: 120,
-                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
-                    formatDate(params.value ?? undefined),
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
             },
             {
                 field: 'taxDate',
                 headerName: 'Tax Due',
                 flex: 1,
-                minWidth: 120,
-                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
-                    formatDate(params.value ?? undefined),
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
             },
             {
                 field: 'permitDate',
                 headerName: 'Permit Exp',
                 flex: 1,
-                minWidth: 120,
-                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
-                    formatDate(params.value ?? undefined),
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
             },
             {
                 field: 'pollutionDate',
                 headerName: 'Pollution Due',
                 flex: 1,
-                minWidth: 130,
-                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
-                    formatDate(params.value ?? undefined),
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
             },
             {
                 field: 'status',
@@ -394,31 +416,31 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                                 Service: {serviceStatusLabel}
                                             </Typography>
                                         )}
-                                        {vehicle.insuranceDate && (
-                                            <Typography variant='body2'>
-                                                Insurance Exp: {formatDate(vehicle.insuranceDate)}
+                                        {vehicle.insuranceDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.insuranceDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Insurance Exp: {label}
                                             </Typography>
-                                        )}
-                                        {vehicle.fcDueDate && (
-                                            <Typography variant='body2'>
-                                                FC Due: {formatDate(vehicle.fcDueDate)}
+                                        ); })()}
+                                        {vehicle.fcDueDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.fcDueDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                FC Due: {label}
                                             </Typography>
-                                        )}
-                                        {vehicle.taxDate && (
-                                            <Typography variant='body2'>
-                                                Tax Due: {formatDate(vehicle.taxDate)}
+                                        ); })()}
+                                        {vehicle.taxDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.taxDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Tax Due: {label}
                                             </Typography>
-                                        )}
-                                        {vehicle.permitDate && (
-                                            <Typography variant='body2'>
-                                                Permit Exp: {formatDate(vehicle.permitDate)}
+                                        ); })()}
+                                        {vehicle.permitDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.permitDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Permit Exp: {label}
                                             </Typography>
-                                        )}
-                                        {vehicle.pollutionDate && (
-                                            <Typography variant='body2'>
-                                                Pollution Due: {formatDate(vehicle.pollutionDate)}
+                                        ); })()}
+                                        {vehicle.pollutionDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.pollutionDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Pollution Due: {label}
                                             </Typography>
-                                        )}
+                                        ); })()}
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, flexWrap: 'wrap' }}>
                                             <Tooltip title='Add Maintenance'>
                                                 <IconButton
