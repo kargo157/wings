@@ -23,10 +23,14 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import BuildIcon from '@mui/icons-material/Build';
+import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
-import type { Vehicle } from '../../api/generated/models';
+import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
+import QuickAddMaintenanceDialog from './QuickAddMaintenanceDialog';
+import QuickAddDieselDialog from './QuickAddDieselDialog';
 
 interface VehicleListProps {
     vehicles: Vehicle[];
@@ -41,6 +45,27 @@ const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'd
     'Maintenance': 'warning',
 };
 
+const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: string | null): string => {
+    if (daysUntilService === null || daysUntilService === undefined) {return 'No service date';}
+    const date = serviceDate ? new Date(serviceDate) : null;
+    const dateStr = date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)}d ago)`;}
+    return `${dateStr}(${daysUntilService}d)`;
+};
+
+const getComplianceDateInfo = (dateStr?: string | null): { label: string; urgent: boolean } => {
+    if (!dateStr) {return { label: '-', urgent: false };}
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const date = new Date(dateStr);
+    date.setHours(0, 0, 0, 0);
+    const diffDays = Math.floor((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    const label = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (diffDays < 0) {return { label: `${label} (${Math.abs(diffDays)}d ago)`, urgent: true };}
+    if (diffDays <= 10) {return { label: `${label} (${diffDays}d)`, urgent: true };}
+    return { label: `${label} (${diffDays}d)`, urgent: false };
+};
+
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -49,6 +74,10 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [isEditing, setIsEditing] = useState(false);
+    const [maintenanceDialogOpen, setMaintenanceDialogOpen] = useState(false);
+    const [dieselDialogOpen, setDieselDialogOpen] = useState(false);
+    const [maintenanceTarget, setMaintenanceTarget] = useState<Vehicle | null>(null);
+    const [dieselTarget, setDieselTarget] = useState<Vehicle | null>(null);
 
     const handleAddClick = () => {
         setSelectedVehicle(null);
@@ -65,6 +94,38 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     const handleDeleteClick = (vehicle: Vehicle) => {
         setSelectedVehicle(vehicle);
         setDeleteOpen(true);
+    };
+
+    const handleMaintenanceClick = (vehicle: Vehicle) => {
+        setMaintenanceTarget(vehicle);
+        setMaintenanceDialogOpen(true);
+    };
+
+    const handleDieselClick = (vehicle: Vehicle) => {
+        setDieselTarget(vehicle);
+        setDieselDialogOpen(true);
+    };
+
+    const handleAddMaintenance = (record: VehicleMaintenanceItem) => {
+        if (!maintenanceTarget) {return;}
+        const updatedVehicle: Vehicle = {
+            ...maintenanceTarget,
+            maintenance: [...(maintenanceTarget.maintenance || []), record],
+        };
+        onEditVehicle(updatedVehicle);
+        setMaintenanceDialogOpen(false);
+        setMaintenanceTarget(null);
+    };
+
+    const handleAddDiesel = (record: VehicleDieselItem) => {
+        if (!dieselTarget) {return;}
+        const updatedVehicle: Vehicle = {
+            ...dieselTarget,
+            diesel: [...(dieselTarget.diesel || []), record],
+        };
+        onEditVehicle(updatedVehicle);
+        setDieselDialogOpen(false);
+        setDieselTarget(null);
     };
 
     const handleFormSubmit = (vehicleData: Vehicle) => {
@@ -89,12 +150,12 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return vehicles;
+        if (!searchQuery) {return vehicles;}
         const q = searchQuery.toLowerCase();
         return vehicles.filter(v =>
             v.registrationNumber?.toLowerCase().includes(q) ||
             v.model?.toLowerCase().includes(q) ||
-            v.vehicleType?.toLowerCase().includes(q)
+            v.vehicleType?.toLowerCase().includes(q),
         );
     }, [vehicles, searchQuery]);
 
@@ -131,6 +192,67 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 minWidth: 120,
             },
             {
+                field: 'daysUntilService',
+                headerName: 'Service Status',
+                flex: 1.3,
+                minWidth: 220,
+                renderCell: (params: GridRenderCellParams<Vehicle, number | null>) => {
+                    const label = getServiceStatusLabel(params.value, params.row.serviceDate);
+                    const urgent = params.value !== null && params.value !== undefined && params.value <= 10;
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
+            },
+            {
+                field: 'insuranceDate',
+                headerName: 'Insurance Exp',
+                flex: 1,
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
+            },
+            {
+                field: 'fcDueDate',
+                headerName: 'FC Due',
+                flex: 1,
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
+            },
+            {
+                field: 'taxDate',
+                headerName: 'Tax Due',
+                flex: 1,
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
+            },
+            {
+                field: 'permitDate',
+                headerName: 'Permit Exp',
+                flex: 1,
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
+            },
+            {
+                field: 'pollutionDate',
+                headerName: 'Pollution Due',
+                flex: 1,
+                minWidth: 160,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const { label, urgent } = getComplianceDateInfo(params.value);
+                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                },
+            },
+            {
                 field: 'status',
                 headerName: 'Status',
                 flex: 1,
@@ -151,18 +273,36 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 120,
+                width: 220,
                 sortable: false,
                 filterable: false,
                 renderCell: (params: GridRenderCellParams<Vehicle>) => (
-                    <Box>
+                    <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        <Tooltip title='Add Maintenance'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleMaintenanceClick(params.row)}
+                                color='warning'
+                            >
+                                <BuildIcon fontSize='small' />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title='Add Diesel'>
+                            <IconButton
+                                size='small'
+                                onClick={() => handleDieselClick(params.row)}
+                                color='info'
+                            >
+                                <LocalGasStationIcon fontSize='small' />
+                            </IconButton>
+                        </Tooltip>
                         <Tooltip title='Edit'>
                             <IconButton
                                 size='small'
                                 onClick={() => handleEditClick(params.row)}
                                 color='primary'
                             >
-                                <EditIcon />
+                                <EditIcon fontSize='small' />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title='Delete'>
@@ -171,7 +311,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                 onClick={() => handleDeleteClick(params.row)}
                                 color='error'
                             >
-                                <DeleteIcon />
+                                <DeleteIcon fontSize='small' />
                             </IconButton>
                         </Tooltip>
                     </Box>
@@ -183,33 +323,59 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
-                        🚛 Vehicles
+                    <Typography 
+                        variant='h4' 
+                        sx={{ 
+                            fontWeight: 900, 
+                            color: 'text.primary', 
+                            letterSpacing: '-0.02em',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5,
+                        }}
+                    >
+                        <Box component='span' sx={{ fontSize: '1.2em' }}>🚛</Box> Vehicles
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
+                    <Button 
+                        variant='contained' 
+                        startIcon={<AddIcon />} 
+                        onClick={handleAddClick} 
+                        sx={{ 
+                            borderRadius: '12px', 
+                            textTransform: 'none', 
+                            fontWeight: 700,
+                            height: 44,
+                            px: 3,
+                            boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
+                            '&:hover': {
+                                boxShadow: '0 6px 20px rgba(99, 102, 241, 0.23)',
+                            },
+                        }}
+                    >
                         Add Vehicle
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search vehicles...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 200,
+                        width: 280,
                         '& .MuiInputBase-root': {
-                            height: 32,
-                            fontSize: '0.875rem',
-                            bgcolor: 'action.hover',
-                            borderRadius: 2,
-                        }
+                            height: 44,
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '14px',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                            <InputAdornment position='start'>
+                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}
@@ -222,6 +388,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                         const statusLabel = vehicle.status
                             ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
                             : 'Unknown';
+                        const serviceStatusLabel = getServiceStatusLabel(vehicle.daysUntilService, vehicle.serviceDate);
                         return (
                             <Card key={vehicle.id || vehicle.registrationNumber} variant='outlined'>
                                 <CardContent sx={{ pb: '12px !important' }}>
@@ -247,14 +414,62 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                         <Typography variant='body2'>
                                             Hen Capacity: {vehicle.henCapacity || '-'}
                                         </Typography>
-                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                        {vehicle.serviceDate && (() => { const urgent = vehicle.daysUntilService !== null && vehicle.daysUntilService !== undefined && vehicle.daysUntilService <= 10; return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Service: {serviceStatusLabel}
+                                            </Typography>
+                                        ); })()}
+                                        {vehicle.insuranceDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.insuranceDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Insurance Exp: {label}
+                                            </Typography>
+                                        ); })()}
+                                        {vehicle.fcDueDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.fcDueDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                FC Due: {label}
+                                            </Typography>
+                                        ); })()}
+                                        {vehicle.taxDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.taxDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Tax Due: {label}
+                                            </Typography>
+                                        ); })()}
+                                        {vehicle.permitDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.permitDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Permit Exp: {label}
+                                            </Typography>
+                                        ); })()}
+                                        {vehicle.pollutionDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.pollutionDate); return (
+                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
+                                                Pollution Due: {label}
+                                            </Typography>
+                                        ); })()}
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, flexWrap: 'wrap' }}>
+                                            <Tooltip title='Add Maintenance'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleMaintenanceClick(vehicle)}
+                                                    color='warning'
+                                                >
+                                                    <BuildIcon fontSize='small' />
+                                                </IconButton>
+                                            </Tooltip>
+                                            <Tooltip title='Add Diesel'>
+                                                <IconButton
+                                                    size='small'
+                                                    onClick={() => handleDieselClick(vehicle)}
+                                                    color='info'
+                                                >
+                                                    <LocalGasStationIcon fontSize='small' />
+                                                </IconButton>
+                                            </Tooltip>
                                             <Tooltip title='Edit'>
                                                 <IconButton
                                                     size='small'
                                                     onClick={() => handleEditClick(vehicle)}
                                                     color='primary'
                                                 >
-                                                    <EditIcon />
+                                                    <EditIcon fontSize='small' />
                                                 </IconButton>
                                             </Tooltip>
                                             <Tooltip title='Delete'>
@@ -263,7 +478,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                                     onClick={() => handleDeleteClick(vehicle)}
                                                     color='error'
                                                 >
-                                                    <DeleteIcon />
+                                                    <DeleteIcon fontSize='small' />
                                                 </IconButton>
                                             </Tooltip>
                                         </Box>
@@ -307,6 +522,26 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 }}
                 onConfirm={handleConfirmDelete}
                 vehicleId={selectedVehicle?.id || 0}
+            />
+
+            <QuickAddMaintenanceDialog
+                open={maintenanceDialogOpen}
+                onClose={() => {
+                    setMaintenanceDialogOpen(false);
+                    setMaintenanceTarget(null);
+                }}
+                onAdd={handleAddMaintenance}
+                vehicleRegistration={maintenanceTarget?.registrationNumber || ''}
+            />
+
+            <QuickAddDieselDialog
+                open={dieselDialogOpen}
+                onClose={() => {
+                    setDieselDialogOpen(false);
+                    setDieselTarget(null);
+                }}
+                onAdd={handleAddDiesel}
+                vehicleRegistration={dieselTarget?.registrationNumber || ''}
             />
         </Box>
     );

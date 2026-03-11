@@ -312,45 +312,52 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
-                        🐓 Poultry Orders
+                    <Typography 
+                        variant='h4' 
+                        sx={{ 
+                            fontWeight: 900, 
+                            color: 'text.primary', 
+                            letterSpacing: '-0.02em',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5
+                        }}
+                    >
+                        <Box component="span" sx={{ fontSize: '1.2em' }}>🐓</Box> Poultry Orders
                     </Typography>
-                    <Button variant='contained' size="small" startIcon={<AddIcon />} onClick={handleAddClick} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700 }}>
-                        Add Poultry Order
-                    </Button>
                 </Box>
-
                 <TextField
                     size="small"
-                    placeholder="Search..."
+                    placeholder="Search orders..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 200,
+                        width: 280,
                         '& .MuiInputBase-root': {
-                            height: 32,
-                            fontSize: '0.875rem',
-                            bgcolor: 'action.hover',
-                            borderRadius: 2,
+                            height: 44,
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '14px',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
                         }
                     }}
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}
                 />
             </Box>
 
-            {/* Date Navigation Bar */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, overflowX: 'auto', pb: 1 }}>
+            {/* Premium Date Navigation Bar */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, overflowX: 'auto', pb: 1, py: 1 }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                        label="Select Date"
+                        label="Filter by Date"
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
                             if (date) {
@@ -362,42 +369,73 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                 size: 'small',
                                 sx: {
                                     '& .MuiOutlinedInput-root': {
-                                        color: 'text.primary',
-                                        borderRadius: 2,
-                                        bgcolor: 'background.paper',
-                                        '& fieldset': { borderColor: 'rgba(255,255,255,0.1)' },
-                                        '&:hover fieldset': { borderColor: 'rgba(255,255,255,0.2)' },
+                                        borderRadius: '14px',
+                                        height: 44,
+                                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
+                                        '& fieldset': { border: '1px solid rgba(255, 255, 255, 0.05)' },
                                         width: '180px',
                                     },
-                                    '& .MuiInputLabel-root': { color: 'text.secondary', fontSize: '0.85rem' },
                                 },
                             },
                         }}
                     />
                 </LocalizationProvider>
-                <Box sx={{ height: '30px', width: '1px', bgcolor: 'divider', mx: 1 }} />
-                {allDates.slice(0, 5).map(dateStr => {
-                    const isSelected = dateStr === activeDate;
-                    const parsed = parseISO(dateStr);
-                    return (
-                        <Box
-                            key={dateStr}
-                            onClick={() => setSelectedDate(dateStr)}
-                            sx={{
-                                px: 2.5, py: 0.8, borderRadius: 2, border: '1px solid',
-                                borderColor: isSelected ? 'primary.main' : 'rgba(255,255,255,0.08)',
-                                bgcolor: isSelected ? 'rgba(59,130,246,0.15)' : 'transparent',
-                                color: isSelected ? 'primary.contrastText' : 'text.secondary',
-                                cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap',
-                                '&:hover': { bgcolor: 'action.hover', color: 'primary.main' },
-                            }}
-                        >
-                            <Typography variant="body2" fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
-                                {format(parsed, 'MMM d')}
-                            </Typography>
-                        </Box>
-                    );
-                })}
+                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto' }} />
+                <Stack direction="row" spacing={1.5}>
+                    {allDates.slice(0, 5).map(dateStr => {
+                        const isSelected = dateStr === activeDate;
+                        const parsed = parseISO(dateStr);
+                        return (
+                            <Box
+                                key={dateStr}
+                                onClick={() => setSelectedDate(dateStr)}
+                                sx={{
+                                    px: 2.5, 
+                                    py: 1.2, 
+                                    borderRadius: '14px', 
+                                    border: '1px solid',
+                                    borderColor: isSelected ? 'primary.main' : 'rgba(255, 255, 255, 0.03)',
+                                    bgcolor: isSelected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(30, 41, 59, 0.3)',
+                                    color: isSelected ? 'primary.main' : 'text.secondary',
+                                    cursor: 'pointer', 
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
+                                    whiteSpace: 'nowrap',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    minWidth: 80,
+                                    '&:hover': { 
+                                        bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
+                                        transform: 'translateY(-2px)',
+                                        boxShadow: isSelected ? '0 10px 15px -3px rgba(99, 102, 241, 0.2)' : 'none'
+                                    },
+                                }}
+                            >
+                                <Typography variant="caption" sx={{ fontSize: '0.7rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700 }}>
+                                    {format(parsed, 'EEE')}
+                                </Typography>
+                                <Typography variant="body2" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                                    {format(parsed, 'MMM d')}
+                                </Typography>
+                            </Box>
+                        );
+                    })}
+                </Stack>
+                <Button 
+                    variant="outlined" 
+                    startIcon={<AddIcon />} 
+                    onClick={handleAddClick} 
+                    sx={{ 
+                        borderRadius: '14px', 
+                        height: 48, 
+                        px: 3, 
+                        ml: 'auto',
+                        borderWidth: '2px',
+                        '&:hover': { borderWidth: '2px' }
+                    }}
+                >
+                    New Poultry Order
+                </Button>
             </Box>
 
             {activeDate && (

@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, type FC } from 'react';
-import { alpha } from '@mui/material/styles';
 import {
     Box,
     Chip,
@@ -318,111 +317,132 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
     return (
         <Box
             sx={{
-                borderRadius: 2.5,
+                borderRadius: '20px',
                 overflow: 'hidden',
                 border: '1px solid',
-                borderColor: isComplete ? 'success.main' : hasPending ? 'error.main' : 'divider',
-                bgcolor: 'background.paper',
-                mb: 2,
-                transition: 'border-color 0.2s',
+                borderColor: isComplete 
+                    ? 'rgba(34, 197, 94, 0.2)' 
+                    : hasPending 
+                        ? 'rgba(239, 68, 68, 0.2)' 
+                        : 'rgba(255, 255, 255, 0.05)',
+                bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)',
+                backdropFilter: 'blur(10px)',
+                mb: 2.5,
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                '&:hover': {
+                    borderColor: isComplete ? 'rgba(34, 197, 94, 0.4)' : 'rgba(255, 255, 255, 0.1)',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 12px 20px -5px rgba(0, 0, 0, 0.15)',
+                }
             }}
         >
             {/* ── Card Header ── */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 2.5, py: 2, flexWrap: 'wrap' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, px: 3, py: 2.5, flexWrap: 'wrap' }}>
                 {/* Avatar */}
                 <Avatar
                     sx={{
-                        width: 42, height: 42,
-                        bgcolor: isComplete ? 'success.dark' : 'action.hover',
-                        color: isComplete ? 'success.light' : 'primary.main',
-                        border: '2px solid',
-                        borderColor: isComplete ? 'success.main' : 'rgba(255,255,255,0.12)',
+                        width: 48, height: 48,
+                        bgcolor: isComplete ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 255, 255, 0.05)',
+                        color: isComplete ? 'success.main' : 'primary.main',
+                        border: '1px solid',
+                        borderColor: isComplete ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 255, 255, 0.1)',
+                        boxShadow: isComplete ? '0 0 15px rgba(34, 197, 94, 0.1)' : 'none',
                         flexShrink: 0,
                     }}
                 >
-                    <StoreIcon fontSize='small' />
+                    <StoreIcon fontSize='medium' />
                 </Avatar>
 
                 {/* Shop Info */}
-                <Box sx={{ flex: 1, minWidth: 120 }}>
-                    <Typography variant='subtitle1' fontWeight={700} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                <Box sx={{ flex: 1, minWidth: 150 }}>
+                    <Typography variant='subtitle1' sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2, letterSpacing: '-0.01em' }}>
                         {group.shopName}
                     </Typography>
-                    <Typography variant='caption' sx={{ color: 'text.disabled' }}>
-                        {group.shopCode || '—'} · {group.paymentsCount} payment{group.paymentsCount !== 1 ? 's' : ''}
+                    <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 500 }}>
+                        {group.shopCode || '—'} · {group.paymentsCount} payments tracked
                     </Typography>
                 </Box>
-                {/* Amount Summary (Auto-Corrected layout) */}
-                <Box sx={{ display: 'flex', gap: 3.5, flexWrap: 'wrap', alignItems: 'center', ml: 'auto' }}>
+
+                {/* Amount Summary */}
+                <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center', ml: 'auto' }}>
                     <Box sx={{ textAlign: 'right' }}>
-                        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>Total Bill</Typography>
-                        <Typography variant='body1' fontWeight={800} color='text.primary' sx={{ fontSize: '1.05rem', letterSpacing: -0.2 }}>{formatCurrency(group.totalAmount)}</Typography>
+                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Total Bill</Typography>
+                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1.1rem' }}>{formatCurrency(group.totalAmount)}</Typography>
                     </Box>
                     <Box sx={{ textAlign: 'right' }}>
-                        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>Collected</Typography>
-                        <Typography variant='body1' fontWeight={800} color='success.main' sx={{ fontSize: '1.05rem', letterSpacing: -0.2 }}>{formatCurrency(group.totalCollected)}</Typography>
+                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Collected</Typography>
+                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'success.main', fontSize: '1.1rem' }}>{formatCurrency(group.totalCollected)}</Typography>
                     </Box>
-                    <Box sx={{ textAlign: 'right', minWidth: 80 }}>
-                        <Typography variant='caption' color='text.disabled' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>Pending</Typography>
-                        <Typography variant='body1' fontWeight={900} sx={{ color: hasPending ? 'error.main' : 'success.main', fontSize: '1.05rem', letterSpacing: -0.2 }}>
+                    <Box sx={{ textAlign: 'right', minWidth: 90 }}>
+                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Pending</Typography>
+                        <Typography variant='body1' sx={{ fontWeight: 900, color: hasPending ? 'error.main' : 'success.main', fontSize: '1.1rem' }}>
                             {formatCurrency(group.pendingAmount)}
                         </Typography>
                     </Box>
-                    {group.unverifiedAmount > 0 && (
-                        <Box sx={{ textAlign: 'right', minWidth: 80, pl: 2, borderLeft: '1px solid', borderColor: 'divider' }}>
-                            <Typography variant='caption' color='warning.main' sx={{ display: 'block', mb: 0.25, fontWeight: 700, textTransform: 'uppercase', fontSize: '0.62rem', letterSpacing: 0.8 }}>To Verify</Typography>
-                            <Typography variant='body1' fontWeight={900} color='warning.main' sx={{ fontSize: '1.05rem', letterSpacing: -0.2 }}>
-                                {formatCurrency(group.unverifiedAmount)}
-                            </Typography>
-                        </Box>
-                    )}
                 </Box>
 
-                {/* Status + Actions */}
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexShrink: 0, ml: 2 }}>
-                    <Chip
-                        label={group.status}
-                        size='small'
-                        color={group.status === 'Paid' ? 'success' : group.status === 'Partial' ? 'warning' : 'error'}
-                        sx={{ fontSize: '0.65rem', height: 22, fontWeight: 700 }}
-                    />
+                {/* Actions */}
+                <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexShrink: 0, ml: 2 }}>
                     <Button
-                        size='small'
+                        size='medium'
                         variant='contained'
-                        color='success'
+                        color='primary'
                         startIcon={<AddIcon />}
                         disabled={group.orders.length === 0}
                         onClick={() => onRecord(group as any)}
-                        sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.78rem', borderRadius: 1.5 }}
+                        sx={{ 
+                            textTransform: 'none', 
+                            fontWeight: 700, 
+                            borderRadius: '12px',
+                            px: 2.5,
+                            boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
+                            '&:hover': {
+                                boxShadow: '0 6px 16px rgba(99, 102, 241, 0.3)',
+                            }
+                         }}
                     >
                         Collect
                     </Button>
-                    <Tooltip title={ordersOpen ? 'Hide History' : 'View Payment History'}>
-                        <IconButton
-                            size='small'
-                            onClick={() => setOrdersOpen(p => !p)}
-                            sx={{ color: 'text.secondary', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 1 }}
-                        >
-                            {ordersOpen ? <ExpandLessIcon fontSize='small' /> : <ExpandMoreIcon fontSize='small' />}
-                        </IconButton>
-                    </Tooltip>
+                    <IconButton
+                        size='medium'
+                        onClick={() => setOrdersOpen(p => !p)}
+                        sx={{ 
+                            color: 'text.secondary', 
+                            bgcolor: 'rgba(255, 255, 255, 0.05)', 
+                            borderRadius: '12px',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                            transition: 'all 0.2s',
+                            '&:hover': {
+                                bgcolor: 'rgba(255, 255, 255, 0.1)',
+                                color: 'primary.main',
+                            }
+                        }}
+                    >
+                        {ordersOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                    </IconButton>
                 </Box>
             </Box>
 
             {/* ── Progress Bar ── */}
-            <Box sx={{ px: 2.5, pb: 1.25 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box sx={{ px: 3, pb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <LinearProgress
                         variant='determinate'
                         value={pct}
-                        color={isComplete ? 'success' : pct > 0 ? 'primary' : 'error'}
                         sx={{
-                            flex: 1, height: 6, borderRadius: 3,
-                            bgcolor: 'rgba(255,255,255,0.06)',
-                            '& .MuiLinearProgress-bar': { borderRadius: 3 },
+                            flex: 1, 
+                            height: 8, 
+                            borderRadius: 4,
+                            bgcolor: 'rgba(255, 255, 255, 0.05)',
+                            '& .MuiLinearProgress-bar': { 
+                                borderRadius: 4,
+                                background: isComplete 
+                                    ? 'linear-gradient(90deg, #22C55E 0%, #4ADE80 100%)' 
+                                    : 'linear-gradient(90deg, #6366F1 0%, #A855F7 100%)',
+                            },
                         }}
                     />
-                    <Typography variant='caption' sx={{ color: statusColor, fontWeight: 700, minWidth: 34, textAlign: 'right' }}>
+                    <Typography variant='caption' sx={{ color: statusColor, fontWeight: 800, minWidth: 40, textAlign: 'right', fontSize: '0.85rem' }}>
                         {pct}%
                     </Typography>
                 </Box>
@@ -626,41 +646,50 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     return (
         <Box sx={{ width: '100%' }}>
             {/* Header Row */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5 }}>
-                        💸 Collections
+                    <Typography 
+                        variant='h4' 
+                        sx={{ 
+                            fontWeight: 900, 
+                            color: 'text.primary', 
+                            letterSpacing: '-0.02em',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5
+                        }}
+                    >
+                        <Box component="span" sx={{ fontSize: '1.2em' }}>💸</Box> Collections
                     </Typography>
                 </Box>
                 <TextField
                     size="small"
-                    placeholder="Search vehicles, shops..."
+                    placeholder="Search shops or codes..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 250,
+                        width: 280,
                         '& .MuiInputBase-root': {
-                            height: 32,
-                            fontSize: '0.875rem',
-                            bgcolor: 'rgba(255,255,255,0.05)',
-                            borderRadius: 2,
+                            height: 44,
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
+                            borderRadius: '14px',
+                            backdropFilter: 'blur(8px)',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
                         }
                     }}
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
+                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}
                 />
             </Box>
-            <Box sx={{ mb: 3, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
-                <Box>
-                    <Typography variant='body2' sx={{ color: 'text.secondary', mt: 0.5 }}>
-                        All payments are stored in the collections table · grouped by shop below
-                    </Typography>
-                </Box>
+            <Box sx={{ mb: 4 }}>
+                <Typography variant='body1' sx={{ color: 'text.secondary', fontWeight: 500 }}>
+                    Grouped by shop · Integrated tracking across orders & collections
+                </Typography>
             </Box>
 
             {/* ── Summary Cards ── */}
@@ -668,32 +697,39 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 <Box
                     sx={{
                         display: 'grid',
-                        gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr' },
+                        gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr 1fr' },
                         gap: 1.5,
-                        mb: 2.5,
+                        mb: 3,
                     }}
                 >
                     {[
-                        { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: 'action.hover' },
-                        { label: 'Collected', value: formatCurrency(summary.totalCollected), color: 'success.main', bg: 'action.hover' },
-                        { label: 'Missing / Due', value: formatCurrency(summary.totalPending), color: 'error.main', bg: 'action.hover' },
-                        { label: 'To Verify', value: formatCurrency(totalUnverified), color: 'warning.main', bg: totalUnverified > 0 ? alpha(theme.palette.warning.main, 0.1) : 'action.hover' },
-                        { label: `${collectionRate}% Collected`, value: `${summary.paidCount ?? 0} Paid · ${summary.partialCount ?? 0} Partial · ${summary.unpaidCount ?? 0} Unpaid`, color: 'info.main', bg: 'action.hover' },
+                        { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)' },
+                        { label: 'Collected', value: formatCurrency(summary.totalCollected), color: 'success.main', bg: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(34, 197, 94, 0.05)' },
+                        { label: 'Missing / Due', value: formatCurrency(summary.totalPending), color: 'error.main', bg: theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(239, 68, 68, 0.05)' },
+                        { label: 'To Verify', value: formatCurrency(totalUnverified), color: 'warning.main', bg: totalUnverified > 0 ? 'rgba(245, 158, 11, 0.1)' : (theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)') },
+                        { label: 'Rate', value: `${collectionRate}%`, color: 'primary.main', bg: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.08)' : 'rgba(79, 70, 229, 0.05)' },
                     ].map(item => (
                         <Box
                             key={item.label}
                             sx={{
                                 bgcolor: item.bg,
-                                border: '1px solid rgba(255,255,255,0.07)',
-                                borderRadius: 2,
-                                px: 1.5,
-                                py: 1,
+                                border: '1px solid rgba(255, 255, 255, 0.05)',
+                                borderRadius: '18px',
+                                px: 2.5,
+                                py: 2,
+                                backdropFilter: 'blur(10px)',
+                                transition: 'all 0.3s ease',
+                                '&:hover': {
+                                    transform: 'translateY(-2px)',
+                                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                                }
                             }}
                         >
-                            <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, display: 'block', mb: 0.2 }}>
+                            <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em', display: 'block', mb: 0.5 }}>
                                 {item.label}
                             </Typography>
-                            <Typography variant='subtitle1' fontWeight={800} sx={{ color: item.color, lineHeight: 1.2 }}>
+                            <Typography variant='h5' fontWeight={900} sx={{ color: item.color, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
                                 {item.value}
                             </Typography>
                         </Box>

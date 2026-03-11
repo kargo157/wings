@@ -9,7 +9,7 @@ import {
     useDeleteApiVehiclesId,
     getGetApiVehiclesQueryKey,
 } from '../../api/generated/vehicles/vehicles';
-import type { Vehicle, VehicleInput } from '../../api/generated/models';
+import type { Vehicle, VehicleInput, VehicleMaintenanceItem, VehicleDieselItem, VehicleInputMaintenanceItem, VehicleInputDieselItem } from '../../api/generated/models';
 
 const VehiclesDetails: FC = () => {
     const queryClient = useQueryClient();
@@ -35,51 +35,59 @@ const VehiclesDetails: FC = () => {
         },
     });
 
+    const sanitizeMaintenanceRecords = (records?: VehicleMaintenanceItem[]): VehicleInputMaintenanceItem[] | undefined => {
+        if (!records || records.length === 0) {return undefined;}
+        return records
+            .filter((record) => record.date && record.price !== undefined)
+            .map((record) => ({
+                date: record.date as string,
+                price: record.price as number,
+                details: record.details ?? '',
+            }));
+    };
+
+    const sanitizeDieselRecords = (records?: VehicleDieselItem[]): VehicleInputDieselItem[] | undefined => {
+        if (!records || records.length === 0) {return undefined;}
+        return records
+            .filter((record) => record.date && record.amount !== undefined)
+            .map((record) => ({
+                date: record.date as string,
+                amount: record.amount as number,
+            }));
+    };
+
+    const buildVehicleInput = (vehicle: Omit<Vehicle, 'id'> | Vehicle): VehicleInput => ({
+        registrationNumber: vehicle.registrationNumber!,
+        vehicleType: vehicle.vehicleType!,
+        henCapacity: vehicle.henCapacity!,
+        make: vehicle.make,
+        model: vehicle.model,
+        year: vehicle.year,
+        status: vehicle.status,
+        maintenance: sanitizeMaintenanceRecords(vehicle.maintenance),
+        serviceDate: vehicle.serviceDate,
+        avgMileage: vehicle.avgMileage,
+        diesel: sanitizeDieselRecords(vehicle.diesel),
+        insuranceDate: vehicle.insuranceDate,
+        fcDueDate: vehicle.fcDueDate,
+        taxDate: vehicle.taxDate,
+        permitDate: vehicle.permitDate,
+        pollutionDate: vehicle.pollutionDate,
+    });
+
     const handleAddVehicle = (vehicleData: Omit<Vehicle, 'id'>) => {
-        // Validate required fields for VehicleInput
-        if (
-            !vehicleData.registrationNumber ||
-            !vehicleData.vehicleType ||
-            vehicleData.henCapacity === undefined
-        ) {
-            console.error('Missing required fields for creating vehicle');
+        if (!vehicleData.registrationNumber || !vehicleData.vehicleType || vehicleData.henCapacity === undefined) {
             return;
         }
-
-        const input: VehicleInput = {
-            registrationNumber: vehicleData.registrationNumber,
-            vehicleType: vehicleData.vehicleType,
-            henCapacity: vehicleData.henCapacity,
-            make: vehicleData.make,
-            model: vehicleData.model,
-            status: vehicleData.status,
-        };
-
-        addVehicle({ data: input });
+        addVehicle({ data: buildVehicleInput(vehicleData) });
     };
 
     const handleEditVehicle = (updatedVehicle: Vehicle) => {
         if (!updatedVehicle.id) { return; }
-
-        if (
-            !updatedVehicle.registrationNumber ||
-            !updatedVehicle.vehicleType ||
-            updatedVehicle.henCapacity === undefined
-        ) {
-            console.error('Missing required fields for updating vehicle');
+        if (!updatedVehicle.registrationNumber || !updatedVehicle.vehicleType || updatedVehicle.henCapacity === undefined) {
             return;
         }
-
-        const input: VehicleInput = {
-            registrationNumber: updatedVehicle.registrationNumber,
-            vehicleType: updatedVehicle.vehicleType,
-            henCapacity: updatedVehicle.henCapacity,
-            make: updatedVehicle.make,
-            model: updatedVehicle.model,
-            status: updatedVehicle.status,
-        };
-
-        updateVehicle({ id: updatedVehicle.id, data: input });
+        updateVehicle({ id: updatedVehicle.id, data: buildVehicleInput(updatedVehicle) });
     };
 
     const handleDeleteVehicle = (vehicleToDelete: Vehicle) => {
@@ -107,14 +115,12 @@ const VehiclesDetails: FC = () => {
     }
 
     return (
-        <Box sx={{ width: '100%' }}>
-            <VehicleList
-                vehicles={vehicles?.data ?? []}
-                onAddVehicle={handleAddVehicle}
-                onEditVehicle={handleEditVehicle}
-                onDeleteVehicle={handleDeleteVehicle}
-            />
-        </Box>
+        <VehicleList
+            vehicles={vehicles?.data ?? []}
+            onAddVehicle={handleAddVehicle}
+            onEditVehicle={handleEditVehicle}
+            onDeleteVehicle={handleDeleteVehicle}
+        />
     );
 };
 

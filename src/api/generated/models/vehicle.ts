@@ -15,6 +15,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import type { VehicleVehicleType } from './vehicleVehicleType';
 import type { VehicleStatus } from './vehicleStatus';
+import type { VehicleMaintenanceItem } from './vehicleMaintenanceItem';
+import type { VehicleDieselItem } from './vehicleDieselItem';
 
 export interface Vehicle {
   id?: number;
@@ -25,6 +27,31 @@ export interface Vehicle {
   year?: number;
   henCapacity?: number;
   status?: VehicleStatus;
+  maintenance?: VehicleMaintenanceItem[];
+  /** @nullable */
+  serviceDate?: string | null;
+  /** @nullable */
+  insuranceDate?: string | null;
+  /** @nullable */
+  fcDueDate?: string | null;
+  /** @nullable */
+  taxDate?: string | null;
+  /** @nullable */
+  permitDate?: string | null;
+  /** @nullable */
+  pollutionDate?: string | null;
+  /**
+   * Average mileage in km/L
+   * @minimum 0
+   * @nullable
+   */
+  avgMileage?: number | null;
+  /**
+   * Calculated days until next service (negative if overdue). Example: serviceDate 2027-02-22 → 346 days. Overdue service → -5 days.
+   * @nullable
+   */
+  readonly daysUntilService?: number | null;
+  diesel?: VehicleDieselItem[];
   createdAt?: string;
   updatedAt?: string;
   /** @nullable */
