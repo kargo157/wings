@@ -7,6 +7,7 @@ import {
     Button,
     TextField,
     Stack,
+    Alert,
 } from '@mui/material';
 import type { VehicleMaintenanceItem } from '../../api/generated/models';
 
@@ -28,25 +29,40 @@ export default function QuickAddMaintenanceDialog({
         price: 0,
         details: '',
     });
+    const [validationError, setValidationError] = useState('');
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name]: name === 'price' ? parseFloat(value) || 0 : value,
+            [name]: name === 'price' ? (value === '' ? 0 : parseFloat(value)) : value,
         }));
+        setValidationError(''); // Clear error on input change
     };
 
     const handleAdd = () => {
-        if (formData.date && formData.price && formData.details) {
-            onAdd(formData);
-            setFormData({
-                date: new Date().toISOString().slice(0, 16),
-                price: 0,
-                details: '',
-            });
-            onClose();
+        // Validate fields
+        if (!formData.date) {
+            setValidationError('Please select a date and time');
+            return;
         }
+        if (formData.price === null || formData.price === undefined || formData.price < 0) {
+            setValidationError('Please enter a valid price');
+            return;
+        }
+        if (!formData.details || formData.details.trim() === '') {
+            setValidationError('Please enter maintenance details');
+            return;
+        }
+
+        onAdd(formData);
+        setFormData({
+            date: new Date().toISOString().slice(0, 16),
+            price: 0,
+            details: '',
+        });
+        setValidationError('');
+        onClose();
     };
 
     return (
@@ -54,6 +70,8 @@ export default function QuickAddMaintenanceDialog({
             <DialogTitle>Add Maintenance Record - {vehicleRegistration}</DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 2 }}>
+                    {validationError && <Alert severity='error'>{validationError}</Alert>}
+                    
                     <TextField
                         fullWidth
                         label='Date & Time'
@@ -62,15 +80,17 @@ export default function QuickAddMaintenanceDialog({
                         value={formData.date || ''}
                         onChange={handleInputChange}
                         InputLabelProps={{ shrink: true }}
+                        required
                     />
                     <TextField
                         fullWidth
                         label='Price (₹)'
                         name='price'
                         type='number'
-                        value={formData.price || 0}
+                        value={formData.price}
                         onChange={handleInputChange}
                         inputProps={{ step: '0.01', min: '0' }}
+                        required
                     />
                     <TextField
                         fullWidth
@@ -81,6 +101,7 @@ export default function QuickAddMaintenanceDialog({
                         value={formData.details || ''}
                         onChange={handleInputChange}
                         placeholder='e.g., Oil change and filter replacement'
+                        required
                     />
                 </Stack>
             </DialogContent>
