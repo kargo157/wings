@@ -347,11 +347,13 @@ export const DeliveryList: FC = () => {
                             <Box
                                 onClick={() => toggleVehicle(tripId)}
                                 sx={{
-                                    p: 2.5,
+                                    p: { xs: 1.5, sm: 2.5 },
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
                                     cursor: 'pointer',
+                                    flexDirection: { xs: 'column', sm: 'row' },
+                                    gap: { xs: 2, sm: 0 },
                                     '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' }
                                 }}
                             >
@@ -387,7 +389,7 @@ export const DeliveryList: FC = () => {
                                 </Box>
 
                                 {/* Progress Section */}
-                                <Box sx={{ flex: 1, px: 4 }}>
+                                <Box sx={{ flex: 1, width: { xs: '100%', sm: 'auto' }, px: { xs: 1.5, sm: 4 } }}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>Delivery Progress</Typography>
                                         <Typography variant="caption" fontWeight={700} sx={{ color: 'text.primary' }}>{pct}%</Typography>
@@ -406,7 +408,7 @@ export const DeliveryList: FC = () => {
                                 </Box>
 
                                 {/* Stats & Expand */}
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, ml: 2 }}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, ml: { xs: 0, sm: 2 }, flexDirection: { xs: 'column', sm: 'row' }, width: { xs: '100%', sm: 'auto' } }}>
                                     <Box sx={{ textAlign: 'right' }}>
                                         <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5, color: 'text.secondary' }}>
                                             <StorefrontIcon sx={{ fontSize: 14 }} /> {vehicle.totalAssigned} shops
