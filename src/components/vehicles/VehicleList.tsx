@@ -27,6 +27,7 @@ import BuildIcon from '@mui/icons-material/Build';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
+import { formatDate } from '../../utils/formatters';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
 import QuickAddMaintenanceDialog from './QuickAddMaintenanceDialog';
@@ -185,6 +186,46 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 minWidth: 220,
                 renderCell: (params: GridRenderCellParams<Vehicle, number | null>) =>
                     getServiceStatusLabel(params.value, params.row.serviceDate),
+            },
+            {
+                field: 'insuranceDate',
+                headerName: 'Insurance Exp',
+                flex: 1,
+                minWidth: 130,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
+                    formatDate(params.value ?? undefined),
+            },
+            {
+                field: 'fcDueDate',
+                headerName: 'FC Due',
+                flex: 1,
+                minWidth: 120,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
+                    formatDate(params.value ?? undefined),
+            },
+            {
+                field: 'taxDate',
+                headerName: 'Tax Due',
+                flex: 1,
+                minWidth: 120,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
+                    formatDate(params.value ?? undefined),
+            },
+            {
+                field: 'permitDate',
+                headerName: 'Permit Exp',
+                flex: 1,
+                minWidth: 120,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
+                    formatDate(params.value ?? undefined),
+            },
+            {
+                field: 'pollutionDate',
+                headerName: 'Pollution Due',
+                flex: 1,
+                minWidth: 130,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) =>
+                    formatDate(params.value ?? undefined),
             },
             {
                 field: 'status',
@@ -351,6 +392,31 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                         {vehicle.serviceDate && (
                                             <Typography variant='body2'>
                                                 Service: {serviceStatusLabel}
+                                            </Typography>
+                                        )}
+                                        {vehicle.insuranceDate && (
+                                            <Typography variant='body2'>
+                                                Insurance Exp: {formatDate(vehicle.insuranceDate)}
+                                            </Typography>
+                                        )}
+                                        {vehicle.fcDueDate && (
+                                            <Typography variant='body2'>
+                                                FC Due: {formatDate(vehicle.fcDueDate)}
+                                            </Typography>
+                                        )}
+                                        {vehicle.taxDate && (
+                                            <Typography variant='body2'>
+                                                Tax Due: {formatDate(vehicle.taxDate)}
+                                            </Typography>
+                                        )}
+                                        {vehicle.permitDate && (
+                                            <Typography variant='body2'>
+                                                Permit Exp: {formatDate(vehicle.permitDate)}
+                                            </Typography>
+                                        )}
+                                        {vehicle.pollutionDate && (
+                                            <Typography variant='body2'>
+                                                Pollution Due: {formatDate(vehicle.pollutionDate)}
                                             </Typography>
                                         )}
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, flexWrap: 'wrap' }}>
