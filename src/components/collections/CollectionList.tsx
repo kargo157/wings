@@ -646,17 +646,18 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     return (
         <Box sx={{ width: '100%' }}>
             {/* Header Row */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography 
-                        variant='h4' 
-                        sx={{ 
-                            fontWeight: 900, 
-                            color: 'text.primary', 
+                    <Typography
+                        variant='h4'
+                        sx={{
+                            fontWeight: 900,
+                            color: 'text.primary',
                             letterSpacing: '-0.02em',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5
+                            gap: 1.5,
+                            fontSize: { xs: '1.25rem', sm: '2.125rem' }
                         }}
                     >
                         <Box component="span" sx={{ fontSize: '1.2em' }}>💸</Box> Collections
@@ -668,7 +669,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 280,
+                        width: { xs: '100%', sm: 280 },
                         '& .MuiInputBase-root': {
                             height: 44,
                             bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
@@ -680,7 +681,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
+                                <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}

@@ -11,6 +11,8 @@ import {
     Select,
     MenuItem,
     Box,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import type { User, UserInput, UserInputStatus } from '../../api/generated/models';
 
@@ -39,6 +41,8 @@ const UserForm: FC<UserFormProps> = ({
     onSubmit,
     isSubmitting = false,
 }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState(initialFormState);
     const isEditMode = Boolean(user);
 
@@ -78,14 +82,14 @@ const UserForm: FC<UserFormProps> = ({
         <Dialog
             open={open}
             onClose={onClose}
-            maxWidth='sm'
+            maxWidth={isMobile ? 'xs' : 'sm'}
             fullWidth
         >
             <form onSubmit={handleSubmit}>
-                <DialogTitle>
+                <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>
                     {isEditMode ? 'Edit User' : 'Add New User'}
                 </DialogTitle>
-                <DialogContent>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                     <Box
                         sx={{
                             display: 'grid',
@@ -101,6 +105,7 @@ const UserForm: FC<UserFormProps> = ({
                             value={formData.username}
                             onChange={handleChange}
                             helperText='Required and must be unique'
+                            size='small'
                         />
                         <TextField
                             required
@@ -109,6 +114,7 @@ const UserForm: FC<UserFormProps> = ({
                             fullWidth
                             value={formData.firstName}
                             onChange={handleChange}
+                            size='small'
                         />
                         <TextField
                             required
@@ -117,6 +123,7 @@ const UserForm: FC<UserFormProps> = ({
                             fullWidth
                             value={formData.lastName}
                             onChange={handleChange}
+                            size='small'
                         />
                         <TextField
                             required
@@ -130,6 +137,7 @@ const UserForm: FC<UserFormProps> = ({
                                 pattern: '[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$',
                             }}
                             helperText='Enter a valid email address'
+                            size='small'
                         />
                         <TextField
                             required
@@ -139,6 +147,7 @@ const UserForm: FC<UserFormProps> = ({
                             value={formData.phone || ''}
                             onChange={handleChange}
                             type='tel'
+                            size='small'
                         />
                         <FormControl fullWidth required>
                             <InputLabel id='role-label'>Role</InputLabel>
@@ -148,6 +157,7 @@ const UserForm: FC<UserFormProps> = ({
                                 value={formData.role}
                                 label='Role'
                                 onChange={handleChange}
+                                size='small'
                             >
                                 <MenuItem value='admin'>Admin</MenuItem>
                                 <MenuItem value='manager'>Manager</MenuItem>
@@ -163,6 +173,7 @@ const UserForm: FC<UserFormProps> = ({
                                 value={formData.status || 'Active'}
                                 label='Status'
                                 onChange={handleChange}
+                                size='small'
                             >
                                 <MenuItem value='Active'>Active</MenuItem>
                                 <MenuItem value='Inactive'>Inactive</MenuItem>
@@ -170,13 +181,14 @@ const UserForm: FC<UserFormProps> = ({
                         </FormControl>
                     </Box>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+                <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                    <Button onClick={onClose} disabled={isSubmitting} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
                     <Button
                         type='submit'
                         variant='contained'
                         color='primary'
                         disabled={isSubmitting}
+                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                     >
                         {isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Add User'}
                     </Button>

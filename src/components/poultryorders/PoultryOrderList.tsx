@@ -312,17 +312,18 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
 
     return (
         <Box sx={{ width: '100%' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography 
-                        variant='h4' 
-                        sx={{ 
-                            fontWeight: 900, 
-                            color: 'text.primary', 
+                    <Typography
+                        variant='h4'
+                        sx={{
+                            fontWeight: 900,
+                            color: 'text.primary',
                             letterSpacing: '-0.02em',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5
+                            gap: 1.5,
+                            fontSize: { xs: '1.25rem', sm: '2.125rem' }
                         }}
                     >
                         <Box component="span" sx={{ fontSize: '1.2em' }}>🐓</Box> Poultry Orders
@@ -334,7 +335,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
-                        width: 280,
+                        width: { xs: '100%', sm: 280 },
                         '& .MuiInputBase-root': {
                             height: 44,
                             bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
@@ -346,7 +347,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
+                                <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
                     }}
@@ -354,7 +355,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             </Box>
 
             {/* Premium Date Navigation Bar */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4, overflowX: 'auto', pb: 1, py: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 4, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                         label="Filter by Date"
@@ -373,15 +374,16 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                         height: 44,
                                         bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
                                         '& fieldset': { border: '1px solid rgba(255, 255, 255, 0.05)' },
-                                        width: '180px',
+                                        width: { xs: 'auto', sm: '180px' },
+                                        minWidth: { xs: '120px', sm: '180px' },
                                     },
                                 },
                             },
                         }}
                     />
                 </LocalizationProvider>
-                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto' }} />
-                <Stack direction="row" spacing={1.5}>
+                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
+                <Stack direction="row" spacing={{ xs: 0.75, sm: 1.5 }}>
                     {allDates.slice(0, 5).map(dateStr => {
                         const isSelected = dateStr === activeDate;
                         const parsed = parseISO(dateStr);
@@ -390,20 +392,20 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                 key={dateStr}
                                 onClick={() => setSelectedDate(dateStr)}
                                 sx={{
-                                    px: 2.5, 
-                                    py: 1.2, 
-                                    borderRadius: '14px', 
+                                    px: { xs: 1.5, sm: 2.5 },
+                                    py: { xs: 0.8, sm: 1.2 },
+                                    borderRadius: '14px',
                                     border: '1px solid',
                                     borderColor: isSelected ? 'primary.main' : 'rgba(255, 255, 255, 0.03)',
                                     bgcolor: isSelected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(30, 41, 59, 0.3)',
                                     color: isSelected ? 'primary.main' : 'text.secondary',
-                                    cursor: 'pointer', 
-                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)', 
+                                    cursor: 'pointer',
+                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                     whiteSpace: 'nowrap',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
-                                    minWidth: 80,
+                                    minWidth: { xs: 65, sm: 80 },
                                     '&:hover': { 
                                         bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
                                         transform: 'translateY(-2px)',
@@ -421,16 +423,18 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         );
                     })}
                 </Stack>
-                <Button 
-                    variant="outlined" 
-                    startIcon={<AddIcon />} 
-                    onClick={handleAddClick} 
-                    sx={{ 
-                        borderRadius: '14px', 
-                        height: 48, 
-                        px: 3, 
-                        ml: 'auto',
+                <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    onClick={handleAddClick}
+                    sx={{
+                        borderRadius: '14px',
+                        height: { xs: 40, sm: 48 },
+                        px: { xs: 2, sm: 3 },
+                        ml: { xs: 0, sm: 'auto' },
+                        width: { xs: '100%', sm: 'auto' },
                         borderWidth: '2px',
+                        fontSize: { xs: '0.875rem', sm: '1rem' },
                         '&:hover': { borderWidth: '2px' }
                     }}
                 >

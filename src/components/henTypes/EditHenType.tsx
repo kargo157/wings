@@ -8,6 +8,8 @@ import {
     DialogTitle,
     TextField,
     Alert,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import { usePutApiHenTypesId } from '../../api/generated/hen-types/hen-types';
 import type { HenType, HenTypeInput } from '../../api/generated/models';
@@ -20,6 +22,8 @@ interface EditHenTypeProps {
 }
 
 const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<HenTypeInput>({
         code: henType.code || '',
         name: henType.name || '',
@@ -77,15 +81,15 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
     };
 
     return (
-        <Dialog open={open} onClose={handleClose} maxWidth='sm' fullWidth>
-            <DialogTitle>Edit Hen Type</DialogTitle>
-            <DialogContent>
+        <Dialog open={open} onClose={handleClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth>
+            <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600 }}>Edit Hen Type</DialogTitle>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 {apiError && (
                     <Alert severity='error' sx={{ mb: 2 }}>
                         Failed to update hen type: {apiError.message}
                     </Alert>
                 )}
-                <Box component='form' sx={{ pt: 2 }}>
+                <Box component='form' sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <TextField
                         fullWidth
                         label='Code'
@@ -93,7 +97,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         onChange={(e) => handleChange('code', e.target.value)}
                         error={!!errors.code}
                         helperText={errors.code}
-                        margin='normal'
+                        size='small'
                     />
                     <TextField
                         fullWidth
@@ -102,16 +106,16 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         onChange={(e) => handleChange('name', e.target.value)}
                         error={!!errors.name}
                         helperText={errors.name}
-                        margin='normal'
+                        size='small'
                     />
                     <TextField
                         fullWidth
                         label='Description'
                         value={formData.description || ''}
                         onChange={(e) => handleChange('description', e.target.value)}
-                        margin='normal'
                         multiline
                         rows={2}
+                        size='small'
                     />
                     <TextField
                         fullWidth
@@ -119,14 +123,14 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         type='number'
                         value={formData.avgWeightPerHen || ''}
                         onChange={(e) => handleChange('avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        margin='normal'
                         inputProps={{ step: '0.01', min: '0' }}
+                        size='small'
                     />
                 </Box>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={handleClose}>Cancel</Button>
-                <Button onClick={handleSubmit} variant='contained' disabled={isPending}>
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                <Button onClick={handleClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
+                <Button onClick={handleSubmit} variant='contained' disabled={isPending} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     {isPending ? 'Saving...' : 'Save Changes'}
                 </Button>
             </DialogActions>

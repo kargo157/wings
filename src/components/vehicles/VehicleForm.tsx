@@ -18,6 +18,7 @@ import {
     Typography,
     Paper,
     useTheme,
+    useMediaQuery,
     type SelectChangeEvent,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -55,6 +56,7 @@ const emptyVehicle: Vehicle = {
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
     const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<Vehicle>(initialData || emptyVehicle);
 
     useEffect(() => {
@@ -124,10 +126,10 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
     const dieselTotalAmount = (formData.diesel || []).reduce((sum, record) => sum + (record.amount || 0), 0);
 
     return (
-        <Dialog 
-            open={open} 
-            onClose={onClose} 
-            maxWidth='sm' 
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth={isMobile ? 'xs' : 'sm'}
             fullWidth
             PaperProps={{
                 sx: {
@@ -140,13 +142,13 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                 }
             }}
         >
-            <DialogTitle sx={{ p: 3, pb: 2 }}>
-                <Typography variant="h5" sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <DialogTitle sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 3 }, pb: { xs: 1.5, sm: 2 } }}>
+                <Typography variant="h5" sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                     <Box component="span" sx={{ fontSize: '1.2em' }}>{initialData ? '📝' : '🚛'}</Box>
                     {initialData ? 'Edit Vehicle' : 'Add New Vehicle'}
                 </Typography>
             </DialogTitle>
-            <DialogContent sx={{ p: 3, pb: 1, maxHeight: '80vh' }}>
+            <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 3 }, pb: { xs: 1, sm: 1 }, maxHeight: { xs: '70vh', sm: '80vh' } }}>
                 <Stack spacing={2} sx={{ mt: 2 }}>
                     {/* Basic Information */}
                     <Box>
@@ -439,29 +441,31 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     )}
                 </Stack>
             </DialogContent>
-            <DialogActions sx={{ p: 3, pt: 1 }}>
-                <Button 
+            <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 3 }, pt: { xs: 1.5, sm: 1 }, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                <Button
                     onClick={onClose}
-                    sx={{ 
-                        borderRadius: '12px', 
-                        textTransform: 'none', 
+                    sx={{
+                        borderRadius: '12px',
+                        textTransform: 'none',
                         fontWeight: 600,
-                        px: 3,
-                        color: 'text.secondary'
+                        px: { xs: 2, sm: 3 },
+                        color: 'text.secondary',
+                        width: { xs: '100%', sm: 'auto' }
                     }}
                 >
                     Cancel
                 </Button>
-                <Button 
-                    onClick={handleSubmit} 
-                    variant='contained' 
-                    sx={{ 
-                        borderRadius: '12px', 
-                        textTransform: 'none', 
+                <Button
+                    onClick={handleSubmit}
+                    variant='contained'
+                    sx={{
+                        borderRadius: '12px',
+                        textTransform: 'none',
                         fontWeight: 700,
-                        height: 44,
-                        px: 4,
+                        height: { xs: 40, sm: 44 },
+                        px: { xs: 2, sm: 4 },
                         boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
+                        width: { xs: '100%', sm: 'auto' }
                     }}
                 >
                     {initialData ? 'Update Vehicle' : 'Create Vehicle'}

@@ -12,6 +12,8 @@ import {
     MenuItem,
     Box,
     CircularProgress,
+    useTheme,
+    useMediaQuery,
 } from '@mui/material';
 import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models';
 import { useGetApiPoultryFarms } from '../../api/generated/poultry-farms/poultry-farms';
@@ -45,6 +47,8 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
     onSubmit,
     isSubmitting = false,
 }) => {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState(initialFormState);
     const isEditMode = Boolean(poultryOrder);
 
@@ -114,14 +118,14 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
         <Dialog
             open={open}
             onClose={onClose}
-            maxWidth='md'
+            maxWidth={isMobile ? 'xs' : 'md'}
             fullWidth
         >
             <form onSubmit={handleSubmit}>
-                <DialogTitle>
+                <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>
                     {isEditMode ? 'Edit Poultry Order' : 'Add New Poultry Order'}
                 </DialogTitle>
-                <DialogContent>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                     {isLoading ? (
                         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
                             <CircularProgress />
@@ -130,7 +134,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                         <Box
                             sx={{
                                 display: 'grid',
-                                gridTemplateColumns: 'repeat(2, 1fr)',
+                                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
                                 gap: 2,
                                 py: 2,
                             }}
@@ -143,6 +147,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                     value={formData.poultryFarmId || ''}
                                     label='Poultry Farm'
                                     onChange={handleChange}
+                                    size='small'
                                 >
                                     <MenuItem value=''>
                                         <em>Select a farm</em>
@@ -164,6 +169,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                     label='Vehicle'
                                     onChange={handleChange}
                                     required
+                                    size='small'
                                 >
                                     <MenuItem value=''>
                                         <em>Select a vehicle</em>
@@ -184,6 +190,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                     value={formData.driverId || ''}
                                     label='Driver'
                                     onChange={handleChange}
+                                    size='small'
                                 >
                                     <MenuItem value=''>
                                         <em>Select a driver</em>
@@ -207,6 +214,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 InputLabelProps={{
                                     shrink: true,
                                 }}
+                                size='small'
                             />
 
                             <TextField
@@ -219,6 +227,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 onChange={handleNumberChange}
                                 inputProps={{ min: 1 }}
                                 helperText='Minimum: 1'
+                                size='small'
                             />
 
                             <TextField
@@ -231,6 +240,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 onChange={handleNumberChange}
                                 inputProps={{ min: 0.01, step: 0.01 }}
                                 helperText='Minimum: 0.01 kg'
+                                size='small'
                             />
 
                             {/* Avg Bird Weight — computed, view only */}
@@ -242,6 +252,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 slotProps={{ input: { readOnly: true } }}
                                 helperText='Auto-calculated: Total Weight ÷ Birds'
                                 sx={{ '& .MuiInputBase-input': { color: 'text.secondary' } }}
+                                size='small'
                             />
 
                             <TextField
@@ -254,6 +265,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 onChange={handleNumberChange}
                                 inputProps={{ min: 0, step: 0.01 }}
                                 helperText='Price per kg'
+                                size='small'
                             />
 
                             <TextField
@@ -266,6 +278,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 onChange={handleNumberChange}
                                 inputProps={{ min: 0, step: 0.01 }}
                                 helperText='Final purchase price per kg'
+                                size='small'
                             />
 
                             {/* Delivered Weight — view only, populated from deliveries */}
@@ -278,18 +291,20 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                     slotProps={{ input: { readOnly: true } }}
                                     helperText='Auto-updated from delivery records'
                                     sx={{ '& .MuiInputBase-input': { color: 'text.secondary' } }}
+                                    size='small'
                                 />
                             )}
                         </Box>
                     )}
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={onClose} disabled={isSubmitting}>Cancel</Button>
+                <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+                    <Button onClick={onClose} disabled={isSubmitting} sx={{ width: { xs: '100%', sm: 'auto' } }}>Cancel</Button>
                     <Button
                         type='submit'
                         variant='contained'
                         color='primary'
                         disabled={isSubmitting || isLoading}
+                        sx={{ width: { xs: '100%', sm: 'auto' } }}
                     >
                         {isSubmitting ? 'Saving...' : isEditMode ? 'Save Changes' : 'Add Order'}
                     </Button>
