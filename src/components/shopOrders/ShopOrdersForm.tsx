@@ -218,7 +218,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                         <Typography variant='subtitle2' gutterBottom sx={{ fontWeight: 'bold' }}>
                                             {type.label}
                                         </Typography>
-                                        <Box sx={{ display: 'flex', gap: 2 }}>
+                                        <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                                             <TextField
                                                 label='Bird Count'
                                                 type='number'
