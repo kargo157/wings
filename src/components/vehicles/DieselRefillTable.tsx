@@ -91,8 +91,6 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     };
 
     const totalLiters = records.reduce((sum, record) => sum + (record.amount || 0), 0);
-    // Assuming diesel costs ₹100 per liter (can be made configurable)
-    const totalCost = totalLiters * 100;
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -110,7 +108,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
 
             {records && records.length > 0 ? (
                 <>
-                    <TableContainer component={Paper} variant='outlined' sx={{ mb: 2 }}>
+                    <TableContainer component={Paper} variant='outlined'>
                         <Table size='small'>
                             <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                                 <TableRow>
@@ -158,23 +156,6 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             </TableBody>
                         </Table>
                     </TableContainer>
-
-                    {/* Cost Summary Card */}
-                    <Paper
-                        variant='outlined'
-                        sx={{
-                            p: 2,
-                            backgroundColor: '#f5f5f5',
-                            border: '1px solid #e0e0e0',
-                        }}
-                    >
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontWeight: 600 }}>Estimated Cost (₹100/L)</span>
-                            <span style={{ fontWeight: 700, fontSize: '1.1rem', color: '#d32f2f' }}>
-                                ₹{totalCost.toFixed(2)}
-                            </span>
-                        </Box>
-                    </Paper>
                 </>
             ) : (
                 <Paper variant='outlined' sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>

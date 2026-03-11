@@ -106,11 +106,10 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         return `${year}-${month}-${day}`;
     };
 
-    // Calculate totals
+    // Calculate maintenance total cost
     const maintenanceTotalCost = (formData.maintenance || []).reduce((sum, record) => sum + (record.price || 0), 0);
+    // Calculate total diesel liters
     const dieselTotalLiters = (formData.diesel || []).reduce((sum, record) => sum + (record.amount || 0), 0);
-    const dieselEstimatedCost = dieselTotalLiters * 100;
-    const grandTotal = maintenanceTotalCost + dieselEstimatedCost;
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
@@ -279,48 +278,43 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         </AccordionDetails>
                     </Accordion>
 
-                    {/* Cost Summary */}
-                    {(maintenanceTotalCost > 0 || dieselEstimatedCost > 0) && (
+                    {/* Cost Summary - Only show if there are records */}
+                    {maintenanceTotalCost > 0 && (
                         <Paper
                             sx={{
-                                p: 2,
+                                p: 1.5,
                                 backgroundColor: '#f0f4ff',
-                                border: '2px solid #1976d2',
+                                border: '1px solid #1976d2',
                             }}
                         >
-                            <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 1.5 }}>
-                                💰 Cost Summary
-                            </Typography>
-                            <Stack spacing={1.5}>
-                                <Box>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                                            Maintenance
-                                        </Typography>
-                                        <Typography variant='subtitle2' sx={{ fontWeight: 700, color: '#d32f2f' }}>
-                                            ₹{maintenanceTotalCost.toFixed(2)}
-                                        </Typography>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                                            Diesel Fuel (Est. ₹100/L)
-                                        </Typography>
-                                        <Typography variant='subtitle2' sx={{ fontWeight: 700, color: '#d32f2f' }}>
-                                            ₹{dieselEstimatedCost.toFixed(2)}
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                                <Box sx={{ borderTop: '2px solid #1976d2', pt: 1 }}>
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <Typography variant='body2' sx={{ fontWeight: 700 }}>
-                                            Grand Total
-                                        </Typography>
-                                        <Typography variant='h6' sx={{ fontWeight: 700, color: '#1976d2' }}>
-                                            ₹{grandTotal.toFixed(2)}
-                                        </Typography>
-                                    </Box>
-                                </Box>
-                            </Stack>
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                    💰 Total Maintenance Cost
+                                </Typography>
+                                <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#1976d2' }}>
+                                    ₹{maintenanceTotalCost.toFixed(2)}
+                                </Typography>
+                            </Box>
+                        </Paper>
+                    )}
+
+                    {/* Diesel Summary - Only show if there are records */}
+                    {dieselTotalLiters > 0 && (
+                        <Paper
+                            sx={{
+                                p: 1.5,
+                                backgroundColor: '#f0f4ff',
+                                border: '1px solid #1976d2',
+                            }}
+                        >
+                            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                    ⛽ Total Diesel Refilled
+                                </Typography>
+                                <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#1976d2' }}>
+                                    {dieselTotalLiters.toFixed(2)} L
+                                </Typography>
+                            </Box>
                         </Paper>
                     )}
                 </Stack>
