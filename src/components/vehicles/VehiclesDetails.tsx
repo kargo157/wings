@@ -36,7 +36,7 @@ const VehiclesDetails: FC = () => {
     });
 
     const sanitizeMaintenanceRecords = (records?: VehicleMaintenanceItem[]): VehicleInputMaintenanceItem[] | undefined => {
-        if (!records || records.length === 0) return undefined;
+        if (!records || records.length === 0) {return undefined;}
         return records
             .filter((record) => record.date && record.price !== undefined)
             .map((record) => ({
@@ -47,7 +47,7 @@ const VehiclesDetails: FC = () => {
     };
 
     const sanitizeDieselRecords = (records?: VehicleDieselItem[]): VehicleInputDieselItem[] | undefined => {
-        if (!records || records.length === 0) return undefined;
+        if (!records || records.length === 0) {return undefined;}
         return records
             .filter((record) => record.date && record.amount !== undefined)
             .map((record) => ({
@@ -68,6 +68,11 @@ const VehiclesDetails: FC = () => {
         serviceDate: vehicle.serviceDate,
         avgMileage: vehicle.avgMileage,
         diesel: sanitizeDieselRecords(vehicle.diesel),
+        insuranceDate: vehicle.insuranceDate,
+        fcDueDate: vehicle.fcDueDate,
+        taxDate: vehicle.taxDate,
+        permitDate: vehicle.permitDate,
+        pollutionDate: vehicle.pollutionDate,
     });
 
     const handleAddVehicle = (vehicleData: Omit<Vehicle, 'id'>) => {

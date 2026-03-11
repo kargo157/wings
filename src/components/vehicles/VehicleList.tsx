@@ -26,8 +26,6 @@ import AddIcon from '@mui/icons-material/Add';
 import BuildIcon from '@mui/icons-material/Build';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
-import WarningIcon from '@mui/icons-material/Warning';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
@@ -47,18 +45,11 @@ const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'd
     'Maintenance': 'warning',
 };
 
-const getServiceStatusColor = (daysUntilService?: number | null): 'error' | 'warning' | 'success' => {
-    if (daysUntilService === null || daysUntilService === undefined) return 'success';
-    if (daysUntilService < 0) return 'error'; // Overdue
-    if (daysUntilService <= 30) return 'warning'; // Due soon
-    return 'success'; // Good
-};
-
 const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: string | null): string => {
-    if (daysUntilService === null || daysUntilService === undefined) return 'No service date';
+    if (daysUntilService === null || daysUntilService === undefined) {return 'No service date';}
     const date = serviceDate ? new Date(serviceDate) : null;
     const dateStr = date ? date.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '') : '';
-    if (daysUntilService < 0) return `${dateStr}(${Math.abs(daysUntilService)})`;
+    if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)})`;}
     return `${dateStr}(${daysUntilService})`;
 };
 
@@ -103,7 +94,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     };
 
     const handleAddMaintenance = (record: VehicleMaintenanceItem) => {
-        if (!maintenanceTarget) return;
+        if (!maintenanceTarget) {return;}
         const updatedVehicle: Vehicle = {
             ...maintenanceTarget,
             maintenance: [...(maintenanceTarget.maintenance || []), record],
@@ -114,7 +105,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     };
 
     const handleAddDiesel = (record: VehicleDieselItem) => {
-        if (!dieselTarget) return;
+        if (!dieselTarget) {return;}
         const updatedVehicle: Vehicle = {
             ...dieselTarget,
             diesel: [...(dieselTarget.diesel || []), record],
@@ -146,12 +137,12 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return vehicles;
+        if (!searchQuery) {return vehicles;}
         const q = searchQuery.toLowerCase();
         return vehicles.filter(v =>
             v.registrationNumber?.toLowerCase().includes(q) ||
             v.model?.toLowerCase().includes(q) ||
-            v.vehicleType?.toLowerCase().includes(q)
+            v.vehicleType?.toLowerCase().includes(q),
         );
     }, [vehicles, searchQuery]);
 
@@ -192,22 +183,8 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 headerName: 'Service Status',
                 flex: 1.3,
                 minWidth: 220,
-                renderCell: (params: GridRenderCellParams<Vehicle, number | null>) => {
-                    const daysUntilService = params.value;
-                    const serviceDate = params.row.serviceDate;
-                    const color = getServiceStatusColor(daysUntilService);
-                    const label = getServiceStatusLabel(daysUntilService, serviceDate);
-                    const icon = daysUntilService && daysUntilService < 0 ? <WarningIcon /> : <CheckCircleIcon />;
-                    return (
-                        <Chip
-                            icon={icon}
-                            label={label}
-                            color={color}
-                            size='small'
-                            variant='outlined'
-                        />
-                    );
-                },
+                renderCell: (params: GridRenderCellParams<Vehicle, number | null>) =>
+                    getServiceStatusLabel(params.value, params.row.serviceDate),
             },
             {
                 field: 'status',
@@ -290,10 +267,10 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                             letterSpacing: '-0.02em',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: 1.5
+                            gap: 1.5,
                         }}
                     >
-                        <Box component="span" sx={{ fontSize: '1.2em' }}>🚛</Box> Vehicles
+                        <Box component='span' sx={{ fontSize: '1.2em' }}>🚛</Box> Vehicles
                     </Typography>
                     <Button 
                         variant='contained' 
@@ -308,15 +285,15 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                             boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
                             '&:hover': {
                                 boxShadow: '0 6px 20px rgba(99, 102, 241, 0.23)',
-                            }
+                            },
                         }}
                     >
                         Add Vehicle
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search vehicles..."
+                    size='small'
+                    placeholder='Search vehicles...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -327,11 +304,11 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                             borderRadius: '14px',
                             backdropFilter: 'blur(8px)',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
@@ -346,7 +323,6 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                             ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
                             : 'Unknown';
                         const serviceStatusLabel = getServiceStatusLabel(vehicle.daysUntilService, vehicle.serviceDate);
-                        const serviceStatusColor = getServiceStatusColor(vehicle.daysUntilService);
                         return (
                             <Card key={vehicle.id || vehicle.registrationNumber} variant='outlined'>
                                 <CardContent sx={{ pb: '12px !important' }}>
@@ -372,14 +348,10 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                         <Typography variant='body2'>
                                             Hen Capacity: {vehicle.henCapacity || '-'}
                                         </Typography>
-                                        {vehicle.daysUntilService !== undefined && vehicle.daysUntilService !== null && (
-                                            <Chip
-                                                label={serviceStatusLabel}
-                                                color={serviceStatusColor}
-                                                size='small'
-                                                variant='outlined'
-                                                sx={{ alignSelf: 'flex-start' }}
-                                            />
+                                        {vehicle.serviceDate && (
+                                            <Typography variant='body2'>
+                                                Service: {serviceStatusLabel}
+                                            </Typography>
                                         )}
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, flexWrap: 'wrap' }}>
                                             <Tooltip title='Add Maintenance'>

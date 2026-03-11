@@ -30,6 +30,16 @@ export interface Vehicle {
   maintenance?: VehicleMaintenanceItem[];
   /** @nullable */
   serviceDate?: string | null;
+  /** @nullable */
+  insuranceDate?: string | null;
+  /** @nullable */
+  fcDueDate?: string | null;
+  /** @nullable */
+  taxDate?: string | null;
+  /** @nullable */
+  permitDate?: string | null;
+  /** @nullable */
+  pollutionDate?: string | null;
   /**
    * Average mileage in km/L
    * @minimum 0

@@ -23,6 +23,7 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import BuildIcon from '@mui/icons-material/Build';
 import GasMeterIcon from '@mui/icons-material/GasMeter';
+import ShieldIcon from '@mui/icons-material/Shield';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import MaintenanceTable from './MaintenanceTable';
 import DieselRefillTable from './DieselRefillTable';
@@ -45,6 +46,11 @@ const emptyVehicle: Vehicle = {
     serviceDate: undefined,
     avgMileage: undefined,
     diesel: [],
+    insuranceDate: undefined,
+    fcDueDate: undefined,
+    taxDate: undefined,
+    permitDate: undefined,
+    pollutionDate: undefined,
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
@@ -59,6 +65,8 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         }
     }, [initialData, open]);
 
+    const dateFields = ['serviceDate', 'insuranceDate', 'fcDueDate', 'taxDate', 'permitDate', 'pollutionDate'];
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({
@@ -68,7 +76,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     ? Number(value)
                     : name === 'avgMileage'
                       ? parseFloat(value) || undefined
-                      : name === 'serviceDate'
+                      : dateFields.includes(name)
                         ? value || undefined
                         : value,
         }));
@@ -101,9 +109,9 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         onClose();
     };
 
-    const formatServiceDate = () => {
-        if (!formData.serviceDate) return '';
-        const date = new Date(formData.serviceDate);
+    const formatDateToInput = (dateValue?: string | null): string => {
+        if (!dateValue) return '';
+        const date = new Date(dateValue);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
@@ -248,7 +256,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                     label='Next Service Date'
                                     name='serviceDate'
                                     type='date'
-                                    value={formatServiceDate()}
+                                    value={formatDateToInput(formData.serviceDate)}
                                     onChange={handleInputChange}
                                     InputLabelProps={{ shrink: true }}
                                 />
@@ -317,6 +325,77 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                     onRecordsChange={handleDieselChange}
                                 />
                             </Box>
+                        </AccordionDetails>
+                    </Accordion>
+
+                    {/* Compliance Dates */}
+                    <Accordion
+                        defaultExpanded={initialData ? true : false}
+                        sx={{
+                            bgcolor: 'rgba(255, 255, 255, 0.03)',
+                            borderRadius: '16px !important',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                            '&:before': { display: 'none' },
+                            overflow: 'hidden',
+                        }}
+                    >
+                        <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />}>
+                            <Typography variant='subtitle2' sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <ShieldIcon sx={{ fontSize: 18, color: 'primary.main' }} /> Compliance Dates
+                            </Typography>
+                        </AccordionSummary>
+                        <AccordionDetails sx={{ pt: 2 }}>
+                            <Stack spacing={2}>
+                                <Box sx={{ display: 'flex', gap: 2 }}>
+                                    <TextField
+                                        fullWidth
+                                        label='Insurance Expiry'
+                                        name='insuranceDate'
+                                        type='date'
+                                        value={formatDateToInput(formData.insuranceDate)}
+                                        onChange={handleInputChange}
+                                        InputLabelProps={{ shrink: true }}
+                                    />
+                                    <TextField
+                                        fullWidth
+                                        label='FC Due Date'
+                                        name='fcDueDate'
+                                        type='date'
+                                        value={formatDateToInput(formData.fcDueDate)}
+                                        onChange={handleInputChange}
+                                        InputLabelProps={{ shrink: true }}
+                                    />
+                                </Box>
+                                <Box sx={{ display: 'flex', gap: 2 }}>
+                                    <TextField
+                                        fullWidth
+                                        label='Tax Due Date'
+                                        name='taxDate'
+                                        type='date'
+                                        value={formatDateToInput(formData.taxDate)}
+                                        onChange={handleInputChange}
+                                        InputLabelProps={{ shrink: true }}
+                                    />
+                                    <TextField
+                                        fullWidth
+                                        label='Permit Expiry'
+                                        name='permitDate'
+                                        type='date'
+                                        value={formatDateToInput(formData.permitDate)}
+                                        onChange={handleInputChange}
+                                        InputLabelProps={{ shrink: true }}
+                                    />
+                                </Box>
+                                <TextField
+                                    fullWidth
+                                    label='Pollution (PUC) Due Date'
+                                    name='pollutionDate'
+                                    type='date'
+                                    value={formatDateToInput(formData.pollutionDate)}
+                                    onChange={handleInputChange}
+                                    InputLabelProps={{ shrink: true }}
+                                />
+                            </Stack>
                         </AccordionDetails>
                     </Accordion>
 

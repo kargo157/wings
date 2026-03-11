@@ -30,6 +30,16 @@ export interface VehicleInput {
   maintenance?: VehicleInputMaintenanceItem[];
   /** @nullable */
   serviceDate?: string | null;
+  /** @nullable */
+  insuranceDate?: string | null;
+  /** @nullable */
+  fcDueDate?: string | null;
+  /** @nullable */
+  taxDate?: string | null;
+  /** @nullable */
+  permitDate?: string | null;
+  /** @nullable */
+  pollutionDate?: string | null;
   /**
    * @minimum 0
    * @nullable
