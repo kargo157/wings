@@ -477,7 +477,7 @@ export const DeliveryList: FC = () => {
                                                 </Typography>
                                             </Box>
                                             {/* 3 Tiles */}
-                                            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 0 }}>
+                                            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 0 }}>
                                                 {/* Collected */}
                                                 <Box sx={{ p: 1.5, borderRight: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
                                                     <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem', fontWeight: 700, display: 'block' }}>
