@@ -108,8 +108,8 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
 
     // Calculate maintenance total cost
     const maintenanceTotalCost = (formData.maintenance || []).reduce((sum, record) => sum + (record.price || 0), 0);
-    // Calculate total diesel liters
-    const dieselTotalLiters = (formData.diesel || []).reduce((sum, record) => sum + (record.amount || 0), 0);
+    // Calculate total diesel amount
+    const dieselTotalAmount = (formData.diesel || []).reduce((sum, record) => sum + (record.amount || 0), 0);
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
@@ -208,7 +208,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                 🔧 Maintenance & Service
                             </Typography>
                         </AccordionSummary>
-                        <AccordionDetails>
+                        <AccordionDetails sx={{ pt: 2 }}>
                             <Stack spacing={2} sx={{ width: '100%' }}>
                                 <TextField
                                     fullWidth
@@ -237,21 +237,21 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                     />
                                 </Box>
 
-                                {/* Maintenance Cost */}
+                                {/* Maintenance Cost Summary */}
                                 {(formData.maintenance || []).length > 0 && (
                                     <Paper
                                         variant='outlined'
                                         sx={{
                                             p: 1.5,
-                                            backgroundColor: '#f5f5f5',
-                                            border: '1px solid #e0e0e0',
+                                            backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                                            border: '1px solid rgba(255, 255, 255, 0.12)',
                                         }}
                                     >
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                             <Typography variant='body2' sx={{ fontWeight: 600 }}>
                                                 Total Maintenance Cost
                                             </Typography>
-                                            <Typography variant='body2' sx={{ fontWeight: 700, color: '#d32f2f' }}>
+                                            <Typography variant='body2' sx={{ fontWeight: 700, color: '#ff6b6b' }}>
                                                 ₹{maintenanceTotalCost.toFixed(2)}
                                             </Typography>
                                         </Box>
@@ -268,7 +268,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                 ⛽ Fuel Management
                             </Typography>
                         </AccordionSummary>
-                        <AccordionDetails>
+                        <AccordionDetails sx={{ pt: 2 }}>
                             <Box sx={{ width: '100%' }}>
                                 <DieselRefillTable
                                     records={formData.diesel || []}
@@ -278,41 +278,40 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         </AccordionDetails>
                     </Accordion>
 
-                    {/* Cost Summary - Only show if there are records */}
+                    {/* Summary Cards */}
                     {maintenanceTotalCost > 0 && (
                         <Paper
                             sx={{
                                 p: 1.5,
-                                backgroundColor: '#f0f4ff',
-                                border: '1px solid #1976d2',
+                                backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                                border: '1px solid rgba(255, 255, 255, 0.12)',
                             }}
                         >
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <Typography variant='body2' sx={{ fontWeight: 600 }}>
                                     💰 Total Maintenance Cost
                                 </Typography>
-                                <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#1976d2' }}>
+                                <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#66bb6a' }}>
                                     ₹{maintenanceTotalCost.toFixed(2)}
                                 </Typography>
                             </Box>
                         </Paper>
                     )}
 
-                    {/* Diesel Summary - Only show if there are records */}
-                    {dieselTotalLiters > 0 && (
+                    {dieselTotalAmount > 0 && (
                         <Paper
                             sx={{
                                 p: 1.5,
-                                backgroundColor: '#f0f4ff',
-                                border: '1px solid #1976d2',
+                                backgroundColor: 'rgba(0, 0, 0, 0.3)',
+                                border: '1px solid rgba(255, 255, 255, 0.12)',
                             }}
                         >
                             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                                    ⛽ Total Diesel Refilled
+                                    ⛽ Total Diesel
                                 </Typography>
-                                <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#1976d2' }}>
-                                    {dieselTotalLiters.toFixed(2)} L
+                                <Typography variant='subtitle1' sx={{ fontWeight: 700, color: '#66bb6a' }}>
+                                    {dieselTotalAmount.toFixed(2)}
                                 </Typography>
                             </Box>
                         </Paper>

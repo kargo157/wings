@@ -90,7 +90,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
         });
     };
 
-    const totalLiters = records.reduce((sum, record) => sum + (record.amount || 0), 0);
+    const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -113,7 +113,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                                 <TableRow>
                                     <TableCell>Date</TableCell>
-                                    <TableCell align='right'>Amount (Liters)</TableCell>
+                                    <TableCell align='right'>Amount</TableCell>
                                     <TableCell align='center' width={80}>
                                         Actions
                                     </TableCell>
@@ -123,7 +123,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                 {records.map((record, index) => (
                                     <TableRow key={index}>
                                         <TableCell>{formatDate(record.date)}</TableCell>
-                                        <TableCell align='right'>{record.amount?.toFixed(2) || '0.00'} L</TableCell>
+                                        <TableCell align='right'>{record.amount?.toFixed(2) || '0.00'}</TableCell>
                                         <TableCell align='center'>
                                             <Tooltip title='Edit'>
                                                 <IconButton
@@ -149,7 +149,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                 <TableRow sx={{ backgroundColor: '#f9f9f9', fontWeight: 600 }}>
                                     <TableCell sx={{ fontWeight: 600 }}>Total</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600 }}>
-                                        {totalLiters.toFixed(2)} L
+                                        {totalAmount.toFixed(2)}
                                     </TableCell>
                                     <TableCell />
                                 </TableRow>
@@ -181,7 +181,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                         />
                         <TextField
                             fullWidth
-                            label='Amount (Liters)'
+                            label='Amount'
                             name='amount'
                             type='number'
                             value={formData.amount || 0}

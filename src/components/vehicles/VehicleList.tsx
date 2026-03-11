@@ -56,10 +56,10 @@ const getServiceStatusColor = (daysUntilService?: number | null): 'error' | 'war
 
 const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: string | null): string => {
     if (daysUntilService === null || daysUntilService === undefined) return 'No service date';
-    const date = serviceDate ? new Date(serviceDate).toLocaleDateString('en-IN') : '';
-    if (daysUntilService < 0) return `Overdue by ${Math.abs(daysUntilService)} days (${date})`;
-    if (daysUntilService === 0) return `Due today (${date})`;
-    return `Due in ${daysUntilService} days (${date})`;
+    const date = serviceDate ? new Date(serviceDate) : null;
+    const dateStr = date ? date.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '') : '';
+    if (daysUntilService < 0) return `${dateStr}(${Math.abs(daysUntilService)})`;
+    return `${dateStr}(${daysUntilService})`;
 };
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
