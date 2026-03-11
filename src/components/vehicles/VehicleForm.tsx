@@ -16,6 +16,7 @@ import {
     AccordionSummary,
     AccordionDetails,
     Typography,
+    Paper,
     type SelectChangeEvent,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -105,10 +106,16 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         return `${year}-${month}-${day}`;
     };
 
+    // Calculate totals
+    const maintenanceTotalCost = (formData.maintenance || []).reduce((sum, record) => sum + (record.price || 0), 0);
+    const dieselTotalLiters = (formData.diesel || []).reduce((sum, record) => sum + (record.amount || 0), 0);
+    const dieselEstimatedCost = dieselTotalLiters * 100;
+    const grandTotal = maintenanceTotalCost + dieselEstimatedCost;
+
     return (
         <Dialog open={open} onClose={onClose} maxWidth='sm' fullWidth>
             <DialogTitle>{initialData ? 'Edit Vehicle' : 'Add Vehicle'}</DialogTitle>
-            <DialogContent sx={{ maxHeight: '80vh', overflowY: 'auto' }}>
+            <DialogContent sx={{ maxHeight: '85vh', overflowY: 'auto' }}>
                 <Stack spacing={2} sx={{ mt: 2 }}>
                     {/* Basic Information */}
                     <Box>
@@ -230,6 +237,27 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                         onRecordsChange={handleMaintenanceChange}
                                     />
                                 </Box>
+
+                                {/* Maintenance Cost */}
+                                {(formData.maintenance || []).length > 0 && (
+                                    <Paper
+                                        variant='outlined'
+                                        sx={{
+                                            p: 1.5,
+                                            backgroundColor: '#f5f5f5',
+                                            border: '1px solid #e0e0e0',
+                                        }}
+                                    >
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                Total Maintenance Cost
+                                            </Typography>
+                                            <Typography variant='body2' sx={{ fontWeight: 700, color: '#d32f2f' }}>
+                                                ₹{maintenanceTotalCost.toFixed(2)}
+                                            </Typography>
+                                        </Box>
+                                    </Paper>
+                                )}
                             </Stack>
                         </AccordionDetails>
                     </Accordion>
@@ -250,6 +278,51 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             </Box>
                         </AccordionDetails>
                     </Accordion>
+
+                    {/* Cost Summary */}
+                    {(maintenanceTotalCost > 0 || dieselEstimatedCost > 0) && (
+                        <Paper
+                            sx={{
+                                p: 2,
+                                backgroundColor: '#f0f4ff',
+                                border: '2px solid #1976d2',
+                            }}
+                        >
+                            <Typography variant='subtitle2' sx={{ fontWeight: 700, mb: 1.5 }}>
+                                💰 Cost Summary
+                            </Typography>
+                            <Stack spacing={1.5}>
+                                <Box>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>
+                                            Maintenance
+                                        </Typography>
+                                        <Typography variant='subtitle2' sx={{ fontWeight: 700, color: '#d32f2f' }}>
+                                            ₹{maintenanceTotalCost.toFixed(2)}
+                                        </Typography>
+                                    </Box>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>
+                                            Diesel Fuel (Est. ₹100/L)
+                                        </Typography>
+                                        <Typography variant='subtitle2' sx={{ fontWeight: 700, color: '#d32f2f' }}>
+                                            ₹{dieselEstimatedCost.toFixed(2)}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                                <Box sx={{ borderTop: '2px solid #1976d2', pt: 1 }}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                        <Typography variant='body2' sx={{ fontWeight: 700 }}>
+                                            Grand Total
+                                        </Typography>
+                                        <Typography variant='h6' sx={{ fontWeight: 700, color: '#1976d2' }}>
+                                            ₹{grandTotal.toFixed(2)}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            </Stack>
+                        </Paper>
+                    )}
                 </Stack>
             </DialogContent>
             <DialogActions>

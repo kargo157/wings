@@ -19,6 +19,7 @@ import {
     Stack,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import type { VehicleDieselItem } from '../../api/generated/models';
 
@@ -29,6 +30,7 @@ interface DieselRefillTableProps {
 
 export default function DieselRefillTable({ records, onRecordsChange }: DieselRefillTableProps) {
     const [dialogOpen, setDialogOpen] = useState(false);
+    const [editIndex, setEditIndex] = useState<number | null>(null);
     const [formData, setFormData] = useState<VehicleDieselItem>({
         date: '',
         amount: 0,
@@ -36,8 +38,16 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
 
     const handleAddRecord = () => {
         if (formData.date && formData.amount) {
-            onRecordsChange([...records, { ...formData }]);
-            setFormData({ date: '', amount: 0 });
+            if (editIndex !== null) {
+                // Update existing record
+                const updatedRecords = [...records];
+                updatedRecords[editIndex] = { ...formData };
+                onRecordsChange(updatedRecords);
+            } else {
+                // Add new record
+                onRecordsChange([...records, { ...formData }]);
+            }
+            resetForm();
             setDialogOpen(false);
         }
     };
@@ -46,11 +56,27 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
         onRecordsChange(records.filter((_, i) => i !== index));
     };
 
+    const handleEditRecord = (index: number) => {
+        setEditIndex(index);
+        setFormData({ ...records[index] });
+        setDialogOpen(true);
+    };
+
+    const handleOpenDialog = () => {
+        resetForm();
+        setEditIndex(null);
+        setDialogOpen(true);
+    };
+
+    const resetForm = () => {
+        setFormData({ date: '', amount: 0 });
+    };
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name]: name === 'amount' ? parseFloat(value) || 0 : value,
+            [name]: name === 'amount' ? (value === '' ? 0 : parseFloat(value) || 0) : value,
         }));
     };
 
@@ -64,7 +90,9 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
         });
     };
 
-    const totalDiesel = records.reduce((sum, record) => sum + (record.amount || 0), 0);
+    const totalLiters = records.reduce((sum, record) => sum + (record.amount || 0), 0);
+    // Assuming diesel costs ₹100 per liter (can be made configurable)
+    const totalCost = totalLiters * 100;
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -74,7 +102,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                     variant='outlined'
                     size='small'
                     startIcon={<AddIcon />}
-                    onClick={() => setDialogOpen(true)}
+                    onClick={handleOpenDialog}
                 >
                     Add Refill
                 </Button>
@@ -88,8 +116,8 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                 <TableRow>
                                     <TableCell>Date</TableCell>
                                     <TableCell align='right'>Amount (Liters)</TableCell>
-                                    <TableCell align='center' width={50}>
-                                        Action
+                                    <TableCell align='center' width={80}>
+                                        Actions
                                     </TableCell>
                                 </TableRow>
                             </TableHead>
@@ -99,6 +127,15 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                         <TableCell>{formatDate(record.date)}</TableCell>
                                         <TableCell align='right'>{record.amount?.toFixed(2) || '0.00'} L</TableCell>
                                         <TableCell align='center'>
+                                            <Tooltip title='Edit'>
+                                                <IconButton
+                                                    size='small'
+                                                    color='primary'
+                                                    onClick={() => handleEditRecord(index)}
+                                                >
+                                                    <EditIcon fontSize='small' />
+                                                </IconButton>
+                                            </Tooltip>
                                             <Tooltip title='Delete'>
                                                 <IconButton
                                                     size='small'
@@ -112,17 +149,32 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                     </TableRow>
                                 ))}
                                 <TableRow sx={{ backgroundColor: '#f9f9f9', fontWeight: 600 }}>
-                                    <TableCell colSpan={1} sx={{ fontWeight: 600 }}>
-                                        Total
-                                    </TableCell>
+                                    <TableCell sx={{ fontWeight: 600 }}>Total</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600 }}>
-                                        {totalDiesel.toFixed(2)} L
+                                        {totalLiters.toFixed(2)} L
                                     </TableCell>
                                     <TableCell />
                                 </TableRow>
                             </TableBody>
                         </Table>
                     </TableContainer>
+
+                    {/* Cost Summary Card */}
+                    <Paper
+                        variant='outlined'
+                        sx={{
+                            p: 2,
+                            backgroundColor: '#f5f5f5',
+                            border: '1px solid #e0e0e0',
+                        }}
+                    >
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <span style={{ fontWeight: 600 }}>Estimated Cost (₹100/L)</span>
+                            <span style={{ fontWeight: 700, fontSize: '1.1rem', color: '#d32f2f' }}>
+                                ₹{totalCost.toFixed(2)}
+                            </span>
+                        </Box>
+                    </Paper>
                 </>
             ) : (
                 <Paper variant='outlined' sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
@@ -131,7 +183,9 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
             )}
 
             <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth='sm' fullWidth>
-                <DialogTitle>Add Diesel Refill</DialogTitle>
+                <DialogTitle>
+                    {editIndex !== null ? 'Edit Diesel Refill' : 'Add Diesel Refill'}
+                </DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} sx={{ mt: 2 }}>
                         <TextField
@@ -142,6 +196,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             value={formData.date || ''}
                             onChange={handleInputChange}
                             InputLabelProps={{ shrink: true }}
+                            required
                         />
                         <TextField
                             fullWidth
@@ -151,13 +206,14 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             value={formData.amount || 0}
                             onChange={handleInputChange}
                             inputProps={{ step: '0.1', min: '0' }}
+                            required
                         />
                     </Stack>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
                     <Button onClick={handleAddRecord} variant='contained' color='primary'>
-                        Add
+                        {editIndex !== null ? 'Update' : 'Add'}
                     </Button>
                 </DialogActions>
             </Dialog>
