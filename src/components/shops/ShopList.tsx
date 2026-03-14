@@ -63,7 +63,8 @@ export default function ShopList(): React.ReactElement {
             s.name?.toLowerCase().includes(q) ||
             s.code?.toLowerCase().includes(q) ||
             s.owner?.toLowerCase().includes(q) ||
-            s.location?.toLowerCase().includes(q)
+            s.city?.toLowerCase().includes(q) ||
+            s.zone?.toLowerCase().includes(q)
         );
     }, [shops, searchQuery]);
 
@@ -71,6 +72,8 @@ export default function ShopList(): React.ReactElement {
         { field: 'code', headerName: 'Code', width: 100 },
         { field: 'name', headerName: 'Name', width: 200 },
         { field: 'owner', headerName: 'Owner', width: 150 },
+        { field: 'city', headerName: 'City', width: 130 },
+        { field: 'zone', headerName: 'Zone', width: 130 },
         {
             field: 'discountPrice',
             headerName: 'Discount Price',
@@ -80,8 +83,16 @@ export default function ShopList(): React.ReactElement {
                 return value.toFixed(2);
             },
         },
-        { field: 'phoneNumber', headerName: 'Phone Number', width: 150 },
-        { field: 'location', headerName: 'Location', width: 250 },
+        {
+            field: 'additionalPrice',
+            headerName: 'Additional Price',
+            width: 140,
+            renderCell: (params: GridRenderCellParams<Shop, number>) => {
+                const value = Number(params.value ?? 0);
+                return value.toFixed(2);
+            },
+        },
+        { field: 'choosePrice', headerName: 'Choose Price', width: 130 },
         {
             field: 'status',
             headerName: 'Status',
@@ -233,10 +244,16 @@ export default function ShopList(): React.ReactElement {
                                         Owner: {shop.owner || '-'}
                                     </Typography>
                                     <Typography variant='body2'>
-                                        Phone: {shop.phoneNumber || '-'}
+                                        City: {shop.city || '-'}
                                     </Typography>
                                     <Typography variant='body2'>
-                                        Location: {shop.location || '-'}
+                                        Zone: {shop.zone || '-'}
+                                    </Typography>
+                                    <Typography variant='body2'>
+                                        Choose Price: {shop.choosePrice || '-'}
+                                    </Typography>
+                                    <Typography variant='body2'>
+                                        Additional Price: {shop.additionalPrice ? Number(shop.additionalPrice).toFixed(2) : '-'}
                                     </Typography>
                                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                                         <Tooltip title='Edit'>

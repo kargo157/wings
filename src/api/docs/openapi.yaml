@@ -1944,11 +1944,36 @@ components:
           type: string
         location:
           type: string
+        zone:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        pin_code:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
         status:
           type: string
           enum: [Active, Inactive]
         discountPrice:
           type: number
+        additionalPrice:
+          type: number
+          nullable: true
+        choosePrice:
+          type: string
+          enum: [CTBTA, CPWA]
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -1976,12 +2001,37 @@ components:
           type: string
         location:
           type: string
+        zone:
+          type: string
+          nullable: true
+        city:
+          type: string
+          nullable: true
+        district:
+          type: string
+          nullable: true
+        state:
+          type: string
+          nullable: true
+        pin_code:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
         status:
           type: string
           enum: [Active, Inactive]
           default: Active
         discountPrice:
           type: number
+        additionalPrice:
+          type: number
+          nullable: true
+        choosePrice:
+          type: string
+          enum: [CTBTA, CPWA]
+          nullable: true
 
     ShopOrder:
       type: object
