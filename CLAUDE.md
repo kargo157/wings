@@ -1,9 +1,13 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # WINGS Frontend — Claude Onboarding Guide
 
 ## What This Project Is
 
 **WINGS** is a poultry logistics management SPA built with React 19 + TypeScript.
-It is the frontend UI for managing poultry farms, shop orders, deliveries, collections, and expenses.
+It is the frontend UI for managing poultry farms, shop orders, deliveries, collections, expenses, and **rates management**.
 It talks exclusively to the **wings-api** backend (Express/PostgreSQL).
 
 - **Production UI:** `https://wings.yellanti.in` (or similar)
@@ -111,6 +115,11 @@ wings/
 │   │   ├── deliveryRoutes/
 │   │   ├── poultryFarms/
 │   │   ├── poultryorders/
+│   │   ├── rates/
+│   │   │   ├── RateList.tsx          # DataGrid with dynamic hen type columns
+│   │   │   ├── AddRate.tsx           # Form with pre-populated hen types
+│   │   │   ├── EditRate.tsx          # Edit existing rate
+│   │   │   └── DeleteRate.tsx        # Delete confirmation
 │   │   ├── shopOrders/
 │   │   ├── shops/
 │   │   ├── users/
@@ -128,6 +137,7 @@ wings/
 │   │   ├── Poultry.tsx
 │   │   ├── PoultryOrders.tsx
 │   │   ├── PoultryStats.tsx
+│   │   ├── Rates.tsx                 # Rates management page
 │   │   ├── ShopOrders.tsx
 │   │   ├── Shops.tsx
 │   │   ├── Users.tsx
@@ -157,6 +167,7 @@ wings/
 | `/delivery` | Delivery | Track daily deliveries by vehicle |
 | `/collections` | Collections | Payment collection tracking per shop |
 | `/delivery-expenses` | DeliveryExpenses | Track driver expenses (fuel, meals, fines) |
+| `/rates` | Rates | **Rates management** — pricing by hen type |
 | `/users` | Users | User management (admins, managers, drivers) |
 | `/shops` | Shops | Shop/customer management |
 | `/poultry` | Poultry | Poultry farm management |
@@ -187,6 +198,60 @@ wings/
 5. Create components in `src/components/myFeature/`
 6. Add a lazy import and route in `src/App.tsx`
 7. Add navigation entry in `src/components/AppBar.tsx`
+
+---
+
+## Rates Feature (Recent Addition)
+
+### Overview
+The Rates module manages poultry pricing by hen type. A rate record contains:
+- **Date** (unique constraint — prevents duplicate rates for the same date)
+- **Base rates**: VENCOB, CTBTA, CPWA (three pricing parameters)
+- **Rate Details**: Nested array of hen types with tentative rate & avg weight per hen
+
+### Key Components
+
+**RateList.tsx**
+- Displays rates in a MUI DataGrid with **dynamic columns per hen type**
+- Each hen type shows tentative rate (₹) and avg weight (kg) inline
+- Columns auto-generate based on available hen types in the data
+
+**AddRate.tsx**
+- Modal form that **pre-populates all hen types automatically**
+- User only needs to fill: base rates + rate/weight for each type
+- Uses React Query `usePostApiRates` to create rate record
+
+**EditRate.tsx**
+- Similar to AddRate but updates existing rate
+- Preserves hen types and allows editing rate/weight values
+
+**DeleteRate.tsx**
+- Soft-delete confirmation dialog
+- Cascades to rate_details records automatically
+
+### Data Flow
+```
+1. Open AddRate modal
+   → useEffect initializes rateDetails with all hen types
+
+2. User fills base rates + hen type details
+   → Form validation ensures all fields present
+
+3. Submit
+   → POST /api/rates with nested rateDetails array
+   → Backend validates date uniqueness
+   → Returns 201 with created rate
+
+4. RateList re-fetches via React Query cache invalidation
+   → Columns auto-generate based on new hen types
+   → DataGrid re-renders with new rate data
+```
+
+### Implementation Notes
+- **Pre-population**: Added `useEffect` in AddRate to watch `open` and `henTypes` state
+- **Dynamic columns**: RateList uses `useMemo` to generate columns based on unique hen types
+- **Date uniqueness**: Backend checks using `Sequelize.fn('DATE')` to ignore time component
+- **Response format**: API returns rate with nested `rateDetails` array containing hen type info
 
 ---
 
