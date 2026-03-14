@@ -653,6 +653,7 @@ paths:
                   shopCode: SH001
                   status: Delivered
                   orderDate: "2025-12-18T08:00:00Z"
+                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
                   assignedVehicleId: v001-uuid-1234
                   orderDetails:
                     - henType: boiler
@@ -1557,6 +1558,118 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/rates:
+    get:
+      tags:
+        - Rates
+      summary: Get all rates with details
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Rate"
+
+    post:
+      tags:
+        - Rates
+      summary: Create a new rate with rate details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RateInput"
+      responses:
+        "201":
+          description: Rate created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Rate"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/rates/{id}:
+    get:
+      tags:
+        - Rates
+      summary: Get rate by ID with details
+      parameters:
+        - $ref: "#/components/parameters/RateId"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Rate"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    put:
+      tags:
+        - Rates
+      summary: Update rate and rate details
+      parameters:
+        - $ref: "#/components/parameters/RateId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RateUpdateInput"
+      responses:
+        "200":
+          description: Rate updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Rate"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      tags:
+        - Rates
+      summary: Delete a rate (soft delete)
+      parameters:
+        - $ref: "#/components/parameters/RateId"
+      responses:
+        "200":
+          description: Rate deleted successfully
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
 
   parameters:
@@ -1599,6 +1712,14 @@ components:
       schema:
         type: integer
       description: Shop ID
+
+    RateId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Rate ID
 
   schemas:
     User:
@@ -1686,59 +1807,6 @@ components:
         status:
           type: string
           enum: [Active, Inactive, Maintenance]
-        maintenance:
-          type: array
-          items:
-            type: object
-            properties:
-              date:
-                type: string
-                format: date-time
-              price:
-                type: number
-                minimum: 0
-              details:
-                type: string
-          example:
-            - date: "2024-03-10T10:30:00Z"
-              price: 5000
-              details: "Oil change and filter replacement"
-            - date: "2024-02-15T14:00:00Z"
-              price: 8500
-              details: "Brake pad replacement"
-        serviceDate:
-          type: string
-          format: date
-          nullable: true
-          example: "2027-02-22"
-        avgMileage:
-          type: number
-          format: decimal
-          minimum: 0
-          nullable: true
-          example: 10.50
-          description: "Average mileage in km/L"
-        daysUntilService:
-          type: integer
-          nullable: true
-          readOnly: true
-          description: "Calculated days until next service (negative if overdue). Example: serviceDate 2027-02-22 → 346 days. Overdue service → -5 days."
-        diesel:
-          type: array
-          items:
-            type: object
-            properties:
-              date:
-                type: string
-                format: date-time
-              amount:
-                type: number
-                minimum: 0
-          example:
-            - date: "2024-03-10T09:15:00Z"
-              amount: 50.5
-            - date: "2024-03-05T16:45:00Z"
-              amount: 45.0
         createdAt:
           type: string
           format: date-time
@@ -1775,56 +1843,6 @@ components:
           type: string
           enum: [Active, Inactive, Maintenance]
           default: Active
-        maintenance:
-          type: array
-          items:
-            type: object
-            required:
-              - date
-              - price
-              - details
-            properties:
-              date:
-                type: string
-                format: date-time
-              price:
-                type: number
-                minimum: 0
-              details:
-                type: string
-          example:
-            - date: "2024-03-10T10:30:00Z"
-              price: 5000
-              details: "Oil change and filter replacement"
-        serviceDate:
-          type: string
-          format: date
-          nullable: true
-          example: "2027-02-22"
-        avgMileage:
-          type: number
-          format: decimal
-          minimum: 0
-          nullable: true
-          example: 10.50
-        diesel:
-          type: array
-          items:
-            type: object
-            required:
-              - date
-              - amount
-            properties:
-              date:
-                type: string
-                format: date-time
-              amount:
-                type: number
-                minimum: 0
-          example:
-            - date: "2024-03-10T09:15:00Z"
-              amount: 50.5
-
 
     PoultryFarm:
       type: object
@@ -1986,6 +2004,9 @@ components:
         orderDate:
           type: string
           format: date-time
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
         assignedVehicleId:
           type: integer
           nullable: true
@@ -2052,6 +2073,9 @@ components:
         orderDate:
           type: string
           format: date-time
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
@@ -2082,6 +2106,9 @@ components:
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
+        scheduledDeliveryDate:
+          type: string
+          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
@@ -2646,6 +2673,139 @@ components:
           type: number
         differenceAmount:
           type: number
+
+    Rate:
+      type: object
+      description: Rate record with hen type specific pricing and weight information
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        vencob:
+          type: number
+          format: float
+        ctbta:
+          type: number
+          format: float
+        cpwa:
+          type: number
+          format: float
+        rateDetails:
+          type: array
+          items:
+            $ref: "#/components/schemas/RateDetail"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    RateDetail:
+      type: object
+      description: Hen type specific rate details
+      properties:
+        id:
+          type: integer
+        rateId:
+          type: integer
+        henTypeId:
+          type: integer
+        tentativeRate:
+          type: number
+          format: float
+        avgWeightPerHen:
+          type: number
+          format: float
+        henType:
+          type: object
+          properties:
+            id:
+              type: integer
+            code:
+              type: string
+            name:
+              type: string
+            description:
+              type: string
+              nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    RateInput:
+      type: object
+      description: Input for creating a new rate with details
+      required:
+        - date
+        - vencob
+        - ctbta
+        - cpwa
+        - rateDetails
+      properties:
+        date:
+          type: string
+          format: date
+        vencob:
+          type: number
+          format: float
+        ctbta:
+          type: number
+          format: float
+        cpwa:
+          type: number
+          format: float
+        rateDetails:
+          type: array
+          items:
+            $ref: "#/components/schemas/RateDetailInput"
+
+    RateDetailInput:
+      type: object
+      description: Hen type rate details for input
+      required:
+        - henTypeId
+        - tentativeRate
+        - avgWeightPerHen
+      properties:
+        henTypeId:
+          type: integer
+        tentativeRate:
+          type: number
+          format: float
+        avgWeightPerHen:
+          type: number
+          format: float
+
+    RateUpdateInput:
+      type: object
+      description: Input for updating a rate
+      properties:
+        date:
+          type: string
+          format: date
+        vencob:
+          type: number
+          format: float
+        ctbta:
+          type: number
+          format: float
+        cpwa:
+          type: number
+          format: float
+        rateDetails:
+          type: array
+          items:
+            $ref: "#/components/schemas/RateDetailInput"
 
   responses:
     NotFound:

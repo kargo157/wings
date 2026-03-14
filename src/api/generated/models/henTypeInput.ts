@@ -18,5 +18,4 @@ export interface HenTypeInput {
   code: string;
   name: string;
   description?: string;
-  avgWeightPerHen?: number | null;
 }

@@ -25,6 +25,7 @@ export interface ShopOrder {
   shopName?: string;
   shopCode?: string;
   orderDate?: string;
+  scheduledDeliveryDate?: string;
   /** @nullable */
   assignedVehicleId?: number | null;
   /** @nullable */

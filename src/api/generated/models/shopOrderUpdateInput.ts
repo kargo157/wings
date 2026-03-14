@@ -20,6 +20,7 @@ export interface ShopOrderUpdateInput {
   /** @nullable */
   poultryOrderCode?: string | null;
   status?: ShopOrderUpdateInputStatus;
+  scheduledDeliveryDate?: string;
   assignedVehicleId?: number;
   driverId?: number;
   deliveryData?: DeliveryData;

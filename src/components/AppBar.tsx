@@ -37,6 +37,7 @@ import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import CategoryIcon from '@mui/icons-material/Category';
+import PriceCheckIcon from '@mui/icons-material/PriceCheck';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
@@ -63,6 +64,7 @@ const configNav: NavItem[] = [
     { label: 'Poultry', path: '/poultry', icon: <EggIcon /> },
     { label: 'Shops', path: '/shops', icon: <StoreIcon /> },
     { label: 'Hen Types', path: '/hen-types', icon: <CategoryIcon /> },
+    { label: 'Rates', path: '/rates', icon: <PriceCheckIcon /> },
 ];
 
 const headerNav: NavItem[] = [
