@@ -34,8 +34,6 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         name: shop.name || '',
         owner: shop.owner || '',
         discountPrice: shop.discountPrice ?? 0,
-        phoneNumber: shop.phoneNumber || '',
-        location: shop.location || '',
         zone: shop.zone || '',
         city: shop.city || '',
         district: shop.district || '',
@@ -56,8 +54,6 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                 name: shop.name || '',
                 owner: shop.owner || '',
                 discountPrice: shop.discountPrice ?? 0,
-                phoneNumber: shop.phoneNumber || '',
-                location: shop.location || '',
                 zone: shop.zone || '',
                 city: shop.city || '',
                 district: shop.district || '',
@@ -108,8 +104,6 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
             name: shop.name || '',
             owner: shop.owner || '',
             discountPrice: shop.discountPrice ?? 0,
-            phoneNumber: shop.phoneNumber || '',
-            location: shop.location || '',
             zone: shop.zone || '',
             city: shop.city || '',
             district: shop.district || '',
@@ -177,26 +171,6 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                         onChange={(e) => handleChange('owner', e.target.value)}
                         error={!!errors.owner}
                         helperText={errors.owner}
-                        margin='normal'
-                    />
-                    <TextField
-                        fullWidth
-                        label='Phone Number'
-                        size='small'
-                        value={formData.phoneNumber || ''}
-                        onChange={(e) => handleChange('phoneNumber', e.target.value)}
-                        error={!!errors.phoneNumber}
-                        helperText={errors.phoneNumber}
-                        margin='normal'
-                    />
-                    <TextField
-                        fullWidth
-                        label='Location'
-                        size='small'
-                        value={formData.location || ''}
-                        onChange={(e) => handleChange('location', e.target.value)}
-                        error={!!errors.location}
-                        helperText={errors.location}
                         margin='normal'
                     />
                     <TextField
