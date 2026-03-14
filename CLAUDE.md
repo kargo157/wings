@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-# WINGS Frontend — Claude Onboarding Guide
+## WINGS Frontend — Claude Onboarding Guide
 
 ## What This Project Is
 
@@ -88,7 +88,7 @@ Defined in `src/lib/api-client.ts` as `import.meta.env.VITE_API_URL`.
 
 ## Project Structure
 
-```
+```text
 wings/
 ├── src/
 │   ├── api/
@@ -230,7 +230,7 @@ The Rates module manages poultry pricing by hen type. A rate record contains:
 - Cascades to rate_details records automatically
 
 ### Data Flow
-```
+```text
 1. Open AddRate modal
    → useEffect initializes rateDetails with all hen types
 

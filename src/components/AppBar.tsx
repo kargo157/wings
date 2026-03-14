@@ -138,13 +138,13 @@ export default function AppBar() {
                     </IconButton>
 
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mr: 4 }}>
-                        <Avatar 
-                            sx={{ 
-                                bgcolor: 'primary.main', 
-                                width: 32, 
+                        <Avatar
+                            sx={{
+                                bgcolor: 'primary.main',
+                                width: 32,
                                 height: 32,
                                 background: 'linear-gradient(135deg, #6366F1 0%, #A855F7 100%)',
-                                boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)'
+                                boxShadow: '0 0 20px rgba(99, 102, 241, 0.4)',
                             }}
                         >
                             <EggAltIcon sx={{ fontSize: 18 }} />
@@ -158,7 +158,7 @@ export default function AppBar() {
                                 textDecoration: 'none',
                                 fontWeight: 900,
                                 letterSpacing: '-0.02em',
-                                display: { xs: 'none', sm: 'block' }
+                                display: { xs: 'none', sm: 'block' },
                             }}
                         >
                             WINGS
