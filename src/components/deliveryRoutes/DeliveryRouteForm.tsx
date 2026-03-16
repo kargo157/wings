@@ -75,9 +75,9 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
 
     const handleToggleOrder = (order: ShopOrder) => {
         const id = getOrderId(order);
-        if (!id) return;
+        if (!id) {return;}
         setSelectedOrderIds(prev =>
-            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
         );
     };
 
@@ -138,7 +138,7 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
                 headerName: 'Order Date',
                 width: 140,
                 valueFormatter: (value: string | undefined) => {
-                    if (!value) return '-';
+                    if (!value) {return '-';}
                     const date = new Date(value);
                     return date.toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -171,7 +171,7 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
             const seen = new Set<string>();
             return combined.filter(order => {
                 const id = getOrderId(order);
-                if (!id || seen.has(id)) return false;
+                if (!id || seen.has(id)) {return false;}
                 seen.add(id);
                 return true;
             });

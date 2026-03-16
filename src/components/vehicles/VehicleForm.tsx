@@ -112,7 +112,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
     };
 
     const formatDateToInput = (dateValue?: string | null): string => {
-        if (!dateValue) return '';
+        if (!dateValue) {return '';}
         const date = new Date(dateValue);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -139,12 +139,12 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     border: '1px solid rgba(255, 255, 255, 0.1)',
                     backgroundImage: 'none',
                     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-                }
+                },
             }}
         >
             <DialogTitle sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 3 }, pb: { xs: 1.5, sm: 2 } }}>
-                <Typography variant="h5" sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
-                    <Box component="span" sx={{ fontSize: '1.2em' }}>{initialData ? '📝' : '🚛'}</Box>
+                <Typography variant='h5' sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                    <Box component='span' sx={{ fontSize: '1.2em' }}>{initialData ? '📝' : '🚛'}</Box>
                     {initialData ? 'Edit Vehicle' : 'Add New Vehicle'}
                 </Typography>
             </DialogTitle>
@@ -243,7 +243,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             borderRadius: '16px !important',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
                             '&:before': { display: 'none' },
-                            overflow: 'hidden'
+                            overflow: 'hidden',
                         }}
                     >
                         <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />}>
@@ -312,7 +312,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                             borderRadius: '16px !important',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
                             '&:before': { display: 'none' },
-                            overflow: 'hidden'
+                            overflow: 'hidden',
                         }}
                     >
                         <AccordionSummary expandIcon={<ExpandMoreIcon sx={{ color: 'primary.main' }} />}>
@@ -450,7 +450,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         fontWeight: 600,
                         px: { xs: 2, sm: 3 },
                         color: 'text.secondary',
-                        width: { xs: '100%', sm: 'auto' }
+                        width: { xs: '100%', sm: 'auto' },
                     }}
                 >
                     Cancel
@@ -465,7 +465,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         height: { xs: 40, sm: 44 },
                         px: { xs: 2, sm: 4 },
                         boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
-                        width: { xs: '100%', sm: 'auto' }
+                        width: { xs: '100%', sm: 'auto' },
                     }}
                 >
                     {initialData ? 'Update Vehicle' : 'Create Vehicle'}

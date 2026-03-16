@@ -49,12 +49,12 @@ export default function HenTypeList(): React.ReactElement {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return henTypes;
+        if (!searchQuery) {return henTypes;}
         const q = searchQuery.toLowerCase();
         return henTypes.filter((h) =>
             h.name?.toLowerCase().includes(q) ||
             h.code?.toLowerCase().includes(q) ||
-            h.description?.toLowerCase().includes(q)
+            h.description?.toLowerCase().includes(q),
         );
     }, [henTypes, searchQuery]);
 
@@ -130,14 +130,14 @@ export default function HenTypeList(): React.ReactElement {
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 2, sm: 2 },
-                mb: 2
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, whiteSpace: 'nowrap', fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                         🐔 Hen Types
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={() => setOpenAdd(true)}
                         sx={{
@@ -150,7 +150,7 @@ export default function HenTypeList(): React.ReactElement {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         Add Hen Type

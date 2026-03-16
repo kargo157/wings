@@ -88,11 +88,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
     // Driver and vehicle always come from the ORDER
     const firstOrder = shop?.orders?.[0] as any;
     const orderDriverId = String(
-        firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || ''
+        firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || '',
     );
     const orderVehicleId = String(
         firstOrder?.vehicleId || firstOrder?.vehicleID ||
-        firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || ''
+        firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || '',
     );
 
     // Resolve driver from users list

@@ -13,7 +13,7 @@ interface State {
 
 class ErrorBoundary extends Component<Props, State> {
   public override state: State = {
-    hasError: false
+    hasError: false,
   };
 
   public static getDerivedStateFromError(error: Error): State {
@@ -37,7 +37,7 @@ class ErrorBoundary extends Component<Props, State> {
             justifyContent: 'center',
             alignItems: 'center',
             minHeight: '80vh',
-            p: 3
+            p: 3,
           }}
         >
           <Paper
@@ -49,27 +49,27 @@ class ErrorBoundary extends Component<Props, State> {
               borderRadius: 4,
               bgcolor: 'background.paper',
               border: '1px solid',
-              borderColor: 'error.main'
+              borderColor: 'error.main',
             }}
           >
             <ErrorOutlineIcon sx={{ fontSize: 64, color: 'error.main', mb: 2 }} />
-            <Typography variant="h5" fontWeight={700} gutterBottom>
+            <Typography variant='h5' fontWeight={700} gutterBottom>
               Oops! Something went wrong
             </Typography>
-            <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+            <Typography variant='body1' color='text.secondary' sx={{ mb: 4 }}>
               The application encountered an unexpected error. We've logged the details and are working to fix it.
             </Typography>
             <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center' }}>
               <Button
-                variant="contained"
-                color="primary"
+                variant='contained'
+                color='primary'
                 onClick={this.handleReload}
                 sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
               >
                 Reload Page
               </Button>
               <Button
-                variant="outlined"
+                variant='outlined'
                 onClick={() => (window.location.href = '/')}
                 sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
               >
@@ -78,7 +78,7 @@ class ErrorBoundary extends Component<Props, State> {
             </Box>
             {process.env.NODE_ENV === 'development' && (
               <Box sx={{ mt: 4, textAlign: 'left', overflow: 'auto', maxHeight: 200 }}>
-                <Typography variant="caption" component="pre" color="error">
+                <Typography variant='caption' component='pre' color='error'>
                   {this.state.error?.toString()}
                 </Typography>
               </Box>

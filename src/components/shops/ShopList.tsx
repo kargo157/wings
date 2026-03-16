@@ -57,14 +57,14 @@ export default function ShopList(): React.ReactElement {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return shops;
+        if (!searchQuery) {return shops;}
         const q = searchQuery.toLowerCase();
         return shops.filter(s =>
             s.name?.toLowerCase().includes(q) ||
             s.code?.toLowerCase().includes(q) ||
             s.owner?.toLowerCase().includes(q) ||
             s.city?.toLowerCase().includes(q) ||
-            s.zone?.toLowerCase().includes(q)
+            s.zone?.toLowerCase().includes(q),
         );
     }, [shops, searchQuery]);
 
@@ -170,14 +170,14 @@ export default function ShopList(): React.ReactElement {
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 1.5, sm: 2 },
-                mb: 2
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, whiteSpace: 'nowrap' }}>
                         🏪 Shops
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={() => setOpenAdd(true)}
                         sx={{
@@ -190,15 +190,15 @@ export default function ShopList(): React.ReactElement {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         Add Shop
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -208,11 +208,11 @@ export default function ShopList(): React.ReactElement {
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: { xs: 16, sm: 18 }, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

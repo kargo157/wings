@@ -99,20 +99,20 @@ const getStatusColor = (status: string): 'success' | 'warning' | 'info' | 'defau
 };
 
 const getProgressColor = (progress: number): 'success' | 'warning' | 'info' => {
-    if (progress >= 100) return 'success';
-    if (progress >= 50) return 'warning';
+    if (progress >= 100) {return 'success';}
+    if (progress >= 50) {return 'warning';}
     return 'info';
 };
 
 const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return '—';
+    if (!dateStr) {return '—';}
     return new Date(dateStr).toLocaleDateString('en-IN', {
         day: '2-digit', month: 'short', year: 'numeric',
     });
 };
 
 const formatAmount = (amount?: number | null) => {
-    if (amount == null) return '—';
+    if (amount == null) {return '—';}
     return `₹${Number(amount).toLocaleString('en-IN')}`;
 };
 
@@ -129,7 +129,7 @@ const VehicleDeliveryDashboard: FC<VehicleDeliveryDashboardProps> = ({ vehicleGr
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [expanded, setExpanded] = useState<string | false>(
-        vehicleGroups[0]?.registrationNumber || false
+        vehicleGroups[0]?.registrationNumber || false,
     );
 
     // ── Invalidate all related queries then immediately refetch the dashboard
@@ -233,7 +233,7 @@ const VehicleDeliveryDashboard: FC<VehicleDeliveryDashboardProps> = ({ vehicleGr
 
     // Only show the order(s) relevant to the form
     const ordersForForm = orders.filter(
-        o => !selectedOrderId || o.orderID === selectedOrderId || o.delivery?.id === selectedDelivery?.id
+        o => !selectedOrderId || o.orderID === selectedOrderId || o.delivery?.id === selectedDelivery?.id,
     );
 
     // ── Empty state ──────────────────────────────────────────────────────────

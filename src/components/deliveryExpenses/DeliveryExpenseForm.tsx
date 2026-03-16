@@ -76,20 +76,20 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
     const kmDifference = (() => {
         const s = parseFloat(form.startKm);
         const e = parseFloat(form.endKm);
-        if (!isNaN(s) && !isNaN(e) && e >= s) return (e - s).toFixed(2);
+        if (!isNaN(s) && !isNaN(e) && e >= s) {return (e - s).toFixed(2);}
         return null;
     })();
 
     const validate = (): boolean => {
         const errs: Record<string, string> = {};
-        if (!isEditing && !form.poultryOrderId) errs.poultryOrderId = 'Please select a poultry order';
-        if (form.startKm === '') errs.startKm = 'Start KM is required';
-        if (form.endKm === '') errs.endKm = 'End KM is required';
-        if (parseFloat(form.endKm) < parseFloat(form.startKm)) errs.endKm = 'End KM must be ≥ Start KM';
+        if (!isEditing && !form.poultryOrderId) {errs.poultryOrderId = 'Please select a poultry order';}
+        if (form.startKm === '') {errs.startKm = 'Start KM is required';}
+        if (form.endKm === '') {errs.endKm = 'End KM is required';}
+        if (parseFloat(form.endKm) < parseFloat(form.startKm)) {errs.endKm = 'End KM must be ≥ Start KM';}
 
         const numericFields = ['tiffin', 'lunch', 'dinner', 'tea', 'fine', 'extraCharges', 'startKm', 'endKm'] as const;
         numericFields.forEach(f => {
-            if (form[f] !== '' && parseFloat(form[f]) < 0) errs[f] = 'Cannot be negative';
+            if (form[f] !== '' && parseFloat(form[f]) < 0) {errs[f] = 'Cannot be negative';}
         });
 
         setErrors(errs);
@@ -98,11 +98,11 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
 
     const handleChange = (field: string, value: string) => {
         setForm(prev => ({ ...prev, [field]: value }));
-        if (errors[field]) setErrors(prev => { const e = { ...prev }; delete e[field]; return e; });
+        if (errors[field]) {setErrors(prev => { const e = { ...prev }; delete e[field]; return e; });}
     };
 
     const handleSubmit = () => {
-        if (!validate()) return;
+        if (!validate()) {return;}
         const payload: any = {
             expenseDate: form.expenseDate,
             tiffin: parseFloat(form.tiffin) || 0,
@@ -115,7 +115,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
             endKm: parseFloat(form.endKm),
             notes: form.notes || null,
         };
-        if (!isEditing) payload.poultryOrderId = parseInt(form.poultryOrderId);
+        if (!isEditing) {payload.poultryOrderId = parseInt(form.poultryOrderId);}
         onSubmit(payload);
     };
 
@@ -139,7 +139,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
             <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 }, pb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <RouteIcon sx={{ color: '#818cf8' }} />
-                    <Typography variant="h6" fontWeight={700}>
+                    <Typography variant='h6' fontWeight={700}>
                         {isEditing ? 'Edit Delivery Expense' : 'Add Delivery Expense'}
                     </Typography>
                 </Box>
@@ -174,8 +174,8 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
 
                 {isEditing && (
                     <Box sx={{ bgcolor: 'action.hover', borderRadius: 1.5, p: 1.5, border: '1px solid', borderColor: 'divider' }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary' }}>Poultry Order</Typography>
-                        <Typography variant="body1" fontWeight={700}>{expense.poultryOrderCode}</Typography>
+                        <Typography variant='caption' sx={{ color: 'text.secondary' }}>Poultry Order</Typography>
+                        <Typography variant='body1' fontWeight={700}>{expense.poultryOrderCode}</Typography>
                     </Box>
                 )}
 
@@ -191,7 +191,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
 
                 {/* KM Section */}
                 <Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
                         Kilometer Tracking
                     </Typography>
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
@@ -211,7 +211,7 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
 
                 {/* Expense Fields */}
                 <Box>
-                    <Typography variant="caption" sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
+                    <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: 0.5, mb: 1, display: 'block' }}>
                         Expenses (₹)
                     </Typography>
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
@@ -230,8 +230,8 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                         .reduce((s, f) => s + (parseFloat(form[f as keyof typeof form] as string) || 0), 0);
                     return t > 0 ? (
                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 1.5, p: 1.5, bgcolor: 'rgba(244,143,177,0.07)', borderRadius: 1.5, border: '1px solid rgba(244,143,177,0.15)' }}>
-                            <Typography variant="body2" sx={{ color: 'text.secondary' }}>Total Expense</Typography>
-                            <Typography variant="h6" fontWeight={800} sx={{ color: '#f48fb1' }}>
+                            <Typography variant='body2' sx={{ color: 'text.secondary' }}>Total Expense</Typography>
+                            <Typography variant='h6' fontWeight={800} sx={{ color: '#f48fb1' }}>
                                 ₹{t.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                             </Typography>
                         </Box>
@@ -252,10 +252,10 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
 
             <Divider sx={{ borderColor: 'divider' }} />
             <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
-                <Button onClick={onClose} variant="outlined" size="small" sx={{ borderRadius: 2, textTransform: 'none', width: { xs: '100%', sm: 'auto' } }}>
+                <Button onClick={onClose} variant='outlined' size='small' sx={{ borderRadius: 2, textTransform: 'none', width: { xs: '100%', sm: 'auto' } }}>
                     Cancel
                 </Button>
-                <Button onClick={handleSubmit} variant="contained" size="small" disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}>
+                <Button onClick={handleSubmit} variant='contained' size='small' disabled={isSubmitting} sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 700, width: { xs: '100%', sm: 'auto' } }}>
                     {isSubmitting ? 'Saving...' : isEditing ? 'Update Expense' : 'Save Expense'}
                 </Button>
             </DialogActions>
