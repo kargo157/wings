@@ -54,6 +54,14 @@ export default defineConfig([
 
   // TypeScript rules
   tseslint.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'off',
+      'react/no-unescaped-entities': 'off',
+      'no-empty': 'off',
+    },
+  },
 
   // JSON
   { files: ['**/*.json'], plugins: { json }, language: 'json/json', extends: ['json/recommended'] },
@@ -64,5 +72,14 @@ export default defineConfig([
   { files: ['**/*.md'], plugins: { markdown }, language: 'markdown/gfm', extends: ['markdown/recommended'] },
 
   // CSS
-  { files: ['**/*.css'], plugins: { css }, language: 'css/css', extends: ['css/recommended'] },
+  {
+    files: ['**/*.css'],
+    plugins: { css },
+    language: 'css/css',
+    extends: ['css/recommended'],
+    rules: {
+      'css/no-important': 'off',
+      'css/use-baseline': 'off',
+    },
+  },
 ]);

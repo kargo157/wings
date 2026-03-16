@@ -138,13 +138,13 @@ const UserList: FC<UserListProps> = ({ users }) => {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return users;
+        if (!searchQuery) {return users;}
         const q = searchQuery.toLowerCase();
         return users.filter(u =>
             u.fullName?.toLowerCase().includes(q) ||
             u.username?.toLowerCase().includes(q) ||
             u.email?.toLowerCase().includes(q) ||
-            u.role?.toLowerCase().includes(q)
+            u.role?.toLowerCase().includes(q),
         );
     }, [users, searchQuery]);
 
@@ -259,14 +259,14 @@ const UserList: FC<UserListProps> = ({ users }) => {
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 1.5, sm: 2 },
-                mb: 2
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, whiteSpace: 'nowrap' }}>
                         👥 Users
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={handleAddClick}
                         disabled={createMutation.isPending}
@@ -280,15 +280,15 @@ const UserList: FC<UserListProps> = ({ users }) => {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         Add User
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -298,11 +298,11 @@ const UserList: FC<UserListProps> = ({ users }) => {
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: { xs: 16, sm: 18 }, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

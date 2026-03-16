@@ -47,7 +47,7 @@ AXIOS_INSTANCE.interceptors.response.use(
 
         toast.error(message, {
             id: 'api-error', // Prevent duplicate toasts
-            duration: 4000
+            duration: 4000,
         });
 
         return Promise.reject(error);

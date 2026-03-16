@@ -100,13 +100,13 @@ const PoultryList: FC = () => {
 
     const rows = useMemo(() => {
         const data = poultryFarms?.data ?? [];
-        if (!searchQuery) return data;
+        if (!searchQuery) {return data;}
         const q = searchQuery.toLowerCase();
         return data.filter(f =>
             f.name?.toLowerCase().includes(q) ||
             f.code?.toLowerCase().includes(q) ||
             f.location?.toLowerCase().includes(q) ||
-            f.owner?.toLowerCase().includes(q)
+            f.owner?.toLowerCase().includes(q),
         );
     }, [poultryFarms, searchQuery]);
 
@@ -199,14 +199,14 @@ const PoultryList: FC = () => {
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 1.5, sm: 2 },
-                mb: 2
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' }, whiteSpace: 'nowrap' }}>
                         🏠 Poultry Farms
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={() => setOpenAdd(true)}
                         sx={{
@@ -219,15 +219,15 @@ const PoultryList: FC = () => {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         Add Poultry
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search..."
+                    size='small'
+                    placeholder='Search...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -237,11 +237,11 @@ const PoultryList: FC = () => {
                             fontSize: '0.875rem',
                             bgcolor: 'action.hover',
                             borderRadius: 2,
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: { xs: 16, sm: 18 }, color: 'text.secondary' }} />
                             </InputAdornment>
                         ),

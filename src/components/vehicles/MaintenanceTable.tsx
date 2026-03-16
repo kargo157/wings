@@ -90,8 +90,8 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
     return (
         <Box sx={{ width: '100%' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Box component="span" sx={{ fontSize: '1.2em' }}>🔧</Box> Maintenance Records
+                <Typography variant='subtitle2' sx={{ fontWeight: 700, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box component='span' sx={{ fontSize: '1.2em' }}>🔧</Box> Maintenance Records
                 </Typography>
                 <Button
                     variant='outlined'
@@ -105,8 +105,8 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
                         borderColor: 'rgba(255, 255, 255, 0.1)',
                         '&:hover': {
                             borderColor: 'primary.main',
-                            bgcolor: 'rgba(99, 102, 241, 0.05)'
-                        }
+                            bgcolor: 'rgba(99, 102, 241, 0.05)',
+                        },
                     }}
                 >
                     Add Record
@@ -141,7 +141,7 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
                                         key={index}
                                         sx={{ 
                                             '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
-                                            transition: 'background-color 0.2s'
+                                            transition: 'background-color 0.2s',
                                         }}
                                     >
                                         <TableCell sx={{ py: 1.5, color: 'text.secondary' }}>{formatDate(record.date)}</TableCell>

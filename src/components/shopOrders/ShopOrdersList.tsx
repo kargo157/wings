@@ -80,7 +80,7 @@ export default function ShopOrdersList() {
 
     // Default to the most recent date
     const activeDate = useMemo(() => {
-        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
+        if (selectedDate && allDates.includes(selectedDate)) {return selectedDate;}
         return allDates[0] || null;
     }, [selectedDate, allDates]);
 
@@ -106,8 +106,6 @@ export default function ShopOrdersList() {
             onSuccess: invalidateOrders,
         },
     });
-
-
 
     const handleAddClick = () => {
         setSelectedOrder(null);
@@ -179,17 +177,17 @@ export default function ShopOrdersList() {
                 width: 200,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const currentCode = params.value || '';
-                    if (!currentCode) return <Typography variant="body2" color="text.disabled">—</Typography>;
+                    if (!currentCode) {return <Typography variant='body2' color='text.disabled'>—</Typography>;}
                     return (
                         <Chip
                             label={currentCode}
-                            size="small"
-                            variant="outlined"
+                            size='small'
+                            variant='outlined'
                             sx={{
                                 borderColor: 'primary.main',
                                 color: 'primary.light',
                                 fontWeight: 700,
-                                bgcolor: 'rgba(25, 118, 210, 0.08)'
+                                bgcolor: 'rgba(25, 118, 210, 0.08)',
                             }}
                         />
                     );
@@ -299,7 +297,7 @@ export default function ShopOrdersList() {
         // Filter by selected date
         if (activeDate) {
             data = data.filter(o => {
-                if (!o.orderDate) return false;
+                if (!o.orderDate) {return false;}
                 try { return format(parseISO(o.orderDate), 'yyyy-MM-dd') === activeDate; } catch { return false; }
             });
         }
@@ -309,7 +307,7 @@ export default function ShopOrdersList() {
             data = data.filter(o =>
                 o.shopName?.toLowerCase().includes(q) ||
                 o.orderCode?.toLowerCase().includes(q) ||
-                o.poultryOrderCode?.toLowerCase().includes(q)
+                o.poultryOrderCode?.toLowerCase().includes(q),
             );
         }
         return data;
@@ -331,7 +329,6 @@ export default function ShopOrdersList() {
         );
     }
 
-
     return (
         <Box sx={{ width: '100%' }}>
             {/* Title Row with Action Button */}
@@ -341,7 +338,7 @@ export default function ShopOrdersList() {
                 alignItems: 'center',
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 2, sm: 3 },
-                mb: 3
+                mb: 3,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2.5 }, width: { xs: '100%', sm: 'auto' } }}>
                     <Typography
@@ -357,10 +354,10 @@ export default function ShopOrdersList() {
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        <Box component="span" sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>📦</Box> Shop Orders
+                        <Box component='span' sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>📦</Box> Shop Orders
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={handleAddClick}
                         sx={{
@@ -373,15 +370,15 @@ export default function ShopOrdersList() {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         New Order
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search orders..."
+                    size='small'
+                    placeholder='Search orders...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -392,11 +389,11 @@ export default function ShopOrdersList() {
                             borderRadius: '14px',
                             backdropFilter: 'blur(8px)',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
@@ -408,7 +405,7 @@ export default function ShopOrdersList() {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 4, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                        label="Filter by Date"
+                        label='Filter by Date'
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
                             if (date) {
@@ -432,8 +429,8 @@ export default function ShopOrdersList() {
                         }}
                     />
                 </LocalizationProvider>
-                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
-                <Stack direction="row" spacing={{ xs: 0.75, sm: 1.5 }}>
+                <Divider orientation='vertical' flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
+                <Stack direction='row' spacing={{ xs: 0.75, sm: 1.5 }}>
                     {allDates.slice(0, 5).map(dateStr => {
                         const isSelected = dateStr === activeDate;
                         const parsed = parseISO(dateStr);
@@ -459,14 +456,14 @@ export default function ShopOrdersList() {
                                     '&:hover': {
                                         bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
                                         transform: 'translateY(-2px)',
-                                        boxShadow: isSelected ? '0 10px 15px -3px rgba(99, 102, 241, 0.2)' : 'none'
+                                        boxShadow: isSelected ? '0 10px 15px -3px rgba(99, 102, 241, 0.2)' : 'none',
                                     },
                                 }}
                             >
-                                <Typography variant="caption" sx={{ fontSize: '0.7rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700 }}>
+                                <Typography variant='caption' sx={{ fontSize: '0.7rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700 }}>
                                     {format(parsed, 'EEE')}
                                 </Typography>
-                                <Typography variant="body2" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                                <Typography variant='body2' sx={{ fontWeight: 800, fontSize: '0.95rem' }}>
                                     {format(parsed, 'MMM d')}
                                 </Typography>
                             </Box>
@@ -476,7 +473,7 @@ export default function ShopOrdersList() {
             </Box>
 
             {activeDate && (
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
+                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Orders
                 </Typography>
             )}

@@ -14,6 +14,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.2.0
  */
 import type { ShopInputStatus } from './shopInputStatus';
+import type { ShopInputChoosePrice } from './shopInputChoosePrice';
 
 export interface ShopInput {
   code: string;
@@ -21,6 +22,22 @@ export interface ShopInput {
   owner?: string;
   phoneNumber?: string;
   location?: string;
+  /** @nullable */
+  zone?: string | null;
+  /** @nullable */
+  city?: string | null;
+  /** @nullable */
+  district?: string | null;
+  /** @nullable */
+  state?: string | null;
+  /** @nullable */
+  pin_code?: string | null;
+  /** @nullable */
+  country?: string | null;
   status?: ShopInputStatus;
   discountPrice?: number;
+  /** @nullable */
+  additionalPrice?: number | null;
+  /** @nullable */
+  choosePrice?: ShopInputChoosePrice;
 }

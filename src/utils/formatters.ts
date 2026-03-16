@@ -1,5 +1,5 @@
 export const formatDate = (dateString?: string): string => {
-    if (!dateString) return '-';
+    if (!dateString) {return '-';}
     return new Date(dateString).toLocaleDateString('en-IN', {
         year: 'numeric',
         month: 'short',
@@ -8,6 +8,6 @@ export const formatDate = (dateString?: string): string => {
 };
 
 export const formatPrice = (price?: number): string => {
-    if (price === undefined) return '-';
+    if (price === undefined) {return '-';}
     return `₹${price.toFixed(2)}`;
 };

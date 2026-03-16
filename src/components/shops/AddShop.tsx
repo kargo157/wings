@@ -28,9 +28,16 @@ const initialShop: ShopInput = {
     code: '',
     name: '',
     owner: '',
-    phoneNumber: '',
-    location: '',
+    zone: '',
+    city: '',
+    district: '',
+    state: '',
+    pin_code: '',
+    country: 'India',
     status: 'Active',
+    discountPrice: 0,
+    additionalPrice: 0,
+    choosePrice: undefined,
 };
 
 const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
@@ -48,9 +55,6 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
         }
         // Uniqueness check is now handled by backend/API
         if (!formData.name) { newErrors.name = 'Name is required'; }
-        if (!formData.owner) { newErrors.owner = 'Owner is required'; }
-        if (!formData.phoneNumber) { newErrors.phoneNumber = 'Phone number is required'; }
-        if (!formData.location) { newErrors.location = 'Location is required'; }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -114,7 +118,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         fullWidth
                         label='Owner'
                         size='small'
-                        value={formData.owner}
+                        value={formData.owner || ''}
                         onChange={(e) => handleChange('owner', e.target.value)}
                         error={!!errors.owner}
                         helperText={errors.owner}
@@ -122,24 +126,93 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     />
                     <TextField
                         fullWidth
-                        label='Phone Number'
+                        label='Zone'
                         size='small'
-                        value={formData.phoneNumber}
-                        onChange={(e) => handleChange('phoneNumber', e.target.value)}
-                        error={!!errors.phoneNumber}
-                        helperText={errors.phoneNumber}
+                        value={formData.zone || ''}
+                        onChange={(e) => handleChange('zone', e.target.value)}
                         margin='normal'
                     />
                     <TextField
                         fullWidth
-                        label='Location'
+                        label='City'
                         size='small'
-                        value={formData.location}
-                        onChange={(e) => handleChange('location', e.target.value)}
-                        error={!!errors.location}
-                        helperText={errors.location}
+                        value={formData.city || ''}
+                        onChange={(e) => handleChange('city', e.target.value)}
                         margin='normal'
                     />
+                    <TextField
+                        fullWidth
+                        label='District'
+                        size='small'
+                        value={formData.district || ''}
+                        onChange={(e) => handleChange('district', e.target.value)}
+                        margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        label='State'
+                        size='small'
+                        value={formData.state || ''}
+                        onChange={(e) => handleChange('state', e.target.value)}
+                        margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        label='Pin Code'
+                        size='small'
+                        value={formData.pin_code || ''}
+                        onChange={(e) => handleChange('pin_code', e.target.value)}
+                        margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        label='Country'
+                        size='small'
+                        value={formData.country || 'India'}
+                        onChange={(e) => handleChange('country', e.target.value)}
+                        margin='normal'
+                    />
+                    <TextField
+                        fullWidth
+                        type='number'
+                        label='Discount Price'
+                        size='small'
+                        value={formData.discountPrice ?? 0}
+                        onChange={(e) => {
+                            const parsed = e.target.value === '' ? 0 : Number(e.target.value);
+                            setFormData(prev => ({ ...prev, discountPrice: Number.isNaN(parsed) ? 0 : parsed }));
+                        }}
+                        margin='normal'
+                        inputProps={{ min: 0, step: '0.01' }}
+                    />
+                    <TextField
+                        fullWidth
+                        type='number'
+                        label='Additional Price'
+                        size='small'
+                        value={formData.additionalPrice ?? 0}
+                        onChange={(e) => {
+                            const parsed = e.target.value === '' ? 0 : Number(e.target.value);
+                            setFormData(prev => ({ ...prev, additionalPrice: Number.isNaN(parsed) ? 0 : parsed }));
+                        }}
+                        margin='normal'
+                        inputProps={{ min: 0, step: '0.01' }}
+                    />
+                    <FormControl fullWidth margin='normal'>
+                        <InputLabel>Choose Price</InputLabel>
+                        <Select
+                            value={formData.choosePrice || ''}
+                            label='Choose Price'
+                            onChange={(e) => handleChange('choosePrice', e.target.value)}
+                            size='small'
+                        >
+                            <MenuItem value=''>
+                                <em>None</em>
+                            </MenuItem>
+                            <MenuItem value='CTBTA'>CTBTA</MenuItem>
+                            <MenuItem value='CPWA'>CPWA</MenuItem>
+                        </Select>
+                    </FormControl>
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Status</InputLabel>
                         <Select

@@ -50,13 +50,13 @@ export default function RateList(): React.ReactElement {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) return rates;
+        if (!searchQuery) {return rates;}
         const q = searchQuery.toLowerCase();
         return rates.filter((r) =>
             (r.date ? format(new Date(r.date), 'yyyy-MM-dd').toLowerCase().includes(q) : false) ||
             r.vencob?.toString().includes(q) ||
             r.ctbta?.toString().includes(q) ||
-            r.cpwa?.toString().includes(q)
+            r.cpwa?.toString().includes(q),
         );
     }, [rates, searchQuery]);
 
@@ -111,7 +111,7 @@ export default function RateList(): React.ReactElement {
             sortable: false,
             renderCell: (params: GridRenderCellParams<Rate>) => {
                 const detail = params.row.rateDetails?.find((d: Rate['rateDetails'][0]) => d.henType?.name === henType);
-                if (!detail) return '-';
+                if (!detail) {return '-';}
                 return (
                     <Stack spacing={0.2} sx={{ py: 0.3 }}>
                         <Typography variant='caption' sx={{ fontWeight: 600 }}>
@@ -190,14 +190,14 @@ export default function RateList(): React.ReactElement {
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 2, sm: 2 },
-                mb: 2
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, whiteSpace: 'nowrap', fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                         💰 Rates
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={() => setOpenAdd(true)}
                         sx={{
@@ -210,7 +210,7 @@ export default function RateList(): React.ReactElement {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         Add Rate

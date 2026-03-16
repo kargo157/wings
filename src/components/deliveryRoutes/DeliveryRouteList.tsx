@@ -84,7 +84,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
 
     // Default to the most recent date
     const activeDate = useMemo(() => {
-        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
+        if (selectedDate && allDates.includes(selectedDate)) {return selectedDate;}
         return allDates[0] || null;
     }, [selectedDate, allDates]);
 
@@ -188,7 +188,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
         // Filter by selected date
         if (activeDate) {
             data = data.filter(r => {
-                if (!r.date) return false;
+                if (!r.date) {return false;}
                 try { return format(parseISO(r.date), 'yyyy-MM-dd') === activeDate; } catch { return false; }
             });
         }
@@ -198,7 +198,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
             data = data.filter(r =>
                 r.poultryOrderCode?.toLowerCase().includes(q) ||
                 r.registrationNumber?.toLowerCase().includes(q) ||
-                r.driverName?.toLowerCase().includes(q)
+                r.driverName?.toLowerCase().includes(q),
             );
         }
         return data;
@@ -216,7 +216,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 headerName: 'Vehicle',
                 width: 150,
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) return <Typography variant='body2' color='text.disabled'>—</Typography>;
+                    if (!params.value) {return <Typography variant='body2' color='text.disabled'>—</Typography>;}
                     return (
                         <Chip
                             label={params.value}
@@ -253,7 +253,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 headerName: 'Status',
                 width: 140,
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) return null;
+                    if (!params.value) {return null;}
                     const statusValue = params.value as keyof typeof statusColors;
                     const color = statusColors[statusValue] || 'default';
                     return (
@@ -290,7 +290,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 headerName: 'Date',
                 width: 140,
                 valueFormatter: (value: string | undefined) => {
-                    if (!value) return '—';
+                    if (!value) {return '—';}
                     const date = new Date(value);
                     return date.toLocaleDateString('en-US', {
                         year: 'numeric',
@@ -350,7 +350,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 2, sm: 3 },
-                mb: 3
+                mb: 3,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography
@@ -366,7 +366,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        <Box component="span" sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>🚚</Box> Delivery Routes
+                        <Box component='span' sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>🚚</Box> Delivery Routes
                     </Typography>
                     <Button
                         variant='contained'
@@ -388,8 +388,8 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search routes..."
+                    size='small'
+                    placeholder='Search routes...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -400,11 +400,11 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                             borderRadius: '14px',
                             backdropFilter: 'blur(8px)',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: 20, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
@@ -417,7 +417,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 2, overflowX: 'auto', pb: 1 }}>
                     <LocalizationProvider dateAdapter={AdapterDateFns}>
                         <DatePicker
-                            label="Select Date"
+                            label='Select Date'
                             value={activeDate ? parseISO(activeDate) : null}
                             onChange={(date) => {
                                 if (date) {
@@ -459,7 +459,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
                                     '&:hover': { bgcolor: 'action.hover', color: 'primary.main' },
                                 }}
                             >
-                                <Typography variant="body2" fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
+                                <Typography variant='body2' fontWeight={isSelected ? 600 : 400} sx={{ fontSize: '0.825rem' }}>
                                     {format(parsed, 'MMM d')}
                                 </Typography>
                             </Box>
@@ -469,7 +469,7 @@ const DeliveryRouteList: FC<DeliveryRouteListProps> = ({
             )}
 
             {activeDate && routes.length > 0 && (
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
+                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Routes
                 </Typography>
             )}

@@ -66,7 +66,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
 
     // Default to the most recent date
     const activeDate = useMemo(() => {
-        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
+        if (selectedDate && allDates.includes(selectedDate)) {return selectedDate;}
         return allDates[0] || null;
     }, [selectedDate, allDates]);
 
@@ -150,7 +150,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
         // Filter by selected date
         if (activeDate) {
             data = data.filter(o => {
-                if (!o.date) return false;
+                if (!o.date) {return false;}
                 try { return format(parseISO(o.date), 'yyyy-MM-dd') === activeDate; } catch { return false; }
             });
         }
@@ -160,7 +160,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             data = data.filter(o =>
                 o.poultryOrderCode?.toLowerCase().includes(q) ||
                 o.poultryFarmName?.toLowerCase().includes(q) ||
-                o.registrationNumber?.toLowerCase().includes(q)
+                o.registrationNumber?.toLowerCase().includes(q),
             );
         }
         return data;
@@ -323,13 +323,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: 1.5,
-                            fontSize: { xs: '1.25rem', sm: '2.125rem' }
+                            fontSize: { xs: '1.25rem', sm: '2.125rem' },
                         }}
                     >
-                        <Box component="span" sx={{ fontSize: '1.2em' }}>🐓</Box> Poultry Orders
+                        <Box component='span' sx={{ fontSize: '1.2em' }}>🐓</Box> Poultry Orders
                     </Typography>
                     <Button
-                        variant="contained"
+                        variant='contained'
                         startIcon={<AddIcon />}
                         onClick={() => { setSelectedOrder(null); setIsEditing(false); setFormOpen(true); }}
                         sx={{
@@ -342,15 +342,15 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
                             '&:hover': {
                                 boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            }
+                            },
                         }}
                     >
                         New Order
                     </Button>
                 </Box>
                 <TextField
-                    size="small"
-                    placeholder="Search orders..."
+                    size='small'
+                    placeholder='Search orders...'
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     sx={{
@@ -361,11 +361,11 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                             borderRadius: '14px',
                             backdropFilter: 'blur(8px)',
                             border: '1px solid rgba(255, 255, 255, 0.05)',
-                        }
+                        },
                     }}
                     InputProps={{
                         startAdornment: (
-                            <InputAdornment position="start">
+                            <InputAdornment position='start'>
                                 <SearchIcon sx={{ fontSize: { xs: 18, sm: 20 }, color: 'text.secondary', ml: 0.5 }} />
                             </InputAdornment>
                         ),
@@ -377,7 +377,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 4, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                        label="Filter by Date"
+                        label='Filter by Date'
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
                             if (date) {
@@ -401,8 +401,8 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         }}
                     />
                 </LocalizationProvider>
-                <Divider orientation="vertical" flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
-                <Stack direction="row" spacing={{ xs: 0.75, sm: 1.5 }}>
+                <Divider orientation='vertical' flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
+                <Stack direction='row' spacing={{ xs: 0.75, sm: 1.5 }}>
                     {allDates.slice(0, 5).map(dateStr => {
                         const isSelected = dateStr === activeDate;
                         const parsed = parseISO(dateStr);
@@ -428,14 +428,14 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                     '&:hover': { 
                                         bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
                                         transform: 'translateY(-2px)',
-                                        boxShadow: isSelected ? '0 10px 15px -3px rgba(99, 102, 241, 0.2)' : 'none'
+                                        boxShadow: isSelected ? '0 10px 15px -3px rgba(99, 102, 241, 0.2)' : 'none',
                                     },
                                 }}
                             >
-                                <Typography variant="caption" sx={{ fontSize: '0.7rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700 }}>
+                                <Typography variant='caption' sx={{ fontSize: '0.7rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700 }}>
                                     {format(parsed, 'EEE')}
                                 </Typography>
-                                <Typography variant="body2" sx={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                                <Typography variant='body2' sx={{ fontWeight: 800, fontSize: '0.95rem' }}>
                                     {format(parsed, 'MMM d')}
                                 </Typography>
                             </Box>
@@ -443,7 +443,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     })}
                 </Stack>
                 <Button
-                    variant="outlined"
+                    variant='outlined'
                     startIcon={<AddIcon />}
                     onClick={handleAddClick}
                     sx={{
@@ -454,7 +454,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         width: { xs: '100%', sm: 'auto' },
                         borderWidth: '2px',
                         fontSize: { xs: '0.875rem', sm: '1rem' },
-                        '&:hover': { borderWidth: '2px' }
+                        '&:hover': { borderWidth: '2px' },
                     }}
                 >
                     New Poultry Order
@@ -462,7 +462,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             </Box>
 
             {activeDate && (
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ color: 'text.primary', mb: 1 }}>
+                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Poultry Orders
                 </Typography>
             )}

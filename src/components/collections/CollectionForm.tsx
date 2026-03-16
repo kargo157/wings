@@ -88,11 +88,11 @@ const CollectionForm: FC<CollectionFormProps> = ({
     // Driver and vehicle always come from the ORDER
     const firstOrder = shop?.orders?.[0] as any;
     const orderDriverId = String(
-        firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || ''
+        firstOrder?.driverId || firstOrder?.driverID || firstOrder?.driver?.id || '',
     );
     const orderVehicleId = String(
         firstOrder?.vehicleId || firstOrder?.vehicleID ||
-        firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || ''
+        firstOrder?.assignedVehicleId || firstOrder?.vehicle?.id || '',
     );
 
     // Resolve driver from users list
@@ -117,7 +117,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
     // Populate form on open
     useEffect(() => {
         if (record) {
-            setAmountCollected(record.amountCollected != null ? String(record.amountCollected) : '');
+            setAmountCollected(record.amountCollected !== null && record.amountCollected !== undefined ? String(record.amountCollected) : '');
             setPaymentMode(record.paymentMode as CollectionInput['paymentMode'] || 'Cash');
             setBillNumber(record.billNumber || '');
             setNotes(record.notes || '');
@@ -152,7 +152,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
     // When source tab changes in Collections page, reset vehicleId/collectedById to order defaults
     const handleSourceChange = (_: React.MouseEvent, newSource: 'Shop' | 'Vehicle' | null) => {
-        if (!newSource) return;
+        if (!newSource) { return; }
         setSource(newSource);
         setCollectedByError(''); // Clear error when switching tabs
         if (newSource === 'Vehicle') {
@@ -166,7 +166,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!shop?.shopId) return;
+        if (!shop?.shopId) { return; }
 
         // Validate collectedById is required
         if (!collectedById) {

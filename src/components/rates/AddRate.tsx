@@ -125,7 +125,7 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                         handleClose();
                         onSuccess();
                     },
-                }
+                },
             );
         }
     };

@@ -329,7 +329,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: { xs: 2, sm: 3 },
-                mb: 3
+                mb: 3,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
                     <Typography

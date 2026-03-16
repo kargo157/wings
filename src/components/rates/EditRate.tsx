@@ -127,7 +127,7 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                         handleClose();
                         onSuccess();
                     },
-                }
+                },
             );
         }
     };
