@@ -153,7 +153,6 @@ const DeliveryRouteForm: FC<DeliveryRouteFormProps> = ({
                 width: 120,
             },
         ],
-        // eslint-disable-next-line react-hooks/exhaustive-deps
         [selectedOrderIds],
     );
 

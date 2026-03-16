@@ -485,7 +485,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                             .sort((a, b) => {
                                                 const dateA = new Date(a.collectedAt || 0).getTime();
                                                 const dateB = new Date(b.collectedAt || 0).getTime();
-                                                if (dateA !== dateB) return dateB - dateA;
+                                                if (dateA !== dateB) { return dateB - dateA; }
                                                 return Number(b.id || 0) - Number(a.id || 0); // Stable fallback
                                             })
                                             .map(r => (
@@ -594,7 +594,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
     // Group by shop
     const filteredCollections = useMemo(() => {
-        if (!searchQuery) return collections;
+        if (!searchQuery) { return collections; }
         const q = searchQuery.toLowerCase();
         return collections.filter(c =>
             c.shopName?.toLowerCase().includes(q) ||

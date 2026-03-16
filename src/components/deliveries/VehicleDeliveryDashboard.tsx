@@ -112,7 +112,7 @@ const formatDate = (dateStr?: string | null) => {
 };
 
 const formatAmount = (amount?: number | null) => {
-    if (amount == null) {return '—';}
+    if (amount === null || amount === undefined) { return '—'; }
     return `₹${Number(amount).toLocaleString('en-IN')}`;
 };
 

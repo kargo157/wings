@@ -108,7 +108,6 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
                 henDeliveries: henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
             };
         });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [henTypeCodes.length, open]);
 
     // ── Field helpers ────────────────────────────────────────────────────────
