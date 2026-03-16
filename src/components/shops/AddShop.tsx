@@ -54,7 +54,15 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
             newErrors.code = 'Code is required';
         }
         // Uniqueness check is now handled by backend/API
-        if (!formData.name) { newErrors.name = 'Name is required'; }
+        if (!formData.name) {
+            newErrors.name = 'Name is required';
+        }
+        if ((formData.discountPrice ?? 0) < 0) {
+            newErrors.discountPrice = 'Discount price cannot be negative';
+        }
+        if ((formData.additionalPrice ?? 0) < 0) {
+            newErrors.additionalPrice = 'Additional price cannot be negative';
+        }
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -181,7 +189,12 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         onChange={(e) => {
                             const parsed = e.target.value === '' ? 0 : Number(e.target.value);
                             setFormData(prev => ({ ...prev, discountPrice: Number.isNaN(parsed) ? 0 : parsed }));
+                            if (errors.discountPrice) {
+                                setErrors(prev => ({ ...prev, discountPrice: '' }));
+                            }
                         }}
+                        error={!!errors.discountPrice}
+                        helperText={errors.discountPrice}
                         margin='normal'
                         inputProps={{ min: 0, step: '0.01' }}
                     />
@@ -194,7 +207,12 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         onChange={(e) => {
                             const parsed = e.target.value === '' ? 0 : Number(e.target.value);
                             setFormData(prev => ({ ...prev, additionalPrice: Number.isNaN(parsed) ? 0 : parsed }));
+                            if (errors.additionalPrice) {
+                                setErrors(prev => ({ ...prev, additionalPrice: '' }));
+                            }
                         }}
+                        error={!!errors.additionalPrice}
+                        helperText={errors.additionalPrice}
                         margin='normal'
                         inputProps={{ min: 0, step: '0.01' }}
                     />

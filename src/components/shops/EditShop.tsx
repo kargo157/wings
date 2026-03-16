@@ -25,45 +25,32 @@ interface EditShopProps {
     shop: Shop;
 }
 
+const getInitialFormData = (shop: Shop): ShopInput => ({
+    code: shop.code || '',
+    name: shop.name || '',
+    owner: shop.owner || '',
+    discountPrice: shop.discountPrice ?? 0,
+    zone: shop.zone || '',
+    city: shop.city || '',
+    district: shop.district || '',
+    state: shop.state || '',
+    pin_code: shop.pin_code || '',
+    country: shop.country || 'India',
+    status: (shop.status as ShopInputStatus) || 'Active',
+    additionalPrice: shop.additionalPrice ?? 0,
+    choosePrice: shop.choosePrice || undefined,
+});
+
 const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    // Initialize with partial data if needed, or default values
-    const [formData, setFormData] = useState<ShopInput>({
-        code: shop.code || '',
-        name: shop.name || '',
-        owner: shop.owner || '',
-        discountPrice: shop.discountPrice ?? 0,
-        zone: shop.zone || '',
-        city: shop.city || '',
-        district: shop.district || '',
-        state: shop.state || '',
-        pin_code: shop.pin_code || '',
-        country: shop.country || 'India',
-        status: shop.status as ShopInputStatus || 'Active',
-        additionalPrice: shop.additionalPrice ?? 0,
-        choosePrice: shop.choosePrice || undefined,
-    });
+    const [formData, setFormData] = useState<ShopInput>(getInitialFormData(shop));
     const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
     const { mutate: updateShop, isPending, error: apiError } = usePutApiShopsId();
 
     useEffect(() => {
         if (shop) {
-            setFormData({
-                code: shop.code || '',
-                name: shop.name || '',
-                owner: shop.owner || '',
-                discountPrice: shop.discountPrice ?? 0,
-                zone: shop.zone || '',
-                city: shop.city || '',
-                district: shop.district || '',
-                state: shop.state || '',
-                pin_code: shop.pin_code || '',
-                country: shop.country || 'India',
-                status: (shop.status as ShopInputStatus) || 'Active',
-                additionalPrice: shop.additionalPrice ?? 0,
-                choosePrice: shop.choosePrice || undefined,
-            });
+            setFormData(getInitialFormData(shop));
         }
     }, [shop]);
 
@@ -99,21 +86,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
     };
 
     const handleClose = () => {
-        setFormData({
-            code: shop.code || '',
-            name: shop.name || '',
-            owner: shop.owner || '',
-            discountPrice: shop.discountPrice ?? 0,
-            zone: shop.zone || '',
-            city: shop.city || '',
-            district: shop.district || '',
-            state: shop.state || '',
-            pin_code: shop.pin_code || '',
-            country: shop.country || 'India',
-            status: shop.status as ShopInputStatus || 'Active',
-            additionalPrice: shop.additionalPrice ?? 0,
-            choosePrice: shop.choosePrice || undefined,
-        });
+        setFormData(getInitialFormData(shop));
         setErrors({});
         onClose();
     };
