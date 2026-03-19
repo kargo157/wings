@@ -227,21 +227,41 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 <Stack spacing={3} sx={{ mt: 1 }}>
 
-                    {/* Shop + Shop Code */}
-                    <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-                        <FormControl fullWidth required>
-                            <InputLabel id='shop-select-label'>Shop Name</InputLabel>
-                            <Select labelId='shop-select-label' value={selectedShopId} onChange={(e) => handleShopChange(Number(e.target.value))} label='Shop Name' size='small'>
-                                {shopsData?.data?.map((shop) => (
+                    {/* Shop Name (zone · code shown inline) */}
+                    <FormControl fullWidth required>
+                        <InputLabel id='shop-select-label'>Shop Name</InputLabel>
+                        <Select
+                            labelId='shop-select-label'
+                            value={selectedShopId}
+                            onChange={(e) => handleShopChange(Number(e.target.value))}
+                            label='Shop Name'
+                            size='small'
+                            renderValue={(val) => {
+                                const s = shopsData?.data?.find(sh => sh.id === val);
+                                if (!s) return '';
+                                const meta = [(s as { zone?: string }).zone, s.code].filter(Boolean).join(' · ');
+                                return (
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <span>{s.name}</span>
+                                        {meta && <Typography variant='caption' color='text.secondary'>{meta}</Typography>}
+                                    </Box>
+                                );
+                            }}
+                        >
+                            {shopsData?.data?.map((shop) => {
+                                const meta = [(shop as { zone?: string }).zone, shop.code].filter(Boolean).join(' · ');
+                                return (
                                     <MenuItem key={shop.id} value={shop.id}>
-                                        {shop.name}
-                                        {shop.choosePrice && <Chip label={shop.choosePrice} size='small' sx={{ ml: 1 }} />}
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+                                            <span style={{ flex: 1 }}>{shop.name}</span>
+                                            {meta && <Typography variant='caption' color='text.secondary'>{meta}</Typography>}
+                                            {shop.choosePrice && <Chip label={shop.choosePrice} size='small' />}
+                                        </Box>
                                     </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                        <TextField fullWidth label='Shop Code' value={formData.shopCode} slotProps={{ input: { readOnly: true } }} size='small' />
-                    </Box>
+                                );
+                            })}
+                        </Select>
+                    </FormControl>
 
                     {/* Order Date only (Status hidden — always defaults to Approve) */}
                     <DatePicker
@@ -322,7 +342,10 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             {activeRate && <Typography variant='caption' color='text.secondary'>Weight auto-calculated from bird count</Typography>}
                         </Box>
                         <Grid container spacing={2}>
-                            {henTypesList.map((type) => {
+                            {(activeRate?.rateDetails?.length
+                                ? henTypesList.filter(t => activeRate.rateDetails!.some(rd => rd.henType?.code === t.value))
+                                : henTypesList
+                            ).map((type) => {
                                 const tentativeRate = getTentativeRate(type.value);
                                 const avgWeight = getAvgWeight(type.value);
                                 const birdCount = getDetailValue(type.value, 'birdCount') as number | '';
