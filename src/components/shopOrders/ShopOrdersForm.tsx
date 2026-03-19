@@ -227,49 +227,50 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 <Stack spacing={3} sx={{ mt: 1 }}>
 
-                    {/* Shop Name (zone · code shown inline) */}
-                    <FormControl fullWidth required>
-                        <InputLabel id='shop-select-label'>Shop Name</InputLabel>
-                        <Select
-                            labelId='shop-select-label'
-                            value={selectedShopId}
-                            onChange={(e) => handleShopChange(Number(e.target.value))}
-                            label='Shop Name'
-                            size='small'
-                            renderValue={(val) => {
-                                const s = shopsData?.data?.find(sh => sh.id === val);
-                                if (!s) return '';
-                                const meta = [(s as { zone?: string }).zone, s.code].filter(Boolean).join(' · ');
-                                return (
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        <span>{s.name}</span>
-                                        {meta && <Typography variant='caption' color='text.secondary'>{meta}</Typography>}
-                                    </Box>
-                                );
-                            }}
-                        >
-                            {shopsData?.data?.map((shop) => {
-                                const meta = [(shop as { zone?: string }).zone, shop.code].filter(Boolean).join(' · ');
-                                return (
-                                    <MenuItem key={shop.id} value={shop.id}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
-                                            <span style={{ flex: 1 }}>{shop.name}</span>
+                    {/* Shop Name + Order Date — single row on md+, stacked on xs */}
+                    <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+                        <FormControl fullWidth required>
+                            <InputLabel id='shop-select-label'>Shop Name</InputLabel>
+                            <Select
+                                labelId='shop-select-label'
+                                value={selectedShopId}
+                                onChange={(e) => handleShopChange(Number(e.target.value))}
+                                label='Shop Name'
+                                size='small'
+                                renderValue={(val) => {
+                                    const s = shopsData?.data?.find(sh => sh.id === val);
+                                    if (!s) return '';
+                                    const meta = [(s as { zone?: string }).zone, s.code].filter(Boolean).join(' · ');
+                                    return (
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <span>{s.name}</span>
                                             {meta && <Typography variant='caption' color='text.secondary'>{meta}</Typography>}
-                                            {shop.choosePrice && <Chip label={shop.choosePrice} size='small' />}
                                         </Box>
-                                    </MenuItem>
-                                );
-                            })}
-                        </Select>
-                    </FormControl>
+                                    );
+                                }}
+                            >
+                                {shopsData?.data?.map((shop) => {
+                                    const meta = [(shop as { zone?: string }).zone, shop.code].filter(Boolean).join(' · ');
+                                    return (
+                                        <MenuItem key={shop.id} value={shop.id}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, width: '100%' }}>
+                                                <span style={{ flex: 1 }}>{shop.name}</span>
+                                                {meta && <Typography variant='caption' color='text.secondary'>{meta}</Typography>}
+                                                {shop.choosePrice && <Chip label={shop.choosePrice} size='small' />}
+                                            </Box>
+                                        </MenuItem>
+                                    );
+                                })}
+                            </Select>
+                        </FormControl>
 
-                    {/* Order Date only (Status hidden — always defaults to Approve) */}
-                    <DatePicker
-                        label='Order Date'
-                        value={new Date(formData.orderDate || new Date())}
-                        onChange={(date) => setFormData(prev => ({ ...prev, orderDate: date?.toISOString() || new Date().toISOString() }))}
-                        slotProps={{ textField: { fullWidth: true, size: 'small' } }}
-                    />
+                        <DatePicker
+                            label='Order Date'
+                            value={new Date(formData.orderDate || new Date())}
+                            onChange={(date) => setFormData(prev => ({ ...prev, orderDate: date?.toISOString() || new Date().toISOString() }))}
+                            slotProps={{ textField: { fullWidth: true, size: 'small' } }}
+                        />
+                    </Box>
 
                     {/* Rate Panel — shown only after a shop is selected */}
                     {formData.shopCode && (
