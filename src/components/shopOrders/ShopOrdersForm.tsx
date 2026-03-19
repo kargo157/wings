@@ -95,7 +95,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     const henTypesList = henTypesData?.data?.map(ht => ({
         value: ht.code || '',
         label: ht.name || '',
-        avgWeightPerHen: (ht as { avgWeightPerHen?: number }).avgWeightPerHen,
     })) || [];
 
     const { data: allRatesData } = useGetApiRates();
