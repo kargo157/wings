@@ -30,8 +30,10 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
 import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderInputOrderDetailsItem } from '../../api/generated/models';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
+import { useGetApiRates } from '../../api/generated/rates/rates';
 import { useTodayRate } from '../../api/custom/ordersApi';
 import type { Rate } from '../../api/generated/models';
+import { format } from 'date-fns';
 
 // Extend ShopOrderInput to carry rateId for the new pricing logic
 type FormData = ShopOrderInput & { rateId?: number };
@@ -70,13 +72,23 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
     const todayRate: Rate | undefined = todayRateData?.data;
 
+    // Active rate = whichever rate is linked (could be today's or a manually picked one)
+    const getActiveRate = (): Rate | undefined => {
+        if (!formData.rateId) return todayRate;
+        return allRates.find(r => r.id === formData.rateId) ?? todayRate;
+    };
+
     const henTypesList = henTypesData?.data?.map(ht => ({
         value: ht.code || '',
         label: ht.name || '',
         avgWeightPerHen: (ht as { avgWeightPerHen?: number }).avgWeightPerHen,
     })) || [];
 
+    const { data: allRatesData } = useGetApiRates();
+    const allRates: Rate[] = (allRatesData?.data as Rate[] | undefined) || [];
+
     const [formData, setFormData] = useState<FormData>(defaultFormState);
+    const [showRatePicker, setShowRatePicker] = useState(false);
     const isEditMode = Boolean(initialData);
 
     const selectedShop = shopsData?.data?.find(s => s.code === formData.shopCode);
@@ -84,6 +96,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
     useEffect(() => {
         if (open) {
+            setShowRatePicker(false);
             if (initialData) {
                 setFormData({
                     shopName: initialData.shopName || '',
@@ -118,14 +131,16 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
         }
     };
 
+    const activeRate = getActiveRate();
+
     const getAvgWeight = (henTypeCode: string): number | undefined => {
-        if (!todayRate?.rateDetails) return undefined;
-        return todayRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.avgWeightPerHen;
+        if (!activeRate?.rateDetails) return undefined;
+        return activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.avgWeightPerHen;
     };
 
     const getTentativeRate = (henTypeCode: string): number | undefined => {
-        if (!todayRate?.rateDetails) return undefined;
-        return todayRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.tentativeRate;
+        if (!activeRate?.rateDetails) return undefined;
+        return activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.tentativeRate;
     };
 
     const handleOrderDetailChange = (
@@ -193,7 +208,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     }
 
     const selectedShopId = shopsData?.data?.find(s => s.code === formData.shopCode)?.id || '';
-    const effectivePrice = todayRate ? getEffectivePrice(todayRate, choosePrice) : null;
+    const effectivePrice = activeRate ? getEffectivePrice(activeRate, choosePrice) : null;
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'md'} fullWidth>
@@ -204,8 +219,8 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
                 <Stack spacing={3} sx={{ mt: 1 }}>
 
-                    {/* Today's Rate Summary */}
-                    {todayRate ? (
+                    {/* Rate Panel */}
+                    {activeRate ? (
                         <Paper
                             variant='outlined'
                             sx={{
@@ -216,20 +231,49 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             }}
                         >
                             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1, flexWrap: 'wrap', gap: 1 }}>
-                                <Typography variant='subtitle2' color='primary' fontWeight={700}>Today's Rate</Typography>
+                                <Typography variant='subtitle2' color='primary' fontWeight={700}>
+                                    {activeRate.id === todayRate?.id ? "Today's Rate" : 'Linked Rate'}
+                                </Typography>
                                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                    <Chip label={`Linked Rate #${todayRate.id}`} size='small' color='primary' variant='outlined' />
-                                    <Tooltip title="Edit today's rate">
-                                        <IconButton size='small' onClick={() => window.open('/rates', '_blank')} color='primary'>
+                                    <Chip label={`Rate #${activeRate.id} — ${activeRate.date ? format(new Date(activeRate.date), 'dd MMM yyyy') : ''}`} size='small' color='primary' variant='outlined' />
+                                    <Tooltip title='Change rate'>
+                                        <IconButton size='small' onClick={() => setShowRatePicker(p => !p)} color='primary'>
                                             <EditIcon fontSize='small' />
                                         </IconButton>
                                     </Tooltip>
                                 </Box>
                             </Box>
+
+                            {/* Rate picker dropdown */}
+                            {showRatePicker && (
+                                <FormControl fullWidth size='small' sx={{ mb: 1.5 }}>
+                                    <InputLabel>Select Rate</InputLabel>
+                                    <Select
+                                        value={formData.rateId ?? activeRate.id ?? ''}
+                                        label='Select Rate'
+                                        onChange={(e) => {
+                                            const picked = allRates.find(r => r.id === Number(e.target.value));
+                                            if (picked) {
+                                                setFormData(prev => ({ ...prev, rateId: picked.id }));
+                                                setShowRatePicker(false);
+                                            }
+                                        }}
+                                    >
+                                        {allRates.map(r => (
+                                            <MenuItem key={r.id} value={r.id}>
+                                                {r.date ? format(new Date(r.date), 'dd MMM yyyy') : `Rate #${r.id}`}
+                                                {r.id === todayRate?.id && ' (Today)'}
+                                                {' — '}VENCOB ₹{Number(r.vencob ?? 0).toFixed(0)} / CTBTA ₹{Number(r.ctbta ?? 0).toFixed(0)} / CPWA ₹{Number(r.cpwa ?? 0).toFixed(0)}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            )}
+
                             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                                <Chip label={`VENCOB: ₹${Number(todayRate.vencob ?? 0).toFixed(2)}`} size='small' variant={!choosePrice ? 'filled' : 'outlined'} color={!choosePrice ? 'primary' : 'default'} />
-                                <Chip label={`CTBTA: ₹${Number(todayRate.ctbta ?? 0).toFixed(2)}`} size='small' variant={choosePrice === 'CTBTA' ? 'filled' : 'outlined'} color={choosePrice === 'CTBTA' ? 'primary' : 'default'} />
-                                <Chip label={`CPWA: ₹${Number(todayRate.cpwa ?? 0).toFixed(2)}`} size='small' variant={choosePrice === 'CPWA' ? 'filled' : 'outlined'} color={choosePrice === 'CPWA' ? 'primary' : 'default'} />
+                                <Chip label={`VENCOB: ₹${Number(activeRate.vencob ?? 0).toFixed(2)}`} size='small' variant={!choosePrice ? 'filled' : 'outlined'} color={!choosePrice ? 'primary' : 'default'} />
+                                <Chip label={`CTBTA: ₹${Number(activeRate.ctbta ?? 0).toFixed(2)}`} size='small' variant={choosePrice === 'CTBTA' ? 'filled' : 'outlined'} color={choosePrice === 'CTBTA' ? 'primary' : 'default'} />
+                                <Chip label={`CPWA: ₹${Number(activeRate.cpwa ?? 0).toFixed(2)}`} size='small' variant={choosePrice === 'CPWA' ? 'filled' : 'outlined'} color={choosePrice === 'CPWA' ? 'primary' : 'default'} />
                             </Box>
                             {effectivePrice !== null && choosePrice && (
                                 <Typography variant='caption' color='text.secondary' sx={{ mt: 0.5, display: 'block' }}>
