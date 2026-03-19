@@ -19,9 +19,12 @@ import {
     Paper,
     Chip,
     Divider,
+    IconButton,
+    Tooltip,
     useTheme,
     useMediaQuery,
 } from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
 import toast from 'react-hot-toast';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
@@ -214,7 +217,14 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                         >
                             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1, flexWrap: 'wrap', gap: 1 }}>
                                 <Typography variant='subtitle2' color='primary' fontWeight={700}>Today's Rate</Typography>
-                                <Chip label={`Linked Rate #${todayRate.id}`} size='small' color='primary' variant='outlined' />
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                    <Chip label={`Linked Rate #${todayRate.id}`} size='small' color='primary' variant='outlined' />
+                                    <Tooltip title="Edit today's rate">
+                                        <IconButton size='small' onClick={() => window.open('/rates', '_blank')} color='primary'>
+                                            <EditIcon fontSize='small' />
+                                        </IconButton>
+                                    </Tooltip>
+                                </Box>
                             </Box>
                             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                                 <Chip label={`VENCOB: ₹${Number(todayRate.vencob ?? 0).toFixed(2)}`} size='small' variant={!choosePrice ? 'filled' : 'outlined'} color={!choosePrice ? 'primary' : 'default'} />
