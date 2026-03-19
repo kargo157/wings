@@ -62,20 +62,6 @@ const getEffectivePrice = (rate: Rate, choosePrice?: string | null): number => {
     return Number(rate.vencob ?? 0);
 };
 
-const VALID_TRANSITIONS: Record<string, string[]> = {
-    approve:            [],  // handled by Approve button
-    ordered:            ['Out For Delivery', 'Cancelled'],
-    'out for delivery': ['Delivered', 'Cancelled'],
-    delivered:          [],
-    cancelled:          [],
-};
-
-const getAllowedStatuses = (currentStatus?: string): string[] => {
-    if (!currentStatus) return ['Approve'];
-    const allowed = VALID_TRANSITIONS[currentStatus.toLowerCase()] ?? [];
-    return [currentStatus, ...allowed];
-};
-
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -303,7 +289,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     </Typography>
                                     {choosePrice === 'CTBTA' && <Chip label={`CTBTA: ₹${Number(activeRate.ctbta ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
                                     {choosePrice === 'CPWA'  && <Chip label={`CPWA: ₹${Number(activeRate.cpwa ?? 0).toFixed(2)}`}  size='small' variant='filled' color='primary' />}
-                                    {(!choosePrice || choosePrice === 'VENCOB') && <Chip label={`VENCOB: ₹${Number(activeRate.vencob ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    {(!choosePrice || (choosePrice as string) === 'VENCOB') && <Chip label={`VENCOB: ₹${Number(activeRate.vencob ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
                                     <Chip label={`${activeRate.date ? format(new Date(activeRate.date), 'dd MMM yyyy') : `#${activeRate.id}`}`} size='small' color='primary' variant='outlined' />
                                     <Tooltip title='Change rate'>
                                         <IconButton size='small' onClick={() => setShowRatePicker(p => !p)} color='primary' sx={{ ml: 'auto' }}>

@@ -7,8 +7,16 @@ import {
     CardContent,
     Chip,
     CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     Divider,
+    FormControl,
     IconButton,
+    InputLabel,
+    MenuItem,
+    Select,
     Stack,
     Tooltip,
     Typography,
@@ -19,8 +27,17 @@ import {
     DataGrid,
     type GridColDef,
     type GridRenderCellParams,
+    type GridRowSelectionModel,
 } from '@mui/x-data-grid';
-import { Add as AddIcon, CheckCircle as ApproveIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import {
+    Add as AddIcon,
+    Assignment as AssignmentIcon,
+    CheckCircle as ApproveIcon,
+    Delete as DeleteIcon,
+    Edit as EditIcon,
+    FilterList as FilterListIcon,
+    Search as SearchIcon,
+} from '@mui/icons-material';
 import { InputAdornment, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -35,9 +52,10 @@ import {
     getGetApiPoultryOrdersQueryKey,
     useGetApiPoultryOrders,
 } from '../../api/generated/poultry-orders/poultry-orders';
+import { useGetApiShops } from '../../api/generated/shops/shops';
 import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated/models';
 import DeleteShopOrders from './DeleteShopOrders';
-import { useApproveOrder } from '../../api/custom/ordersApi';
+import { useApproveOrder, useBulkAssignPoultryOrder } from '../../api/custom/ordersApi';
 import ShopOrdersForm from './ShopOrdersForm';
 import { format, parseISO } from 'date-fns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -60,15 +78,73 @@ export default function ShopOrdersList() {
     const { data: ordersData, isLoading, isError, error } = useGetApiOrders();
     const { data: vehiclesData } = useGetApiVehicles();
     const { data: poultryOrdersData } = useGetApiPoultryOrders();
+    const { data: shopsData } = useGetApiShops();
 
+    // Form / delete dialog state
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<ShopOrderWithRelations | null>(null);
     const [isEditing, setIsEditing] = useState(false);
+
+    // Search + date filter
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-    // Collect unique dates (desc) from all orders
+    // Zone → City → State hierarchical filters
+    const [filterZone, setFilterZone] = useState('');
+    const [filterCity, setFilterCity] = useState('');
+    const [filterState, setFilterState] = useState('');
+
+    // Bulk selection + bulk assign dialog
+    const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>({ type: 'include', ids: new Set() });
+    const [bulkAssignOpen, setBulkAssignOpen] = useState(false);
+    const [bulkPoultryCode, setBulkPoultryCode] = useState<string>('');
+
+    // ── Shop lookup map: shopCode → shop (for zone/city/state filter) ──────────
+    const shopMap = useMemo(() => {
+        const map = new Map<string, { zone?: string | null; city?: string | null; state?: string | null }>();
+        (shopsData?.data || []).forEach(s => {
+            if (s.code) map.set(s.code, { zone: s.zone, city: s.city, state: s.state });
+        });
+        return map;
+    }, [shopsData]);
+
+    // ── Hierarchical filter options ────────────────────────────────────────────
+    const availableZones = useMemo(() => {
+        const zones = new Set<string>();
+        shopMap.forEach(s => { if (s.zone) zones.add(s.zone); });
+        return [...zones].sort();
+    }, [shopMap]);
+
+    const availableCities = useMemo(() => {
+        const cities = new Set<string>();
+        shopMap.forEach(s => {
+            if (s.city && (!filterZone || s.zone === filterZone)) cities.add(s.city);
+        });
+        return [...cities].sort();
+    }, [shopMap, filterZone]);
+
+    const availableStates = useMemo(() => {
+        const states = new Set<string>();
+        shopMap.forEach(s => {
+            if (
+                s.state &&
+                (!filterZone || s.zone === filterZone) &&
+                (!filterCity || s.city === filterCity)
+            ) states.add(s.state);
+        });
+        return [...states].sort();
+    }, [shopMap, filterZone, filterCity]);
+
+    const hasActiveFilters = filterZone || filterCity || filterState;
+
+    const handleClearFilters = () => {
+        setFilterZone('');
+        setFilterCity('');
+        setFilterState('');
+    };
+
+    // ── Dates ──────────────────────────────────────────────────────────────────
     const allDates = useMemo(() => {
         const data = ordersData?.data || [];
         const dateSet = new Set<string>();
@@ -80,72 +156,44 @@ export default function ShopOrdersList() {
         return [...dateSet].sort((a, b) => b.localeCompare(a));
     }, [ordersData]);
 
-    // Default to the most recent date
     const activeDate = useMemo(() => {
-        if (selectedDate && allDates.includes(selectedDate)) {return selectedDate;}
+        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
         return allDates[0] || null;
     }, [selectedDate, allDates]);
 
+    // ── Mutations ──────────────────────────────────────────────────────────────
     const invalidateOrders = () => {
         queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
     };
 
-    const { mutate: addOrder } = usePostApiOrders({
-        mutation: {
-            onSuccess: invalidateOrders,
-        },
-    });
-
-    const { mutate: updateOrder } = usePutApiOrdersId({
-        mutation: {
-            onSuccess: invalidateOrders,
-        },
-    });
-
-    const { mutate: deleteOrder } = useDeleteApiOrdersId({
-        mutation: {
-            onSuccess: invalidateOrders,
-        },
-    });
-
+    const { mutate: addOrder } = usePostApiOrders({ mutation: { onSuccess: invalidateOrders } });
+    const { mutate: updateOrder } = usePutApiOrdersId({ mutation: { onSuccess: invalidateOrders } });
+    const { mutate: deleteOrder } = useDeleteApiOrdersId({ mutation: { onSuccess: invalidateOrders } });
     const { mutate: approveOrderMutation } = useApproveOrder({ onSuccess: invalidateOrders });
+    const { mutate: bulkAssign, isPending: isBulkAssigning } = useBulkAssignPoultryOrder({
+        onSuccess: () => {
+            invalidateOrders();
+            setBulkAssignOpen(false);
+            setBulkPoultryCode('');
+            setRowSelectionModel({ type: 'include', ids: new Set() });
+        },
+    });
 
-    const handleAddClick = () => {
-        setSelectedOrder(null);
-        setIsEditing(false);
-        setFormOpen(true);
-    };
-
-    const handleEditClick = (order: ShopOrderWithRelations) => {
-        setSelectedOrder(order);
-        setIsEditing(true);
-        setFormOpen(true);
-    };
-
-    const handleDeleteClick = (order: ShopOrderWithRelations) => {
-        setSelectedOrder(order);
-        setDeleteOpen(true);
-    };
-
-    const handleApproveClick = (order: ShopOrderWithRelations) => {
-        if (order.orderID) {
-            approveOrderMutation(order.orderID);
-        }
-    };
+    // ── Handlers ───────────────────────────────────────────────────────────────
+    const handleAddClick = () => { setSelectedOrder(null); setIsEditing(false); setFormOpen(true); };
+    const handleEditClick = (order: ShopOrderWithRelations) => { setSelectedOrder(order); setIsEditing(true); setFormOpen(true); };
+    const handleDeleteClick = (order: ShopOrderWithRelations) => { setSelectedOrder(order); setDeleteOpen(true); };
+    const handleApproveClick = (order: ShopOrderWithRelations) => { if (order.orderID) approveOrderMutation(order.orderID); };
 
     const handleFormSubmit = (orderData: ShopOrderInput & { rateId?: number }) => {
         if (isEditing && selectedOrder?.orderID) {
-            updateOrder({
-                id: selectedOrder.orderID,
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                data: orderData as any,
-            });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            updateOrder({ id: selectedOrder.orderID, data: orderData as any });
         } else {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             addOrder({ data: orderData as any });
         }
-
         setFormOpen(false);
         setSelectedOrder(null);
         setIsEditing(false);
@@ -159,21 +207,73 @@ export default function ShopOrdersList() {
         }
     };
 
+    /** Inline poultry order assignment for a single row */
+    const handleInlinePoultryAssign = (orderId: string, poultryOrderCode: string) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        updateOrder({ id: orderId, data: { poultryOrderCode: poultryOrderCode || null } as any });
+    };
+
+    /** Confirm bulk assignment */
+    const handleBulkAssign = () => {
+        bulkAssign({
+            orderIds: [...rowSelectionModel.ids] as string[],
+            poultryOrderCode: bulkPoultryCode || null,
+        });
+    };
+
     const resolveVehicleLabel = (order: ShopOrderWithRelations): string => {
-        if (order.assignedVehicleNo) {
-            return order.assignedVehicleNo;
-        }
-
+        if (order.assignedVehicleNo) return order.assignedVehicleNo;
         if (order.assignedVehicleId && vehiclesData?.data) {
-            const vehicle = vehiclesData.data.find((v) => v.id === order.assignedVehicleId);
-            if (vehicle?.registrationNumber) {
-                return vehicle.registrationNumber;
-            }
+            const v = vehiclesData.data.find(v => v.id === order.assignedVehicleId);
+            if (v?.registrationNumber) return v.registrationNumber;
         }
-
         return '-';
     };
 
+    // ── Poultry order list (for dropdowns) ────────────────────────────────────
+    const poultryOrders = useMemo(
+        () => (poultryOrdersData?.data || []).filter(po => po.poultryOrderCode),
+        [poultryOrdersData],
+    );
+
+    // ── Filtered rows ──────────────────────────────────────────────────────────
+    const rows = useMemo(() => {
+        let data = ordersData?.data || [];
+
+        // Date filter
+        if (activeDate) {
+            data = data.filter(o => {
+                if (!o.orderDate) return false;
+                try { return format(parseISO(o.orderDate), 'yyyy-MM-dd') === activeDate; } catch { return false; }
+            });
+        }
+
+        // Search filter
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            data = data.filter(o =>
+                o.shopName?.toLowerCase().includes(q) ||
+                o.orderCode?.toLowerCase().includes(q) ||
+                o.poultryOrderCode?.toLowerCase().includes(q),
+            );
+        }
+
+        // Zone / City / State filters (look up shop by shopCode)
+        if (filterZone || filterCity || filterState) {
+            data = data.filter(o => {
+                const shop = o.shopCode ? shopMap.get(o.shopCode) : undefined;
+                if (!shop) return false;
+                if (filterZone && shop.zone !== filterZone) return false;
+                if (filterCity && shop.city !== filterCity) return false;
+                if (filterState && shop.state !== filterState) return false;
+                return true;
+            });
+        }
+
+        return data;
+    }, [ordersData, searchQuery, activeDate, filterZone, filterCity, filterState, shopMap]);
+
+    // ── Columns ────────────────────────────────────────────────────────────────
     const columns = useMemo<GridColDef[]>(
         () => [
             { field: 'orderCode', headerName: 'Order Code', width: 220 },
@@ -182,22 +282,47 @@ export default function ShopOrdersList() {
             {
                 field: 'poultryOrderCode',
                 headerName: 'Poultry Order',
-                width: 200,
+                width: 230,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const currentCode = params.value || '';
-                    if (!currentCode) {return <Typography variant='body2' color='text.disabled'>—</Typography>;}
+                    const currentCode = (params.row.poultryOrderCode as string) || '';
                     return (
-                        <Chip
-                            label={currentCode}
-                            size='small'
-                            variant='outlined'
-                            sx={{
-                                borderColor: 'primary.main',
-                                color: 'primary.light',
-                                fontWeight: 700,
-                                bgcolor: 'rgba(25, 118, 210, 0.08)',
-                            }}
-                        />
+                        <Box onClick={e => e.stopPropagation()} sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                            <Select
+                                size='small'
+                                value={currentCode}
+                                displayEmpty
+                                variant='outlined'
+                                onChange={e => handleInlinePoultryAssign(params.row.orderID || '', e.target.value as string)}
+                                sx={{
+                                    width: '100%',
+                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: currentCode ? 'primary.main' : 'divider' },
+                                    '& .MuiSelect-select': { py: 0.5, px: 1 },
+                                    borderRadius: '8px',
+                                    fontSize: '0.8rem',
+                                    bgcolor: currentCode ? 'rgba(25, 118, 210, 0.06)' : 'transparent',
+                                }}
+                                renderValue={val =>
+                                    val ? (
+                                        <Typography variant='body2' sx={{ fontWeight: 700, color: 'primary.light', fontSize: '0.8rem' }}>
+                                            {val as string}
+                                        </Typography>
+                                    ) : (
+                                        <Typography variant='body2' color='text.disabled' sx={{ fontSize: '0.8rem' }}>
+                                            — Assign —
+                                        </Typography>
+                                    )
+                                }
+                            >
+                                <MenuItem value=''>
+                                    <Typography variant='body2' color='text.secondary'>— None —</Typography>
+                                </MenuItem>
+                                {poultryOrders.map(po => (
+                                    <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
+                                        {po.poultryOrderCode}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </Box>
                     );
                 },
             },
@@ -215,10 +340,7 @@ export default function ShopOrdersList() {
                 width: 150,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
                     const status = params.row.delivery?.status || params.value;
-                    if (!status) {
-                        return null;
-                    }
-
+                    if (!status) return null;
                     const color = statusColors[status] || 'default';
                     return <Chip label={status} color={color as 'success' | 'error' | 'warning' | 'info' | 'default'} size='small' />;
                 },
@@ -229,10 +351,7 @@ export default function ShopOrdersList() {
                 width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const amount = params.value;
-                    if (amount === null || amount === undefined) {
-                        return '-';
-                    }
-
+                    if (amount === null || amount === undefined) return '-';
                     return <Typography variant='body2'>₹{Number(amount).toLocaleString('en-IN')}</Typography>;
                 },
             },
@@ -241,18 +360,9 @@ export default function ShopOrdersList() {
                 headerName: 'Order Date',
                 width: 180,
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) {
-                        return '-';
-                    }
-
+                    if (!params.value) return '-';
                     const date = new Date(params.value as string);
-                    return date.toLocaleString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    });
+                    return date.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
                 },
             },
             {
@@ -261,17 +371,12 @@ export default function ShopOrdersList() {
                 width: 250,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const details = params.row.orderDetails;
-                    if (!details || details.length === 0) {
-                        return '-';
-                    }
-
+                    if (!details || details.length === 0) return '-';
                     return (
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
                             {details.map((detail, index) => (
                                 <Box key={`${detail.henType}-${index}`} sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                                    <Typography variant='body2' sx={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                                        {detail.henType}
-                                    </Typography>
+                                    <Typography variant='body2' sx={{ fontWeight: 600, fontSize: '0.85rem' }}>{detail.henType}</Typography>
                                     <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>
                                         {detail.birdCount ? `${detail.birdCount} birds` : `${detail.weightKg} kg`}
                                     </Typography>
@@ -304,29 +409,9 @@ export default function ShopOrdersList() {
                 ),
             },
         ],
-        [poultryOrdersData, vehiclesData],
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [poultryOrders, vehiclesData],
     );
-
-    const rows = useMemo(() => {
-        let data = ordersData?.data || [];
-        // Filter by selected date
-        if (activeDate) {
-            data = data.filter(o => {
-                if (!o.orderDate) {return false;}
-                try { return format(parseISO(o.orderDate), 'yyyy-MM-dd') === activeDate; } catch { return false; }
-            });
-        }
-        // Filter by search query
-        if (searchQuery) {
-            const q = searchQuery.toLowerCase();
-            data = data.filter(o =>
-                o.shopName?.toLowerCase().includes(q) ||
-                o.orderCode?.toLowerCase().includes(q) ||
-                o.poultryOrderCode?.toLowerCase().includes(q),
-            );
-        }
-        return data;
-    }, [ordersData, searchQuery, activeDate]);
 
     if (isLoading) {
         return (
@@ -346,7 +431,7 @@ export default function ShopOrdersList() {
 
     return (
         <Box sx={{ width: '100%' }}>
-            {/* Title Row with Action Button */}
+            {/* ── Title Row ──────────────────────────────────────────────────────── */}
             <Box sx={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -383,9 +468,7 @@ export default function ShopOrdersList() {
                             fontWeight: 700,
                             textTransform: 'none',
                             boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
-                            '&:hover': {
-                                boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
-                            },
+                            '&:hover': { boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)' },
                         }}
                     >
                         New Order
@@ -416,16 +499,14 @@ export default function ShopOrdersList() {
                 />
             </Box>
 
-            {/* Premium Date Navigation Bar */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 4, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+            {/* ── Date Navigation Bar ────────────────────────────────────────────── */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 3, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
                         label='Filter by Date'
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
-                            if (date) {
-                                try { setSelectedDate(format(date, 'yyyy-MM-dd')); } catch {}
-                            }
+                            if (date) { try { setSelectedDate(format(date, 'yyyy-MM-dd')); } catch {} }
                         }}
                         slotProps={{
                             textField: {
@@ -454,8 +535,7 @@ export default function ShopOrdersList() {
                                 key={dateStr}
                                 onClick={() => setSelectedDate(dateStr)}
                                 sx={{
-                                    px: { xs: 1.5, sm: 2.5 },
-                                    py: { xs: 0.8, sm: 1.2 },
+                                    px: { xs: 1.5, sm: 2.5 }, py: { xs: 0.8, sm: 1.2 },
                                     borderRadius: '14px',
                                     border: '1px solid',
                                     borderColor: isSelected ? 'primary.main' : 'rgba(255, 255, 255, 0.03)',
@@ -464,9 +544,7 @@ export default function ShopOrdersList() {
                                     cursor: 'pointer',
                                     transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                     whiteSpace: 'nowrap',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    alignItems: 'center',
+                                    display: 'flex', flexDirection: 'column', alignItems: 'center',
                                     minWidth: { xs: 65, sm: 80 },
                                     '&:hover': {
                                         bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
@@ -487,32 +565,173 @@ export default function ShopOrdersList() {
                 </Stack>
             </Box>
 
+            {/* ── Zone → City → State Filter Bar ────────────────────────────────── */}
+            <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                mb: 3,
+                flexWrap: 'wrap',
+                p: 2,
+                borderRadius: '14px',
+                bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(241, 245, 249, 0.8)',
+                border: '1px solid',
+                borderColor: hasActiveFilters ? 'primary.main' : 'divider',
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: hasActiveFilters ? 'primary.main' : 'text.secondary' }}>
+                    <FilterListIcon sx={{ fontSize: 20 }} />
+                    <Typography variant='body2' fontWeight={700}>Filter</Typography>
+                </Box>
+                <Divider orientation='vertical' flexItem sx={{ height: 28, my: 'auto' }} />
+
+                {/* Zone */}
+                <FormControl size='small' sx={{ minWidth: 150 }}>
+                    <InputLabel>Zone</InputLabel>
+                    <Select
+                        label='Zone'
+                        value={filterZone}
+                        onChange={e => { setFilterZone(e.target.value); setFilterCity(''); setFilterState(''); }}
+                        sx={{ borderRadius: '10px' }}
+                    >
+                        <MenuItem value=''>All Zones</MenuItem>
+                        {availableZones.map(z => <MenuItem key={z} value={z}>{z}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {/* City — populated based on selected zone */}
+                <FormControl size='small' sx={{ minWidth: 150 }} disabled={!filterZone && availableCities.length === 0}>
+                    <InputLabel>City</InputLabel>
+                    <Select
+                        label='City'
+                        value={filterCity}
+                        onChange={e => { setFilterCity(e.target.value); setFilterState(''); }}
+                        sx={{ borderRadius: '10px' }}
+                    >
+                        <MenuItem value=''>All Cities</MenuItem>
+                        {availableCities.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {/* State — populated based on selected zone + city */}
+                <FormControl size='small' sx={{ minWidth: 150 }} disabled={!filterCity && availableStates.length === 0}>
+                    <InputLabel>State</InputLabel>
+                    <Select
+                        label='State'
+                        value={filterState}
+                        onChange={e => setFilterState(e.target.value)}
+                        sx={{ borderRadius: '10px' }}
+                    >
+                        <MenuItem value=''>All States</MenuItem>
+                        {availableStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {hasActiveFilters && (
+                    <Button
+                        size='small'
+                        variant='outlined'
+                        color='error'
+                        onClick={handleClearFilters}
+                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600, height: 36 }}
+                    >
+                        Clear
+                    </Button>
+                )}
+
+                <Box sx={{ ml: 'auto' }}>
+                    <Typography variant='caption' color='text.secondary'>
+                        {rows.length} order{rows.length !== 1 ? 's' : ''}
+                        {hasActiveFilters ? ' (filtered)' : ''}
+                    </Typography>
+                </Box>
+            </Box>
+
+            {/* ── Bulk Action Bar (visible when rows selected) ───────────────────── */}
+            {rowSelectionModel.ids.size > 0 && (
+                <Box sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 2,
+                    mb: 2,
+                    px: 2,
+                    py: 1.5,
+                    borderRadius: '12px',
+                    bgcolor: 'rgba(99, 102, 241, 0.1)',
+                    border: '1px solid',
+                    borderColor: 'primary.main',
+                }}>
+                    <Typography variant='body2' fontWeight={700} color='primary.main'>
+                        {rowSelectionModel.ids.size} order{rowSelectionModel.ids.size !== 1 ? 's' : ''} selected
+                    </Typography>
+                    <Button
+                        variant='contained'
+                        size='small'
+                        startIcon={<AssignmentIcon />}
+                        onClick={() => { setBulkPoultryCode(''); setBulkAssignOpen(true); }}
+                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}
+                    >
+                        Assign Poultry Order
+                    </Button>
+                    <Button
+                        size='small'
+                        variant='text'
+                        onClick={() => setRowSelectionModel({ type: 'include', ids: new Set() })}
+                        sx={{ ml: 'auto', textTransform: 'none', color: 'text.secondary' }}
+                    >
+                        Clear selection
+                    </Button>
+                </Box>
+            )}
+
             {activeDate && (
                 <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Orders
                 </Typography>
             )}
 
+            {/* ── List / Grid ────────────────────────────────────────────────────── */}
             {isMobile ? (
                 <Stack spacing={1.2}>
                     {rows.map((order) => {
                         const status = order.delivery?.status || order.status || 'Ordered';
                         const orderDate = order.orderDate
-                            ? new Date(order.orderDate).toLocaleString('en-US', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                            })
+                            ? new Date(order.orderDate).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
                             : '-';
+                        const isSelected = rowSelectionModel.ids.has(order.orderID || '');
 
                         return (
-                            <Card key={order.orderID || order.orderCode} variant='outlined'>
+                            <Card
+                                key={order.orderID || order.orderCode}
+                                variant='outlined'
+                                sx={{ borderColor: isSelected ? 'primary.main' : 'divider', cursor: 'pointer' }}
+                                onClick={() => {
+                                    setRowSelectionModel(prev => {
+                                        const next = new Set(prev.ids);
+                                        if (isSelected) next.delete(order.orderID || '');
+                                        else next.add(order.orderID || '');
+                                        return { type: 'include', ids: next };
+                                    });
+                                }}
+                            >
                                 <CardContent sx={{ pb: '12px !important' }}>
                                     <Stack spacing={1}>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
-                                            <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
-                                                {order.orderCode || 'Shop Order'}
-                                            </Typography>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <Box
+                                                    sx={{
+                                                        width: 18, height: 18, borderRadius: '4px', border: '2px solid',
+                                                        borderColor: isSelected ? 'primary.main' : 'text.secondary',
+                                                        bgcolor: isSelected ? 'primary.main' : 'transparent',
+                                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                        flexShrink: 0,
+                                                    }}
+                                                >
+                                                    {isSelected && <Box component='span' sx={{ color: 'white', fontSize: 12, lineHeight: 1 }}>✓</Box>}
+                                                </Box>
+                                                <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
+                                                    {order.orderCode || 'Shop Order'}
+                                                </Typography>
+                                            </Box>
                                             <Chip
                                                 label={status}
                                                 color={(statusColors[status] || 'default') as 'success' | 'error' | 'warning' | 'info' | 'default'}
@@ -527,30 +746,39 @@ export default function ShopOrdersList() {
                                         <Typography variant='body2'>Amount: {order.amount !== null && order.amount !== undefined ? `₹${Number(order.amount).toLocaleString('en-IN')}` : '-'}</Typography>
                                         <Typography variant='body2'>Order Date: {orderDate}</Typography>
 
-                                        {order.poultryOrderCode && (
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                <Typography variant='caption' color='text.secondary'>Poultry Order:</Typography>
-                                                <Typography variant='body2' fontWeight={700} color='primary.main'>
-                                                    {order.poultryOrderCode}
-                                                </Typography>
-                                            </Box>
-                                        )}
+                                        {/* Inline Poultry Order Select (mobile) */}
+                                        <Box onClick={e => e.stopPropagation()}>
+                                            <FormControl size='small' fullWidth>
+                                                <InputLabel>Poultry Order</InputLabel>
+                                                <Select
+                                                    label='Poultry Order'
+                                                    value={(order.poultryOrderCode as string) || ''}
+                                                    onChange={e => handleInlinePoultryAssign(order.orderID || '', e.target.value as string)}
+                                                    sx={{ borderRadius: '8px' }}
+                                                >
+                                                    <MenuItem value=''>— None —</MenuItem>
+                                                    {poultryOrders.map(po => (
+                                                        <MenuItem key={po.id} value={po.poultryOrderCode || ''}>{po.poultryOrderCode}</MenuItem>
+                                                    ))}
+                                                </Select>
+                                            </FormControl>
+                                        </Box>
 
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                                             {(order.status as string) === 'Approve' && (
                                                 <Tooltip title='Approve Order'>
-                                                    <IconButton size='small' onClick={() => handleApproveClick(order)} color='secondary'>
+                                                    <IconButton size='small' onClick={e => { e.stopPropagation(); handleApproveClick(order); }} color='secondary'>
                                                         <ApproveIcon />
                                                     </IconButton>
                                                 </Tooltip>
                                             )}
                                             <Tooltip title='Edit'>
-                                                <IconButton size='small' onClick={() => handleEditClick(order)} color='primary'>
+                                                <IconButton size='small' onClick={e => { e.stopPropagation(); handleEditClick(order); }} color='primary'>
                                                     <EditIcon />
                                                 </IconButton>
                                             </Tooltip>
                                             <Tooltip title='Delete'>
-                                                <IconButton size='small' onClick={() => handleDeleteClick(order)} color='error'>
+                                                <IconButton size='small' onClick={e => { e.stopPropagation(); handleDeleteClick(order); }} color='error'>
                                                     <DeleteIcon />
                                                 </IconButton>
                                             </Tooltip>
@@ -566,36 +794,79 @@ export default function ShopOrdersList() {
                     rows={rows}
                     columns={columns}
                     getRowId={(row) => row.orderID || ''}
-                    initialState={{
-                        pagination: {
-                            paginationModel: {
-                                pageSize: 10,
-                            },
-                        },
-                    }}
+                    checkboxSelection
+                    rowSelectionModel={rowSelectionModel}
+                    onRowSelectionModelChange={setRowSelectionModel}
+                    initialState={{ pagination: { paginationModel: { pageSize: 10 } } }}
                     pageSizeOptions={[5, 10, 25]}
                     disableRowSelectionOnClick
                     autoHeight
                 />
             )}
 
+            {/* ── Bulk Assign Dialog ─────────────────────────────────────────────── */}
+            <Dialog open={bulkAssignOpen} onClose={() => setBulkAssignOpen(false)} maxWidth='xs' fullWidth>
+                <DialogTitle sx={{ fontWeight: 700 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <AssignmentIcon color='primary' />
+                        Assign Poultry Order
+                    </Box>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
+                        Assigning to <strong>{rowSelectionModel.ids.size}</strong> selected shop order{rowSelectionModel.ids.size !== 1 ? 's' : ''}.
+                        Vehicle &amp; driver will be auto-assigned from the poultry order.
+                    </Typography>
+                    <FormControl fullWidth size='small'>
+                        <InputLabel>Poultry Order</InputLabel>
+                        <Select
+                            label='Poultry Order'
+                            value={bulkPoultryCode}
+                            onChange={e => setBulkPoultryCode(e.target.value as string)}
+                            sx={{ borderRadius: '10px' }}
+                        >
+                            <MenuItem value=''>— None (clear assignment) —</MenuItem>
+                            {poultryOrders.map(po => (
+                                <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
+                                    <Box>
+                                        <Typography variant='body2' fontWeight={700}>{po.poultryOrderCode}</Typography>
+                                        {po.poultryFarmName && (
+                                            <Typography variant='caption' color='text.secondary'>{po.poultryFarmName}</Typography>
+                                        )}
+                                    </Box>
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button onClick={() => setBulkAssignOpen(false)} sx={{ textTransform: 'none' }}>
+                        Cancel
+                    </Button>
+                    <Button
+                        variant='contained'
+                        onClick={handleBulkAssign}
+                        disabled={isBulkAssigning}
+                        startIcon={isBulkAssigning ? <CircularProgress size={16} /> : <AssignmentIcon />}
+                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '8px' }}
+                    >
+                        {isBulkAssigning ? 'Assigning…' : 'Assign'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {/* ── Form Dialog ────────────────────────────────────────────────────── */}
             <ShopOrdersForm
                 open={formOpen}
-                onClose={() => {
-                    setFormOpen(false);
-                    setSelectedOrder(null);
-                    setIsEditing(false);
-                }}
+                onClose={() => { setFormOpen(false); setSelectedOrder(null); setIsEditing(false); }}
                 onSubmit={handleFormSubmit}
                 initialData={isEditing ? selectedOrder || undefined : undefined}
             />
 
+            {/* ── Delete Dialog ──────────────────────────────────────────────────── */}
             <DeleteShopOrders
                 open={deleteOpen}
-                onClose={() => {
-                    setDeleteOpen(false);
-                    setSelectedOrder(null);
-                }}
+                onClose={() => { setDeleteOpen(false); setSelectedOrder(null); }}
                 onConfirm={handleConfirmDelete}
                 orderID={selectedOrder?.orderID || ''}
             />

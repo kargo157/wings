@@ -48,3 +48,17 @@ export const useApproveOrder = (options?: { onSuccess?: () => void }) => {
         onSuccess: options?.onSuccess,
     });
 };
+
+/**
+ * Bulk-assign a poultry order code to multiple shop orders.
+ * PATCH /api/orders/bulk-assign-poultry-order
+ */
+export const useBulkAssignPoultryOrder = (options?: { onSuccess?: () => void }) => {
+    return useMutation({
+        mutationFn: (payload: { orderIds: string[]; poultryOrderCode: string | null }) =>
+            customInstance<{ success: boolean; message: string; updatedCount: number }>(
+                { url: '/api/orders/bulk-assign-poultry-order', method: 'PATCH', data: payload },
+            ),
+        onSuccess: options?.onSuccess,
+    });
+};
