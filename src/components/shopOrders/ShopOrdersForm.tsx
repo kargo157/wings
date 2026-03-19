@@ -62,6 +62,20 @@ const getEffectivePrice = (rate: Rate, choosePrice?: string | null): number => {
     return Number(rate.vencob ?? 0);
 };
 
+const VALID_TRANSITIONS: Record<string, string[]> = {
+    approve:            [],  // handled by Approve button
+    ordered:            ['Out For Delivery', 'Cancelled'],
+    'out for delivery': ['Delivered', 'Cancelled'],
+    delivered:          [],
+    cancelled:          [],
+};
+
+const getAllowedStatuses = (currentStatus?: string): string[] => {
+    if (!currentStatus) return ['Approve'];
+    const allowed = VALID_TRANSITIONS[currentStatus.toLowerCase()] ?? [];
+    return [currentStatus, ...allowed];
+};
+
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
