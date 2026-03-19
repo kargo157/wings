@@ -20,7 +20,7 @@ import {
     type GridColDef,
     type GridRenderCellParams,
 } from '@mui/x-data-grid';
-import { Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
+import { Add as AddIcon, CheckCircle as ApproveIcon, Delete as DeleteIcon, Edit as EditIcon, Search as SearchIcon } from '@mui/icons-material';
 import { InputAdornment, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -37,6 +37,7 @@ import {
 } from '../../api/generated/poultry-orders/poultry-orders';
 import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated/models';
 import DeleteShopOrders from './DeleteShopOrders';
+import { useApproveOrder } from '../../api/custom/ordersApi';
 import ShopOrdersForm from './ShopOrdersForm';
 import { format, parseISO } from 'date-fns';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -44,6 +45,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 
 const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning'> = {
+    Approve: 'secondary',
     Ordered: 'info',
     'Out For Delivery': 'warning',
     Delivered: 'success',
@@ -107,6 +109,8 @@ export default function ShopOrdersList() {
         },
     });
 
+    const { mutate: approveOrderMutation } = useApproveOrder({ onSuccess: invalidateOrders });
+
     const handleAddClick = () => {
         setSelectedOrder(null);
         setIsEditing(false);
@@ -124,18 +128,22 @@ export default function ShopOrdersList() {
         setDeleteOpen(true);
     };
 
-    const handleFormSubmit = (orderData: ShopOrderInput) => {
+    const handleApproveClick = (order: ShopOrderWithRelations) => {
+        if (order.orderID) {
+            approveOrderMutation(order.orderID);
+        }
+    };
+
+    const handleFormSubmit = (orderData: ShopOrderInput & { rateId?: number }) => {
         if (isEditing && selectedOrder?.orderID) {
             updateOrder({
                 id: selectedOrder.orderID,
-                data: {
-                    status: orderData.status,
-                    assignedVehicleId: orderData.assignedVehicleId,
-                    poultryOrderCode: orderData.poultryOrderCode,
-                },
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                data: orderData as any,
             });
         } else {
-            addOrder({ data: orderData });
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            addOrder({ data: orderData as any });
         }
 
         setFormOpen(false);
@@ -276,9 +284,16 @@ export default function ShopOrdersList() {
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 120,
+                width: 160,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => (
                     <Box>
+                        {(params.row.status as string) === 'Approve' && (
+                            <Tooltip title='Approve Order'>
+                                <IconButton onClick={() => handleApproveClick(params.row)} color='secondary' size='small'>
+                                    <ApproveIcon />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                         <IconButton onClick={() => handleEditClick(params.row)} color='primary' size='small'>
                             <EditIcon />
                         </IconButton>
@@ -522,6 +537,13 @@ export default function ShopOrdersList() {
                                         )}
 
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
+                                            {(order.status as string) === 'Approve' && (
+                                                <Tooltip title='Approve Order'>
+                                                    <IconButton size='small' onClick={() => handleApproveClick(order)} color='secondary'>
+                                                        <ApproveIcon />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            )}
                                             <Tooltip title='Edit'>
                                                 <IconButton size='small' onClick={() => handleEditClick(order)} color='primary'>
                                                     <EditIcon />
