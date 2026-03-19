@@ -90,58 +90,58 @@ export default function ShopOrdersList() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-    // Zone → City → State hierarchical filters
-    const [filterZone, setFilterZone] = useState('');
-    const [filterCity, setFilterCity] = useState('');
+    // State → District → Zone hierarchical filters
     const [filterState, setFilterState] = useState('');
+    const [filterDistrict, setFilterDistrict] = useState('');
+    const [filterZone, setFilterZone] = useState('');
 
     // Bulk selection + bulk assign dialog
     const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>({ type: 'include', ids: new Set() });
     const [bulkAssignOpen, setBulkAssignOpen] = useState(false);
     const [bulkPoultryCode, setBulkPoultryCode] = useState<string>('');
 
-    // ── Shop lookup map: shopCode → shop (for zone/city/state filter) ──────────
+    // ── Shop lookup map: shopCode → shop (for State → District → Zone filter) ──
     const shopMap = useMemo(() => {
-        const map = new Map<string, { zone?: string | null; city?: string | null; state?: string | null }>();
+        const map = new Map<string, { state?: string | null; district?: string | null; zone?: string | null }>();
         (shopsData?.data || []).forEach(s => {
-            if (s.code) map.set(s.code, { zone: s.zone, city: s.city, state: s.state });
+            if (s.code) map.set(s.code, { state: s.state, district: s.district, zone: s.zone });
         });
         return map;
     }, [shopsData]);
 
-    // ── Hierarchical filter options ────────────────────────────────────────────
-    const availableZones = useMemo(() => {
-        const zones = new Set<string>();
-        shopMap.forEach(s => { if (s.zone) zones.add(s.zone); });
-        return [...zones].sort();
-    }, [shopMap]);
-
-    const availableCities = useMemo(() => {
-        const cities = new Set<string>();
-        shopMap.forEach(s => {
-            if (s.city && (!filterZone || s.zone === filterZone)) cities.add(s.city);
-        });
-        return [...cities].sort();
-    }, [shopMap, filterZone]);
-
+    // ── Hierarchical filter options: State → District → Zone ──────────────────
     const availableStates = useMemo(() => {
         const states = new Set<string>();
+        shopMap.forEach(s => { if (s.state) states.add(s.state); });
+        return [...states].sort();
+    }, [shopMap]);
+
+    const availableDistricts = useMemo(() => {
+        const districts = new Set<string>();
+        shopMap.forEach(s => {
+            if (s.district && (!filterState || s.state === filterState)) districts.add(s.district);
+        });
+        return [...districts].sort();
+    }, [shopMap, filterState]);
+
+    const availableZones = useMemo(() => {
+        const zones = new Set<string>();
         shopMap.forEach(s => {
             if (
-                s.state &&
-                (!filterZone || s.zone === filterZone) &&
-                (!filterCity || s.city === filterCity)
-            ) states.add(s.state);
+                s.zone &&
+                (!filterState || s.state === filterState) &&
+                (!filterDistrict || s.district === filterDistrict)
+            ) zones.add(s.zone);
         });
-        return [...states].sort();
-    }, [shopMap, filterZone, filterCity]);
+        return [...zones].sort();
+    }, [shopMap, filterState, filterDistrict]);
 
-    const hasActiveFilters = filterZone || filterCity || filterState;
+    const hasActiveFilters = filterState || filterDistrict || filterZone;
 
     const handleClearFilters = () => {
-        setFilterZone('');
-        setFilterCity('');
         setFilterState('');
+        setFilterDistrict('');
+        setFilterZone('');
     };
 
     // ── Dates ──────────────────────────────────────────────────────────────────
@@ -258,20 +258,20 @@ export default function ShopOrdersList() {
             );
         }
 
-        // Zone / City / State filters (look up shop by shopCode)
-        if (filterZone || filterCity || filterState) {
+        // State → District → Zone hierarchical filter (look up shop by shopCode)
+        if (filterState || filterDistrict || filterZone) {
             data = data.filter(o => {
                 const shop = o.shopCode ? shopMap.get(o.shopCode) : undefined;
                 if (!shop) return false;
-                if (filterZone && shop.zone !== filterZone) return false;
-                if (filterCity && shop.city !== filterCity) return false;
                 if (filterState && shop.state !== filterState) return false;
+                if (filterDistrict && shop.district !== filterDistrict) return false;
+                if (filterZone && shop.zone !== filterZone) return false;
                 return true;
             });
         }
 
         return data;
-    }, [ordersData, searchQuery, activeDate, filterZone, filterCity, filterState, shopMap]);
+    }, [ordersData, searchQuery, activeDate, filterState, filterDistrict, filterZone, shopMap]);
 
     // ── Columns ────────────────────────────────────────────────────────────────
     const columns = useMemo<GridColDef[]>(
@@ -318,7 +318,16 @@ export default function ShopOrdersList() {
                                 </MenuItem>
                                 {poultryOrders.map(po => (
                                     <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
-                                        {po.poultryOrderCode}
+                                        <Box>
+                                            <Typography variant='body2' fontWeight={700} sx={{ fontSize: '0.8rem' }}>
+                                                {po.poultryOrderCode}
+                                            </Typography>
+                                            {(po.poultryFarmName || po.registrationNumber) && (
+                                                <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.72rem' }}>
+                                                    {[po.poultryFarmName, po.registrationNumber].filter(Boolean).join(' · ')}
+                                                </Typography>
+                                            )}
+                                        </Box>
                                     </MenuItem>
                                 ))}
                             </Select>
@@ -584,45 +593,47 @@ export default function ShopOrdersList() {
                 </Box>
                 <Divider orientation='vertical' flexItem sx={{ height: 28, my: 'auto' }} />
 
-                {/* Zone */}
+                {/* State — primary filter */}
+                <FormControl size='small' sx={{ minWidth: 160 }}>
+                    <InputLabel>State</InputLabel>
+                    <Select
+                        label='State'
+                        value={filterState}
+                        onChange={e => { setFilterState(e.target.value); setFilterDistrict(''); setFilterZone(''); }}
+                        sx={{ borderRadius: '10px' }}
+                    >
+                        <MenuItem value=''>All States</MenuItem>
+                        {availableStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {/* District — cascades from State */}
+                <FormControl size='small' sx={{ minWidth: 160 }}>
+                    <InputLabel>District</InputLabel>
+                    <Select
+                        label='District'
+                        value={filterDistrict}
+                        onChange={e => { setFilterDistrict(e.target.value); setFilterZone(''); }}
+                        sx={{ borderRadius: '10px' }}
+                        disabled={availableDistricts.length === 0}
+                    >
+                        <MenuItem value=''>All Districts</MenuItem>
+                        {availableDistricts.map(d => <MenuItem key={d} value={d}>{d}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {/* Zone — cascades from State + District */}
                 <FormControl size='small' sx={{ minWidth: 150 }}>
                     <InputLabel>Zone</InputLabel>
                     <Select
                         label='Zone'
                         value={filterZone}
-                        onChange={e => { setFilterZone(e.target.value); setFilterCity(''); setFilterState(''); }}
+                        onChange={e => setFilterZone(e.target.value)}
                         sx={{ borderRadius: '10px' }}
+                        disabled={availableZones.length === 0}
                     >
                         <MenuItem value=''>All Zones</MenuItem>
                         {availableZones.map(z => <MenuItem key={z} value={z}>{z}</MenuItem>)}
-                    </Select>
-                </FormControl>
-
-                {/* City — populated based on selected zone */}
-                <FormControl size='small' sx={{ minWidth: 150 }} disabled={!filterZone && availableCities.length === 0}>
-                    <InputLabel>City</InputLabel>
-                    <Select
-                        label='City'
-                        value={filterCity}
-                        onChange={e => { setFilterCity(e.target.value); setFilterState(''); }}
-                        sx={{ borderRadius: '10px' }}
-                    >
-                        <MenuItem value=''>All Cities</MenuItem>
-                        {availableCities.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-                    </Select>
-                </FormControl>
-
-                {/* State — populated based on selected zone + city */}
-                <FormControl size='small' sx={{ minWidth: 150 }} disabled={!filterCity && availableStates.length === 0}>
-                    <InputLabel>State</InputLabel>
-                    <Select
-                        label='State'
-                        value={filterState}
-                        onChange={e => setFilterState(e.target.value)}
-                        sx={{ borderRadius: '10px' }}
-                    >
-                        <MenuItem value=''>All States</MenuItem>
-                        {availableStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
                     </Select>
                 </FormControl>
 
@@ -646,42 +657,68 @@ export default function ShopOrdersList() {
                 </Box>
             </Box>
 
-            {/* ── Bulk Action Bar (visible when rows selected) ───────────────────── */}
-            {rowSelectionModel.ids.size > 0 && (
-                <Box sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 2,
-                    mb: 2,
-                    px: 2,
-                    py: 1.5,
-                    borderRadius: '12px',
-                    bgcolor: 'rgba(99, 102, 241, 0.1)',
-                    border: '1px solid',
-                    borderColor: 'primary.main',
-                }}>
-                    <Typography variant='body2' fontWeight={700} color='primary.main'>
-                        {rowSelectionModel.ids.size} order{rowSelectionModel.ids.size !== 1 ? 's' : ''} selected
-                    </Typography>
-                    <Button
-                        variant='contained'
-                        size='small'
-                        startIcon={<AssignmentIcon />}
-                        onClick={() => { setBulkPoultryCode(''); setBulkAssignOpen(true); }}
-                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}
-                    >
-                        Assign Poultry Order
-                    </Button>
+            {/* ── Bulk Action Bar (visible when rows selected OR filters active) ── */}
+            <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 2,
+                mb: 2,
+                px: 2,
+                py: 1.5,
+                borderRadius: '12px',
+                bgcolor: rowSelectionModel.ids.size > 0 ? 'rgba(99, 102, 241, 0.1)' : 'transparent',
+                border: '1px solid',
+                borderColor: rowSelectionModel.ids.size > 0 ? 'primary.main' : 'transparent',
+                transition: 'all 0.2s',
+                flexWrap: 'wrap',
+            }}>
+                {/* Select-all-in-scope button (always visible when rows exist) */}
+                {rows.length > 0 && (
                     <Button
                         size='small'
-                        variant='text'
-                        onClick={() => setRowSelectionModel({ type: 'include', ids: new Set() })}
-                        sx={{ ml: 'auto', textTransform: 'none', color: 'text.secondary' }}
+                        variant={rowSelectionModel.ids.size === rows.length ? 'contained' : 'outlined'}
+                        onClick={() => {
+                            if (rowSelectionModel.ids.size === rows.length) {
+                                setRowSelectionModel({ type: 'include', ids: new Set() });
+                            } else {
+                                setRowSelectionModel({ type: 'include', ids: new Set(rows.map(r => r.orderID || '')) });
+                            }
+                        }}
+                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600, fontSize: '0.75rem' }}
                     >
-                        Clear selection
+                        {rowSelectionModel.ids.size === rows.length
+                            ? `Deselect All (${rows.length})`
+                            : hasActiveFilters
+                                ? `Select All in Scope (${rows.length})`
+                                : `Select All (${rows.length})`}
                     </Button>
-                </Box>
-            )}
+                )}
+
+                {rowSelectionModel.ids.size > 0 && (
+                    <>
+                        <Typography variant='body2' fontWeight={700} color='primary.main'>
+                            {rowSelectionModel.ids.size} order{rowSelectionModel.ids.size !== 1 ? 's' : ''} selected
+                        </Typography>
+                        <Button
+                            variant='contained'
+                            size='small'
+                            startIcon={<AssignmentIcon />}
+                            onClick={() => { setBulkPoultryCode(''); setBulkAssignOpen(true); }}
+                            sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}
+                        >
+                            Assign Poultry Order
+                        </Button>
+                        <Button
+                            size='small'
+                            variant='text'
+                            onClick={() => setRowSelectionModel({ type: 'include', ids: new Set() })}
+                            sx={{ ml: 'auto', textTransform: 'none', color: 'text.secondary' }}
+                        >
+                            Clear selection
+                        </Button>
+                    </>
+                )}
+            </Box>
 
             {activeDate && (
                 <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
@@ -813,10 +850,17 @@ export default function ShopOrdersList() {
                     </Box>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>
+                    <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
                         Assigning to <strong>{rowSelectionModel.ids.size}</strong> selected shop order{rowSelectionModel.ids.size !== 1 ? 's' : ''}.
                         Vehicle &amp; driver will be auto-assigned from the poultry order.
                     </Typography>
+                    {hasActiveFilters && (
+                        <Box sx={{ mb: 2, px: 1.5, py: 0.75, borderRadius: '8px', bgcolor: 'rgba(99,102,241,0.08)', border: '1px solid', borderColor: 'primary.light' }}>
+                            <Typography variant='caption' color='primary.main' fontWeight={700}>
+                                Scope: {[filterState, filterDistrict, filterZone].filter(Boolean).join(' › ')}
+                            </Typography>
+                        </Box>
+                    )}
                     <FormControl fullWidth size='small'>
                         <InputLabel>Poultry Order</InputLabel>
                         <Select
@@ -830,9 +874,9 @@ export default function ShopOrdersList() {
                                 <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
                                     <Box>
                                         <Typography variant='body2' fontWeight={700}>{po.poultryOrderCode}</Typography>
-                                        {po.poultryFarmName && (
-                                            <Typography variant='caption' color='text.secondary'>{po.poultryFarmName}</Typography>
-                                        )}
+                                        <Typography variant='caption' color='text.secondary'>
+                                            {[po.poultryFarmName, po.registrationNumber].filter(Boolean).join(' · ')}
+                                        </Typography>
                                     </Box>
                                 </MenuItem>
                             ))}
