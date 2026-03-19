@@ -170,6 +170,14 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                 }
             }
 
+            if (field === 'weightKg' && value !== undefined && value !== '') {
+                const weight = Number(value);
+                const avgWeight = getAvgWeight(henType);
+                if (avgWeight && avgWeight > 0 && weight > 0) {
+                    updatedEntry.birdCount = Math.round(weight / avgWeight);
+                }
+            }
+
             if (existingIndex >= 0) {
                 newDetails[existingIndex] = updatedEntry;
             } else {
@@ -249,29 +257,30 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                             <Paper
                                 variant='outlined'
                                 sx={{
-                                    p: 2,
+                                    px: 1.5, py: 1,
                                     bgcolor: theme.palette.mode === 'dark' ? 'rgba(99,102,241,0.08)' : 'rgba(99,102,241,0.05)',
                                     borderColor: 'primary.main',
                                     borderRadius: 2,
                                 }}
                             >
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1, flexWrap: 'wrap', gap: 1 }}>
-                                    <Typography variant='subtitle2' color='primary' fontWeight={700}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                                    <Typography variant='caption' color='primary' fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
                                         {activeRate.id === todayRate?.id ? "Today's Rate" : 'Linked Rate'}
                                     </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                        <Chip label={`Rate #${activeRate.id} — ${activeRate.date ? format(new Date(activeRate.date), 'dd MMM yyyy') : ''}`} size='small' color='primary' variant='outlined' />
-                                        <Tooltip title='Change rate'>
-                                            <IconButton size='small' onClick={() => setShowRatePicker(p => !p)} color='primary'>
-                                                <EditIcon fontSize='small' />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </Box>
+                                    {choosePrice === 'CTBTA' && <Chip label={`CTBTA: ₹${Number(activeRate.ctbta ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    {choosePrice === 'CPWA'  && <Chip label={`CPWA: ₹${Number(activeRate.cpwa ?? 0).toFixed(2)}`}  size='small' variant='filled' color='primary' />}
+                                    {(!choosePrice || choosePrice === 'VENCOB') && <Chip label={`VENCOB: ₹${Number(activeRate.vencob ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    <Chip label={`${activeRate.date ? format(new Date(activeRate.date), 'dd MMM yyyy') : `#${activeRate.id}`}`} size='small' color='primary' variant='outlined' />
+                                    <Tooltip title='Change rate'>
+                                        <IconButton size='small' onClick={() => setShowRatePicker(p => !p)} color='primary' sx={{ ml: 'auto' }}>
+                                            <EditIcon sx={{ fontSize: 16 }} />
+                                        </IconButton>
+                                    </Tooltip>
                                 </Box>
 
                                 {/* Rate picker dropdown */}
                                 {showRatePicker && (
-                                    <FormControl fullWidth size='small' sx={{ mb: 1.5 }}>
+                                    <FormControl fullWidth size='small' sx={{ mt: 1 }}>
                                         <InputLabel>Select Rate</InputLabel>
                                         <Select
                                             value={formData.rateId ?? activeRate.id ?? ''}
@@ -298,24 +307,6 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                         </Select>
                                     </FormControl>
                                 )}
-
-                                {/* Show only the chip relevant to this shop's choosePrice */}
-                                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                                    {choosePrice === 'CTBTA' && (
-                                        <Chip label={`CTBTA: ₹${Number(activeRate.ctbta ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />
-                                    )}
-                                    {choosePrice === 'CPWA' && (
-                                        <Chip label={`CPWA: ₹${Number(activeRate.cpwa ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />
-                                    )}
-                                    {(!choosePrice || choosePrice === 'VENCOB') && (
-                                        <Chip label={`VENCOB: ₹${Number(activeRate.vencob ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />
-                                    )}
-                                    {effectivePrice !== null && (
-                                        <Typography variant='caption' color='text.secondary'>
-                                            Effective price for this shop
-                                        </Typography>
-                                    )}
-                                </Box>
                             </Paper>
                         ) : (
                             <Alert severity='info' sx={{ borderRadius: 2 }}>
