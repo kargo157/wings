@@ -508,11 +508,23 @@ export default function ShopOrdersList() {
                 />
             </Box>
 
-            {/* ── Date Navigation Bar ────────────────────────────────────────────── */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 3, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+            {/* ── Date + Filter combined row ──────────────────────────────────────── */}
+            <Box sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: { xs: 1, sm: 1.5 },
+                mb: 3,
+                p: 1.5,
+                borderRadius: '14px',
+                flexWrap: 'wrap',
+                bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(241, 245, 249, 0.8)',
+                border: '1px solid',
+                borderColor: hasActiveFilters ? 'primary.main' : 'divider',
+            }}>
+                {/* DatePicker */}
                 <LocalizationProvider dateAdapter={AdapterDateFns}>
                     <DatePicker
-                        label='Filter by Date'
+                        label='Date'
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
                             if (date) { try { setSelectedDate(format(date, 'yyyy-MM-dd')); } catch {} }
@@ -522,20 +534,19 @@ export default function ShopOrdersList() {
                                 size: 'small',
                                 sx: {
                                     '& .MuiOutlinedInput-root': {
-                                        borderRadius: '14px',
-                                        height: 44,
-                                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.5)',
-                                        '& fieldset': { border: '1px solid rgba(255, 255, 255, 0.05)' },
-                                        width: { xs: 'auto', sm: '180px' },
-                                        minWidth: { xs: '120px', sm: '180px' },
+                                        borderRadius: '10px',
+                                        height: 40,
+                                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255,255,255,0.7)',
+                                        width: '150px',
                                     },
                                 },
                             },
                         }}
                     />
                 </LocalizationProvider>
-                <Divider orientation='vertical' flexItem sx={{ height: 32, mx: 1, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
-                <Stack direction='row' spacing={{ xs: 0.75, sm: 1.5 }}>
+
+                {/* Recent date chips */}
+                <Stack direction='row' spacing={0.75} sx={{ flexShrink: 0 }}>
                     {allDates.slice(0, 5).map(dateStr => {
                         const isSelected = dateStr === activeDate;
                         const parsed = parseISO(dateStr);
@@ -544,63 +555,49 @@ export default function ShopOrdersList() {
                                 key={dateStr}
                                 onClick={() => setSelectedDate(dateStr)}
                                 sx={{
-                                    px: { xs: 1.5, sm: 2.5 }, py: { xs: 0.8, sm: 1.2 },
-                                    borderRadius: '14px',
+                                    px: 1.5, py: 0.6,
+                                    borderRadius: '10px',
                                     border: '1px solid',
-                                    borderColor: isSelected ? 'primary.main' : 'rgba(255, 255, 255, 0.03)',
-                                    bgcolor: isSelected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(30, 41, 59, 0.3)',
+                                    borderColor: isSelected ? 'primary.main' : 'rgba(255,255,255,0.03)',
+                                    bgcolor: isSelected ? 'rgba(99,102,241,0.15)' : 'rgba(30,41,59,0.3)',
                                     color: isSelected ? 'primary.main' : 'text.secondary',
                                     cursor: 'pointer',
-                                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                                    transition: 'all 0.2s',
                                     whiteSpace: 'nowrap',
                                     display: 'flex', flexDirection: 'column', alignItems: 'center',
-                                    minWidth: { xs: 65, sm: 80 },
+                                    minWidth: 62,
                                     '&:hover': {
-                                        bgcolor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.5)',
-                                        transform: 'translateY(-2px)',
-                                        boxShadow: isSelected ? '0 10px 15px -3px rgba(99, 102, 241, 0.2)' : 'none',
+                                        bgcolor: isSelected ? 'rgba(99,102,241,0.2)' : 'rgba(30,41,59,0.5)',
+                                        transform: 'translateY(-1px)',
                                     },
                                 }}
                             >
-                                <Typography variant='caption' sx={{ fontSize: '0.7rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700 }}>
+                                <Typography variant='caption' sx={{ fontSize: '0.65rem', textTransform: 'uppercase', opacity: 0.7, fontWeight: 700, lineHeight: 1.2 }}>
                                     {format(parsed, 'EEE')}
                                 </Typography>
-                                <Typography variant='body2' sx={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                                <Typography variant='body2' sx={{ fontWeight: 800, fontSize: '0.82rem', lineHeight: 1.3 }}>
                                     {format(parsed, 'MMM d')}
                                 </Typography>
                             </Box>
                         );
                     })}
                 </Stack>
-            </Box>
 
-            {/* ── Zone → City → State Filter Bar ────────────────────────────────── */}
-            <Box sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                mb: 3,
-                flexWrap: 'wrap',
-                p: 2,
-                borderRadius: '14px',
-                bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(241, 245, 249, 0.8)',
-                border: '1px solid',
-                borderColor: hasActiveFilters ? 'primary.main' : 'divider',
-            }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: hasActiveFilters ? 'primary.main' : 'text.secondary' }}>
-                    <FilterListIcon sx={{ fontSize: 20 }} />
-                    <Typography variant='body2' fontWeight={700}>Filter</Typography>
+                <Divider orientation='vertical' flexItem sx={{ height: 28, mx: 0.5, my: 'auto', display: { xs: 'none', sm: 'block' } }} />
+
+                {/* Filter icon */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: hasActiveFilters ? 'primary.main' : 'text.secondary', flexShrink: 0 }}>
+                    <FilterListIcon sx={{ fontSize: 18 }} />
                 </Box>
-                <Divider orientation='vertical' flexItem sx={{ height: 28, my: 'auto' }} />
 
-                {/* State — primary filter */}
-                <FormControl size='small' sx={{ minWidth: 160 }}>
+                {/* State */}
+                <FormControl size='small' sx={{ minWidth: 140 }}>
                     <InputLabel>State</InputLabel>
                     <Select
                         label='State'
                         value={filterState}
                         onChange={e => { setFilterState(e.target.value); setFilterDistrict(''); setFilterZone(''); }}
-                        sx={{ borderRadius: '10px' }}
+                        sx={{ borderRadius: '10px', height: 40 }}
                     >
                         <MenuItem value=''>All States</MenuItem>
                         {availableStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
@@ -608,13 +605,13 @@ export default function ShopOrdersList() {
                 </FormControl>
 
                 {/* District — cascades from State */}
-                <FormControl size='small' sx={{ minWidth: 160 }}>
+                <FormControl size='small' sx={{ minWidth: 140 }}>
                     <InputLabel>District</InputLabel>
                     <Select
                         label='District'
                         value={filterDistrict}
                         onChange={e => { setFilterDistrict(e.target.value); setFilterZone(''); }}
-                        sx={{ borderRadius: '10px' }}
+                        sx={{ borderRadius: '10px', height: 40 }}
                         disabled={availableDistricts.length === 0}
                     >
                         <MenuItem value=''>All Districts</MenuItem>
@@ -623,13 +620,13 @@ export default function ShopOrdersList() {
                 </FormControl>
 
                 {/* Zone — cascades from State + District */}
-                <FormControl size='small' sx={{ minWidth: 150 }}>
+                <FormControl size='small' sx={{ minWidth: 130 }}>
                     <InputLabel>Zone</InputLabel>
                     <Select
                         label='Zone'
                         value={filterZone}
                         onChange={e => setFilterZone(e.target.value)}
-                        sx={{ borderRadius: '10px' }}
+                        sx={{ borderRadius: '10px', height: 40 }}
                         disabled={availableZones.length === 0}
                     >
                         <MenuItem value=''>All Zones</MenuItem>
@@ -643,7 +640,7 @@ export default function ShopOrdersList() {
                         variant='outlined'
                         color='error'
                         onClick={handleClearFilters}
-                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600, height: 36 }}
+                        sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600, height: 36, flexShrink: 0 }}
                     >
                         Clear
                     </Button>
