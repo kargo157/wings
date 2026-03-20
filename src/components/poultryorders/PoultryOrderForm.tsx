@@ -19,19 +19,24 @@ import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models
 import { useGetApiPoultryFarms } from '../../api/generated/poultry-farms/poultry-farms';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 import { useGetApiUsers } from '../../api/generated/users/users';
+import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
+
+// Extended type to include henTypeId until the openapi spec is regenerated
+type PoultryOrderFormData = PoultryOrderInput & { henTypeId?: number | null };
 
 interface PoultryOrderFormProps {
     open: boolean;
     poultryOrder: PoultryOrder | null;
     onClose: () => void;
-    onSubmit: (order: PoultryOrderInput) => void;
+    onSubmit: (order: PoultryOrderFormData) => void;
     isSubmitting?: boolean;
 }
 
-const initialFormState: PoultryOrderInput = {
+const initialFormState: PoultryOrderFormData = {
     poultryFarmId: 0,
     vehicleId: null,
     driverId: null,
+    henTypeId: null,
     date: new Date().toISOString().split('T')[0],
     birds: 0,
     totalWeight: 0,
@@ -49,18 +54,20 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
 }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const [formData, setFormData] = useState(initialFormState);
+    const [formData, setFormData] = useState<PoultryOrderFormData>(initialFormState);
     const isEditMode = Boolean(poultryOrder);
 
-    // Fetch poultry farms and vehicles for dropdowns
+    // Fetch poultry farms, vehicles, users, and hen types for dropdowns
     const { data: poultryFarmsData, isLoading: isLoadingFarms } = useGetApiPoultryFarms();
     const { data: vehiclesData, isLoading: isLoadingVehicles } = useGetApiVehicles();
     const { data: usersData, isLoading: isLoadingUsers } = useGetApiUsers();
+    const { data: henTypesData, isLoading: isLoadingHenTypes } = useGetApiHenTypes();
 
     const poultryFarms = poultryFarmsData?.data || [];
     const vehicles = vehiclesData?.data || [];
     const users = (usersData as any)?.data || [];
     const drivers = users.filter((u: any) => u.role?.toLowerCase() === 'driver');
+    const henTypes = (henTypesData as any)?.data || [];
 
     useEffect(() => {
         if (poultryOrder) {
@@ -68,6 +75,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                 poultryFarmId: poultryOrder.poultryFarmId || 0,
                 vehicleId: poultryOrder.vehicleId || null,
                 driverId: poultryOrder.driverId || null,
+                henTypeId: (poultryOrder as any).henTypeId || null,
                 date: poultryOrder.date ? new Date(poultryOrder.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                 birds: poultryOrder.birds || 0,
                 totalWeight: poultryOrder.totalWeight || 0,
@@ -112,7 +120,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
             ? (formData.totalWeight / formData.birds).toFixed(2)
             : '';
 
-    const isLoading = isLoadingFarms || isLoadingVehicles || isLoadingUsers;
+    const isLoading = isLoadingFarms || isLoadingVehicles || isLoadingUsers || isLoadingHenTypes;
 
     return (
         <Dialog
@@ -203,6 +211,27 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 </Select>
                             </FormControl>
 
+                            <FormControl fullWidth>
+                                <InputLabel id='henType-label'>Hen Type</InputLabel>
+                                <Select
+                                    labelId='henType-label'
+                                    name='henTypeId'
+                                    value={formData.henTypeId || ''}
+                                    label='Hen Type'
+                                    onChange={handleChange}
+                                    size='small'
+                                >
+                                    <MenuItem value=''>
+                                        <em>Select a hen type</em>
+                                    </MenuItem>
+                                    {henTypes.map((ht: any) => (
+                                        <MenuItem key={ht.id} value={ht.id}>
+                                            {ht.name}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+
                             <TextField
                                 required
                                 name='date'
@@ -281,19 +310,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 size='small'
                             />
 
-                            {/* Delivered Weight — view only, populated from deliveries */}
-                            {isEditMode && (
-                                <TextField
-                                    label='Delivered Weight (kg)'
-                                    type='number'
-                                    fullWidth
-                                    value={formData.deliveredWeight ?? ''}
-                                    slotProps={{ input: { readOnly: true } }}
-                                    helperText='Auto-updated from delivery records'
-                                    sx={{ '& .MuiInputBase-input': { color: 'text.secondary' } }}
-                                    size='small'
-                                />
-                            )}
+
                         </Box>
                     )}
                 </DialogContent>
