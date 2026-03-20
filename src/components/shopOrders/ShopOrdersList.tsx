@@ -90,111 +90,89 @@ export default function ShopOrdersList() {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-    // State → District → Zone hierarchical filters
-    const [filterState, setFilterState] = useState('');
-    const [filterDistrict, setFilterDistrict] = useState('');
+    // Zone → City → State hierarchical filters
     const [filterZone, setFilterZone] = useState('');
+    const [filterCity, setFilterCity] = useState('');
+    const [filterState, setFilterState] = useState('');
 
     // Bulk selection + bulk assign dialog
     const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>({ type: 'include', ids: new Set() });
     const [bulkAssignOpen, setBulkAssignOpen] = useState(false);
     const [bulkPoultryCode, setBulkPoultryCode] = useState<string>('');
 
-    // ── Shop lookup map: shopCode → shop (for State → District → Zone filter) ──
+    // ── Shop lookup map: shopCode → shop (for Zone → City → State filter) ──────
     const shopMap = useMemo(() => {
-        const map = new Map<string, { state?: string | null; district?: string | null; zone?: string | null }>();
+        const map = new Map<string, { state?: string | null; city?: string | null; zone?: string | null }>();
         (shopsData?.data || []).forEach(s => {
-            if (s.code) map.set(s.code, { state: s.state, district: s.district, zone: s.zone });
+            if (s.code) map.set(s.code, { state: s.state, city: s.city, zone: s.zone });
         });
         return map;
     }, [shopsData]);
 
-    // ── Reverse-lookup maps for upward auto-population ─────────────────────────
-    /** district → its state */
-    const districtStateMap = useMemo(() => {
+    // ── Reverse-lookup map for upward auto-population ─────────────────────────
+    /** city → its zone (for upward fill when city is selected) */
+    const cityZoneMap = useMemo(() => {
         const map = new Map<string, string>();
-        shopMap.forEach(s => { if (s.district && s.state) map.set(s.district, s.state); });
+        shopMap.forEach(s => { if (s.city && s.zone) map.set(s.city, s.zone); });
         return map;
     }, [shopMap]);
 
-    /** zone → { states, districts } it belongs to */
-    const zoneMetaMap = useMemo(() => {
-        const map = new Map<string, { states: Set<string>; districts: Set<string> }>();
-        shopMap.forEach(s => {
-            if (!s.zone) return;
-            if (!map.has(s.zone)) map.set(s.zone, { states: new Set(), districts: new Set() });
-            const meta = map.get(s.zone)!;
-            if (s.state) meta.states.add(s.state);
-            if (s.district) meta.districts.add(s.district);
-        });
-        return map;
-    }, [shopMap]);
-
-    // ── Hierarchical filter options: State → District → Zone ──────────────────
-    const availableStates = useMemo(() => {
-        const states = new Set<string>();
-        shopMap.forEach(s => { if (s.state) states.add(s.state); });
-        return [...states].sort();
-    }, [shopMap]);
-
-    const availableDistricts = useMemo(() => {
-        const districts = new Set<string>();
-        shopMap.forEach(s => {
-            if (s.district && (!filterState || s.state === filterState)) districts.add(s.district);
-        });
-        return [...districts].sort();
-    }, [shopMap, filterState]);
-
+    // ── Hierarchical filter options: Zone → City → State ──────────────────────
     const availableZones = useMemo(() => {
         const zones = new Set<string>();
+        shopMap.forEach(s => { if (s.zone) zones.add(s.zone); });
+        return [...zones].sort();
+    }, [shopMap]);
+
+    const availableCities = useMemo(() => {
+        const cities = new Set<string>();
+        shopMap.forEach(s => {
+            if (s.city && (!filterZone || s.zone === filterZone)) cities.add(s.city);
+        });
+        return [...cities].sort();
+    }, [shopMap, filterZone]);
+
+    const availableStates = useMemo(() => {
+        const states = new Set<string>();
         shopMap.forEach(s => {
             if (
-                s.zone &&
-                (!filterState || s.state === filterState) &&
-                (!filterDistrict || s.district === filterDistrict)
-            ) zones.add(s.zone);
+                s.state &&
+                (!filterZone || s.zone === filterZone) &&
+                (!filterCity || s.city === filterCity)
+            ) states.add(s.state);
         });
-        return [...zones].sort();
-    }, [shopMap, filterState, filterDistrict]);
+        return [...states].sort();
+    }, [shopMap, filterZone, filterCity]);
 
-    const hasActiveFilters = filterState || filterDistrict || filterZone;
+    const hasActiveFilters = filterZone || filterCity || filterState;
 
     const handleClearFilters = () => {
-        setFilterState('');
-        setFilterDistrict('');
         setFilterZone('');
+        setFilterCity('');
+        setFilterState('');
     };
 
-    // ── Filter change handlers with upward auto-population ────────────────────
-    const handleStateChange = (state: string) => {
-        setFilterState(state);
-        // Selecting "All States" cascades down: clear children
-        if (!state) { setFilterDistrict(''); setFilterZone(''); }
-    };
-
-    const handleDistrictChange = (district: string) => {
-        setFilterDistrict(district);
-        setFilterZone(''); // always clear child
-        if (district) {
-            // Upward fill: auto-set State from district
-            const state = districtStateMap.get(district);
-            if (state) setFilterState(state);
-        }
-        // "All Districts" selected: keep State as-is, just clear Zone (done above)
-    };
-
+    // ── Filter change handlers with cascade + upward auto-population ──────────
     const handleZoneChange = (zone: string) => {
         setFilterZone(zone);
-        if (zone) {
-            const meta = zoneMetaMap.get(zone);
-            if (meta) {
-                // Upward fill State if unambiguous
-                if (meta.states.size === 1) setFilterState([...meta.states][0]);
-                // Upward fill District if unambiguous (zone maps to exactly one district)
-                if (meta.districts.size === 1) setFilterDistrict([...meta.districts][0]);
-            }
+        // "All Zones" → clear children
+        if (!zone) { setFilterCity(''); setFilterState(''); }
+    };
+
+    const handleCityChange = (city: string) => {
+        setFilterCity(city);
+        setFilterState(''); // always clear child
+        if (city) {
+            // Upward fill: auto-set Zone from city
+            const zone = cityZoneMap.get(city);
+            if (zone) setFilterZone(zone);
         }
-        // "All Zones" selected: keep State + District as-is
+        // "All Cities" selected: keep Zone as-is, just clear State (done above)
+    };
+
+    const handleStateChange = (state: string) => {
+        setFilterState(state);
+        // State is the bottom level — no children to cascade
     };
 
     // ── Dates ──────────────────────────────────────────────────────────────────
@@ -311,20 +289,20 @@ export default function ShopOrdersList() {
             );
         }
 
-        // State → District → Zone hierarchical filter (look up shop by shopCode)
-        if (filterState || filterDistrict || filterZone) {
+        // Zone → City → State hierarchical filter (look up shop by shopCode)
+        if (filterZone || filterCity || filterState) {
             data = data.filter(o => {
                 const shop = o.shopCode ? shopMap.get(o.shopCode) : undefined;
                 if (!shop) return false;
-                if (filterState && shop.state !== filterState) return false;
-                if (filterDistrict && shop.district !== filterDistrict) return false;
                 if (filterZone && shop.zone !== filterZone) return false;
+                if (filterCity && shop.city !== filterCity) return false;
+                if (filterState && shop.state !== filterState) return false;
                 return true;
             });
         }
 
         return data;
-    }, [ordersData, searchQuery, activeDate, filterState, filterDistrict, filterZone, shopMap]);
+    }, [ordersData, searchQuery, activeDate, filterZone, filterCity, filterState, shopMap]);
 
     // ── Columns ────────────────────────────────────────────────────────────────
     const columns = useMemo<GridColDef[]>(
@@ -643,36 +621,7 @@ export default function ShopOrdersList() {
                     <FilterListIcon sx={{ fontSize: 18 }} />
                 </Box>
 
-                {/* State */}
-                <FormControl size='small' sx={{ minWidth: 140 }}>
-                    <InputLabel>State</InputLabel>
-                    <Select
-                        label='State'
-                        value={filterState}
-                        onChange={e => handleStateChange(e.target.value)}
-                        sx={{ borderRadius: '10px', height: 40 }}
-                    >
-                        <MenuItem value=''>All States</MenuItem>
-                        {availableStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-                    </Select>
-                </FormControl>
-
-                {/* District — cascades from State; upward-fills State */}
-                <FormControl size='small' sx={{ minWidth: 140 }}>
-                    <InputLabel>District</InputLabel>
-                    <Select
-                        label='District'
-                        value={filterDistrict}
-                        onChange={e => handleDistrictChange(e.target.value)}
-                        sx={{ borderRadius: '10px', height: 40 }}
-                        disabled={availableDistricts.length === 0}
-                    >
-                        <MenuItem value=''>All Districts</MenuItem>
-                        {availableDistricts.map(d => <MenuItem key={d} value={d}>{d}</MenuItem>)}
-                    </Select>
-                </FormControl>
-
-                {/* Zone — cascades from State + District; upward-fills both */}
+                {/* Zone — top-level filter; cascades down to City → State */}
                 <FormControl size='small' sx={{ minWidth: 130 }}>
                     <InputLabel>Zone</InputLabel>
                     <Select
@@ -680,10 +629,39 @@ export default function ShopOrdersList() {
                         value={filterZone}
                         onChange={e => handleZoneChange(e.target.value)}
                         sx={{ borderRadius: '10px', height: 40 }}
-                        disabled={availableZones.length === 0}
                     >
                         <MenuItem value=''>All Zones</MenuItem>
                         {availableZones.map(z => <MenuItem key={z} value={z}>{z}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {/* City — cascades from Zone; upward-fills Zone */}
+                <FormControl size='small' sx={{ minWidth: 140 }}>
+                    <InputLabel>City</InputLabel>
+                    <Select
+                        label='City'
+                        value={filterCity}
+                        onChange={e => handleCityChange(e.target.value)}
+                        sx={{ borderRadius: '10px', height: 40 }}
+                        disabled={availableCities.length === 0}
+                    >
+                        <MenuItem value=''>All Cities</MenuItem>
+                        {availableCities.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+                    </Select>
+                </FormControl>
+
+                {/* State — cascades from Zone + City; bottom level */}
+                <FormControl size='small' sx={{ minWidth: 140 }}>
+                    <InputLabel>State</InputLabel>
+                    <Select
+                        label='State'
+                        value={filterState}
+                        onChange={e => handleStateChange(e.target.value)}
+                        sx={{ borderRadius: '10px', height: 40 }}
+                        disabled={availableStates.length === 0}
+                    >
+                        <MenuItem value=''>All States</MenuItem>
+                        {availableStates.map(s => <MenuItem key={s} value={s}>{s}</MenuItem>)}
                     </Select>
                 </FormControl>
 
@@ -907,7 +885,7 @@ export default function ShopOrdersList() {
                     {hasActiveFilters && (
                         <Box sx={{ mb: 2, px: 1.5, py: 0.75, borderRadius: '8px', bgcolor: 'rgba(99,102,241,0.08)', border: '1px solid', borderColor: 'primary.light' }}>
                             <Typography variant='caption' color='primary.main' fontWeight={700}>
-                                Scope: {[filterState, filterDistrict, filterZone].filter(Boolean).join(' › ')}
+                                Scope: {[filterZone, filterCity, filterState].filter(Boolean).join(' › ')}
                             </Typography>
                         </Box>
                     )}
