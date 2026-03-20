@@ -109,6 +109,27 @@ export default function ShopOrdersList() {
         return map;
     }, [shopsData]);
 
+    // ── Reverse-lookup maps for upward auto-population ─────────────────────────
+    /** district → its state */
+    const districtStateMap = useMemo(() => {
+        const map = new Map<string, string>();
+        shopMap.forEach(s => { if (s.district && s.state) map.set(s.district, s.state); });
+        return map;
+    }, [shopMap]);
+
+    /** zone → { states, districts } it belongs to */
+    const zoneMetaMap = useMemo(() => {
+        const map = new Map<string, { states: Set<string>; districts: Set<string> }>();
+        shopMap.forEach(s => {
+            if (!s.zone) return;
+            if (!map.has(s.zone)) map.set(s.zone, { states: new Set(), districts: new Set() });
+            const meta = map.get(s.zone)!;
+            if (s.state) meta.states.add(s.state);
+            if (s.district) meta.districts.add(s.district);
+        });
+        return map;
+    }, [shopMap]);
+
     // ── Hierarchical filter options: State → District → Zone ──────────────────
     const availableStates = useMemo(() => {
         const states = new Set<string>();
@@ -142,6 +163,38 @@ export default function ShopOrdersList() {
         setFilterState('');
         setFilterDistrict('');
         setFilterZone('');
+    };
+
+    // ── Filter change handlers with upward auto-population ────────────────────
+    const handleStateChange = (state: string) => {
+        setFilterState(state);
+        // Selecting "All States" cascades down: clear children
+        if (!state) { setFilterDistrict(''); setFilterZone(''); }
+    };
+
+    const handleDistrictChange = (district: string) => {
+        setFilterDistrict(district);
+        setFilterZone(''); // always clear child
+        if (district) {
+            // Upward fill: auto-set State from district
+            const state = districtStateMap.get(district);
+            if (state) setFilterState(state);
+        }
+        // "All Districts" selected: keep State as-is, just clear Zone (done above)
+    };
+
+    const handleZoneChange = (zone: string) => {
+        setFilterZone(zone);
+        if (zone) {
+            const meta = zoneMetaMap.get(zone);
+            if (meta) {
+                // Upward fill State if unambiguous
+                if (meta.states.size === 1) setFilterState([...meta.states][0]);
+                // Upward fill District if unambiguous (zone maps to exactly one district)
+                if (meta.districts.size === 1) setFilterDistrict([...meta.districts][0]);
+            }
+        }
+        // "All Zones" selected: keep State + District as-is
     };
 
     // ── Dates ──────────────────────────────────────────────────────────────────
@@ -596,7 +649,7 @@ export default function ShopOrdersList() {
                     <Select
                         label='State'
                         value={filterState}
-                        onChange={e => { setFilterState(e.target.value); setFilterDistrict(''); setFilterZone(''); }}
+                        onChange={e => handleStateChange(e.target.value)}
                         sx={{ borderRadius: '10px', height: 40 }}
                     >
                         <MenuItem value=''>All States</MenuItem>
@@ -604,13 +657,13 @@ export default function ShopOrdersList() {
                     </Select>
                 </FormControl>
 
-                {/* District — cascades from State */}
+                {/* District — cascades from State; upward-fills State */}
                 <FormControl size='small' sx={{ minWidth: 140 }}>
                     <InputLabel>District</InputLabel>
                     <Select
                         label='District'
                         value={filterDistrict}
-                        onChange={e => { setFilterDistrict(e.target.value); setFilterZone(''); }}
+                        onChange={e => handleDistrictChange(e.target.value)}
                         sx={{ borderRadius: '10px', height: 40 }}
                         disabled={availableDistricts.length === 0}
                     >
@@ -619,13 +672,13 @@ export default function ShopOrdersList() {
                     </Select>
                 </FormControl>
 
-                {/* Zone — cascades from State + District */}
+                {/* Zone — cascades from State + District; upward-fills both */}
                 <FormControl size='small' sx={{ minWidth: 130 }}>
                     <InputLabel>Zone</InputLabel>
                     <Select
                         label='Zone'
                         value={filterZone}
-                        onChange={e => setFilterZone(e.target.value)}
+                        onChange={e => handleZoneChange(e.target.value)}
                         sx={{ borderRadius: '10px', height: 40 }}
                         disabled={availableZones.length === 0}
                     >
