@@ -30,6 +30,9 @@ import {
     getGetApiPoultryOrdersQueryKey,
 } from '../../api/generated/poultry-orders/poultry-orders';
 import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models';
+
+// Extended type to include henTypeId until the openapi spec is regenerated
+type PoultryOrderFormData = PoultryOrderInput & { henTypeId?: number | null };
 import { useQueryClient } from '@tanstack/react-query';
 import PoultryOrderForm from './PoultryOrderForm';
 import DeletePoultryOrder from './DeletePoultryOrder';
@@ -126,15 +129,15 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
         setDeleteOpen(true);
     };
 
-    const handleFormSubmit = (orderData: PoultryOrderInput) => {
+    const handleFormSubmit = (orderData: PoultryOrderFormData) => {
         if (isEditing && selectedOrder?.id) {
             updateMutation.mutate({
                 id: selectedOrder.id,
-                data: orderData,
+                data: orderData as PoultryOrderInput,
             });
         } else {
             createMutation.mutate({
-                data: orderData,
+                data: orderData as PoultryOrderInput,
             });
         }
     };
