@@ -28,7 +28,6 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
         code: henType.code || '',
         name: henType.name || '',
         description: henType.description || '',
-        avgWeightPerHen: henType.avgWeightPerHen,
     });
     const [errors, setErrors] = useState<Partial<Record<keyof HenTypeInput, string>>>({});
     const { mutate: updateHenType, isPending, error: apiError } = usePutApiHenTypesId();
@@ -39,8 +38,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                 code: henType.code || '',
                 name: henType.name || '',
                 description: henType.description || '',
-                avgWeightPerHen: henType.avgWeightPerHen,
-            });
+                    });
         }
     }, [henType]);
 
@@ -67,8 +65,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
             code: henType.code || '',
             name: henType.name || '',
             description: henType.description || '',
-            avgWeightPerHen: henType.avgWeightPerHen,
-        });
+            });
         setErrors({});
         onClose();
     };
@@ -115,15 +112,6 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         onChange={(e) => handleChange('description', e.target.value)}
                         multiline
                         rows={2}
-                        size='small'
-                    />
-                    <TextField
-                        fullWidth
-                        label='Avg Weight Per Hen (kg)'
-                        type='number'
-                        value={formData.avgWeightPerHen || ''}
-                        onChange={(e) => handleChange('avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
                         size='small'
                     />
                 </Box>
