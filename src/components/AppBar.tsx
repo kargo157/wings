@@ -31,7 +31,6 @@ import LightModeIcon from '@mui/icons-material/LightMode';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import EggAltIcon from '@mui/icons-material/EggAlt';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import RouteIcon from '@mui/icons-material/Route';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
 import MoneyOffIcon from '@mui/icons-material/MoneyOff';
@@ -52,7 +51,6 @@ const primaryNav: NavItem[] = [
     { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
     { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
     { label: 'Poultry Stats', path: '/poultry-stats', icon: <AssessmentIcon /> },
-    { label: 'Routes', path: '/delivery-routes', icon: <RouteIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
     { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
     { label: 'Expenses', path: '/delivery-expenses', icon: <MoneyOffIcon /> },
@@ -70,7 +68,6 @@ const configNav: NavItem[] = [
 const headerNav: NavItem[] = [
     { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
     { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
-    { label: 'Routes', path: '/delivery-routes', icon: <RouteIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
     { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
 ];

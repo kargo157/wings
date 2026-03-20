@@ -93,26 +93,32 @@ wings/
 ├── src/
 │   ├── api/
 │   │   ├── docs/
-│   │   │   └── openapi.yaml          # OpenAPI spec (source of truth for API types)
+│   │   │   └── openapi.yaml          # OpenAPI spec v1.3.0 (source of truth for API types)
 │   │   └── generated/                # AUTO-GENERATED — do not edit manually
 │   │       ├── collections/          # Generated hooks for /api/collections
 │   │       ├── deliveries/
 │   │       ├── delivery-expenses/
-│   │       ├── delivery-routes/
+│   │       ├── delivery-routes/      # Generated but no longer used (route removed)
 │   │       ├── orders/
 │   │       ├── poultry-farms/
 │   │       ├── poultry-orders/
 │   │       ├── poultry-stats/
+│   │       ├── rates/
 │   │       ├── shops/
 │   │       ├── users/
 │   │       ├── vehicles/
 │   │       └── models/               # All TypeScript types/interfaces
 │   ├── components/
-│   │   ├── AppBar.tsx                # Top nav + mobile bottom nav
+│   │   ├── AppBar.tsx                # Top nav + mobile bottom nav (no Delivery Routes entry)
+│   │   ├── ErrorBoundary.tsx
 │   │   ├── collections/
+│   │   │   ├── CollectionDetails.tsx # Data-fetching wrapper
+│   │   │   ├── CollectionList.tsx    # Shop-grouped list with payment history
+│   │   │   └── CollectionForm.tsx    # Record/edit payment dialog (Shop or Driver source)
 │   │   ├── deliveries/
 │   │   ├── deliveryExpenses/
-│   │   ├── deliveryRoutes/
+│   │   ├── deliveryRoutes/           # Component folder exists but page is not routed
+│   │   ├── henTypes/
 │   │   ├── poultryFarms/
 │   │   ├── poultryorders/
 │   │   ├── rates/
@@ -121,6 +127,7 @@ wings/
 │   │   │   ├── EditRate.tsx          # Edit existing rate
 │   │   │   └── DeleteRate.tsx        # Delete confirmation
 │   │   ├── shopOrders/
+│   │   │   └── ShopOrdersList.tsx    # Zone → City → State filter + bulk assign
 │   │   ├── shops/
 │   │   ├── users/
 │   │   └── vehicles/
@@ -133,7 +140,8 @@ wings/
 │   │   ├── Collections.tsx
 │   │   ├── Delivery.tsx
 │   │   ├── DeliveryExpenses.tsx
-│   │   ├── DeliveryRoutes.tsx
+│   │   ├── DeliveryRoutes.tsx        # File exists but NOT registered in App.tsx
+│   │   ├── HenTypes.tsx
 │   │   ├── Poultry.tsx
 │   │   ├── PoultryOrders.tsx
 │   │   ├── PoultryStats.tsx
@@ -142,7 +150,7 @@ wings/
 │   │   ├── Shops.tsx
 │   │   ├── Users.tsx
 │   │   └── Vehicles.tsx
-│   ├── App.tsx                       # Route definitions
+│   ├── App.tsx                       # Route definitions (no /delivery-routes)
 │   └── main.tsx                      # Entry point (QueryClient, Router, App)
 ├── .env                              # Local env (git-ignored)
 ├── .env.example                      # Template for env setup
@@ -160,10 +168,9 @@ wings/
 | Path | Page | Description |
 |---|---|---|
 | `/` | → redirects | Redirects to `/shoporders` |
-| `/shoporders` | ShopOrders | **Default landing page.** Manage shop delivery orders |
+| `/shoporders` | ShopOrders | **Default landing page.** Manage shop delivery orders with Zone → City → State filter |
 | `/poultryorders` | PoultryOrders | Manage poultry farm purchase orders |
 | `/poultry-stats` | PoultryStats | Stats dashboard (birds, weight, revenue, margin) |
-| `/delivery-routes` | DeliveryRoutes | Assign shop orders to vehicle routes |
 | `/delivery` | Delivery | Track daily deliveries by vehicle |
 | `/collections` | Collections | Payment collection tracking per shop |
 | `/delivery-expenses` | DeliveryExpenses | Track driver expenses (fuel, meals, fines) |
@@ -172,6 +179,8 @@ wings/
 | `/shops` | Shops | Shop/customer management |
 | `/poultry` | Poultry | Poultry farm management |
 | `/vehicles` | Vehicles | Vehicle fleet management |
+
+> **Note:** The `/delivery-routes` route has been **removed**. The `DeliveryRoutes.tsx` page file and `deliveryRoutes/` component folder still exist on disk but are not registered in `App.tsx` and have no nav entry.
 
 ---
 
@@ -198,6 +207,62 @@ wings/
 5. Create components in `src/components/myFeature/`
 6. Add a lazy import and route in `src/App.tsx`
 7. Add navigation entry in `src/components/AppBar.tsx`
+
+---
+
+## Shop Orders Filter (Zone → City → State)
+
+The `ShopOrdersList.tsx` uses a **3-level hierarchical filter** — Zone is the top level, cascading down to City and then State:
+
+### Filter State
+```typescript
+const [filterZone, setFilterZone] = useState('');   // top level
+const [filterCity, setFilterCity] = useState('');   // mid level (uses shop.city)
+const [filterState, setFilterState] = useState(''); // bottom level
+```
+
+### Derived Maps (useMemo)
+- **`shopMap`**: `shopCode → { state, city, zone }` — built from all shop orders
+- **`cityZoneMap`**: `city → zone` — reverse lookup for auto-filling zone when city is selected
+- **`availableZones`**: all distinct zones from shopMap
+- **`availableCities`**: filtered by selected zone (or all if no zone)
+- **`availableStates`**: filtered by selected zone + city
+
+### Cascade Behaviour
+- **Zone change**: clears City and State
+- **City change**: clears State; auto-fills Zone via `cityZoneMap` reverse lookup
+- **State change**: no cascade (bottom of hierarchy)
+
+### Bulk Assign Scope Breadcrumb
+```typescript
+[filterZone, filterCity, filterState].filter(Boolean).join(' › ')
+```
+Shown in the bulk-assign confirm dialog so the user knows which orders are in scope.
+
+---
+
+## Collections Feature
+
+### Component Architecture
+```
+Collections.tsx (page)
+  └── CollectionDetails.tsx     # useGetApiCollections(), loading/error states
+        └── CollectionList.tsx  # shop-grouped cards, summary stats
+              └── CollectionForm.tsx  # create/edit payment dialog
+```
+
+### Data Format
+`GET /api/collections` returns `{ success, count, summary, data: CollectionOrderView[] }`.
+`CollectionDetails.tsx` casts `data` (the axios response body) as `CollectionsPayload` to extract:
+- `payload.data` → array of shop collection views
+- `payload.summary` → overall totals (totalAmount, totalCollected, totalPending)
+
+### Source Toggle (Shop vs Driver)
+- **Shop Directly** (`source: 'Shop'`): Office collects from shop owner. Status auto-set to `Verified`.
+- **Driver** (`source: 'Vehicle'`): Driver collects on delivery. Status set to `Collected` (pending office verification). Office verifies via the ✓ Verify button.
+
+### Known Fix (2026-03-20)
+The `collectionController.js` previously requested `phoneNumber` and `location` in the Shop `attributes` include — columns that don't exist in the `shops` table. This caused a Postgres error on every Collections page load. Fixed by removing those attributes from the include list.
 
 ---
 
