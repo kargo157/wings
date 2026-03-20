@@ -200,6 +200,12 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 },
             },
             {
+                field: 'henTypeName',
+                headerName: 'Hen Type',
+                width: 130,
+                valueFormatter: (value) => value || 'N/A',
+            },
+            {
                 field: 'registrationNumber',
                 headerName: 'Vehicle',
                 width: 140,
