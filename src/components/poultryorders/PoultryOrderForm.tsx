@@ -310,19 +310,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 size='small'
                             />
 
-                            {/* Delivered Weight — view only, populated from deliveries */}
-                            {isEditMode && (
-                                <TextField
-                                    label='Delivered Weight (kg)'
-                                    type='number'
-                                    fullWidth
-                                    value={formData.deliveredWeight ?? ''}
-                                    slotProps={{ input: { readOnly: true } }}
-                                    helperText='Auto-updated from delivery records'
-                                    sx={{ '& .MuiInputBase-input': { color: 'text.secondary' } }}
-                                    size='small'
-                                />
-                            )}
+
                         </Box>
                     )}
                 </DialogContent>
