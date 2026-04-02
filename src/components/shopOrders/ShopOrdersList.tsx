@@ -316,13 +316,16 @@ export default function ShopOrdersList() {
                 width: 230,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const currentCode = (params.row.poultryOrderCode as string) || '';
+                    const isApprove = (params.row.status as string) === 'Approve';
                     return (
                         <Box onClick={e => e.stopPropagation()} sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                            <Tooltip title={isApprove ? 'Approve the order before assigning a Poultry Order' : ''} disableHoverListener={!isApprove}>
                             <Select
                                 size='small'
                                 value={currentCode}
                                 displayEmpty
                                 variant='outlined'
+                                disabled={isApprove}
                                 onChange={e => handleInlinePoultryAssign(params.row.orderID || '', e.target.value as string)}
                                 sx={{
                                     width: '100%',
@@ -339,7 +342,7 @@ export default function ShopOrdersList() {
                                         </Typography>
                                     ) : (
                                         <Typography variant='body2' color='text.disabled' sx={{ fontSize: '0.8rem' }}>
-                                            — Assign —
+                                            {isApprove ? '— Pending Approval —' : '— Assign —'}
                                         </Typography>
                                     )
                                 }
@@ -362,6 +365,7 @@ export default function ShopOrdersList() {
                                     </MenuItem>
                                 ))}
                             </Select>
+                            </Tooltip>
                         </Box>
                     );
                 },
@@ -813,7 +817,8 @@ export default function ShopOrdersList() {
 
                                         {/* Inline Poultry Order Select (mobile) */}
                                         <Box onClick={e => e.stopPropagation()}>
-                                            <FormControl size='small' fullWidth>
+                                            <Tooltip title={(order.status as string) === 'Approve' ? 'Approve the order before assigning a Poultry Order' : ''} disableHoverListener={(order.status as string) !== 'Approve'}>
+                                            <FormControl size='small' fullWidth disabled={(order.status as string) === 'Approve'}>
                                                 <InputLabel>Poultry Order</InputLabel>
                                                 <Select
                                                     label='Poultry Order'
@@ -827,6 +832,7 @@ export default function ShopOrdersList() {
                                                     ))}
                                                 </Select>
                                             </FormControl>
+                                            </Tooltip>
                                         </Box>
 
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
@@ -882,6 +888,15 @@ export default function ShopOrdersList() {
                         Assigning to <strong>{rowSelectionModel.ids.size}</strong> selected shop order{rowSelectionModel.ids.size !== 1 ? 's' : ''}.
                         Vehicle &amp; driver will be auto-assigned from the poultry order.
                     </Typography>
+                    {bulkPoultryCode && (() => {
+                        const selectedIds = new Set([...rowSelectionModel.ids] as string[]);
+                        const approveCount = (ordersData?.data || []).filter(o => selectedIds.has(o.orderID || '') && (o.status as string) === 'Approve').length;
+                        return approveCount > 0 ? (
+                            <Alert severity='warning' sx={{ mb: 1 }}>
+                                <strong>{approveCount}</strong> selected order{approveCount !== 1 ? 's are' : ' is'} still pending approval and will be skipped.
+                            </Alert>
+                        ) : null;
+                    })()}
                     {hasActiveFilters && (
                         <Box sx={{ mb: 2, px: 1.5, py: 0.75, borderRadius: '8px', bgcolor: 'rgba(99,102,241,0.08)', border: '1px solid', borderColor: 'primary.light' }}>
                             <Typography variant='caption' color='primary.main' fontWeight={700}>
