@@ -11,7 +11,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.2.0
+ * OpenAPI spec version: 1.3.0
  */
 import {
   useMutation,
@@ -37,6 +37,8 @@ import type {
   GetApiOrdersId200,
   GetApiOrdersIdDelivery200,
   NotFoundResponse,
+  PatchApiOrdersBulkAssignPoultry200,
+  PatchApiOrdersBulkAssignPoultryBody,
   PostApiOrders201,
   PutApiOrdersId200,
   ShopOrderInput,
@@ -522,3 +524,71 @@ export function useGetApiOrdersIdDelivery<TData = Awaited<ReturnType<typeof getA
 
 
 
+/**
+ * Assign (or clear) a poultry order on multiple shop orders at once.
+Vehicle and driver are automatically synced from the poultry order.
+Pass `poultryOrderCode: null` to clear the assignment.
+
+ * @summary Bulk assign poultry order to shop orders
+ */
+export const patchApiOrdersBulkAssignPoultry = (
+    patchApiOrdersBulkAssignPoultryBody: PatchApiOrdersBulkAssignPoultryBody,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PatchApiOrdersBulkAssignPoultry200>(
+      {url: `/api/orders/bulk-assign-poultry`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: patchApiOrdersBulkAssignPoultryBody
+    },
+      options);
+    }
+  
+
+
+export const getPatchApiOrdersBulkAssignPoultryMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiOrdersBulkAssignPoultry>>, TError,{data: PatchApiOrdersBulkAssignPoultryBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof patchApiOrdersBulkAssignPoultry>>, TError,{data: PatchApiOrdersBulkAssignPoultryBody}, TContext> => {
+
+const mutationKey = ['patchApiOrdersBulkAssignPoultry'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof patchApiOrdersBulkAssignPoultry>>, {data: PatchApiOrdersBulkAssignPoultryBody}> = (props) => {
+          const {data} = props ?? {};
+
+          return  patchApiOrdersBulkAssignPoultry(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PatchApiOrdersBulkAssignPoultryMutationResult = NonNullable<Awaited<ReturnType<typeof patchApiOrdersBulkAssignPoultry>>>
+    export type PatchApiOrdersBulkAssignPoultryMutationBody = PatchApiOrdersBulkAssignPoultryBody
+    export type PatchApiOrdersBulkAssignPoultryMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Bulk assign poultry order to shop orders
+ */
+export const usePatchApiOrdersBulkAssignPoultry = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof patchApiOrdersBulkAssignPoultry>>, TError,{data: PatchApiOrdersBulkAssignPoultryBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof patchApiOrdersBulkAssignPoultry>>,
+        TError,
+        {data: PatchApiOrdersBulkAssignPoultryBody},
+        TContext
+      > => {
+
+      const mutationOptions = getPatchApiOrdersBulkAssignPoultryMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    
