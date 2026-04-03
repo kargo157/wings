@@ -11,7 +11,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.2.0
+ * OpenAPI spec version: 1.3.0
  */
 
 export * from './collectionByShop';
@@ -96,6 +96,8 @@ export * from './getApiVehiclesId200';
 export * from './henType';
 export * from './henTypeInput';
 export * from './notFoundResponse';
+export * from './patchApiOrdersBulkAssignPoultry200';
+export * from './patchApiOrdersBulkAssignPoultryBody';
 export * from './postApiCollections201';
 export * from './postApiCollections201Data';
 export * from './postApiDeliveries201';

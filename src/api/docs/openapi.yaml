@@ -1706,6 +1706,31 @@ components:
           nullable: true
           readOnly: true
           description: "Calculated days until next service (negative if overdue). Example: serviceDate 2027-02-22 → 346 days. Overdue service → -5 days."
+        insuranceDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-01-15"
+        fcDueDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-03-20"
+        taxDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-04-01"
+        permitDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-06-30"
+        pollutionDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-02-28"
         diesel:
           type: array
           items:
@@ -1790,6 +1815,31 @@ components:
           minimum: 0
           nullable: true
           example: 10.50
+        insuranceDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-01-15"
+        fcDueDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-03-20"
+        taxDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-04-01"
+        permitDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-06-30"
+        pollutionDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-02-28"
         diesel:
           type: array
           items:

@@ -11,7 +11,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 - Eager loading with associations
 - Validation and error handling
 
- * OpenAPI spec version: 1.2.0
+ * OpenAPI spec version: 1.3.0
  */
 import type { ShopInputStatus } from './shopInputStatus';
 import type { ShopInputChoosePrice } from './shopInputChoosePrice';
@@ -20,24 +20,29 @@ export interface ShopInput {
   code: string;
   name: string;
   owner?: string;
-  phoneNumber?: string;
-  location?: string;
-  /** @nullable */
-  zone?: string | null;
-  /** @nullable */
-  city?: string | null;
-  /** @nullable */
-  district?: string | null;
-  /** @nullable */
-  state?: string | null;
-  /** @nullable */
-  pin_code?: string | null;
-  /** @nullable */
-  country?: string | null;
   status?: ShopInputStatus;
+  /** Shop zone/area */
+  zone?: string;
+  /** City name */
+  city?: string;
+  /** District name */
+  district?: string;
+  /** State name */
+  state?: string;
+  /** Postal code */
+  pin_code?: string;
+  /** Country name */
+  country?: string;
+  /**
+   * Deduction from order billing
+   * @minimum 0
+   */
   discountPrice?: number;
-  /** @nullable */
-  additionalPrice?: number | null;
-  /** @nullable */
+  /**
+   * Additional price markup/deduction
+   * @minimum 0
+   */
+  additionalPrice?: number;
+  /** Selected price type from Rates model */
   choosePrice?: ShopInputChoosePrice;
 }

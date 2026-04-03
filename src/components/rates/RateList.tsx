@@ -110,7 +110,7 @@ export default function RateList(): React.ReactElement {
             width: 140,
             sortable: false,
             renderCell: (params: GridRenderCellParams<Rate>) => {
-                const detail = params.row.rateDetails?.find((d: Rate['rateDetails'][0]) => d.henType?.name === henType);
+                const detail = params.row.rateDetails?.find((d: NonNullable<Rate['rateDetails']>[number]) => d.henType?.name === henType);
                 if (!detail) {return '-';}
                 return (
                     <Stack spacing={0.2} sx={{ py: 0.3 }}>

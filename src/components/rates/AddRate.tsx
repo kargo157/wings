@@ -61,8 +61,8 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
         if (open && henTypes.length > 0 && formData.rateDetails.length === 0) {
             const defaultDetails = henTypes.map((henType) => ({
                 henTypeId: henType.id || 0,
-                tentativeRate: undefined,
-                avgWeightPerHen: undefined,
+                tentativeRate: 0,
+                avgWeightPerHen: 0,
             }));
             setFormData((prev) => ({
                 ...prev,
