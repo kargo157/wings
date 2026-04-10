@@ -98,7 +98,6 @@ wings/
 │   │       ├── collections/          # Generated hooks for /api/collections
 │   │       ├── deliveries/
 │   │       ├── delivery-expenses/
-│   │       ├── delivery-routes/      # Generated but no longer used (route removed)
 │   │       ├── orders/
 │   │       ├── poultry-farms/
 │   │       ├── poultry-orders/
@@ -117,7 +116,6 @@ wings/
 │   │   │   └── CollectionForm.tsx    # Record/edit payment dialog (Shop or Driver source)
 │   │   ├── deliveries/
 │   │   ├── deliveryExpenses/
-│   │   ├── deliveryRoutes/           # Component folder exists but page is not routed
 │   │   ├── henTypes/
 │   │   ├── poultryFarms/
 │   │   ├── poultryorders/
@@ -140,7 +138,6 @@ wings/
 │   │   ├── Collections.tsx
 │   │   ├── Delivery.tsx
 │   │   ├── DeliveryExpenses.tsx
-│   │   ├── DeliveryRoutes.tsx        # File exists but NOT registered in App.tsx
 │   │   ├── HenTypes.tsx
 │   │   ├── Poultry.tsx
 │   │   ├── PoultryOrders.tsx
@@ -180,7 +177,7 @@ wings/
 | `/poultry` | Poultry | Poultry farm management |
 | `/vehicles` | Vehicles | Vehicle fleet management |
 
-> **Note:** The `/delivery-routes` route has been **removed**. The `DeliveryRoutes.tsx` page file and `deliveryRoutes/` component folder still exist on disk but are not registered in `App.tsx` and have no nav entry.
+> **Note:** The `/delivery-routes` route has been **removed**. The associated page and component files have been deleted from the codebase.
 
 ---
 
@@ -317,6 +314,62 @@ The Rates module manages poultry pricing by hen type. A rate record contains:
 - **Dynamic columns**: RateList uses `useMemo` to generate columns based on unique hen types
 - **Date uniqueness**: Backend checks using `Sequelize.fn('DATE')` to ignore time component
 - **Response format**: API returns rate with nested `rateDetails` array containing hen type info
+
+---
+
+## Authentication — Current Status
+
+**Current State:** The application is **not protected by authentication**. All routes are publicly accessible with no login, role enforcement, or API token validation.
+
+### Frontend
+- No login page exists
+- No auth context or session state management
+- No JWT token handling in the API client
+- All components assume unrestricted access
+
+### Backend
+- No middleware checking auth headers or tokens
+- No role-based access control (RBAC) on endpoints
+- All routes serve data without user verification
+
+### Before Production
+Before deploying to production, implement:
+1. **Frontend**: Add login page + auth context (email/password or SSO)
+2. **API Client**: Store JWT token, attach to all requests, handle 401 responses
+3. **Backend**: Add auth middleware, enforce role checks, return 401/403 on missing/invalid tokens
+4. **Session Management**: Implement token refresh logic, logout, session persistence
+
+This is a known gap. See the related backend CLAUDE.md section for coordinated implementation details.
+
+---
+
+## Known Issues & Technical Debt
+
+### Frontend-Specific
+
+**Orphaned Route & Component** (Low Priority)
+- Path: `src/pages/DeliveryRoutes.tsx` and `src/components/deliveryRoutes/`
+- Status: Component folder and page file exist but are not registered in `App.tsx` and have no navigation entry
+- Action: Either remove completely or restore the route if the feature is planned for future use
+- Note: The backend API for delivery routes still exists (see backend CLAUDE.md), so the backend infrastructure remains
+
+**Missing Error Recovery in Rates Module** (Medium Priority)
+- Issue: RateList does not show a fallback UI if hen types fail to load during form initialization
+- Current: AddRate.tsx silently uses empty array if `useGetApiHenTypes` errors
+- Fix: Add error state in AddRate modal and show user-friendly message + retry button
+
+**React Query Cache Invalidation Timing** (Low Priority)
+- Issue: Some complex features (Shop Orders bulk assign, Collections multi-source) rely on manual cache invalidation
+- Current: Invalidation happens after 2-3 seconds via `setQueryData`
+- Risk: If user clicks away during invalidation window, stale UI state may persist
+- Mitigation: Consider switching to server-driven state where applicable, or consolidate invalidation logic into a custom hook
+
+### Cross-Repo Issues (Frontend ← → Backend)
+
+**Date Handling Inconsistency** (Fixed in Backend 2026-03-20, verify Frontend)
+- Issue: Delivery summary dates sometimes anchored to poultry order date instead of shop order date
+- Status: Backend fix confirmed (see "Delivery Summary Date Consistency" in backend CLAUDE.md)
+- Frontend Action: Verify Collections and Delivery pages display correct dates; add test coverage if lacking
 
 ---
 
