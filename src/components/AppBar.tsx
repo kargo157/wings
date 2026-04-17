@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, useContext, type ReactNode } from 'react';
 import {
     AppBar as MuiAppBar,
     Avatar,
@@ -40,6 +40,7 @@ import PriceCheckIcon from '@mui/icons-material/PriceCheck';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
+import { useAuth } from '../context/AuthContext';
 
 type NavItem = {
     label: string;
@@ -61,6 +62,7 @@ const configNav: NavItem[] = [
     { label: 'Vehicles', path: '/vehicles', icon: <DirectionsCarIcon /> },
     { label: 'Poultry', path: '/poultry', icon: <EggIcon /> },
     { label: 'Shops', path: '/shops', icon: <StoreIcon /> },
+    { label: 'Delivery Routes', path: '/delivery-routes', icon: <LocalShippingIcon /> },
     { label: 'Hen Types', path: '/hen-types', icon: <CategoryIcon /> },
     { label: 'Rates', path: '/rates', icon: <PriceCheckIcon /> },
 ];
@@ -76,6 +78,7 @@ export default function AppBar() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const { toggleColorMode } = useColorMode();
+    const { userId } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -84,7 +87,7 @@ export default function AppBar() {
 
     const settingsOpen = Boolean(settingsAnchorEl);
 
-    const { data: userData } = useGetApiUsersId(1, { query: { retry: false } });
+    const { data: userData } = useGetApiUsersId(parseInt(userId), { query: { retry: false } });
 
     const currentUser = {
         name: userData?.data?.fullName || userData?.data?.username || 'Guest',
