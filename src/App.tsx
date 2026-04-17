@@ -8,6 +8,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import './App.css';
 import { Toaster } from 'react-hot-toast';
 import { ColorModeProvider } from './context/ColorModeContext';
+import { AuthProvider } from './context/AuthContext';
 
 const Users = lazy(() => import('./pages/Users'));
 const Shops = lazy(() => import('./pages/Shops'));
@@ -15,6 +16,7 @@ const Poultry = lazy(() => import('./pages/Poultry'));
 const Vehicles = lazy(() => import('./pages/Vehicles'));
 const ShopOrders = lazy(() => import('./pages/ShopOrders'));
 const Delivery = lazy(() => import('./pages/Delivery'));
+const DeliveryRoutes = lazy(() => import('./pages/DeliveryRoutes'));
 const PoultryOrders = lazy(() => import('./pages/PoultryOrders'));
 const Collections = lazy(() => import('./pages/Collections'));
 const DeliveryExpenses = lazy(() => import('./pages/DeliveryExpenses'));
@@ -37,8 +39,9 @@ const LoadingFallback = () => (
 
 function App() {
     return (
-        <ColorModeProvider>
-            <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <AuthProvider>
+            <ColorModeProvider>
+                <LocalizationProvider dateAdapter={AdapterDateFns}>
                 <div className='App'>
                     <AppBar />
                     <ErrorBoundary>
@@ -59,6 +62,7 @@ function App() {
                                     <Route path='/vehicles' element={<Vehicles />} />
                                     <Route path='/shoporders' element={<ShopOrders />} />
                                     <Route path='/delivery' element={<Delivery />} />
+                                    <Route path='/delivery-routes' element={<DeliveryRoutes />} />
                                     <Route path='/poultryorders' element={<PoultryOrders />} />
                                     <Route path='/collections' element={<Collections />} />
                                     <Route path='/delivery-expenses' element={<DeliveryExpenses />} />
@@ -72,7 +76,8 @@ function App() {
                     <Toaster position='top-right' />
                 </div>
             </LocalizationProvider>
-        </ColorModeProvider>
+            </ColorModeProvider>
+        </AuthProvider>
     );
 }
 
