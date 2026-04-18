@@ -43,9 +43,11 @@ const statusColors = {
 
 const roleColors = {
     admin: 'error',
+    owner: 'warning',
     driver: 'info',
+    shop: 'success',
+    collection: 'primary',
     manager: 'warning',
-    user: 'default',
 } as const;
 
 interface UserListProps {
@@ -142,7 +144,6 @@ const UserList: FC<UserListProps> = ({ users }) => {
         const q = searchQuery.toLowerCase();
         return users.filter(u =>
             u.fullName?.toLowerCase().includes(q) ||
-            u.username?.toLowerCase().includes(q) ||
             u.email?.toLowerCase().includes(q) ||
             u.role?.toLowerCase().includes(q),
         );
@@ -154,12 +155,6 @@ const UserList: FC<UserListProps> = ({ users }) => {
                 field: 'id',
                 headerName: 'ID',
                 width: 80,
-            },
-            {
-                field: 'username',
-                headerName: 'Username',
-                flex: 1,
-                minWidth: 150,
             },
             {
                 field: 'fullName',
@@ -313,12 +308,12 @@ const UserList: FC<UserListProps> = ({ users }) => {
             {isMobile ? (
                 <Stack spacing={1.2}>
                     {rows.map((user) => (
-                        <Card key={user.id || user.username} variant='outlined'>
+                        <Card key={user.id} variant='outlined'>
                             <CardContent sx={{ pb: '12px !important' }}>
                                 <Stack spacing={1}>
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
                                         <Typography variant='subtitle1' sx={{ fontWeight: 700 }}>
-                                            {user.fullName || user.username}
+                                            {user.fullName}
                                         </Typography>
                                         <Chip
                                             label={user.status ? user.status.charAt(0).toUpperCase() + user.status.slice(1) : 'Unknown'}
@@ -326,9 +321,6 @@ const UserList: FC<UserListProps> = ({ users }) => {
                                             size='small'
                                         />
                                     </Box>
-                                    <Typography variant='caption' color='text.secondary'>
-                                        @{user.username}
-                                    </Typography>
                                     <Divider />
                                     <Typography variant='body2'>
                                         Email: {user.email || '-'}

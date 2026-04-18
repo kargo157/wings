@@ -1589,8 +1589,6 @@ components:
       properties:
         id:
           type: integer
-        username:
-          type: string
         firstName:
           type: string
         lastName:
@@ -1605,7 +1603,7 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, driver, manager, user]
+          enum: [admin, owner, driver, shop, collection, manager]
         status:
           type: string
           enum: [Active, Inactive]
@@ -1623,14 +1621,11 @@ components:
     UserInput:
       type: object
       required:
-        - username
         - firstName
         - lastName
         - email
         - role
       properties:
-        username:
-          type: string
         firstName:
           type: string
         lastName:
@@ -1642,7 +1637,7 @@ components:
           type: string
         role:
           type: string
-          enum: [admin, driver, manager, user]
+          enum: [admin, owner, driver, shop, collection, manager]
         status:
           type: string
           enum: [Active, Inactive]

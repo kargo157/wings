@@ -18,7 +18,6 @@ import type { UserStatus } from './userStatus';
 
 export interface User {
   id?: number;
-  username?: string;
   firstName?: string;
   lastName?: string;
   readonly fullName?: string;

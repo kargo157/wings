@@ -17,7 +17,6 @@ import type { UserInputRole } from './userInputRole';
 import type { UserInputStatus } from './userInputStatus';
 
 export interface UserInput {
-  username: string;
   firstName: string;
   lastName: string;
   email: string;
