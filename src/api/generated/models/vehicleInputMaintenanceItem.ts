@@ -18,5 +18,5 @@ export type VehicleInputMaintenanceItem = {
   date: string;
   /** @minimum 0 */
   price: number;
-  details: string;
+  details?: string;
 };

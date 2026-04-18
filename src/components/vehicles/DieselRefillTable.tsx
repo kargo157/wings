@@ -38,6 +38,8 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     const [formData, setFormData] = useState<VehicleDieselItem>({
         date: '',
         amount: 0,
+        amountPerLiter: undefined,
+        vehicleKM: undefined,
     });
 
     const handleAddRecord = () => {
@@ -73,18 +75,24 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     };
 
     const resetForm = () => {
-        setFormData({ date: '', amount: 0 });
+        setFormData({ date: '', amount: 0, amountPerLiter: undefined, vehicleKM: undefined });
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData((prev) => ({
             ...prev,
-            [name]: name === 'amount' ? (value === '' ? 0 : parseFloat(value) || 0) : value,
+            [name]:
+                name === 'amount' || name === 'amountPerLiter' || name === 'vehicleKM'
+                    ? (value === '' ? undefined : parseFloat(value) || undefined)
+                    : value,
         }));
     };
 
     const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
+    const averageKM = records.length > 0 && records.some(r => r.vehicleKM)
+        ? records.filter(r => r.vehicleKM).reduce((sum, record) => sum + (record.vehicleKM || 0), 0) / records.filter(r => r.vehicleKM).length
+        : 0;
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -127,7 +135,9 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Date</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>Amount</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>Amount (L)</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>₹/L</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>KM</TableCell>
                                     <TableCell align='center' width={100} sx={{ fontWeight: 700, py: 1.5 }}>
                                         Actions
                                     </TableCell>
@@ -135,15 +145,17 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             </TableHead>
                             <TableBody>
                                 {records.map((record, index) => (
-                                    <TableRow 
+                                    <TableRow
                                         key={index}
-                                        sx={{ 
+                                        sx={{
                                             '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
                                             transition: 'background-color 0.2s',
                                         }}
                                     >
                                         <TableCell sx={{ py: 1.5, color: 'text.secondary' }}>{formatDate(record.date)}</TableCell>
                                         <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.amount?.toFixed(2) || '0.00'}</TableCell>
+                                        <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.amountPerLiter?.toFixed(2) || '-'}</TableCell>
+                                        <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.vehicleKM?.toFixed(0) || '-'}</TableCell>
                                         <TableCell align='center' sx={{ py: 1.5 }}>
                                             <Tooltip title='Edit'>
                                                 <IconButton
@@ -167,9 +179,13 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                     </TableRow>
                                 ))}
                                 <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total</TableCell>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total / Avg</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
                                         {totalAmount.toFixed(2)}
+                                    </TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
+                                        {averageKM > 0 ? averageKM.toFixed(0) : '-'}
                                     </TableCell>
                                     <TableCell />
                                 </TableRow>
@@ -207,6 +223,26 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             onChange={handleInputChange}
                             inputProps={{ step: '0.1', min: '0' }}
                             required
+                        />
+                        <TextField
+                            fullWidth
+                            label='Price per Liter (₹/L)'
+                            name='amountPerLiter'
+                            type='number'
+                            value={formData.amountPerLiter || ''}
+                            onChange={handleInputChange}
+                            inputProps={{ step: '0.5', min: '0' }}
+                            placeholder='Optional'
+                        />
+                        <TextField
+                            fullWidth
+                            label='Vehicle KM'
+                            name='vehicleKM'
+                            type='number'
+                            value={formData.vehicleKM || ''}
+                            onChange={handleInputChange}
+                            inputProps={{ step: '1', min: '0' }}
+                            placeholder='Optional'
                         />
                     </Stack>
                 </DialogContent>

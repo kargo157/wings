@@ -1650,15 +1650,16 @@ components:
           type: integer
         registrationNumber:
           type: string
+          example: "TN-20-TY-5171"
+          description: "Vehicle registration number in format STATE-YY-TYPE-NUMBER"
         vehicleType:
           type: string
           enum: [truck, van, pickup]
         make:
           type: string
-        model:
-          type: string
-        year:
+        purchaseYear:
           type: integer
+          description: "Year of vehicle purchase"
         henCapacity:
           type: integer
         status:
@@ -1689,13 +1690,6 @@ components:
           format: date
           nullable: true
           example: "2027-02-22"
-        avgMileage:
-          type: number
-          format: decimal
-          minimum: 0
-          nullable: true
-          example: 10.50
-          description: "Average mileage in km/L"
         daysUntilService:
           type: integer
           nullable: true
@@ -1721,6 +1715,15 @@ components:
           format: date
           nullable: true
           example: "2027-06-30"
+        permitByState:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            AP: "05/Jan/26"
+            KA: "10/Feb/26"
+            TN: "15/Mar/26"
+          description: "State-wise permit expiry dates in dd/Mmm/yy format"
         pollutionDate:
           type: string
           format: date
@@ -1737,11 +1740,25 @@ components:
               amount:
                 type: number
                 minimum: 0
+              amountPerLiter:
+                type: number
+                minimum: 0
+                nullable: true
+                description: "Cost per liter of fuel"
+              vehicleKM:
+                type: number
+                minimum: 0
+                nullable: true
+                description: "Vehicle kilometers traveled"
           example:
             - date: "2024-03-10T09:15:00Z"
               amount: 50.5
+              amountPerLiter: 95.5
+              vehicleKM: 2500
             - date: "2024-03-05T16:45:00Z"
               amount: 45.0
+              amountPerLiter: 94.0
+              vehicleKM: 2480
         createdAt:
           type: string
           format: date-time
@@ -1762,15 +1779,16 @@ components:
       properties:
         registrationNumber:
           type: string
+          example: "TN-20-TY-5171"
+          description: "Vehicle registration number in format STATE-YY-TYPE-NUMBER"
         vehicleType:
           type: string
           enum: [truck, van, pickup]
         make:
           type: string
-        model:
-          type: string
-        year:
+        purchaseYear:
           type: integer
+          description: "Year of vehicle purchase"
         henCapacity:
           type: integer
           minimum: 0
@@ -1785,7 +1803,6 @@ components:
             required:
               - date
               - price
-              - details
             properties:
               date:
                 type: string
@@ -1804,12 +1821,6 @@ components:
           format: date
           nullable: true
           example: "2027-02-22"
-        avgMileage:
-          type: number
-          format: decimal
-          minimum: 0
-          nullable: true
-          example: 10.50
         insuranceDate:
           type: string
           format: date
@@ -1830,6 +1841,15 @@ components:
           format: date
           nullable: true
           example: "2027-06-30"
+        permitByState:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            AP: "05/Jan/26"
+            KA: "10/Feb/26"
+            TN: "15/Mar/26"
+          description: "State-wise permit expiry dates in dd/Mmm/yy format"
         pollutionDate:
           type: string
           format: date
@@ -1849,9 +1869,21 @@ components:
               amount:
                 type: number
                 minimum: 0
+              amountPerLiter:
+                type: number
+                minimum: 0
+                nullable: true
+                description: "Cost per liter of fuel"
+              vehicleKM:
+                type: number
+                minimum: 0
+                nullable: true
+                description: "Vehicle kilometers traveled"
           example:
             - date: "2024-03-10T09:15:00Z"
               amount: 50.5
+              amountPerLiter: 95.5
+              vehicleKM: 2500
 
 
     PoultryFarm:

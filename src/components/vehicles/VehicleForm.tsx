@@ -40,18 +40,17 @@ const emptyVehicle: Vehicle = {
     registrationNumber: '',
     vehicleType: 'truck',
     make: '',
-    model: '',
     henCapacity: 0,
     status: 'Active',
     maintenance: [],
     serviceDate: undefined,
-    avgMileage: undefined,
     diesel: [],
     insuranceDate: undefined,
     fcDueDate: undefined,
     taxDate: undefined,
     permitDate: undefined,
     pollutionDate: undefined,
+    permitByState: undefined,
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
@@ -179,32 +178,22 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                 </Select>
                             </FormControl>
 
-                            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-                                <TextField
-                                    fullWidth
-                                    label='Make'
-                                    name='make'
-                                    value={formData.make || ''}
-                                    onChange={handleInputChange}
-                                    placeholder='e.g., Tata'
-                                />
-                                <TextField
-                                    fullWidth
-                                    label='Model'
-                                    name='model'
-                                    value={formData.model || ''}
-                                    onChange={handleInputChange}
-                                    placeholder='e.g., 407'
-                                />
-                            </Box>
+                            <TextField
+                                fullWidth
+                                label='Make'
+                                name='make'
+                                value={formData.make || ''}
+                                onChange={handleInputChange}
+                                placeholder='e.g., Tata'
+                            />
 
                             <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                                 <TextField
                                     fullWidth
-                                    label='Year'
-                                    name='year'
+                                    label='Purchase Year'
+                                    name='purchaseYear'
                                     type='number'
-                                    value={formData.year || ''}
+                                    value={formData.purchaseYear || ''}
                                     onChange={handleInputChange}
                                     inputProps={{ min: 1900, max: new Date().getFullYear() + 1 }}
                                 />
@@ -261,16 +250,6 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                     value={formatDateToInput(formData.serviceDate)}
                                     onChange={handleInputChange}
                                     InputLabelProps={{ shrink: true }}
-                                />
-
-                                <TextField
-                                    fullWidth
-                                    label='Average Mileage (km/L)'
-                                    name='avgMileage'
-                                    type='number'
-                                    value={formData.avgMileage || ''}
-                                    onChange={handleInputChange}
-                                    inputProps={{ step: '0.1', min: '0' }}
                                 />
 
                                 <Box sx={{ mt: 2 }}>
