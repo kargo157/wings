@@ -1,0 +1,20 @@
+{
+  "accentColor": "#3E68FF",
+  "baseFontSize": 16,
+  "baseFontSizeAction": "keep",
+  "baseTheme": "dark",
+  "cssTheme": "Obsidian",
+  "enabledCssSnippets": [],
+  "foldHeading": true,
+  "foldIndent": true,
+  "lineWidth": 40,
+  "nativeMenus": false,
+  "panelFloat": false,
+  "showFrontmatter": false,
+  "showLineNumber": true,
+  "showTabs": true,
+  "showViewHeader": true,
+  "strictLineBreaks": false,
+  "textFontFamily": "Segoe UI",
+  "theme": "obsidian"
+}

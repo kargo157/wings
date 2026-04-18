@@ -1,0 +1,17 @@
+{
+  "basePath": "",
+  "baseUrl": "",
+  "cssTheme": "Obsidian",
+  "interfaceFontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI",
+  "monospaceFont": "Courier New",
+  "plaintext": false,
+  "readableLineLength": true,
+  "strictLineBreaks": false,
+  "showFrontmatter": false,
+  "alwaysUpdateLinks": true,
+  "newFileLocation": "root",
+  "newFileFolderPath": "",
+  "showLineNumber": true,
+  "showFoldInfo": true,
+  "spellcheck": false
+}
