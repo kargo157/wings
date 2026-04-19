@@ -90,8 +90,19 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     };
 
     const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
-    const averageKM = records.length > 0 && records.some(r => r.vehicleKM)
-        ? records.filter(r => r.vehicleKM).reduce((sum, record) => sum + (record.vehicleKM || 0), 0) / records.filter(r => r.vehicleKM).length
+
+    // Calculate total KM traveled (first KM - last KM reading)
+    const recordsWithKM = records.filter(r => r.vehicleKM !== undefined && r.vehicleKM !== null);
+    let totalKMTraveled = 0;
+    if (recordsWithKM.length >= 2) {
+        const firstKM = recordsWithKM[0].vehicleKM || 0;
+        const lastKM = recordsWithKM[recordsWithKM.length - 1].vehicleKM || 0;
+        totalKMTraveled = Math.abs(lastKM - firstKM);
+    }
+
+    // Calculate average mileage (KM per liter)
+    const averageMileage = totalAmount > 0 && totalKMTraveled > 0
+        ? totalKMTraveled / totalAmount
         : 0;
 
     return (
@@ -179,13 +190,22 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                     </TableRow>
                                 ))}
                                 <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total / Avg</TableCell>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
                                         {totalAmount.toFixed(2)}
                                     </TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
-                                        {averageKM > 0 ? averageKM.toFixed(0) : '-'}
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>
+                                        {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'}
+                                    </TableCell>
+                                    <TableCell />
+                                </TableRow>
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Avg Mileage</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'success.main', fontSize: '1rem' }}>
+                                        {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
                                     </TableCell>
                                     <TableCell />
                                 </TableRow>
