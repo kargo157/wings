@@ -80,13 +80,26 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]:
-                name === 'amount' || name === 'amountPerLiter' || name === 'vehicleKM'
-                    ? (value === '' ? undefined : parseFloat(value) || undefined)
-                    : value,
-        }));
+        setFormData((prev) => {
+            const updated = {
+                ...prev,
+                [name]:
+                    name === 'amount' || name === 'amountPerLiter' || name === 'vehicleKM'
+                        ? (value === '' ? undefined : parseFloat(value) || undefined)
+                        : value,
+            };
+
+            // Log calculation preview during input
+            if (name === 'amount' || name === 'vehicleKM') {
+                const amount = (name === 'amount' ? parseFloat(value) : prev.amount) || 0;
+                const km = (name === 'vehicleKM' ? parseFloat(value) : prev.vehicleKM) || 0;
+                if (amount > 0 && km > 0) {
+                    console.log(`📊 Input Preview: ${amount.toFixed(2)} L @ ${km} KM = ${(km/amount).toFixed(2)} km/L`);
+                }
+            }
+
+            return updated;
+        });
     };
 
     const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
@@ -264,6 +277,28 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             inputProps={{ step: '1', min: '0' }}
                             placeholder='Optional'
                         />
+
+                        {/* Live Mileage Calculation Preview */}
+                        {formData.amount && formData.vehicleKM && (
+                            <Box
+                                sx={{
+                                    p: 1.5,
+                                    bgcolor: 'rgba(76, 175, 80, 0.1)',
+                                    border: '1px solid rgba(76, 175, 80, 0.3)',
+                                    borderRadius: '8px',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                }}
+                            >
+                                <Typography variant='caption' sx={{ color: 'text.secondary' }}>
+                                    📊 Live Calculation
+                                </Typography>
+                                <Typography variant='body2' sx={{ fontWeight: 600, color: 'success.main' }}>
+                                    {(formData.vehicleKM / formData.amount).toFixed(2)} km/L
+                                </Typography>
+                            </Box>
+                        )}
                     </Stack>
                 </DialogContent>
                 <DialogActions>
