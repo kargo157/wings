@@ -128,8 +128,6 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
         ? totalKMTraveled / totalLiters
         : 0;
 
-    // Calculate average amount per liter (weighted average cost per liter)
-    const averageAmountPerLiter = totalLiters > 0 ? totalAmountPaid / totalLiters : 0;
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -158,16 +156,17 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
             </Box>
 
             {records.length > 0 ? (
-                <TableContainer
-                    component={Box}
-                    sx={{
-                        borderRadius: '16px',
-                        overflow: 'hidden',
-                        border: '1px solid rgba(255, 255, 255, 0.05)',
-                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
-                        backdropFilter: 'blur(10px)',
-                    }}
-                >
+                <Box>
+                    <TableContainer
+                        component={Box}
+                        sx={{
+                            borderRadius: '16px',
+                            overflow: 'hidden',
+                            border: '1px solid rgba(255, 255, 255, 0.05)',
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
+                            backdropFilter: 'blur(10px)',
+                        }}
+                    >
                         <Table size='small'>
                             <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
                                 <TableRow>
@@ -215,47 +214,68 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total Amount Paid</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
-                                        ₹{totalAmountPaid.toFixed(2)}
-                                    </TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell />
-                                </TableRow>
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total Liters</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
-                                        {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
-                                    </TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>
-                                        {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'} KM
-                                    </TableCell>
-                                    <TableCell />
-                                </TableRow>
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>📊 Mileage</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'success.main', fontSize: '1rem' }}>
-                                        {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
-                                    </TableCell>
-                                    <TableCell />
-                                </TableRow>
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>₹ Avg per Liter</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'warning.main', fontSize: '1rem' }}>
-                                        {averageAmountPerLiter > 0 ? averageAmountPerLiter.toFixed(2) : '-'} ₹/L
-                                    </TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell />
-                                </TableRow>
                             </TableBody>
                         </Table>
-                </TableContainer>
+                    </TableContainer>
+
+                    {/* Summary Metrics */}
+                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 2, mt: 3 }}>
+                        {/* Total Amount Paid */}
+                        <Box sx={{
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.1)' : 'rgba(99, 102, 241, 0.08)',
+                            border: '1px solid rgba(99, 102, 241, 0.2)',
+                            borderRadius: '12px',
+                            p: 2.5,
+                            textAlign: 'center',
+                        }}>
+                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
+                                Total Amount Paid
+                            </Typography>
+                            <Typography variant='h5' sx={{ color: 'primary.main', fontWeight: 900 }}>
+                                ₹{totalAmountPaid.toFixed(2)}
+                            </Typography>
+                        </Box>
+
+                        {/* Total Liters */}
+                        <Box sx={{
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.1)' : 'rgba(99, 102, 241, 0.08)',
+                            border: '1px solid rgba(99, 102, 241, 0.2)',
+                            borderRadius: '12px',
+                            p: 2.5,
+                            textAlign: 'center',
+                        }}>
+                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
+                                Total Liters
+                            </Typography>
+                            <Box>
+                                <Typography variant='h5' sx={{ color: 'primary.main', fontWeight: 900 }}>
+                                    {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
+                                </Typography>
+                                {totalKMTraveled > 0 && (
+                                    <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.75rem', mt: 0.5 }}>
+                                        {totalKMTraveled.toFixed(0)} KM traveled
+                                    </Typography>
+                                )}
+                            </Box>
+                        </Box>
+
+                        {/* Mileage */}
+                        <Box sx={{
+                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(76, 175, 80, 0.08)',
+                            border: '1px solid rgba(76, 175, 80, 0.2)',
+                            borderRadius: '12px',
+                            p: 2.5,
+                            textAlign: 'center',
+                        }}>
+                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
+                                📊 Average Mileage
+                            </Typography>
+                            <Typography variant='h5' sx={{ color: 'success.main', fontWeight: 900 }}>
+                                {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
+                            </Typography>
+                        </Box>
+                    </Box>
+                </Box>
             ) : (
                 <Paper variant='outlined' sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
                     No diesel refills recorded yet
