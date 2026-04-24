@@ -19,8 +19,12 @@ import {
     Paper,
     useTheme,
     useMediaQuery,
+    IconButton,
+    Chip,
     type SelectChangeEvent,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import BuildIcon from '@mui/icons-material/Build';
 import GasMeterIcon from '@mui/icons-material/GasMeter';
@@ -53,10 +57,17 @@ const emptyVehicle: Vehicle = {
     permitByState: undefined,
 };
 
+const INDIAN_STATES = [
+    'AP', 'AR', 'AS', 'BR', 'CG', 'CH', 'CT', 'DL', 'GA', 'GJ', 'HR', 'HP', 'JK', 'JH',
+    'KA', 'KL', 'MP', 'MH', 'MN', 'ML', 'MZ', 'OD', 'OR', 'PB', 'RJ', 'SK', 'TN', 'TR', 'UP', 'UT', 'WB'
+];
+
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<Vehicle>(initialData || emptyVehicle);
+    const [selectedState, setSelectedState] = useState('');
+    const [permitDate, setPermitDate] = useState('');
 
     useEffect(() => {
         if (initialData) {
@@ -68,18 +79,36 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
 
     const dateFields = ['serviceDate', 'insuranceDate', 'fcDueDate', 'taxDate', 'permitDate', 'pollutionDate'];
 
+    // Format registration number: TN-20-TY-5171
+    const formatRegistrationNumber = (input: string): string => {
+        const cleaned = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+        if (cleaned.length === 0) return '';
+        if (cleaned.length <= 2) return cleaned;
+        if (cleaned.length <= 4) return `${cleaned.substring(0, 2)}-${cleaned.substring(2)}`;
+        if (cleaned.length <= 6) return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4)}`;
+        return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4, 6)}-${cleaned.substring(6, 10)}`;
+    };
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
+        let finalValue = value;
+
+        // Auto-format registration number
+        if (name === 'registrationNumber') {
+            finalValue = formatRegistrationNumber(value);
+        }
+
         setFormData((prev) => ({
             ...prev,
             [name]:
                 name === 'henCapacity'
-                    ? Number(value)
+                    ? Number(finalValue)
                     : name === 'avgMileage'
-                      ? parseFloat(value) || undefined
+                      ? parseFloat(finalValue) || undefined
                       : dateFields.includes(name)
-                        ? value || undefined
-                        : value,
+                        ? finalValue || undefined
+                        : finalValue,
         }));
     };
 
@@ -103,6 +132,40 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
             ...prev,
             diesel,
         }));
+    };
+
+    const handleAddPermitState = () => {
+        if (!selectedState || !permitDate) return;
+
+        const permitByState = formData.permitByState ? JSON.parse(formData.permitByState) : {};
+        permitByState[selectedState] = permitDate;
+
+        setFormData((prev) => ({
+            ...prev,
+            permitByState: JSON.stringify(permitByState),
+        }));
+
+        setSelectedState('');
+        setPermitDate('');
+    };
+
+    const handleRemovePermitState = (state: string) => {
+        const permitByState = formData.permitByState ? JSON.parse(formData.permitByState) : {};
+        delete permitByState[state];
+
+        setFormData((prev) => ({
+            ...prev,
+            permitByState: Object.keys(permitByState).length > 0 ? JSON.stringify(permitByState) : undefined,
+        }));
+    };
+
+    const getPermitByStateObj = () => {
+        if (!formData.permitByState) return {};
+        try {
+            return JSON.parse(formData.permitByState);
+        } catch {
+            return {};
+        }
     };
 
     const handleSubmit = () => {
@@ -357,15 +420,73 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                         onChange={handleInputChange}
                                         InputLabelProps={{ shrink: true }}
                                     />
-                                    <TextField
-                                        fullWidth
-                                        label='Permit Expiry'
-                                        name='permitDate'
-                                        type='date'
-                                        value={formatDateToInput(formData.permitDate)}
-                                        onChange={handleInputChange}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
+                                </Box>
+
+                                {/* Multi-State Permit Expiry */}
+                                <Box sx={{ p: 2, bgcolor: 'rgba(99, 102, 241, 0.05)', borderRadius: '12px', border: '1px solid rgba(99, 102, 241, 0.2)' }}>
+                                    <Typography variant='subtitle2' sx={{ fontWeight: 600, mb: 2 }}>
+                                        🗺️ Permit Expiry by State
+                                    </Typography>
+
+                                    {/* State Selection and Date Input */}
+                                    <Stack spacing={2} sx={{ mb: 2 }}>
+                                        <FormControl fullWidth>
+                                            <InputLabel>Select State</InputLabel>
+                                            <Select
+                                                value={selectedState}
+                                                onChange={(e) => setSelectedState(e.target.value)}
+                                                label='Select State'
+                                                size='small'
+                                            >
+                                                {INDIAN_STATES.map((state) => (
+                                                    <MenuItem key={state} value={state} disabled={Object.keys(getPermitByStateObj()).includes(state)}>
+                                                        {state}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
+
+                                        <Box sx={{ display: 'flex', gap: 1 }}>
+                                            <TextField
+                                                fullWidth
+                                                label='Expiry Date'
+                                                type='date'
+                                                value={permitDate}
+                                                onChange={(e) => setPermitDate(e.target.value)}
+                                                InputLabelProps={{ shrink: true }}
+                                                size='small'
+                                            />
+                                            <IconButton
+                                                onClick={handleAddPermitState}
+                                                disabled={!selectedState || !permitDate}
+                                                color='primary'
+                                                sx={{ minWidth: 'auto' }}
+                                            >
+                                                <AddIcon />
+                                            </IconButton>
+                                        </Box>
+                                    </Stack>
+
+                                    {/* Display Selected States */}
+                                    {Object.keys(getPermitByStateObj()).length > 0 && (
+                                        <Stack spacing={1}>
+                                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 500 }}>
+                                                Selected States:
+                                            </Typography>
+                                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                                                {Object.entries(getPermitByStateObj()).map(([state, date]) => (
+                                                    <Chip
+                                                        key={state}
+                                                        label={`${state}: ${formatDateToInput(date as string)}`}
+                                                        onDelete={() => handleRemovePermitState(state)}
+                                                        color='primary'
+                                                        variant='outlined'
+                                                        size='small'
+                                                    />
+                                                ))}
+                                            </Box>
+                                        </Stack>
+                                    )}
                                 </Box>
                                 <TextField
                                     fullWidth
