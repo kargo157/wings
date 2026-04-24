@@ -139,27 +139,6 @@ export default function QuickAddDieselDialog({
                         size='small'
                     />
 
-                    {/* Live Mileage Calculation Preview */}
-                    {formData.amount && formData.vehicleKM && (
-                        <Box
-                            sx={{
-                                p: 1.5,
-                                bgcolor: 'rgba(76, 175, 80, 0.1)',
-                                border: '1px solid rgba(76, 175, 80, 0.3)',
-                                borderRadius: '8px',
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                                📊 Live Calculation
-                            </Typography>
-                            <Typography variant='body2' sx={{ fontWeight: 600, color: 'success.main' }}>
-                                {(formData.vehicleKM / formData.amount).toFixed(2)} km/L
-                            </Typography>
-                        </Box>
-                    )}
                 </Stack>
             </DialogContent>
             <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>

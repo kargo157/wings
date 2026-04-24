@@ -104,9 +104,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
             [name]:
                 name === 'henCapacity'
                     ? Number(finalValue)
-                    : name === 'avgMileage'
-                      ? parseFloat(finalValue) || undefined
-                      : dateFields.includes(name)
+                    : dateFields.includes(name)
                         ? finalValue || undefined
                         : finalValue,
         }));

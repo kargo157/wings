@@ -104,19 +104,29 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
 
     const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
 
-    // Calculate total KM traveled (first KM - last KM reading)
+    // Calculate total KM traveled (max KM - min KM)
     const recordsWithKM = records.filter(r => r.vehicleKM !== undefined && r.vehicleKM !== null);
     let totalKMTraveled = 0;
-    if (recordsWithKM.length >= 2) {
-        const firstKM = recordsWithKM[0].vehicleKM || 0;
-        const lastKM = recordsWithKM[recordsWithKM.length - 1].vehicleKM || 0;
-        totalKMTraveled = Math.abs(lastKM - firstKM);
+    if (recordsWithKM.length >= 1) {
+        const kmValues = recordsWithKM.map(r => r.vehicleKM || 0);
+        const minKM = Math.min(...kmValues);
+        const maxKM = Math.max(...kmValues);
+        totalKMTraveled = maxKM - minKM;
     }
 
     // Calculate average mileage (KM per liter)
     const averageMileage = totalAmount > 0 && totalKMTraveled > 0
         ? totalKMTraveled / totalAmount
         : 0;
+
+    // Calculate average amount per liter (cost per liter)
+    const totalCost = records.reduce((sum, record) => {
+        if (record.amountPerLiter !== undefined && record.amount) {
+            return sum + (record.amountPerLiter * record.amount);
+        }
+        return sum;
+    }, 0);
+    const averageAmountPerLiter = totalAmount > 0 ? totalCost / totalAmount : 0;
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -203,23 +213,32 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                     </TableRow>
                                 ))}
                                 <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total</TableCell>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total Amount</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
-                                        {totalAmount.toFixed(2)}
+                                        {totalAmount.toFixed(2)} L
                                     </TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>
-                                        {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'}
+                                        {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'} KM
                                     </TableCell>
                                     <TableCell />
                                 </TableRow>
                                 <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Avg Mileage</TableCell>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>📊 Mileage</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'success.main', fontSize: '1rem' }}>
                                         {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
                                     </TableCell>
+                                    <TableCell />
+                                </TableRow>
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>₹ Avg per Liter</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'warning.main', fontSize: '1rem' }}>
+                                        {averageAmountPerLiter > 0 ? averageAmountPerLiter.toFixed(2) : '-'} ₹/L
+                                    </TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
                                     <TableCell />
                                 </TableRow>
                             </TableBody>
@@ -278,27 +297,6 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             placeholder='Optional'
                         />
 
-                        {/* Live Mileage Calculation Preview */}
-                        {formData.amount && formData.vehicleKM && (
-                            <Box
-                                sx={{
-                                    p: 1.5,
-                                    bgcolor: 'rgba(76, 175, 80, 0.1)',
-                                    border: '1px solid rgba(76, 175, 80, 0.3)',
-                                    borderRadius: '8px',
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                }}
-                            >
-                                <Typography variant='caption' sx={{ color: 'text.secondary' }}>
-                                    📊 Live Calculation
-                                </Typography>
-                                <Typography variant='body2' sx={{ fontWeight: 600, color: 'success.main' }}>
-                                    {(formData.vehicleKM / formData.amount).toFixed(2)} km/L
-                                </Typography>
-                            </Box>
-                        )}
                     </Stack>
                 </DialogContent>
                 <DialogActions>
