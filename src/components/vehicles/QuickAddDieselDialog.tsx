@@ -70,7 +70,7 @@ export default function QuickAddDieselDialog({
             return;
         }
         if (formData.amount === null || formData.amount === undefined || formData.amount <= 0) {
-            setValidationError('Please enter a valid amount (greater than 0)');
+            setValidationError('Please enter a valid amount paid (greater than 0)');
             return;
         }
 
@@ -107,7 +107,7 @@ export default function QuickAddDieselDialog({
                     />
                     <TextField
                         fullWidth
-                        label='Amount (Liters) *'
+                        label='Total Amount Paid (₹) *'
                         name='amount'
                         type='number'
                         value={formData.amount || 0}

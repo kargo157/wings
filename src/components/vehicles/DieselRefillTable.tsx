@@ -102,7 +102,16 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
         });
     };
 
-    const totalAmount = records.reduce((sum, record) => sum + (record.amount || 0), 0);
+    // Calculate total amount paid (sum of cost field)
+    const totalAmountPaid = records.reduce((sum, record) => sum + (record.amount || 0), 0);
+
+    // Calculate total liters (where amount is total cost and amountPerLiter is price per liter)
+    const totalLiters = records.reduce((sum, record) => {
+        if (record.amount && record.amountPerLiter && record.amountPerLiter > 0) {
+            return sum + (record.amount / record.amountPerLiter);
+        }
+        return sum;
+    }, 0);
 
     // Calculate total KM traveled (max KM - min KM)
     const recordsWithKM = records.filter(r => r.vehicleKM !== undefined && r.vehicleKM !== null);
@@ -115,18 +124,12 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     }
 
     // Calculate average mileage (KM per liter)
-    const averageMileage = totalAmount > 0 && totalKMTraveled > 0
-        ? totalKMTraveled / totalAmount
+    const averageMileage = totalLiters > 0 && totalKMTraveled > 0
+        ? totalKMTraveled / totalLiters
         : 0;
 
-    // Calculate average amount per liter (cost per liter)
-    const totalCost = records.reduce((sum, record) => {
-        if (record.amountPerLiter !== undefined && record.amount) {
-            return sum + (record.amountPerLiter * record.amount);
-        }
-        return sum;
-    }, 0);
-    const averageAmountPerLiter = totalAmount > 0 ? totalCost / totalAmount : 0;
+    // Calculate average amount per liter (weighted average cost per liter)
+    const averageAmountPerLiter = totalLiters > 0 ? totalAmountPaid / totalLiters : 0;
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -169,7 +172,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                             <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.02)' }}>
                                 <TableRow>
                                     <TableCell sx={{ fontWeight: 700, py: 1.5 }}>Date</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>Amount (L)</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>Total Amount Paid (₹)</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>₹/L</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 700, py: 1.5 }}>KM</TableCell>
                                     <TableCell align='center' width={100} sx={{ fontWeight: 700, py: 1.5 }}>
@@ -187,7 +190,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                         }}
                                     >
                                         <TableCell sx={{ py: 1.5, color: 'text.secondary' }}>{formatDate(record.date)}</TableCell>
-                                        <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.amount?.toFixed(2) || '0.00'}</TableCell>
+                                        <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>₹{record.amount?.toFixed(2) || '0.00'}</TableCell>
                                         <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.amountPerLiter?.toFixed(2) || '-'}</TableCell>
                                         <TableCell align='right' sx={{ py: 1.5, fontWeight: 600 }}>{record.vehicleKM?.toFixed(0) || '-'}</TableCell>
                                         <TableCell align='center' sx={{ py: 1.5 }}>
@@ -213,9 +216,18 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                     </TableRow>
                                 ))}
                                 <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total Amount</TableCell>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total Amount Paid</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
-                                        {totalAmount.toFixed(2)} L
+                                        ₹{totalAmountPaid.toFixed(2)}
+                                    </TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell />
+                                </TableRow>
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 2 }}>Total Liters</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1rem' }}>
+                                        {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
                                     </TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>-</TableCell>
                                     <TableCell align='right' sx={{ fontWeight: 600, py: 2, color: 'text.secondary' }}>
