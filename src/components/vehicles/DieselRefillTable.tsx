@@ -239,7 +239,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                     <Stack spacing={2} sx={{ mt: 2 }}>
                         <TextField
                             fullWidth
-                            label='Date'
+                            label='Date & Time *'
                             name='date'
                             type='datetime-local'
                             value={formData.date || ''}
@@ -249,7 +249,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                         />
                         <TextField
                             fullWidth
-                            label='Amount'
+                            label='Amount (Liters) *'
                             name='amount'
                             type='number'
                             value={formData.amount || 0}
