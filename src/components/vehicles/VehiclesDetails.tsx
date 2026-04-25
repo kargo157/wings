@@ -53,6 +53,8 @@ const VehiclesDetails: FC = () => {
             .map((record) => ({
                 date: record.date as string,
                 amount: record.amount as number,
+                amountPerLiter: record.amountPerLiter,
+                vehicleKM: record.vehicleKM,
             }));
     };
 
@@ -71,6 +73,7 @@ const VehiclesDetails: FC = () => {
         fcDueDate: vehicle.fcDueDate,
         taxDate: vehicle.taxDate,
         permitDate: vehicle.permitDate,
+        permitByState: vehicle.permitByState,
         pollutionDate: vehicle.pollutionDate,
     });
 

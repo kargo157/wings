@@ -214,38 +214,48 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                         </TableCell>
                                     </TableRow>
                                 ))}
-                                {/* Summary Metrics as Table Rows */}
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 1.5 }}>Total Amount Paid</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 1.5, color: 'primary.main' }}>
-                                        ₹{totalAmountPaid.toFixed(2)}
-                                    </TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell />
-                                </TableRow>
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 1.5 }}>Total Liters</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 1.5, color: 'primary.main' }}>
-                                        {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
-                                    </TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>
-                                        {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'} KM
-                                    </TableCell>
-                                    <TableCell />
-                                </TableRow>
-                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
-                                    <TableCell sx={{ fontWeight: 800, py: 1.5 }}>📊 Mileage</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
-                                    <TableCell align='right' sx={{ fontWeight: 900, py: 1.5, color: 'success.main' }}>
-                                        {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
-                                    </TableCell>
-                                    <TableCell />
-                                </TableRow>
                             </TableBody>
                         </Table>
+                </TableContainer>
+
+                {/* Summary Metrics as Separate Table */}
+                <TableContainer
+                    component={Box}
+                    sx={{
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.3)' : 'rgba(255, 255, 255, 0.3)',
+                        backdropFilter: 'blur(10px)',
+                        mt: 2,
+                    }}
+                >
+                    <Table size='small'>
+                        <TableHead sx={{ bgcolor: 'rgba(99, 102, 241, 0.1)' }}>
+                            <TableRow>
+                                <TableCell align='center' sx={{ fontWeight: 700, py: 1.5 }}>Total Amount Paid</TableCell>
+                                <TableCell align='center' sx={{ fontWeight: 700, py: 1.5 }}>Total Liters</TableCell>
+                                <TableCell align='center' sx={{ fontWeight: 700, py: 1.5 }}>KM Traveled</TableCell>
+                                <TableCell align='center' sx={{ fontWeight: 700, py: 1.5 }}>📊 Mileage</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
+                                <TableCell align='center' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1.1rem' }}>
+                                    ₹{totalAmountPaid.toFixed(2)}
+                                </TableCell>
+                                <TableCell align='center' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1.1rem' }}>
+                                    {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
+                                </TableCell>
+                                <TableCell align='center' sx={{ fontWeight: 900, py: 2, color: 'primary.main', fontSize: '1.1rem' }}>
+                                    {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'} KM
+                                </TableCell>
+                                <TableCell align='center' sx={{ fontWeight: 900, py: 2, color: 'success.main', fontSize: '1.1rem' }}>
+                                    {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
                 </TableContainer>
                 </Box>
             ) : (
