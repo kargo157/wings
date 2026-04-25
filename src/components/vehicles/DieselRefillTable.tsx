@@ -214,67 +214,39 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                                         </TableCell>
                                     </TableRow>
                                 ))}
+                                {/* Summary Metrics as Table Rows */}
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.05)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 1.5 }}>Total Amount Paid</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 1.5, color: 'primary.main' }}>
+                                        ₹{totalAmountPaid.toFixed(2)}
+                                    </TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell />
+                                </TableRow>
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 1.5 }}>Total Liters</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 1.5, color: 'primary.main' }}>
+                                        {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
+                                    </TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>
+                                        {totalKMTraveled > 0 ? totalKMTraveled.toFixed(0) : '-'} KM
+                                    </TableCell>
+                                    <TableCell />
+                                </TableRow>
+                                <TableRow sx={{ bgcolor: 'rgba(99, 102, 241, 0.02)' }}>
+                                    <TableCell sx={{ fontWeight: 800, py: 1.5 }}>📊 Mileage</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 600, py: 1.5, color: 'text.secondary' }}>-</TableCell>
+                                    <TableCell align='right' sx={{ fontWeight: 900, py: 1.5, color: 'success.main' }}>
+                                        {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
+                                    </TableCell>
+                                    <TableCell />
+                                </TableRow>
                             </TableBody>
                         </Table>
-                    </TableContainer>
-
-                    {/* Summary Metrics */}
-                    <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 2, mt: 3 }}>
-                        {/* Total Amount Paid */}
-                        <Box sx={{
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.1)' : 'rgba(99, 102, 241, 0.08)',
-                            border: '1px solid rgba(99, 102, 241, 0.2)',
-                            borderRadius: '12px',
-                            p: 2.5,
-                            textAlign: 'center',
-                        }}>
-                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
-                                Total Amount Paid
-                            </Typography>
-                            <Typography variant='h5' sx={{ color: 'primary.main', fontWeight: 900 }}>
-                                ₹{totalAmountPaid.toFixed(2)}
-                            </Typography>
-                        </Box>
-
-                        {/* Total Liters */}
-                        <Box sx={{
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.1)' : 'rgba(99, 102, 241, 0.08)',
-                            border: '1px solid rgba(99, 102, 241, 0.2)',
-                            borderRadius: '12px',
-                            p: 2.5,
-                            textAlign: 'center',
-                        }}>
-                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
-                                Total Liters
-                            </Typography>
-                            <Box>
-                                <Typography variant='h5' sx={{ color: 'primary.main', fontWeight: 900 }}>
-                                    {totalLiters > 0 ? totalLiters.toFixed(2) : '-'} L
-                                </Typography>
-                                {totalKMTraveled > 0 && (
-                                    <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.75rem', mt: 0.5 }}>
-                                        {totalKMTraveled.toFixed(0)} KM traveled
-                                    </Typography>
-                                )}
-                            </Box>
-                        </Box>
-
-                        {/* Mileage */}
-                        <Box sx={{
-                            bgcolor: theme.palette.mode === 'dark' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(76, 175, 80, 0.08)',
-                            border: '1px solid rgba(76, 175, 80, 0.2)',
-                            borderRadius: '12px',
-                            p: 2.5,
-                            textAlign: 'center',
-                        }}>
-                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 1 }}>
-                                📊 Average Mileage
-                            </Typography>
-                            <Typography variant='h5' sx={{ color: 'success.main', fontWeight: 900 }}>
-                                {averageMileage > 0 ? averageMileage.toFixed(2) : '-'} km/L
-                            </Typography>
-                        </Box>
-                    </Box>
+                </TableContainer>
                 </Box>
             ) : (
                 <Paper variant='outlined' sx={{ p: 2, textAlign: 'center', color: 'text.secondary' }}>
