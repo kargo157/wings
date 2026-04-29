@@ -28,6 +28,7 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import MaintenanceTable from './MaintenanceTable';
 import DieselRefillTable from './DieselRefillTable';
+import PermitExpiryByState from './PermitExpiryByState';
 
 interface VehicleFormProps {
     open: boolean;
@@ -40,18 +41,17 @@ const emptyVehicle: Vehicle = {
     registrationNumber: '',
     vehicleType: 'truck',
     make: '',
-    model: '',
     henCapacity: 0,
     status: 'Active',
     maintenance: [],
     serviceDate: undefined,
-    avgMileage: undefined,
     diesel: [],
     insuranceDate: undefined,
     fcDueDate: undefined,
     taxDate: undefined,
     permitDate: undefined,
     pollutionDate: undefined,
+    permitByState: undefined,
 };
 
 export default function VehicleForm({ open, onClose, onSubmit, initialData }: VehicleFormProps) {
@@ -69,18 +69,34 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
 
     const dateFields = ['serviceDate', 'insuranceDate', 'fcDueDate', 'taxDate', 'permitDate', 'pollutionDate'];
 
+    // Format registration number: TN-20-TY-5171
+    const formatRegistrationNumber = (input: string): string => {
+        const cleaned = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+        if (cleaned.length === 0) return '';
+        if (cleaned.length <= 2) return cleaned;
+        if (cleaned.length <= 4) return `${cleaned.substring(0, 2)}-${cleaned.substring(2)}`;
+        if (cleaned.length <= 6) return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4)}`;
+        return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4, 6)}-${cleaned.substring(6, 10)}`;
+    };
+
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
+        let finalValue = value;
+
+        // Auto-format registration number
+        if (name === 'registrationNumber') {
+            finalValue = formatRegistrationNumber(value);
+        }
+
         setFormData((prev) => ({
             ...prev,
             [name]:
                 name === 'henCapacity'
-                    ? Number(value)
-                    : name === 'avgMileage'
-                      ? parseFloat(value) || undefined
-                      : dateFields.includes(name)
-                        ? value || undefined
-                        : value,
+                    ? Number(finalValue)
+                    : dateFields.includes(name)
+                        ? finalValue || undefined
+                        : finalValue,
         }));
     };
 
@@ -103,6 +119,13 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         setFormData((prev) => ({
             ...prev,
             diesel,
+        }));
+    };
+
+    const handlePermitChange = (permitByState: string | undefined) => {
+        setFormData((prev) => ({
+            ...prev,
+            permitByState,
         }));
     };
 
@@ -179,32 +202,22 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                 </Select>
                             </FormControl>
 
-                            <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-                                <TextField
-                                    fullWidth
-                                    label='Make'
-                                    name='make'
-                                    value={formData.make || ''}
-                                    onChange={handleInputChange}
-                                    placeholder='e.g., Tata'
-                                />
-                                <TextField
-                                    fullWidth
-                                    label='Model'
-                                    name='model'
-                                    value={formData.model || ''}
-                                    onChange={handleInputChange}
-                                    placeholder='e.g., 407'
-                                />
-                            </Box>
+                            <TextField
+                                fullWidth
+                                label='Make'
+                                name='make'
+                                value={formData.make || ''}
+                                onChange={handleInputChange}
+                                placeholder='e.g., Tata'
+                            />
 
                             <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
                                 <TextField
                                     fullWidth
-                                    label='Year'
-                                    name='year'
+                                    label='Purchase Year'
+                                    name='purchaseYear'
                                     type='number'
-                                    value={formData.year || ''}
+                                    value={formData.purchaseYear || ''}
                                     onChange={handleInputChange}
                                     inputProps={{ min: 1900, max: new Date().getFullYear() + 1 }}
                                 />
@@ -261,16 +274,6 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                     value={formatDateToInput(formData.serviceDate)}
                                     onChange={handleInputChange}
                                     InputLabelProps={{ shrink: true }}
-                                />
-
-                                <TextField
-                                    fullWidth
-                                    label='Average Mileage (km/L)'
-                                    name='avgMileage'
-                                    type='number'
-                                    value={formData.avgMileage || ''}
-                                    onChange={handleInputChange}
-                                    inputProps={{ step: '0.1', min: '0' }}
                                 />
 
                                 <Box sx={{ mt: 2 }}>
@@ -378,16 +381,13 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                         onChange={handleInputChange}
                                         InputLabelProps={{ shrink: true }}
                                     />
-                                    <TextField
-                                        fullWidth
-                                        label='Permit Expiry'
-                                        name='permitDate'
-                                        type='date'
-                                        value={formatDateToInput(formData.permitDate)}
-                                        onChange={handleInputChange}
-                                        InputLabelProps={{ shrink: true }}
-                                    />
                                 </Box>
+
+                                {/* Multi-State Permit Expiry */}
+                                <PermitExpiryByState
+                                    permitByState={formData.permitByState}
+                                    onPermitChange={handlePermitChange}
+                                />
                                 <TextField
                                     fullWidth
                                     label='Pollution (PUC) Due Date'

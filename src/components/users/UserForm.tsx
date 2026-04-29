@@ -25,7 +25,6 @@ interface UserFormProps {
 }
 
 const initialFormState: UserInput = {
-    username: '',
     firstName: '',
     lastName: '',
     email: '',
@@ -49,7 +48,6 @@ const UserForm: FC<UserFormProps> = ({
     useEffect(() => {
         if (user) {
             setFormData({
-                username: user.username || '',
                 firstName: user.firstName || '',
                 lastName: user.lastName || '',
                 email: user.email || '',
@@ -97,16 +95,6 @@ const UserForm: FC<UserFormProps> = ({
                             py: 2,
                         }}
                     >
-                        <TextField
-                            required
-                            name='username'
-                            label='Username'
-                            fullWidth
-                            value={formData.username}
-                            onChange={handleChange}
-                            helperText='Required and must be unique'
-                            size='small'
-                        />
                         <TextField
                             required
                             name='firstName'
@@ -160,9 +148,11 @@ const UserForm: FC<UserFormProps> = ({
                                 size='small'
                             >
                                 <MenuItem value='admin'>Admin</MenuItem>
-                                <MenuItem value='manager'>Manager</MenuItem>
+                                <MenuItem value='owner'>Owner</MenuItem>
                                 <MenuItem value='driver'>Driver</MenuItem>
-                                <MenuItem value='user'>User</MenuItem>
+                                <MenuItem value='shop'>Shop</MenuItem>
+                                <MenuItem value='collection'>Collection</MenuItem>
+                                <MenuItem value='manager'>Manager</MenuItem>
                             </Select>
                         </FormControl>
                         <FormControl fullWidth required>

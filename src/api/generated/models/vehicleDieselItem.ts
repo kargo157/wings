@@ -18,4 +18,16 @@ export type VehicleDieselItem = {
   date?: string;
   /** @minimum 0 */
   amount?: number;
+  /**
+   * Cost per liter of fuel
+   * @minimum 0
+   * @nullable
+   */
+  amountPerLiter?: number | null;
+  /**
+   * Vehicle kilometers traveled
+   * @minimum 0
+   * @nullable
+   */
+  vehicleKM?: number | null;
 };

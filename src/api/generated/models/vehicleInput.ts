@@ -16,25 +16,22 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 import type { VehicleInputVehicleType } from './vehicleInputVehicleType';
 import type { VehicleInputStatus } from './vehicleInputStatus';
 import type { VehicleInputMaintenanceItem } from './vehicleInputMaintenanceItem';
+import type { VehicleInputPermitByState } from './vehicleInputPermitByState';
 import type { VehicleInputDieselItem } from './vehicleInputDieselItem';
 
 export interface VehicleInput {
+  /** Vehicle registration number in format STATE-YY-TYPE-NUMBER */
   registrationNumber: string;
   vehicleType: VehicleInputVehicleType;
   make?: string;
-  model?: string;
-  year?: number;
+  /** Year of vehicle purchase */
+  purchaseYear?: number;
   /** @minimum 0 */
   henCapacity: number;
   status?: VehicleInputStatus;
   maintenance?: VehicleInputMaintenanceItem[];
   /** @nullable */
   serviceDate?: string | null;
-  /**
-   * @minimum 0
-   * @nullable
-   */
-  avgMileage?: number | null;
   /** @nullable */
   insuranceDate?: string | null;
   /** @nullable */
@@ -43,6 +40,8 @@ export interface VehicleInput {
   taxDate?: string | null;
   /** @nullable */
   permitDate?: string | null;
+  /** State-wise permit expiry dates in dd/Mmm/yy format */
+  permitByState?: VehicleInputPermitByState;
   /** @nullable */
   pollutionDate?: string | null;
   diesel?: VehicleInputDieselItem[];

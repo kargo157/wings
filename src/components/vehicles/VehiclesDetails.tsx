@@ -53,6 +53,8 @@ const VehiclesDetails: FC = () => {
             .map((record) => ({
                 date: record.date as string,
                 amount: record.amount as number,
+                amountPerLiter: record.amountPerLiter,
+                vehicleKM: record.vehicleKM,
             }));
     };
 
@@ -66,12 +68,12 @@ const VehiclesDetails: FC = () => {
         status: vehicle.status,
         maintenance: sanitizeMaintenanceRecords(vehicle.maintenance),
         serviceDate: vehicle.serviceDate,
-        avgMileage: vehicle.avgMileage,
         diesel: sanitizeDieselRecords(vehicle.diesel),
         insuranceDate: vehicle.insuranceDate,
         fcDueDate: vehicle.fcDueDate,
         taxDate: vehicle.taxDate,
         permitDate: vehicle.permitDate,
+        permitByState: vehicle.permitByState,
         pollutionDate: vehicle.pollutionDate,
     });
 

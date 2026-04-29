@@ -16,26 +16,22 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 import type { VehicleVehicleType } from './vehicleVehicleType';
 import type { VehicleStatus } from './vehicleStatus';
 import type { VehicleMaintenanceItem } from './vehicleMaintenanceItem';
+import type { VehiclePermitByState } from './vehiclePermitByState';
 import type { VehicleDieselItem } from './vehicleDieselItem';
 
 export interface Vehicle {
   id?: number;
+  /** Vehicle registration number in format STATE-YY-TYPE-NUMBER */
   registrationNumber?: string;
   vehicleType?: VehicleVehicleType;
   make?: string;
-  model?: string;
-  year?: number;
+  /** Year of vehicle purchase */
+  purchaseYear?: number;
   henCapacity?: number;
   status?: VehicleStatus;
   maintenance?: VehicleMaintenanceItem[];
   /** @nullable */
   serviceDate?: string | null;
-  /**
-   * Average mileage in km/L
-   * @minimum 0
-   * @nullable
-   */
-  avgMileage?: number | null;
   /**
    * Calculated days until next service (negative if overdue). Example: serviceDate 2027-02-22 → 346 days. Overdue service → -5 days.
    * @nullable
@@ -49,6 +45,8 @@ export interface Vehicle {
   taxDate?: string | null;
   /** @nullable */
   permitDate?: string | null;
+  /** State-wise permit expiry dates in dd/Mmm/yy format */
+  permitByState?: VehiclePermitByState;
   /** @nullable */
   pollutionDate?: string | null;
   diesel?: VehicleDieselItem[];
