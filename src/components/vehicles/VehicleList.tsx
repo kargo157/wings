@@ -27,6 +27,7 @@ import BuildIcon from '@mui/icons-material/Build';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
+import { getDateDisplayInfo, getDaysColor, formatPermitByStateForDisplay } from '../../utils/dateFormatters';
 import VehicleForm from './VehicleForm';
 import DeleteVehicle from './DeleteVehicle';
 import QuickAddMaintenanceDialog from './QuickAddMaintenanceDialog';
@@ -51,19 +52,6 @@ const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: s
     const dateStr = date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)}d ago)`;}
     return `${dateStr}(${daysUntilService}d)`;
-};
-
-const getComplianceDateInfo = (dateStr?: string | null): { label: string; urgent: boolean } => {
-    if (!dateStr) {return { label: '-', urgent: false };}
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const date = new Date(dateStr);
-    date.setHours(0, 0, 0, 0);
-    const diffDays = Math.floor((date.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-    const label = date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    if (diffDays < 0) {return { label: `${label} (${Math.abs(diffDays)}d ago)`, urgent: true };}
-    if (diffDays <= 10) {return { label: `${label} (${diffDays}d)`, urgent: true };}
-    return { label: `${label} (${diffDays}d)`, urgent: false };
 };
 
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
@@ -150,11 +138,10 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) {return vehicles;}
+        if (!searchQuery) { return vehicles; }
         const q = searchQuery.toLowerCase();
         return vehicles.filter(v =>
             v.registrationNumber?.toLowerCase().includes(q) ||
-            v.model?.toLowerCase().includes(q) ||
             v.vehicleType?.toLowerCase().includes(q),
         );
     }, [vehicles, searchQuery]);
@@ -179,11 +166,11 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
             },
             {
                 field: 'make',
-                headerName: 'Make / Model',
+                headerName: 'Make',
                 flex: 1,
                 minWidth: 150,
                 renderCell: (params: GridRenderCellParams<Vehicle>) =>
-                    `${params.row.make || ''} ${params.row.model || ''}`,
+                    `${params.row.make || '-'}`,
             },
             {
                 field: 'henCapacity',
@@ -208,8 +195,24 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1,
                 minWidth: 160,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
-                    const { label, urgent } = getComplianceDateInfo(params.value);
-                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                    const dateInfo = getDateDisplayInfo(params.value);
+                    const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired);
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                {dateInfo.formattedDate}
+                            </Typography>
+                            <Typography
+                                variant='caption'
+                                sx={{
+                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                            </Typography>
+                        </Box>
+                    );
                 },
             },
             {
@@ -218,8 +221,24 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1,
                 minWidth: 160,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
-                    const { label, urgent } = getComplianceDateInfo(params.value);
-                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                    const dateInfo = getDateDisplayInfo(params.value);
+                    const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired);
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                {dateInfo.formattedDate}
+                            </Typography>
+                            <Typography
+                                variant='caption'
+                                sx={{
+                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                            </Typography>
+                        </Box>
+                    );
                 },
             },
             {
@@ -228,8 +247,24 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1,
                 minWidth: 160,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
-                    const { label, urgent } = getComplianceDateInfo(params.value);
-                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                    const dateInfo = getDateDisplayInfo(params.value);
+                    const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired);
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                {dateInfo.formattedDate}
+                            </Typography>
+                            <Typography
+                                variant='caption'
+                                sx={{
+                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                            </Typography>
+                        </Box>
+                    );
                 },
             },
             {
@@ -238,8 +273,24 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1,
                 minWidth: 160,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
-                    const { label, urgent } = getComplianceDateInfo(params.value);
-                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                    const dateInfo = getDateDisplayInfo(params.value);
+                    const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired);
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                {dateInfo.formattedDate}
+                            </Typography>
+                            <Typography
+                                variant='caption'
+                                sx={{
+                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                            </Typography>
+                        </Box>
+                    );
                 },
             },
             {
@@ -248,8 +299,45 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1,
                 minWidth: 160,
                 renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
-                    const { label, urgent } = getComplianceDateInfo(params.value);
-                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                    const dateInfo = getDateDisplayInfo(params.value);
+                    const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired);
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                {dateInfo.formattedDate}
+                            </Typography>
+                            <Typography
+                                variant='caption'
+                                sx={{
+                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                            </Typography>
+                        </Box>
+                    );
+                },
+            },
+            {
+                field: 'permitByState',
+                headerName: 'Permit Exp by State',
+                flex: 1.5,
+                minWidth: 200,
+                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
+                    const permitDisplay = formatPermitByStateForDisplay(params.value);
+                    if (permitDisplay === '-') {
+                        return <Typography variant='body2'>-</Typography>;
+                    }
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, whiteSpace: 'pre-wrap', fontSize: '0.85rem' }}>
+                            {permitDisplay.split('\n').map((line, idx) => (
+                                <Typography key={idx} variant='caption' sx={{ fontWeight: 500 }}>
+                                    {line}
+                                </Typography>
+                            ))}
+                        </Box>
+                    );
                 },
             },
             {
@@ -420,7 +508,7 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                             Type: {vehicle.vehicleType || '-'}
                                         </Typography>
                                         <Typography variant='body2'>
-                                            Make/Model: {`${vehicle.make || ''} ${vehicle.model || ''}`.trim() || '-'}
+                                            Make: {vehicle.make || '-'}
                                         </Typography>
                                         <Typography variant='body2'>
                                             Hen Capacity: {vehicle.henCapacity || '-'}
@@ -430,31 +518,64 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                                 Service: {serviceStatusLabel}
                                             </Typography>
                                         ); })()}
-                                        {vehicle.insuranceDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.insuranceDate); return (
-                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
-                                                Insurance Exp: {label}
-                                            </Typography>
+                                        {vehicle.insuranceDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.insuranceDate); const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired); return (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                    Insurance Exp: {dateInfo.formattedDate}
+                                                </Typography>
+                                                <Typography variant='caption' sx={{ color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary' }}>
+                                                    {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                                                </Typography>
+                                            </Box>
                                         ); })()}
-                                        {vehicle.fcDueDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.fcDueDate); return (
-                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
-                                                FC Due: {label}
-                                            </Typography>
+                                        {vehicle.fcDueDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.fcDueDate); const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired); return (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                    FC Due: {dateInfo.formattedDate}
+                                                </Typography>
+                                                <Typography variant='caption' sx={{ color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary' }}>
+                                                    {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                                                </Typography>
+                                            </Box>
                                         ); })()}
-                                        {vehicle.taxDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.taxDate); return (
-                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
-                                                Tax Due: {label}
-                                            </Typography>
+                                        {vehicle.taxDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.taxDate); const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired); return (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                    Tax Due: {dateInfo.formattedDate}
+                                                </Typography>
+                                                <Typography variant='caption' sx={{ color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary' }}>
+                                                    {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                                                </Typography>
+                                            </Box>
                                         ); })()}
-                                        {vehicle.permitDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.permitDate); return (
-                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
-                                                Permit Exp: {label}
-                                            </Typography>
+                                        {vehicle.permitDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.permitDate); const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired); return (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                    Permit Exp: {dateInfo.formattedDate}
+                                                </Typography>
+                                                <Typography variant='caption' sx={{ color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary' }}>
+                                                    {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                                                </Typography>
+                                            </Box>
                                         ); })()}
-                                        {vehicle.pollutionDate && (() => { const { label, urgent } = getComplianceDateInfo(vehicle.pollutionDate); return (
-                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
-                                                Pollution Due: {label}
-                                            </Typography>
+                                        {vehicle.pollutionDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.pollutionDate); const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired); return (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                    Pollution Due: {dateInfo.formattedDate}
+                                                </Typography>
+                                                <Typography variant='caption' sx={{ color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary' }}>
+                                                    {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
+                                                </Typography>
+                                            </Box>
                                         ); })()}
+                                        {vehicle.permitByState && (() => { const permitDisplay = formatPermitByStateForDisplay(vehicle.permitByState); return permitDisplay !== '-' ? (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>Permit Exp by State:</Typography>
+                                                {permitDisplay.split('\n').map((line, idx) => (
+                                                    <Typography key={idx} variant='caption'>{line}</Typography>
+                                                ))}
+                                            </Box>
+                                        ) : null; })()}
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, flexWrap: 'wrap' }}>
                                             <Tooltip title='Add Maintenance'>
                                                 <IconButton
