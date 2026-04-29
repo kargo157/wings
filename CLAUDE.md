@@ -337,6 +337,60 @@ The **DieselRefillTable** component (`src/components/vehicles/DieselRefillTable.
 
 ---
 
+## Vehicle Compliance Date Display (April 2026)
+
+### Overview
+The Vehicles table now displays compliance dates in a clear, scannable format with visual indicators for expiration status.
+
+### Date Format and Colors
+
+All vehicle compliance dates (Insurance Exp, FC Due, Tax Due, Permit Exp, Pollution Due) display:
+- **Format**: DD MMM YYYY on first line, remaining days on second line
+- **Color coding**:
+  - 🔴 **Red**: Expired or overdue (days < 0)
+  - 🟡 **Yellow**: Warning zone (1-30 days remaining)
+  - ⚪ **Gray**: Safe (> 30 days remaining)
+
+**Example display:**
+```
+15 Jun 2026
+(47 days)
+```
+
+**Expired example:**
+```
+09 Apr 2026
+(9 days ago)  [in red]
+```
+
+### Permit Expiry by State
+
+New table column "Permit Exp by State" shows all state-wise permit expiry dates from `permitByState` JSON field:
+- Displays all Indian states with assigned permit dates
+- Status icons for quick scanning:
+  - 🔴 Red: Expired
+  - 🟡 Yellow: < 30 days
+  - 🟢 Green: Safe (> 30 days)
+- Example:
+  ```
+  🟡 AP: 01 Aug 2026
+  🟢 TN: 20 Aug 2026
+  🟡 KA: 15 Jul 2026
+  ```
+
+### Implementation
+
+**New utility**: `src/utils/dateFormatters.ts`
+- `getDateDisplayInfo(dateStr)` — Calculates days remaining and formatting
+- `getDaysColor(daysRemaining, isExpired)` — Returns MUI color for status
+- `formatPermitByStateForDisplay(permitByState)` — Formats state-wise permits with status icons
+
+**Updated components**:
+- `VehicleList.tsx` — Desktop (DataGrid) and mobile (Card) views both support new date format
+- Both views handle `permitByState` as object or JSON string
+
+---
+
 ## Rates Feature (Recent Addition)
 
 ### Overview
