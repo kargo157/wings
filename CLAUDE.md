@@ -266,6 +266,77 @@ The `collectionController.js` previously requested `phoneNumber` and `location` 
 
 ---
 
+## Vehicle Management Features
+
+### Permit Expiry by State (NEW - April 2026)
+
+The **PermitExpiryByState** component (`src/components/vehicles/PermitExpiryByState.tsx`) manages state-wise permit expiry dates with full CRUD functionality:
+
+**Features:**
+- ✅ **Add** permit dates by state (AP, TN, KA, etc.)
+- ✅ **Edit** existing permit dates (click edit icon on chip)
+- ✅ **Delete** permit entries
+- ✅ Visual feedback: Chip color changes when editing
+- ✅ Form validation: Date field required for updates
+- ✅ Backward compatible: All existing functionality preserved
+
+**Implementation:**
+```typescript
+// State variables
+const [editingState, setEditingState] = useState<string | null>(null);
+const [editDate, setEditDate] = useState('');
+
+// Key functions
+- handleEditPermitState(state) - Enter edit mode
+- handleUpdatePermitState() - Save changes
+- handleCancelEdit() - Exit without saving
+```
+
+**Data Format:**
+```json
+{
+  "permitByState": {
+    "AP": "2026-08-01",
+    "TN": "2026-08-20",
+    "KA": "2026-07-15"
+  }
+}
+```
+
+**Component Integration:**
+- Used in `VehicleForm.tsx` (line 387-390)
+- Works in both Create and Edit vehicle modes
+- Props: `permitByState` (string | null), `onPermitChange` (callback)
+
+---
+
+### Diesel Refill Management
+
+The **DieselRefillTable** component (`src/components/vehicles/DieselRefillTable.tsx`) tracks fuel costs and mileage metrics:
+
+**Features:**
+- Table view with Date, Total Amount Paid (₹), Price/Liter, KM readings
+- Add and edit diesel refill entries with dialog forms
+- Auto-calculated metrics: Total amount, total liters, KM traveled, average mileage
+- Label consistency: "Total Amount Paid (₹)" everywhere (not "Amount (Liters)")
+
+**Data Structure:**
+```typescript
+{
+  date: "2026-02-01T10:00:00Z",
+  amount: 4200,           // Total cost in ₹
+  amountPerLiter: 95.50,  // Price per liter
+  vehicleKM: 45000        // Vehicle odometer reading
+}
+```
+
+**Calculated Metrics:**
+- **Total Liters**: `sum(amount / amountPerLiter)`
+- **KM Traveled**: `max(vehicleKM) - min(vehicleKM)`
+- **Average Mileage**: `KM Traveled / Total Liters`
+
+---
+
 ## Rates Feature (Recent Addition)
 
 ### Overview
