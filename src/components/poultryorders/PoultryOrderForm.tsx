@@ -310,7 +310,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 size='small'
                             />
 
-
                         </Box>
                     )}
                 </DialogContent>

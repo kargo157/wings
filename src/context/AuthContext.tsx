@@ -11,10 +11,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [userId, setUserId] = useState<string>(
-    () => localStorage.getItem('userId') || '1'
+    () => localStorage.getItem('userId') || '1',
   );
   const [authToken, setAuthToken] = useState<string | null>(
-    () => localStorage.getItem('authToken')
+    () => localStorage.getItem('authToken'),
   );
 
   const handleSetUserId = (id: string) => {

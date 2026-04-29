@@ -57,8 +57,8 @@ const defaultFormState: FormData = {
 };
 
 const getEffectivePrice = (rate: Rate, choosePrice?: string | null): number => {
-    if (choosePrice === 'CTBTA') return Number(rate.ctbta ?? 0);
-    if (choosePrice === 'CPWA') return Number(rate.cpwa ?? 0);
+    if (choosePrice === 'CTBTA') {return Number(rate.ctbta ?? 0);}
+    if (choosePrice === 'CPWA') {return Number(rate.cpwa ?? 0);}
     return Number(rate.vencob ?? 0);
 };
 
@@ -74,7 +74,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
     // Active rate = whichever rate is linked (could be today's or a manually picked one)
     const getActiveRate = (): Rate | undefined => {
-        if (!formData.rateId) return todayRate;
+        if (!formData.rateId) {return todayRate;}
         return allRates.find(r => r.id === formData.rateId) ?? todayRate;
     };
 
@@ -133,12 +133,12 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     const activeRate = getActiveRate();
 
     const getAvgWeight = (henTypeCode: string): number | undefined => {
-        if (!activeRate?.rateDetails) return undefined;
+        if (!activeRate?.rateDetails) {return undefined;}
         return activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.avgWeightPerHen;
     };
 
     const getTentativeRate = (henTypeCode: string): number | undefined => {
-        if (!activeRate?.rateDetails) return undefined;
+        if (!activeRate?.rateDetails) {return undefined;}
         return activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.tentativeRate;
     };
 
@@ -152,7 +152,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             const existingIndex = currentDetails.findIndex(d => d.henType === henType);
             const newDetails = [...currentDetails];
 
-            let updatedEntry: ShopOrderInputOrderDetailsItem =
+            const updatedEntry: ShopOrderInputOrderDetailsItem =
                 existingIndex >= 0
                     ? { ...newDetails[existingIndex], [field]: value }
                     : {
@@ -238,7 +238,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                 size='small'
                                 renderValue={(val) => {
                                     const s = shopsData?.data?.find(sh => sh.id === val);
-                                    if (!s) return '';
+                                    if (!s) {return '';}
                                     const meta = [(s as { zone?: string }).zone, s.code].filter(Boolean).join(' · ');
                                     return (
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

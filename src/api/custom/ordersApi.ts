@@ -14,8 +14,7 @@ const silentAxios = Axios.create({
  * Fetch today's rate (GET /api/rates/today).
  * Returns null when no rate exists for today (404) — not treated as an error.
  */
-export const useTodayRate = () => {
-    return useQuery({
+export const useTodayRate = () => useQuery({
         queryKey: ['/api/rates/today'],
         queryFn: async ({ signal }): Promise<{ success: boolean; data: Rate } | null> => {
             try {
@@ -26,39 +25,34 @@ export const useTodayRate = () => {
                 return res.data;
             } catch (err: unknown) {
                 // 404 = no rate today — return null instead of throwing
-                if (Axios.isAxiosError(err) && err.response?.status === 404) return null;
+                if (Axios.isAxiosError(err) && err.response?.status === 404) {return null;}
                 throw err;
             }
         },
         retry: false,
         staleTime: 5 * 60 * 1000,
     });
-};
 
 /**
  * Approve a shop order — transitions status Approve → Ordered
  * PATCH /api/orders/:id/approve
  */
-export const useApproveOrder = (options?: { onSuccess?: () => void }) => {
-    return useMutation({
+export const useApproveOrder = (options?: { onSuccess?: () => void }) => useMutation({
         mutationFn: (orderId: string) =>
             customInstance<{ success: boolean; data: { orderID: string; orderCode: string; status: string } }>(
                 { url: `/api/orders/${orderId}/approve`, method: 'PATCH' },
             ),
         onSuccess: options?.onSuccess,
     });
-};
 
 /**
  * Bulk-assign a poultry order code to multiple shop orders.
  * PATCH /api/orders/bulk-assign-poultry-order
  */
-export const useBulkAssignPoultryOrder = (options?: { onSuccess?: () => void }) => {
-    return useMutation({
+export const useBulkAssignPoultryOrder = (options?: { onSuccess?: () => void }) => useMutation({
         mutationFn: (payload: { orderIds: string[]; poultryOrderCode: string | null }) =>
             customInstance<{ success: boolean; message: string; updatedCount: number }>(
                 { url: '/api/orders/bulk-assign-poultry-order', method: 'PATCH', data: payload },
             ),
         onSuccess: options?.onSuccess,
     });
-};

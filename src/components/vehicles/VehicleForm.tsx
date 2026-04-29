@@ -25,7 +25,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import BuildIcon from '@mui/icons-material/Build';
 import GasMeterIcon from '@mui/icons-material/GasMeter';
 import ShieldIcon from '@mui/icons-material/Shield';
-import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
+import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem, VehiclePermitByState } from '../../api/generated/models';
 import MaintenanceTable from './MaintenanceTable';
 import DieselRefillTable from './DieselRefillTable';
 import PermitExpiryByState from './PermitExpiryByState';
@@ -73,10 +73,10 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
     const formatRegistrationNumber = (input: string): string => {
         const cleaned = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-        if (cleaned.length === 0) return '';
-        if (cleaned.length <= 2) return cleaned;
-        if (cleaned.length <= 4) return `${cleaned.substring(0, 2)}-${cleaned.substring(2)}`;
-        if (cleaned.length <= 6) return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4)}`;
+        if (cleaned.length === 0) {return '';}
+        if (cleaned.length <= 2) {return cleaned;}
+        if (cleaned.length <= 4) {return `${cleaned.substring(0, 2)}-${cleaned.substring(2)}`;}
+        if (cleaned.length <= 6) {return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4)}`;}
         return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4, 6)}-${cleaned.substring(6, 10)}`;
     };
 
@@ -122,10 +122,10 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         }));
     };
 
-    const handlePermitChange = (permitByState: string | undefined) => {
+    const handlePermitChange = (permitByState: VehiclePermitByState | string | undefined) => {
         setFormData((prev) => ({
             ...prev,
-            permitByState,
+            permitByState: permitByState as VehiclePermitByState | undefined,
         }));
     };
 
@@ -385,7 +385,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
 
                                 {/* Multi-State Permit Expiry */}
                                 <PermitExpiryByState
-                                    permitByState={formData.permitByState}
+                                    permitByState={typeof formData.permitByState === 'string' ? formData.permitByState : JSON.stringify(formData.permitByState || {})}
                                     onPermitChange={handlePermitChange}
                                 />
                                 <TextField

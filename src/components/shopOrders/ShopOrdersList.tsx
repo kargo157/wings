@@ -104,7 +104,7 @@ export default function ShopOrdersList() {
     const shopMap = useMemo(() => {
         const map = new Map<string, { state?: string | null; city?: string | null; zone?: string | null }>();
         (shopsData?.data || []).forEach(s => {
-            if (s.code) map.set(s.code, { state: s.state, city: s.city, zone: s.zone });
+            if (s.code) {map.set(s.code, { state: s.state, city: s.city, zone: s.zone });}
         });
         return map;
     }, [shopsData]);
@@ -113,21 +113,21 @@ export default function ShopOrdersList() {
     /** city → its zone (for upward fill when city is selected) */
     const cityZoneMap = useMemo(() => {
         const map = new Map<string, string>();
-        shopMap.forEach(s => { if (s.city && s.zone) map.set(s.city, s.zone); });
+        shopMap.forEach(s => { if (s.city && s.zone) {map.set(s.city, s.zone);} });
         return map;
     }, [shopMap]);
 
     // ── Hierarchical filter options: Zone → City → State ──────────────────────
     const availableZones = useMemo(() => {
         const zones = new Set<string>();
-        shopMap.forEach(s => { if (s.zone) zones.add(s.zone); });
+        shopMap.forEach(s => { if (s.zone) {zones.add(s.zone);} });
         return [...zones].sort();
     }, [shopMap]);
 
     const availableCities = useMemo(() => {
         const cities = new Set<string>();
         shopMap.forEach(s => {
-            if (s.city && (!filterZone || s.zone === filterZone)) cities.add(s.city);
+            if (s.city && (!filterZone || s.zone === filterZone)) {cities.add(s.city);}
         });
         return [...cities].sort();
     }, [shopMap, filterZone]);
@@ -139,7 +139,7 @@ export default function ShopOrdersList() {
                 s.state &&
                 (!filterZone || s.zone === filterZone) &&
                 (!filterCity || s.city === filterCity)
-            ) states.add(s.state);
+            ) {states.add(s.state);}
         });
         return [...states].sort();
     }, [shopMap, filterZone, filterCity]);
@@ -165,7 +165,7 @@ export default function ShopOrdersList() {
         if (city) {
             // Upward fill: auto-set Zone from city
             const zone = cityZoneMap.get(city);
-            if (zone) setFilterZone(zone);
+            if (zone) {setFilterZone(zone);}
         }
         // "All Cities" selected: keep Zone as-is, just clear State (done above)
     };
@@ -188,7 +188,7 @@ export default function ShopOrdersList() {
     }, [ordersData]);
 
     const activeDate = useMemo(() => {
-        if (selectedDate && allDates.includes(selectedDate)) return selectedDate;
+        if (selectedDate && allDates.includes(selectedDate)) {return selectedDate;}
         return allDates[0] || null;
     }, [selectedDate, allDates]);
 
@@ -215,14 +215,14 @@ export default function ShopOrdersList() {
     const handleAddClick = () => { setSelectedOrder(null); setIsEditing(false); setFormOpen(true); };
     const handleEditClick = (order: ShopOrderWithRelations) => { setSelectedOrder(order); setIsEditing(true); setFormOpen(true); };
     const handleDeleteClick = (order: ShopOrderWithRelations) => { setSelectedOrder(order); setDeleteOpen(true); };
-    const handleApproveClick = (order: ShopOrderWithRelations) => { if (order.orderID) approveOrderMutation(order.orderID); };
+    const handleApproveClick = (order: ShopOrderWithRelations) => { if (order.orderID) {approveOrderMutation(order.orderID);} };
 
     const handleFormSubmit = (orderData: ShopOrderInput & { rateId?: number }) => {
         if (isEditing && selectedOrder?.orderID) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+             
             updateOrder({ id: selectedOrder.orderID, data: orderData as any });
         } else {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+             
             addOrder({ data: orderData as any });
         }
         setFormOpen(false);
@@ -240,7 +240,7 @@ export default function ShopOrdersList() {
 
     /** Inline poultry order assignment for a single row */
     const handleInlinePoultryAssign = (orderId: string, poultryOrderCode: string) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         
         updateOrder({ id: orderId, data: { poultryOrderCode: poultryOrderCode || null } as any });
     };
 
@@ -253,10 +253,10 @@ export default function ShopOrdersList() {
     };
 
     const resolveVehicleLabel = (order: ShopOrderWithRelations): string => {
-        if (order.assignedVehicleNo) return order.assignedVehicleNo;
+        if (order.assignedVehicleNo) {return order.assignedVehicleNo;}
         if (order.assignedVehicleId && vehiclesData?.data) {
             const v = vehiclesData.data.find(v => v.id === order.assignedVehicleId);
-            if (v?.registrationNumber) return v.registrationNumber;
+            if (v?.registrationNumber) {return v.registrationNumber;}
         }
         return '-';
     };
@@ -274,7 +274,7 @@ export default function ShopOrdersList() {
         // Date filter
         if (activeDate) {
             data = data.filter(o => {
-                if (!o.orderDate) return false;
+                if (!o.orderDate) {return false;}
                 try { return format(parseISO(o.orderDate), 'yyyy-MM-dd') === activeDate; } catch { return false; }
             });
         }
@@ -293,10 +293,10 @@ export default function ShopOrdersList() {
         if (filterZone || filterCity || filterState) {
             data = data.filter(o => {
                 const shop = o.shopCode ? shopMap.get(o.shopCode) : undefined;
-                if (!shop) return false;
-                if (filterZone && shop.zone !== filterZone) return false;
-                if (filterCity && shop.city !== filterCity) return false;
-                if (filterState && shop.state !== filterState) return false;
+                if (!shop) {return false;}
+                if (filterZone && shop.zone !== filterZone) {return false;}
+                if (filterCity && shop.city !== filterCity) {return false;}
+                if (filterState && shop.state !== filterState) {return false;}
                 return true;
             });
         }
@@ -384,7 +384,7 @@ export default function ShopOrdersList() {
                 width: 150,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations, string>) => {
                     const status = params.row.delivery?.status || params.value;
-                    if (!status) return null;
+                    if (!status) {return null;}
                     const color = statusColors[status] || 'default';
                     return <Chip label={status} color={color as 'success' | 'error' | 'warning' | 'info' | 'default'} size='small' />;
                 },
@@ -395,7 +395,7 @@ export default function ShopOrdersList() {
                 width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const amount = params.value;
-                    if (amount === null || amount === undefined) return '-';
+                    if (amount === null || amount === undefined) {return '-';}
                     return <Typography variant='body2'>₹{Number(amount).toLocaleString('en-IN')}</Typography>;
                 },
             },
@@ -404,7 +404,7 @@ export default function ShopOrdersList() {
                 headerName: 'Order Date',
                 width: 180,
                 renderCell: (params: GridRenderCellParams) => {
-                    if (!params.value) return '-';
+                    if (!params.value) {return '-';}
                     const date = new Date(params.value as string);
                     return date.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
                 },
@@ -415,7 +415,7 @@ export default function ShopOrdersList() {
                 width: 250,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const details = params.row.orderDetails;
-                    if (!details || details.length === 0) return '-';
+                    if (!details || details.length === 0) {return '-';}
                     return (
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, py: 0.5 }}>
                             {details.map((detail, index) => (
@@ -776,8 +776,8 @@ export default function ShopOrdersList() {
                                 onClick={() => {
                                     setRowSelectionModel(prev => {
                                         const next = new Set(prev.ids);
-                                        if (isSelected) next.delete(order.orderID || '');
-                                        else next.add(order.orderID || '');
+                                        if (isSelected) {next.delete(order.orderID || '');}
+                                        else {next.add(order.orderID || '');}
                                         return { type: 'include', ids: next };
                                     });
                                 }}
