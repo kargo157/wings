@@ -282,7 +282,7 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                         />
                         <TextField
                             fullWidth
-                            label='Amount (Liters) *'
+                            label='Total Amount Paid (₹) *'
                             name='amount'
                             type='number'
                             value={formData.amount || 0}
