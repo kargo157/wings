@@ -46,14 +46,6 @@ const statusColors: Record<string, 'success' | 'info' | 'warning' | 'error' | 'd
     'Maintenance': 'warning',
 };
 
-const getServiceStatusLabel = (daysUntilService?: number | null, serviceDate?: string | null): string => {
-    if (daysUntilService === null || daysUntilService === undefined) {return 'No service date';}
-    const date = serviceDate ? new Date(serviceDate) : null;
-    const dateStr = date ? date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    if (daysUntilService < 0) {return `${dateStr}(${Math.abs(daysUntilService)}d ago)`;}
-    return `${dateStr}(${daysUntilService}d)`;
-};
-
 export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onDeleteVehicle }: VehicleListProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -184,9 +176,31 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 flex: 1.3,
                 minWidth: 220,
                 renderCell: (params: GridRenderCellParams<Vehicle, number | null>) => {
-                    const label = getServiceStatusLabel(params.value, params.row.serviceDate);
-                    const urgent = params.value !== null && params.value !== undefined && params.value <= 10;
-                    return <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>{label}</Typography>;
+                    const dateInfo = getDateDisplayInfo(params.row.serviceDate);
+                    const color = getDaysColor(params.value || 0, params.value !== null && params.value !== undefined && params.value < 0);
+                    if (!params.row.serviceDate) {
+                        return <Typography variant='body2'>-</Typography>;
+                    }
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                {dateInfo.formattedDate}
+                            </Typography>
+                            <Typography
+                                variant='caption'
+                                sx={{
+                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {params.value !== null && params.value !== undefined
+                                    ? params.value < 0
+                                        ? `${Math.abs(params.value)} days ago`
+                                        : `${params.value} days`
+                                    : '-'}
+                            </Typography>
+                        </Box>
+                    );
                 },
             },
             {
@@ -487,7 +501,6 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                         const statusLabel = vehicle.status
                             ? vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1)
                             : 'Unknown';
-                        const serviceStatusLabel = getServiceStatusLabel(vehicle.daysUntilService, vehicle.serviceDate);
                         return (
                             <Card key={vehicle.id || vehicle.registrationNumber} variant='outlined'>
                                 <CardContent sx={{ pb: '12px !important' }}>
@@ -513,10 +526,19 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                                         <Typography variant='body2'>
                                             Hen Capacity: {vehicle.henCapacity || '-'}
                                         </Typography>
-                                        {vehicle.serviceDate && (() => { const urgent = vehicle.daysUntilService !== null && vehicle.daysUntilService !== undefined && vehicle.daysUntilService <= 10; return (
-                                            <Typography variant='body2' sx={{ color: urgent ? 'error.main' : 'inherit' }}>
-                                                Service: {serviceStatusLabel}
-                                            </Typography>
+                                        {vehicle.serviceDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.serviceDate); const color = getDaysColor(vehicle.daysUntilService || 0, vehicle.daysUntilService !== null && vehicle.daysUntilService !== undefined && vehicle.daysUntilService < 0); return (
+                                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                                                <Typography variant='body2' sx={{ fontWeight: 600 }}>
+                                                    Service: {dateInfo.formattedDate}
+                                                </Typography>
+                                                <Typography variant='caption' sx={{ color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary' }}>
+                                                    {vehicle.daysUntilService !== null && vehicle.daysUntilService !== undefined
+                                                        ? vehicle.daysUntilService < 0
+                                                            ? `${Math.abs(vehicle.daysUntilService)} days ago`
+                                                            : `${vehicle.daysUntilService} days`
+                                                        : '-'}
+                                                </Typography>
+                                            </Box>
                                         ); })()}
                                         {vehicle.insuranceDate && (() => { const dateInfo = getDateDisplayInfo(vehicle.insuranceDate); const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired); return (
                                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
