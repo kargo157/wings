@@ -90,7 +90,7 @@ export default function AppBar() {
     const { data: userData } = useGetApiUsersId(parseInt(userId), { query: { retry: false } });
 
     const currentUser = {
-        name: userData?.data?.fullName || userData?.data?.username || 'Guest',
+        name: userData?.data?.fullName || 'Guest',
         avatar: '',
     };
 

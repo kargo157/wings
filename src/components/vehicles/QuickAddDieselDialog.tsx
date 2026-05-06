@@ -8,8 +8,6 @@ import {
     TextField,
     Stack,
     Alert,
-    Box,
-    Typography,
     useTheme,
     useMediaQuery,
 } from '@mui/material';

@@ -25,7 +25,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import BuildIcon from '@mui/icons-material/Build';
 import GasMeterIcon from '@mui/icons-material/GasMeter';
 import ShieldIcon from '@mui/icons-material/Shield';
-import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
+import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem, VehiclePermitByState } from '../../api/generated/models';
 import MaintenanceTable from './MaintenanceTable';
 import DieselRefillTable from './DieselRefillTable';
 import PermitExpiryByState from './PermitExpiryByState';
@@ -122,7 +122,15 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
         }));
     };
 
-    const handlePermitChange = (permitByState: string | undefined) => {
+    const handlePermitChange = (permitByStateJson: string | undefined) => {
+        let permitByState: VehiclePermitByState | undefined = undefined;
+        if (permitByStateJson) {
+            try {
+                permitByState = JSON.parse(permitByStateJson);
+            } catch {
+                permitByState = undefined;
+            }
+        }
         setFormData((prev) => ({
             ...prev,
             permitByState,
@@ -385,7 +393,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
 
                                 {/* Multi-State Permit Expiry */}
                                 <PermitExpiryByState
-                                    permitByState={formData.permitByState}
+                                    permitByState={formData.permitByState ? JSON.stringify(formData.permitByState) : undefined}
                                     onPermitChange={handlePermitChange}
                                 />
                                 <TextField
