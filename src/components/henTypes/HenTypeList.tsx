@@ -60,8 +60,18 @@ export default function HenTypeList(): React.ReactElement {
 
     const columns: GridColDef[] = [
         { field: 'code', headerName: 'Code', width: 120 },
-        { field: 'name', headerName: 'Name', width: 220 },
-        { field: 'description', headerName: 'Description', flex: 1, minWidth: 200 },
+        { field: 'name', headerName: 'Name', width: 180 },
+        {
+            field: 'rates',
+            headerName: 'Rates',
+            width: 250,
+            renderCell: (params: GridRenderCellParams<HenType>) => (
+                <Box sx={{ fontSize: '0.85rem' }}>
+                    {Array.isArray(params.row.rates) ? params.row.rates.join(', ') : 'Tentative Price'}
+                </Box>
+            ),
+        },
+        { field: 'description', headerName: 'Description', flex: 1, minWidth: 150 },
         {
             field: 'actions',
             headerName: 'Actions',
@@ -187,6 +197,11 @@ export default function HenTypeList(): React.ReactElement {
                                     <Typography variant='caption' color='text.secondary'>
                                         Code: {henType.code || '-'}
                                     </Typography>
+                                    {henType.rates && (
+                                        <Typography variant='caption' color='text.secondary'>
+                                            Rates: {Array.isArray(henType.rates) ? henType.rates.join(', ') : 'Tentative Price'}
+                                        </Typography>
+                                    )}
                                     {henType.description && (
                                         <>
                                             <Divider />

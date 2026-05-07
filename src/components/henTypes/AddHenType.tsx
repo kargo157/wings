@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { usePostApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { HenTypeInput } from '../../api/generated/models';
+import RateNamesList from './RateNamesList';
 
 interface AddHenTypeProps {
     open: boolean;
@@ -24,6 +25,7 @@ const initialHenType: HenTypeInput = {
     code: '',
     name: '',
     description: '',
+    rates: ['Tentative Price'],
 };
 
 const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
@@ -58,7 +60,7 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
         onClose();
     };
 
-    const handleChange = (field: keyof HenTypeInput, value: string | number | undefined) => {
+    const handleChange = (field: keyof HenTypeInput, value: string | number | string[] | undefined) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -101,6 +103,10 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
                         multiline
                         rows={2}
                         size='small'
+                    />
+                    <RateNamesList
+                        rates={formData.rates || ['Tentative Price']}
+                        onRatesChange={(rates) => handleChange('rates', rates)}
                     />
                 </Box>
             </DialogContent>
