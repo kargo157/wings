@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { usePutApiHenTypesId } from '../../api/generated/hen-types/hen-types';
 import type { HenType, HenTypeInput } from '../../api/generated/models';
+import RateNamesList from './RateNamesList';
 
 interface EditHenTypeProps {
     open: boolean;
@@ -28,6 +29,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
         code: henType.code || '',
         name: henType.name || '',
         description: henType.description || '',
+        rates: henType.rates || ['Tentative Price'],
     });
     const [errors, setErrors] = useState<Partial<Record<keyof HenTypeInput, string>>>({});
     const { mutate: updateHenType, isPending, error: apiError } = usePutApiHenTypesId();
@@ -38,7 +40,8 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                 code: henType.code || '',
                 name: henType.name || '',
                 description: henType.description || '',
-                    });
+                rates: henType.rates || ['Tentative Price'],
+            });
         }
     }, [henType]);
 
@@ -65,12 +68,13 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
             code: henType.code || '',
             name: henType.name || '',
             description: henType.description || '',
-            });
+            rates: henType.rates || ['Tentative Price'],
+        });
         setErrors({});
         onClose();
     };
 
-    const handleChange = (field: keyof HenTypeInput, value: string | number | undefined) => {
+    const handleChange = (field: keyof HenTypeInput, value: string | number | string[] | undefined) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -113,6 +117,10 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         multiline
                         rows={2}
                         size='small'
+                    />
+                    <RateNamesList
+                        rates={formData.rates || ['Tentative Price']}
+                        onRatesChange={(rates) => handleChange('rates', rates)}
                     />
                 </Box>
             </DialogContent>
