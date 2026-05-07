@@ -83,9 +83,11 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
         }
     }, [open, rate, henTypes]);
 
+    const EXCLUDED_RATE_KEYS = new Set(['tentative price', 'tentative rate', 'tentativerate', 'tentativeprice']);
+
     const getHenTypeRates = (henTypeId: number): string[] => {
         const henType = henTypes.find((h) => h.id === henTypeId);
-        return henType?.rates || [];
+        return (henType?.rates || []).filter((r) => !EXCLUDED_RATE_KEYS.has(r.toLowerCase()));
     };
 
     const RATE_FIELD_LABELS: Record<string, string> = {
