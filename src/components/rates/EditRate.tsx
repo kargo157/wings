@@ -60,22 +60,43 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
     const { mutate: updateRate, isPending, error: apiError } = usePutApiRatesId();
 
     useEffect(() => {
-        if (open && rate) {
+        if (open && rate && henTypes.length > 0) {
             setFormData({
                 date: rate.date ? new Date(rate.date) : new Date(),
                 rateValues: {},
-                rateDetails: (rate.rateDetails || []).map((rd) => ({
-                    henTypeId: rd.henTypeId || 0,
-                    tentativeRate: rd.tentativeRate || 0,
-                    avgWeightPerHen: rd.avgWeightPerHen || 0,
-                    vencob: rd.vencob,
-                    ctbta: rd.ctbta,
-                    cpwa: rd.cpwa,
-                })),
+                rateDetails: (rate.rateDetails || []).map((rd) => {
+                    const henType = henTypes.find((h) => h.id === rd.henTypeId);
+                    const applicableRates = henType?.rates || [];
+                    const rateValues: Record<string, number | undefined> = {};
+                    applicableRates.forEach((rateKey) => {
+                        rateValues[rateKey] = rate[rateKey as keyof typeof rate] as number | undefined;
+                    });
+                    return {
+                        henTypeId: rd.henTypeId || 0,
+                        tentativeRate: rd.tentativeRate || 0,
+                        avgWeightPerHen: rd.avgWeightPerHen || 0,
+                        ...rateValues,
+                    };
+                }),
             });
             setErrors({});
         }
-    }, [open, rate]);
+    }, [open, rate, henTypes]);
+
+    const getHenTypeRates = (henTypeId: number): string[] => {
+        const henType = henTypes.find((h) => h.id === henTypeId);
+        return henType?.rates || [];
+    };
+
+    const RATE_FIELD_LABELS: Record<string, string> = {
+        vencob: 'VENCOB (₹)',
+        ctbta: 'CTBTA (₹)',
+        cpwa: 'CPWA (₹)',
+        'tentative price': 'Tentative Price (₹)',
+    };
+
+    const getRateFieldLabel = (rateKey: string): string =>
+        RATE_FIELD_LABELS[rateKey.toLowerCase()] || rateKey.toUpperCase();
 
     const validateForm = () => {
         const newErrors: Partial<Record<string, string>> = {};
@@ -98,32 +119,40 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
             if (detail.avgWeightPerHen === undefined || detail.avgWeightPerHen === null) {
                 newErrors[`detail_${index}_avgWeightPerHen`] = 'Avg weight is required';
             }
-            if (detail.vencob === undefined || detail.vencob === null) {
-                newErrors[`detail_${index}_vencob`] = 'VENCOB is required';
-            }
-            if (detail.ctbta === undefined || detail.ctbta === null) {
-                newErrors[`detail_${index}_ctbta`] = 'CTBTA is required';
-            }
-            if (detail.cpwa === undefined || detail.cpwa === null) {
-                newErrors[`detail_${index}_cpwa`] = 'CPWA is required';
-            }
+            const henTypeRates = getHenTypeRates(detail.henTypeId || 0);
+            henTypeRates.forEach((rateKey) => {
+                const val = detail[rateKey as keyof RateDetailWithRates] as number | undefined;
+                if (val === undefined || val === null) {
+                    newErrors[`detail_${index}_${rateKey}`] = `${getRateFieldLabel(rateKey)} is required`;
+                }
+            });
         });
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
+    const aggregateRateValue = (rateKey: string): number => {
+        for (const detail of formData.rateDetails) {
+            const applicableRates = getHenTypeRates(detail.henTypeId || 0);
+            if (applicableRates.includes(rateKey)) {
+                const val = detail[rateKey as keyof RateDetailWithRates] as number | undefined;
+                if (val !== undefined && val !== null) {return val;}
+            }
+        }
+        return 0;
+    };
+
     const handleSubmit = () => {
         if (validateForm()) {
-            const firstDetail = formData.rateDetails[0];
             updateRate(
                 {
                     id: rate.id || 0,
                     data: {
                         date: format(formData.date, 'yyyy-MM-dd'),
-                        vencob: firstDetail.vencob!,
-                        ctbta: firstDetail.ctbta!,
-                        cpwa: firstDetail.cpwa!,
+                        vencob: aggregateRateValue('vencob'),
+                        ctbta: aggregateRateValue('ctbta'),
+                        cpwa: aggregateRateValue('cpwa'),
                         rateDetails: formData.rateDetails,
                     },
                 },
@@ -291,47 +320,26 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                                             helperText={errors[`detail_${index}_avgWeightPerHen`]}
                                             size='small'
                                         />
-                                        <Box sx={{ display: 'flex', gap: 1 }}>
-                                            <TextField
-                                                fullWidth
-                                                label='VENCOB (₹)'
-                                                type='number'
-                                                value={detail.vencob !== undefined ? detail.vencob : ''}
-                                                onChange={(e) =>
-                                                    handleUpdateDetail(index, 'vencob', e.target.value ? parseFloat(e.target.value) : undefined)
-                                                }
-                                                inputProps={{ step: '0.01', min: '0' }}
-                                                error={!!errors[`detail_${index}_vencob`]}
-                                                helperText={errors[`detail_${index}_vencob`]}
-                                                size='small'
-                                            />
-                                            <TextField
-                                                fullWidth
-                                                label='CTBTA (₹)'
-                                                type='number'
-                                                value={detail.ctbta !== undefined ? detail.ctbta : ''}
-                                                onChange={(e) =>
-                                                    handleUpdateDetail(index, 'ctbta', e.target.value ? parseFloat(e.target.value) : undefined)
-                                                }
-                                                inputProps={{ step: '0.01', min: '0' }}
-                                                error={!!errors[`detail_${index}_ctbta`]}
-                                                helperText={errors[`detail_${index}_ctbta`]}
-                                                size='small'
-                                            />
-                                            <TextField
-                                                fullWidth
-                                                label='CPWA (₹)'
-                                                type='number'
-                                                value={detail.cpwa !== undefined ? detail.cpwa : ''}
-                                                onChange={(e) =>
-                                                    handleUpdateDetail(index, 'cpwa', e.target.value ? parseFloat(e.target.value) : undefined)
-                                                }
-                                                inputProps={{ step: '0.01', min: '0' }}
-                                                error={!!errors[`detail_${index}_cpwa`]}
-                                                helperText={errors[`detail_${index}_cpwa`]}
-                                                size='small'
-                                            />
-                                        </Box>
+                                        {getHenTypeRates(detail.henTypeId || 0).length > 0 && (
+                                            <Box sx={{ display: 'flex', gap: 1 }}>
+                                                {getHenTypeRates(detail.henTypeId || 0).map((rateKey) => (
+                                                    <TextField
+                                                        key={rateKey}
+                                                        fullWidth
+                                                        label={getRateFieldLabel(rateKey)}
+                                                        type='number'
+                                                        value={detail[rateKey as keyof RateDetailWithRates] !== undefined ? detail[rateKey as keyof RateDetailWithRates] : ''}
+                                                        onChange={(e) =>
+                                                            handleUpdateDetail(index, rateKey as keyof RateDetailWithRates, e.target.value ? parseFloat(e.target.value) : undefined)
+                                                        }
+                                                        inputProps={{ step: '0.01', min: '0' }}
+                                                        error={!!errors[`detail_${index}_${rateKey}`]}
+                                                        helperText={errors[`detail_${index}_${rateKey}`]}
+                                                        size='small'
+                                                    />
+                                                ))}
+                                            </Box>
+                                        )}
                                     </Stack>
                                 </Paper>
                             ))}
