@@ -32,12 +32,16 @@ interface EditRateProps {
     rate: Rate;
 }
 
+interface RateDetailWithRates extends RateDetailInput {
+    vencob?: number;
+    ctbta?: number;
+    cpwa?: number;
+}
+
 interface RateForm {
     date: Date;
-    vencob: number | undefined;
-    ctbta: number | undefined;
-    cpwa: number | undefined;
-    rateDetails: RateDetailInput[];
+    rateValues: Record<string, number | undefined>;
+    rateDetails: RateDetailWithRates[];
 }
 
 const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
@@ -48,9 +52,7 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
 
     const [formData, setFormData] = useState<RateForm>({
         date: new Date(),
-        vencob: undefined,
-        ctbta: undefined,
-        cpwa: undefined,
+        rateValues: {},
         rateDetails: [],
     });
 
@@ -61,13 +63,14 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
         if (open && rate) {
             setFormData({
                 date: rate.date ? new Date(rate.date) : new Date(),
-                vencob: rate.vencob,
-                ctbta: rate.ctbta,
-                cpwa: rate.cpwa,
+                rateValues: {},
                 rateDetails: (rate.rateDetails || []).map((rd) => ({
                     henTypeId: rd.henTypeId || 0,
                     tentativeRate: rd.tentativeRate || 0,
                     avgWeightPerHen: rd.avgWeightPerHen || 0,
+                    vencob: rd.vencob,
+                    ctbta: rd.ctbta,
+                    cpwa: rd.cpwa,
                 })),
             });
             setErrors({});
@@ -80,15 +83,7 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
         if (!formData.date) {
             newErrors.date = 'Date is required';
         }
-        if (formData.vencob === undefined || formData.vencob === null) {
-            newErrors.vencob = 'VENCOB is required';
-        }
-        if (formData.ctbta === undefined || formData.ctbta === null) {
-            newErrors.ctbta = 'CTBTA is required';
-        }
-        if (formData.cpwa === undefined || formData.cpwa === null) {
-            newErrors.cpwa = 'CPWA is required';
-        }
+
         if (!formData.rateDetails || formData.rateDetails.length === 0) {
             newErrors.rateDetails = 'At least one rate detail is required';
         }
@@ -103,6 +98,15 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
             if (detail.avgWeightPerHen === undefined || detail.avgWeightPerHen === null) {
                 newErrors[`detail_${index}_avgWeightPerHen`] = 'Avg weight is required';
             }
+            if (detail.vencob === undefined || detail.vencob === null) {
+                newErrors[`detail_${index}_vencob`] = 'VENCOB is required';
+            }
+            if (detail.ctbta === undefined || detail.ctbta === null) {
+                newErrors[`detail_${index}_ctbta`] = 'CTBTA is required';
+            }
+            if (detail.cpwa === undefined || detail.cpwa === null) {
+                newErrors[`detail_${index}_cpwa`] = 'CPWA is required';
+            }
         });
 
         setErrors(newErrors);
@@ -111,14 +115,15 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
 
     const handleSubmit = () => {
         if (validateForm()) {
+            const firstDetail = formData.rateDetails[0];
             updateRate(
                 {
                     id: rate.id || 0,
                     data: {
                         date: format(formData.date, 'yyyy-MM-dd'),
-                        vencob: formData.vencob,
-                        ctbta: formData.ctbta,
-                        cpwa: formData.cpwa,
+                        vencob: firstDetail.vencob!,
+                        ctbta: firstDetail.ctbta!,
+                        cpwa: firstDetail.cpwa!,
                         rateDetails: formData.rateDetails,
                     },
                 },
@@ -135,9 +140,7 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
     const handleClose = () => {
         setFormData({
             date: new Date(),
-            vencob: undefined,
-            ctbta: undefined,
-            cpwa: undefined,
+            rateValues: {},
             rateDetails: [],
         });
         setErrors({});
@@ -160,15 +163,18 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                     henTypeId: 0,
                     tentativeRate: 0,
                     avgWeightPerHen: 0,
+                    vencob: undefined,
+                    ctbta: undefined,
+                    cpwa: undefined,
                 },
             ],
         }));
     };
 
-    const handleUpdateDetail = (index: number, field: keyof RateDetailInput, value: string | number | undefined) => {
+    const handleUpdateDetail = (index: number, field: keyof RateDetailWithRates, value: string | number | undefined) => {
         setFormData((prev) => {
             const newDetails = [...prev.rateDetails];
-            const numValue = typeof value === 'string' ? (value ? parseFloat(value) : 0) : value || 0;
+            const numValue = typeof value === 'string' ? (value ? parseFloat(value) : undefined) : value;
             newDetails[index] = { ...newDetails[index], [field]: numValue };
             return { ...prev, rateDetails: newDetails };
         });
@@ -209,42 +215,6 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                                 helperText: errors.date,
                             },
                         }}
-                    />
-
-                    <TextField
-                        fullWidth
-                        label='VENCOB'
-                        type='number'
-                        value={formData.vencob || ''}
-                        onChange={(e) => handleChange('vencob', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
-                        error={!!errors.vencob}
-                        helperText={errors.vencob}
-                        size='small'
-                    />
-
-                    <TextField
-                        fullWidth
-                        label='CTBTA'
-                        type='number'
-                        value={formData.ctbta || ''}
-                        onChange={(e) => handleChange('ctbta', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
-                        error={!!errors.ctbta}
-                        helperText={errors.ctbta}
-                        size='small'
-                    />
-
-                    <TextField
-                        fullWidth
-                        label='CPWA'
-                        type='number'
-                        value={formData.cpwa || ''}
-                        onChange={(e) => handleChange('cpwa', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
-                        error={!!errors.cpwa}
-                        helperText={errors.cpwa}
-                        size='small'
                     />
 
                     <Box>
@@ -321,6 +291,47 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                                             helperText={errors[`detail_${index}_avgWeightPerHen`]}
                                             size='small'
                                         />
+                                        <Box sx={{ display: 'flex', gap: 1 }}>
+                                            <TextField
+                                                fullWidth
+                                                label='VENCOB (₹)'
+                                                type='number'
+                                                value={detail.vencob !== undefined ? detail.vencob : ''}
+                                                onChange={(e) =>
+                                                    handleUpdateDetail(index, 'vencob', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                }
+                                                inputProps={{ step: '0.01', min: '0' }}
+                                                error={!!errors[`detail_${index}_vencob`]}
+                                                helperText={errors[`detail_${index}_vencob`]}
+                                                size='small'
+                                            />
+                                            <TextField
+                                                fullWidth
+                                                label='CTBTA (₹)'
+                                                type='number'
+                                                value={detail.ctbta !== undefined ? detail.ctbta : ''}
+                                                onChange={(e) =>
+                                                    handleUpdateDetail(index, 'ctbta', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                }
+                                                inputProps={{ step: '0.01', min: '0' }}
+                                                error={!!errors[`detail_${index}_ctbta`]}
+                                                helperText={errors[`detail_${index}_ctbta`]}
+                                                size='small'
+                                            />
+                                            <TextField
+                                                fullWidth
+                                                label='CPWA (₹)'
+                                                type='number'
+                                                value={detail.cpwa !== undefined ? detail.cpwa : ''}
+                                                onChange={(e) =>
+                                                    handleUpdateDetail(index, 'cpwa', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                }
+                                                inputProps={{ step: '0.01', min: '0' }}
+                                                error={!!errors[`detail_${index}_cpwa`]}
+                                                helperText={errors[`detail_${index}_cpwa`]}
+                                                size='small'
+                                            />
+                                        </Box>
                                     </Stack>
                                 </Paper>
                             ))}

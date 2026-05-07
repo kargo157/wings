@@ -31,12 +31,15 @@ interface AddRateProps {
     onSuccess: () => void;
 }
 
+interface RateDetailWithRates extends RateDetailInput {
+    vencob?: number;
+    ctbta?: number;
+    cpwa?: number;
+}
+
 interface RateForm {
     date: Date;
-    vencob: number | undefined;
-    ctbta: number | undefined;
-    cpwa: number | undefined;
-    rateDetails: RateDetailInput[];
+    rateDetails: RateDetailWithRates[];
 }
 
 const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
@@ -47,23 +50,23 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
 
     const [formData, setFormData] = useState<RateForm>({
         date: new Date(),
-        vencob: undefined,
-        ctbta: undefined,
-        cpwa: undefined,
         rateDetails: [],
     });
 
     const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
     const { mutate: createRate, isPending, error: apiError } = usePostApiRates();
 
-    // Initialize rate details with all hen types when form opens or hen types load
     useEffect(() => {
         if (open && henTypes.length > 0 && formData.rateDetails.length === 0) {
             const defaultDetails = henTypes.map((henType) => ({
                 henTypeId: henType.id || 0,
                 tentativeRate: 0,
                 avgWeightPerHen: 0,
+                vencob: undefined,
+                ctbta: undefined,
+                cpwa: undefined,
             }));
+
             setFormData((prev) => ({
                 ...prev,
                 rateDetails: defaultDetails,
@@ -74,33 +77,32 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
     const validateForm = () => {
         const newErrors: Partial<Record<string, string>> = {};
 
-        // Main fields validation with improved messages
         if (!formData.date) {
-            newErrors.date = '📅 Date is required';
-        }
-        if (formData.vencob === undefined || formData.vencob === null || formData.vencob < 0) {
-            newErrors.vencob = '💰 VENCOB is required and must be ≥ 0';
-        }
-        if (formData.ctbta === undefined || formData.ctbta === null || formData.ctbta < 0) {
-            newErrors.ctbta = '💰 CTBTA is required and must be ≥ 0';
-        }
-        if (formData.cpwa === undefined || formData.cpwa === null || formData.cpwa < 0) {
-            newErrors.cpwa = '💰 CPWA is required and must be ≥ 0';
-        }
-        if (!formData.rateDetails || formData.rateDetails.length === 0) {
-            newErrors.rateDetails = '🐔 At least one rate detail is required';
+            newErrors.date = 'Date is required';
         }
 
-        // Rate details validation with detailed messages
+        if (!formData.rateDetails || formData.rateDetails.length === 0) {
+            newErrors.rateDetails = 'At least one rate detail is required';
+        }
+
         formData.rateDetails?.forEach((detail, index) => {
             if (!detail.henTypeId || detail.henTypeId === 0) {
-                newErrors[`detail_${index}_henTypeId`] = '❌ Hen type required';
+                newErrors[`detail_${index}_henTypeId`] = 'Hen type is required';
             }
             if (detail.tentativeRate === undefined || detail.tentativeRate === null || detail.tentativeRate < 0) {
-                newErrors[`detail_${index}_tentativeRate`] = '❌ Rate required (≥ 0)';
+                newErrors[`detail_${index}_tentativeRate`] = 'Tentative rate is required';
             }
             if (detail.avgWeightPerHen === undefined || detail.avgWeightPerHen === null || detail.avgWeightPerHen < 0) {
-                newErrors[`detail_${index}_avgWeightPerHen`] = '❌ Weight required (≥ 0)';
+                newErrors[`detail_${index}_avgWeightPerHen`] = 'Avg weight is required';
+            }
+            if (detail.vencob === undefined || detail.vencob === null || detail.vencob < 0) {
+                newErrors[`detail_${index}_vencob`] = 'VENCOB is required';
+            }
+            if (detail.ctbta === undefined || detail.ctbta === null || detail.ctbta < 0) {
+                newErrors[`detail_${index}_ctbta`] = 'CTBTA is required';
+            }
+            if (detail.cpwa === undefined || detail.cpwa === null || detail.cpwa < 0) {
+                newErrors[`detail_${index}_cpwa`] = 'CPWA is required';
             }
         });
 
@@ -110,13 +112,14 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
 
     const handleSubmit = () => {
         if (validateForm()) {
+            const firstDetail = formData.rateDetails[0];
             createRate(
                 {
                     data: {
                         date: format(formData.date, 'yyyy-MM-dd'),
-                        vencob: formData.vencob!,
-                        ctbta: formData.ctbta!,
-                        cpwa: formData.cpwa!,
+                        vencob: firstDetail.vencob!,
+                        ctbta: firstDetail.ctbta!,
+                        cpwa: firstDetail.cpwa!,
                         rateDetails: formData.rateDetails,
                     },
                 },
@@ -133,9 +136,6 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
     const handleClose = () => {
         setFormData({
             date: new Date(),
-            vencob: undefined,
-            ctbta: undefined,
-            cpwa: undefined,
             rateDetails: [],
         });
         setErrors({});
@@ -158,15 +158,18 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                     henTypeId: 0,
                     tentativeRate: 0,
                     avgWeightPerHen: 0,
+                    vencob: undefined,
+                    ctbta: undefined,
+                    cpwa: undefined,
                 },
             ],
         }));
     };
 
-    const handleUpdateDetail = (index: number, field: keyof RateDetailInput, value: string | number | undefined) => {
+    const handleUpdateDetail = (index: number, field: keyof RateDetailWithRates, value: string | number | undefined) => {
         setFormData((prev) => {
             const newDetails = [...prev.rateDetails];
-            const numValue = typeof value === 'string' ? (value ? parseFloat(value) : 0) : value || 0;
+            const numValue = typeof value === 'string' ? (value ? parseFloat(value) : undefined) : value;
             newDetails[index] = { ...newDetails[index], [field]: numValue };
             return { ...prev, rateDetails: newDetails };
         });
@@ -219,46 +222,10 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                         }}
                     />
 
-                    <TextField
-                        fullWidth
-                        label='VENCOB'
-                        type='number'
-                        value={formData.vencob || ''}
-                        onChange={(e) => handleChange('vencob', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
-                        error={!!errors.vencob}
-                        helperText={errors.vencob}
-                        size='small'
-                    />
-
-                    <TextField
-                        fullWidth
-                        label='CTBTA'
-                        type='number'
-                        value={formData.ctbta || ''}
-                        onChange={(e) => handleChange('ctbta', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
-                        error={!!errors.ctbta}
-                        helperText={errors.ctbta}
-                        size='small'
-                    />
-
-                    <TextField
-                        fullWidth
-                        label='CPWA'
-                        type='number'
-                        value={formData.cpwa || ''}
-                        onChange={(e) => handleChange('cpwa', e.target.value ? parseFloat(e.target.value) : undefined)}
-                        inputProps={{ step: '0.01', min: '0' }}
-                        error={!!errors.cpwa}
-                        helperText={errors.cpwa}
-                        size='small'
-                    />
-
                     <Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                             <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                                Rate Details (Hen Types) 🐔
+                                Rate Details (Hen Types)
                             </Typography>
                             <Tooltip title='Add rate detail'>
                                 <IconButton size='small' onClick={handleAddDetail} color='primary' disabled={henTypes.length === 0 || isLoadingHenTypes}>
@@ -294,7 +261,7 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                                             value={detail.henTypeId || ''}
                                             onChange={(e) => handleUpdateDetail(index, 'henTypeId', e.target.value ? parseInt(e.target.value) : undefined)}
                                             error={!!errors[`detail_${index}_henTypeId`]}
-                                            helperText={errors[`detail_${index}_henTypeId`] || (isLoadingHenTypes ? '⏳ Loading...' : 'Select a hen type')}
+                                            helperText={errors[`detail_${index}_henTypeId`] || (isLoadingHenTypes ? 'Loading...' : 'Select a hen type')}
                                             disabled={isLoadingHenTypes}
                                             size='small'
                                         >
@@ -303,7 +270,7 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                                             </MenuItem>
                                             {henTypes.map((ht) => (
                                                 <MenuItem key={ht.id} value={ht.id}>
-                                                    🐔 {ht.name} ({ht.code})
+                                                    {ht.name} ({ht.code})
                                                 </MenuItem>
                                             ))}
                                             {!isLoadingHenTypes && henTypes.length === 0 && (
@@ -338,6 +305,47 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                                             helperText={errors[`detail_${index}_avgWeightPerHen`]}
                                             size='small'
                                         />
+                                        <Box sx={{ display: 'flex', gap: 1 }}>
+                                            <TextField
+                                                fullWidth
+                                                label='VENCOB (₹)'
+                                                type='number'
+                                                value={detail.vencob !== undefined ? detail.vencob : ''}
+                                                onChange={(e) =>
+                                                    handleUpdateDetail(index, 'vencob', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                }
+                                                inputProps={{ step: '0.01', min: '0' }}
+                                                error={!!errors[`detail_${index}_vencob`]}
+                                                helperText={errors[`detail_${index}_vencob`]}
+                                                size='small'
+                                            />
+                                            <TextField
+                                                fullWidth
+                                                label='CTBTA (₹)'
+                                                type='number'
+                                                value={detail.ctbta !== undefined ? detail.ctbta : ''}
+                                                onChange={(e) =>
+                                                    handleUpdateDetail(index, 'ctbta', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                }
+                                                inputProps={{ step: '0.01', min: '0' }}
+                                                error={!!errors[`detail_${index}_ctbta`]}
+                                                helperText={errors[`detail_${index}_ctbta`]}
+                                                size='small'
+                                            />
+                                            <TextField
+                                                fullWidth
+                                                label='CPWA (₹)'
+                                                type='number'
+                                                value={detail.cpwa !== undefined ? detail.cpwa : ''}
+                                                onChange={(e) =>
+                                                    handleUpdateDetail(index, 'cpwa', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                }
+                                                inputProps={{ step: '0.01', min: '0' }}
+                                                error={!!errors[`detail_${index}_cpwa`]}
+                                                helperText={errors[`detail_${index}_cpwa`]}
+                                                size='small'
+                                            />
+                                        </Box>
                                     </Stack>
                                 </Paper>
                             ))}

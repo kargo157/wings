@@ -56,9 +56,27 @@ export default function RateList(): React.ReactElement {
             (r.date ? format(new Date(r.date), 'yyyy-MM-dd').toLowerCase().includes(q) : false) ||
             r.vencob?.toString().includes(q) ||
             r.ctbta?.toString().includes(q) ||
-            r.cpwa?.toString().includes(q),
+            r.cpwa?.toString().includes(q) ||
+            r.rateDetails?.some((d) => d.henType?.name?.toLowerCase().includes(q)),
         );
     }, [rates, searchQuery]);
+
+    // Get available rates from first rate's structure for dynamic column generation
+    const availableRates = useMemo(() => {
+        const rateNames = new Set<string>();
+        rates.forEach((rate) => {
+            if (rate.vencob !== undefined && rate.vencob !== null) {
+                rateNames.add('vencob');
+            }
+            if (rate.ctbta !== undefined && rate.ctbta !== null) {
+                rateNames.add('ctbta');
+            }
+            if (rate.cpwa !== undefined && rate.cpwa !== null) {
+                rateNames.add('cpwa');
+            }
+        });
+        return Array.from(rateNames).sort();
+    }, [rates]);
 
     const uniqueHenTypes = useMemo(() => {
         const henTypeSet = new Set<string>();
@@ -81,28 +99,18 @@ export default function RateList(): React.ReactElement {
                 renderCell: (params: GridRenderCellParams<Rate>) =>
                     params.value ? format(new Date(params.value), 'yyyy-MM-dd') : '-',
             },
-            {
-                field: 'vencob',
-                headerName: 'VENCOB',
-                width: 100,
-                renderCell: (params: GridRenderCellParams<Rate>) =>
-                    params.value ? `₹${Number(params.value).toFixed(2)}` : '-',
-            },
-            {
-                field: 'ctbta',
-                headerName: 'CTBTA',
-                width: 100,
-                renderCell: (params: GridRenderCellParams<Rate>) =>
-                    params.value ? `₹${Number(params.value).toFixed(2)}` : '-',
-            },
-            {
-                field: 'cpwa',
-                headerName: 'CPWA',
-                width: 100,
-                renderCell: (params: GridRenderCellParams<Rate>) =>
-                    params.value ? `₹${Number(params.value).toFixed(2)}` : '-',
-            },
         ];
+
+        // Add dynamic rate columns
+        const rateColumns = availableRates.map((rateName) => ({
+            field: rateName,
+            headerName: rateName.toUpperCase(),
+            width: 100,
+            renderCell: (params: GridRenderCellParams<Rate>) => {
+                const value = params.row[rateName as keyof Rate];
+                return value ? `₹${Number(value).toFixed(2)}` : '-';
+            },
+        }));
 
         const henTypeColumns = uniqueHenTypes.map((henType) => ({
             field: `henType_${henType}`,
@@ -127,6 +135,7 @@ export default function RateList(): React.ReactElement {
 
         return [
             ...baseColumns,
+            ...rateColumns,
             ...henTypeColumns,
             {
                 field: 'actions',
@@ -164,7 +173,7 @@ export default function RateList(): React.ReactElement {
                 ),
             },
         ];
-    }, [uniqueHenTypes]);
+    }, [uniqueHenTypes, availableRates]);
 
     if (isLoading) {
         return (
@@ -252,7 +261,10 @@ export default function RateList(): React.ReactElement {
                                         </Typography>
                                     </Box>
                                     <Typography variant='caption' color='text.secondary'>
-                                        VENCOB: ₹{Number(rate.vencob).toFixed(2)} • CTBTA: ₹{Number(rate.ctbta).toFixed(2)} • CPWA: ₹{Number(rate.cpwa).toFixed(2)}
+                                        {availableRates.map((rateKey) => {
+                                            const value = rate[rateKey as keyof Rate];
+                                            return value ? `${rateKey.toUpperCase()}: ₹${Number(value).toFixed(2)}` : null;
+                                        }).filter(Boolean).join(' • ')}
                                     </Typography>
                                     <Divider />
                                     <Typography variant='caption' color='text.secondary'>
