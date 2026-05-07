@@ -298,7 +298,7 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                                         </TextField>
                                         <TextField
                                             fullWidth
-                                            label='Tentative Rate'
+                                            label='Tentative Rate (₹)'
                                             type='number'
                                             value={detail.tentativeRate || ''}
                                             onChange={(e) =>
@@ -307,19 +307,6 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                                             inputProps={{ step: '0.01', min: '0' }}
                                             error={!!errors[`detail_${index}_tentativeRate`]}
                                             helperText={errors[`detail_${index}_tentativeRate`]}
-                                            size='small'
-                                        />
-                                        <TextField
-                                            fullWidth
-                                            label='Avg Weight Per Hen (kg)'
-                                            type='number'
-                                            value={detail.avgWeightPerHen || ''}
-                                            onChange={(e) =>
-                                                handleUpdateDetail(index, 'avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)
-                                            }
-                                            inputProps={{ step: '0.01', min: '0' }}
-                                            error={!!errors[`detail_${index}_avgWeightPerHen`]}
-                                            helperText={errors[`detail_${index}_avgWeightPerHen`]}
                                             size='small'
                                         />
                                         {getHenTypeRates(detail.henTypeId || 0).length > 0 && (
@@ -342,6 +329,19 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                                                 ))}
                                             </Box>
                                         )}
+                                        <TextField
+                                            fullWidth
+                                            label='Avg Weight Per Hen (kg)'
+                                            type='number'
+                                            value={detail.avgWeightPerHen || ''}
+                                            onChange={(e) =>
+                                                handleUpdateDetail(index, 'avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)
+                                            }
+                                            inputProps={{ step: '0.01', min: '0' }}
+                                            error={!!errors[`detail_${index}_avgWeightPerHen`]}
+                                            helperText={errors[`detail_${index}_avgWeightPerHen`]}
+                                            size='small'
+                                        />
                                     </Stack>
                                 </Paper>
                             ))}

@@ -317,19 +317,6 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                                             helperText={errors[`detail_${index}_tentativeRate`]}
                                             size='small'
                                         />
-                                        <TextField
-                                            fullWidth
-                                            label='Avg Weight Per Hen (kg)'
-                                            type='number'
-                                            value={detail.avgWeightPerHen || ''}
-                                            onChange={(e) =>
-                                                handleUpdateDetail(index, 'avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)
-                                            }
-                                            inputProps={{ step: '0.01', min: '0' }}
-                                            error={!!errors[`detail_${index}_avgWeightPerHen`]}
-                                            helperText={errors[`detail_${index}_avgWeightPerHen`]}
-                                            size='small'
-                                        />
                                         {getHenTypeRates(detail.henTypeId || 0).length > 0 && (
                                             <Box sx={{ display: 'flex', gap: 1 }}>
                                                 {getHenTypeRates(detail.henTypeId || 0).map((rateKey) => (
@@ -350,6 +337,19 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                                                 ))}
                                             </Box>
                                         )}
+                                        <TextField
+                                            fullWidth
+                                            label='Avg Weight Per Hen (kg)'
+                                            type='number'
+                                            value={detail.avgWeightPerHen || ''}
+                                            onChange={(e) =>
+                                                handleUpdateDetail(index, 'avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)
+                                            }
+                                            inputProps={{ step: '0.01', min: '0' }}
+                                            error={!!errors[`detail_${index}_avgWeightPerHen`]}
+                                            helperText={errors[`detail_${index}_avgWeightPerHen`]}
+                                            size='small'
+                                        />
                                     </Stack>
                                 </Paper>
                             ))}
