@@ -125,27 +125,25 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const aggregateRateValue = (rateKey: string): number => {
-        for (const detail of formData.rateDetails) {
-            const applicableRates = getHenTypeRates(detail.henTypeId || 0);
-            if (applicableRates.includes(rateKey)) {
-                const val = detail[rateKey as keyof RateDetailWithRates] as number | undefined;
-                if (val !== undefined && val !== null) {return val;}
-            }
-        }
-        return 0;
-    };
-
     const handleSubmit = () => {
         if (validateForm()) {
+            const cleanedRateDetails = formData.rateDetails.map((detail) => {
+                const henTypeRates = getHenTypeRates(detail.henTypeId || 0);
+                return {
+                    henTypeId: detail.henTypeId,
+                    tentativeRate: detail.tentativeRate,
+                    avgWeightPerHen: detail.avgWeightPerHen,
+                    vencob: henTypeRates.includes('vencob') ? (detail.vencob ?? null) : null,
+                    ctbta: henTypeRates.includes('CTBTA') || henTypeRates.includes('ctbta') ? (detail.ctbta ?? null) : null,
+                    cpwa: henTypeRates.includes('CPWA') || henTypeRates.includes('cpwa') ? (detail.cpwa ?? null) : null,
+                };
+            });
+
             createRate(
                 {
                     data: {
                         date: format(formData.date, 'yyyy-MM-dd'),
-                        vencob: aggregateRateValue('vencob'),
-                        ctbta: aggregateRateValue('ctbta'),
-                        cpwa: aggregateRateValue('cpwa'),
-                        rateDetails: formData.rateDetails,
+                        rateDetails: cleanedRateDetails,
                     },
                 },
                 {

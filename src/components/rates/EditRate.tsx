@@ -64,20 +64,14 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
             setFormData({
                 date: rate.date ? new Date(rate.date) : new Date(),
                 rateValues: {},
-                rateDetails: (rate.rateDetails || []).map((rd) => {
-                    const henType = henTypes.find((h) => h.id === rd.henTypeId);
-                    const applicableRates = henType?.rates || [];
-                    const rateValues: Record<string, number | undefined> = {};
-                    applicableRates.forEach((rateKey) => {
-                        rateValues[rateKey] = rate[rateKey as keyof typeof rate] as number | undefined;
-                    });
-                    return {
-                        henTypeId: rd.henTypeId || 0,
-                        tentativeRate: rd.tentativeRate || 0,
-                        avgWeightPerHen: rd.avgWeightPerHen || 0,
-                        ...rateValues,
-                    };
-                }),
+                rateDetails: (rate.rateDetails || []).map((rd) => ({
+                    henTypeId: rd.henTypeId || 0,
+                    tentativeRate: rd.tentativeRate || 0,
+                    avgWeightPerHen: rd.avgWeightPerHen || 0,
+                    vencob: (rd as RateDetailWithRates).vencob ?? undefined,
+                    ctbta: (rd as RateDetailWithRates).ctbta ?? undefined,
+                    cpwa: (rd as RateDetailWithRates).cpwa ?? undefined,
+                })),
             });
             setErrors({});
         }
@@ -134,28 +128,26 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
         return Object.keys(newErrors).length === 0;
     };
 
-    const aggregateRateValue = (rateKey: string): number => {
-        for (const detail of formData.rateDetails) {
-            const applicableRates = getHenTypeRates(detail.henTypeId || 0);
-            if (applicableRates.includes(rateKey)) {
-                const val = detail[rateKey as keyof RateDetailWithRates] as number | undefined;
-                if (val !== undefined && val !== null) {return val;}
-            }
-        }
-        return 0;
-    };
-
     const handleSubmit = () => {
         if (validateForm()) {
+            const cleanedRateDetails = formData.rateDetails.map((detail) => {
+                const henTypeRates = getHenTypeRates(detail.henTypeId || 0);
+                return {
+                    henTypeId: detail.henTypeId,
+                    tentativeRate: detail.tentativeRate,
+                    avgWeightPerHen: detail.avgWeightPerHen,
+                    vencob: henTypeRates.includes('vencob') ? (detail.vencob ?? null) : null,
+                    ctbta: henTypeRates.includes('CTBTA') || henTypeRates.includes('ctbta') ? (detail.ctbta ?? null) : null,
+                    cpwa: henTypeRates.includes('CPWA') || henTypeRates.includes('cpwa') ? (detail.cpwa ?? null) : null,
+                };
+            });
+
             updateRate(
                 {
                     id: rate.id || 0,
                     data: {
                         date: format(formData.date, 'yyyy-MM-dd'),
-                        vencob: aggregateRateValue('vencob'),
-                        ctbta: aggregateRateValue('ctbta'),
-                        cpwa: aggregateRateValue('cpwa'),
-                        rateDetails: formData.rateDetails,
+                        rateDetails: cleanedRateDetails,
                     },
                 },
                 {

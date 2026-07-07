@@ -1951,6 +1951,11 @@ components:
           type: string
         description:
           type: string
+        rates:
+          type: array
+          items:
+            type: string
+          description: List of applicable rate field names for this hen type
         createdAt:
           type: string
           format: date-time
@@ -1970,6 +1975,11 @@ components:
           type: string
         description:
           type: string
+        rates:
+          type: array
+          items:
+            type: string
+          description: List of applicable rate field names for this hen type
 
     Shop:
       type: object
@@ -2765,15 +2775,6 @@ components:
         date:
           type: string
           format: date-time
-        vencob:
-          type: number
-          format: float
-        ctbta:
-          type: number
-          format: float
-        cpwa:
-          type: number
-          format: float
         rateDetails:
           type: array
           items:
@@ -2791,7 +2792,7 @@ components:
 
     RateDetail:
       type: object
-      description: Hen type specific rate details
+      description: Hen type specific rate details including applicable pricing fields
       properties:
         id:
           type: integer
@@ -2805,6 +2806,18 @@ components:
         avgWeightPerHen:
           type: number
           format: float
+        vencob:
+          type: number
+          format: float
+          nullable: true
+        ctbta:
+          type: number
+          format: float
+          nullable: true
+        cpwa:
+          type: number
+          format: float
+          nullable: true
         henType:
           type: object
           properties:
@@ -2817,6 +2830,10 @@ components:
             description:
               type: string
               nullable: true
+            rates:
+              type: array
+              items:
+                type: string
         createdAt:
           type: string
           format: date-time
@@ -2829,23 +2846,11 @@ components:
       description: Input for creating a new rate with details
       required:
         - date
-        - vencob
-        - ctbta
-        - cpwa
         - rateDetails
       properties:
         date:
           type: string
           format: date
-        vencob:
-          type: number
-          format: float
-        ctbta:
-          type: number
-          format: float
-        cpwa:
-          type: number
-          format: float
         rateDetails:
           type: array
           items:
@@ -2853,7 +2858,7 @@ components:
 
     RateDetailInput:
       type: object
-      description: Hen type rate details for input
+      description: Hen type rate details for input — vencob/ctbta/cpwa populated based on hen type config
       required:
         - henTypeId
         - tentativeRate
@@ -2867,6 +2872,18 @@ components:
         avgWeightPerHen:
           type: number
           format: float
+        vencob:
+          type: number
+          format: float
+          nullable: true
+        ctbta:
+          type: number
+          format: float
+          nullable: true
+        cpwa:
+          type: number
+          format: float
+          nullable: true
 
     RateUpdateInput:
       type: object
@@ -2875,15 +2892,6 @@ components:
         date:
           type: string
           format: date
-        vencob:
-          type: number
-          format: float
-        ctbta:
-          type: number
-          format: float
-        cpwa:
-          type: number
-          format: float
         rateDetails:
           type: array
           items:

@@ -54,26 +54,27 @@ export default function RateList(): React.ReactElement {
         const q = searchQuery.toLowerCase();
         return rates.filter((r) =>
             (r.date ? format(new Date(r.date), 'yyyy-MM-dd').toLowerCase().includes(q) : false) ||
-            r.vencob?.toString().includes(q) ||
-            r.ctbta?.toString().includes(q) ||
-            r.cpwa?.toString().includes(q) ||
-            r.rateDetails?.some((d) => d.henType?.name?.toLowerCase().includes(q)),
+            r.rateDetails?.some((d) => d.henType?.name?.toLowerCase().includes(q)) ||
+            r.rateDetails?.some((d) => {
+                const det = d as Record<string, unknown>;
+                return (
+                    det.vencob?.toString().includes(q) ||
+                    det.ctbta?.toString().includes(q) ||
+                    det.cpwa?.toString().includes(q)
+                );
+            }),
         );
     }, [rates, searchQuery]);
 
-    // Get available rates from first rate's structure for dynamic column generation
+    // Collect available rate keys from rateDetails (vencob/ctbta/cpwa now live per detail)
     const availableRates = useMemo(() => {
         const rateNames = new Set<string>();
         rates.forEach((rate) => {
-            if (rate.vencob !== undefined && rate.vencob !== null) {
-                rateNames.add('vencob');
-            }
-            if (rate.ctbta !== undefined && rate.ctbta !== null) {
-                rateNames.add('ctbta');
-            }
-            if (rate.cpwa !== undefined && rate.cpwa !== null) {
-                rateNames.add('cpwa');
-            }
+            rate.rateDetails?.forEach((detail) => {
+                if ((detail as Record<string, unknown>).vencob != null) rateNames.add('vencob');
+                if ((detail as Record<string, unknown>).ctbta != null) rateNames.add('ctbta');
+                if ((detail as Record<string, unknown>).cpwa != null) rateNames.add('cpwa');
+            });
         });
         return Array.from(rateNames).sort();
     }, [rates]);
@@ -101,14 +102,17 @@ export default function RateList(): React.ReactElement {
             },
         ];
 
-        // Add dynamic rate columns
+        // Rate columns (vencob/ctbta/cpwa) — sourced from the first detail that has them
         const rateColumns = availableRates.map((rateName) => ({
             field: rateName,
             headerName: rateName.toUpperCase(),
             width: 100,
             renderCell: (params: GridRenderCellParams<Rate>) => {
-                const value = params.row[rateName as keyof Rate];
-                return value ? `₹${Number(value).toFixed(2)}` : '-';
+                const detail = params.row.rateDetails?.find(
+                    (d) => (d as Record<string, unknown>)[rateName] != null
+                );
+                const value = detail ? (detail as Record<string, unknown>)[rateName] : null;
+                return value != null ? `₹${Number(value).toFixed(2)}` : '-';
             },
         }));
 
@@ -262,8 +266,11 @@ export default function RateList(): React.ReactElement {
                                     </Box>
                                     <Typography variant='caption' color='text.secondary'>
                                         {availableRates.map((rateKey) => {
-                                            const value = rate[rateKey as keyof Rate];
-                                            return value ? `${rateKey.toUpperCase()}: ₹${Number(value).toFixed(2)}` : null;
+                                            const detail = rate.rateDetails?.find(
+                                                (d) => (d as Record<string, unknown>)[rateKey] != null
+                                            );
+                                            const value = detail ? (detail as Record<string, unknown>)[rateKey] : null;
+                                            return value != null ? `${rateKey.toUpperCase()}: ₹${Number(value).toFixed(2)}` : null;
                                         }).filter(Boolean).join(' • ')}
                                     </Typography>
                                     <Divider />

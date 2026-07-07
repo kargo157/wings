@@ -56,10 +56,18 @@ const defaultFormState: FormData = {
     rateId: undefined,
 };
 
+const getRateDetailValue = (rate: Rate, key: string): number => {
+    for (const detail of rate.rateDetails ?? []) {
+        const val = (detail as Record<string, unknown>)[key];
+        if (val != null) return Number(val);
+    }
+    return 0;
+};
+
 const getEffectivePrice = (rate: Rate, choosePrice?: string | null): number => {
-    if (choosePrice === 'CTBTA') return Number(rate.ctbta ?? 0);
-    if (choosePrice === 'CPWA') return Number(rate.cpwa ?? 0);
-    return Number(rate.vencob ?? 0);
+    if (choosePrice === 'CTBTA') return getRateDetailValue(rate, 'ctbta');
+    if (choosePrice === 'CPWA') return getRateDetailValue(rate, 'cpwa');
+    return getRateDetailValue(rate, 'vencob');
 };
 
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
@@ -287,9 +295,9 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     <Typography variant='caption' color='primary' fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
                                         {activeRate.id === todayRate?.id ? "Today's Rate" : 'Linked Rate'}
                                     </Typography>
-                                    {choosePrice === 'CTBTA' && <Chip label={`CTBTA: ₹${Number(activeRate.ctbta ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
-                                    {choosePrice === 'CPWA'  && <Chip label={`CPWA: ₹${Number(activeRate.cpwa ?? 0).toFixed(2)}`}  size='small' variant='filled' color='primary' />}
-                                    {(!choosePrice || (choosePrice as string) === 'VENCOB') && <Chip label={`VENCOB: ₹${Number(activeRate.vencob ?? 0).toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    {choosePrice === 'CTBTA' && <Chip label={`CTBTA: ₹${getRateDetailValue(activeRate, 'ctbta').toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    {choosePrice === 'CPWA'  && <Chip label={`CPWA: ₹${getRateDetailValue(activeRate, 'cpwa').toFixed(2)}`}  size='small' variant='filled' color='primary' />}
+                                    {(!choosePrice || (choosePrice as string) === 'VENCOB') && <Chip label={`VENCOB: ₹${getRateDetailValue(activeRate, 'vencob').toFixed(2)}`} size='small' variant='filled' color='primary' />}
                                     <Chip label={`${activeRate.date ? format(new Date(activeRate.date), 'dd MMM yyyy') : `#${activeRate.id}`}`} size='small' color='primary' variant='outlined' />
                                     <Tooltip title='Change rate'>
                                         <IconButton size='small' onClick={() => setShowRatePicker(p => !p)} color='primary' sx={{ ml: 'auto' }}>
@@ -314,7 +322,8 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                             }}
                                         >
                                             {allRates.map(r => {
-                                                const rPrice = choosePrice === 'CTBTA' ? r.ctbta : choosePrice === 'CPWA' ? r.cpwa : r.vencob;
+                                                const rPriceKey = choosePrice === 'CTBTA' ? 'ctbta' : choosePrice === 'CPWA' ? 'cpwa' : 'vencob';
+                                                const rPrice = getRateDetailValue(r, rPriceKey);
                                                 const label = choosePrice ?? 'VENCOB';
                                                 return (
                                                     <MenuItem key={r.id} value={r.id}>
