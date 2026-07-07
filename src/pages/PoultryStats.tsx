@@ -1,4 +1,5 @@
-import { Box, Card, CardContent, CircularProgress, Typography } from '@mui/material';
+import { useState } from 'react';
+import { Box, Button, Card, CardContent, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import ScaleIcon from '@mui/icons-material/Scale';
@@ -12,8 +13,15 @@ import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import { format } from 'date-fns';
 
 export default function PoultryStats() {
-    const { data: statsData, isLoading: isLoadingStats, isError } = useGetApiPoultryStats();
-    const { data: ordersData, isLoading: isLoadingOrders } = useGetApiPoultryOrders();
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+
+    const params = {
+        ...(startDate ? { startDate } : {}),
+        ...(endDate ? { endDate } : {}),
+    };
+    const { data: statsData, isLoading: isLoadingStats, isError } = useGetApiPoultryStats(params);
+    const { data: ordersData, isLoading: isLoadingOrders } = useGetApiPoultryOrders(params);
 
     if (isLoadingStats) {return <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}><CircularProgress /></Box>;}
     if (isError || !statsData?.data) {return <Typography color='error' sx={{ p: 5 }}>Failed to load poultry stats.</Typography>;}
@@ -71,7 +79,26 @@ export default function PoultryStats() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 4 } }}>
-            <Typography variant='h4' sx={{ mb: 4, fontWeight: 'bold' }}>Poultry Stats Overview</Typography>
+            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 4 }}>
+                <Typography variant='h4' sx={{ fontWeight: 'bold' }}>Poultry Stats Overview</Typography>
+                <Stack direction='row' spacing={1} alignItems='center'>
+                    <TextField
+                        type='date' size='small' label='From' value={startDate}
+                        onChange={(e) => setStartDate(e.target.value)}
+                        InputLabelProps={{ shrink: true }}
+                    />
+                    <TextField
+                        type='date' size='small' label='To' value={endDate}
+                        onChange={(e) => setEndDate(e.target.value)}
+                        InputLabelProps={{ shrink: true }}
+                    />
+                    {(startDate || endDate) && (
+                        <Button size='small' onClick={() => { setStartDate(''); setEndDate(''); }}>
+                            All time
+                        </Button>
+                    )}
+                </Stack>
+            </Stack>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2 }}>
                 {kpiCards.map((card, idx) => (
                     <Box key={idx}>

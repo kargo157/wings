@@ -36,6 +36,9 @@ import type {
   DeleteApiPoultryOrdersId200,
   GetApiPoultryOrders200,
   GetApiPoultryOrdersId200,
+  GetApiPoultryOrdersParams,
+  GetApiPoultryOrdersReconciliation200,
+  GetApiPoultryOrdersReconciliationParams,
   NotFoundResponse,
   PostApiPoultryOrders201,
   PoultryOrderInput,
@@ -51,17 +54,18 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * Retrieve all poultry orders with denormalized farm and vehicle data
+ * Retrieve all poultry orders with denormalized farm and vehicle data. Supports optional date filtering and pagination.
  * @summary Get all poultry orders
  */
 export const getApiPoultryOrders = (
-    
+    params?: GetApiPoultryOrdersParams,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<GetApiPoultryOrders200>(
-      {url: `/api/poultry-orders`, method: 'GET', signal
+      {url: `/api/poultry-orders`, method: 'GET',
+        params, signal
     },
       options);
     }
@@ -69,23 +73,23 @@ export const getApiPoultryOrders = (
 
 
 
-export const getGetApiPoultryOrdersQueryKey = () => {
+export const getGetApiPoultryOrdersQueryKey = (params?: GetApiPoultryOrdersParams,) => {
     return [
-    `/api/poultry-orders`
+    `/api/poultry-orders`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetApiPoultryOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryOrders>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiPoultryOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryOrders>>, TError = unknown>(params?: GetApiPoultryOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApiPoultryOrdersQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetApiPoultryOrdersQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiPoultryOrders>>> = ({ signal }) => getApiPoultryOrders(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiPoultryOrders>>> = ({ signal }) => getApiPoultryOrders(params, requestOptions, signal);
 
       
 
@@ -99,7 +103,7 @@ export type GetApiPoultryOrdersQueryError = unknown
 
 
 export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiPoultryOrders>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>> & Pick<
+ params: undefined |  GetApiPoultryOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiPoultryOrders>>,
           TError,
@@ -109,7 +113,7 @@ export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiP
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiPoultryOrders>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>> & Pick<
+ params?: GetApiPoultryOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiPoultryOrders>>,
           TError,
@@ -119,7 +123,7 @@ export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiP
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiPoultryOrders>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ params?: GetApiPoultryOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -127,11 +131,11 @@ export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiP
  */
 
 export function useGetApiPoultryOrders<TData = Awaited<ReturnType<typeof getApiPoultryOrders>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ params?: GetApiPoultryOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiPoultryOrdersQueryOptions(options)
+  const queryOptions = getGetApiPoultryOrdersQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -428,4 +432,97 @@ export const useDeleteApiPoultryOrdersId = <TError = NotFoundResponse,
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Per poultry order — birds loaded vs birds accounted for by linked shop orders (matched on poultryOrderCode), plus weight sinkage.
+ * @summary Bird-count reconciliation
+ */
+export const getApiPoultryOrdersReconciliation = (
+    params?: GetApiPoultryOrdersReconciliationParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiPoultryOrdersReconciliation200>(
+      {url: `/api/poultry-orders/reconciliation`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiPoultryOrdersReconciliationQueryKey = (params?: GetApiPoultryOrdersReconciliationParams,) => {
+    return [
+    `/api/poultry-orders/reconciliation`, ...(params ? [params]: [])
+    ] as const;
+    }
+
     
+export const getGetApiPoultryOrdersReconciliationQueryOptions = <TData = Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError = unknown>(params?: GetApiPoultryOrdersReconciliationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiPoultryOrdersReconciliationQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>> = ({ signal }) => getApiPoultryOrdersReconciliation(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiPoultryOrdersReconciliationQueryResult = NonNullable<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>>
+export type GetApiPoultryOrdersReconciliationQueryError = unknown
+
+
+export function useGetApiPoultryOrdersReconciliation<TData = Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError = unknown>(
+ params: undefined |  GetApiPoultryOrdersReconciliationParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiPoultryOrdersReconciliation<TData = Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError = unknown>(
+ params?: GetApiPoultryOrdersReconciliationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>,
+          TError,
+          Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiPoultryOrdersReconciliation<TData = Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError = unknown>(
+ params?: GetApiPoultryOrdersReconciliationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Bird-count reconciliation
+ */
+
+export function useGetApiPoultryOrdersReconciliation<TData = Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError = unknown>(
+ params?: GetApiPoultryOrdersReconciliationParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiPoultryOrdersReconciliation>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiPoultryOrdersReconciliationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+

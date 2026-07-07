@@ -10,6 +10,7 @@ import { Toaster } from 'react-hot-toast';
 import { ColorModeProvider } from './context/ColorModeContext';
 import { AuthProvider } from './context/AuthContext';
 
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Users = lazy(() => import('./pages/Users'));
 const Shops = lazy(() => import('./pages/Shops'));
 const Poultry = lazy(() => import('./pages/Poultry'));
@@ -23,6 +24,7 @@ const DeliveryExpenses = lazy(() => import('./pages/DeliveryExpenses'));
 const PoultryStats = lazy(() => import('./pages/PoultryStats'));
 const HenTypes = lazy(() => import('./pages/HenTypes'));
 const Rates = lazy(() => import('./pages/Rates'));
+const Reports = lazy(() => import('./pages/Reports'));
 
 const LoadingFallback = () => (
     <Box
@@ -55,7 +57,8 @@ function App() {
                                 }}
                             >
                                 <Routes>
-                                    <Route path='/' element={<Navigate to='/shoporders' replace />} />
+                                    <Route path='/' element={<Navigate to='/dashboard' replace />} />
+                                    <Route path='/dashboard' element={<Dashboard />} />
                                     <Route path='/users' element={<Users />} />
                                     <Route path='/shops' element={<Shops />} />
                                     <Route path='/poultry' element={<Poultry />} />
@@ -69,6 +72,7 @@ function App() {
                                     <Route path='/poultry-stats' element={<PoultryStats />} />
                                     <Route path='/hen-types' element={<HenTypes />} />
                                     <Route path='/rates' element={<Rates />} />
+                                    <Route path='/reports' element={<Reports />} />
                                 </Routes>
                             </Box>
                         </Suspense>

@@ -19,7 +19,7 @@ const DeliveryDetails: FC = () => {
     const {
         data: ordersData,
         isLoading: isOrdersLoading,
-    } = useGetApiOrders({
+    } = useGetApiOrders(undefined, {
         query: { refetchOnMount: 'always' },
     });
 

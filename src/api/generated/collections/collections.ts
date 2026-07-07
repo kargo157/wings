@@ -35,12 +35,17 @@ import type {
 import type {
   CollectionInput,
   CollectionUpdateInput,
+  DriverSettlementInput,
   GetApiCollections200,
+  GetApiCollectionsAging200,
   GetApiCollectionsByShop200,
   GetApiCollectionsByVehicle200,
+  GetApiCollectionsDriverSettlement200,
+  GetApiCollectionsDriverSettlementParams,
   GetApiCollectionsOrderOrderId200,
   NotFoundResponse,
   PostApiCollections201,
+  PostApiCollectionsDriverSettlement201,
   PutApiCollectionsId200,
   ValidationErrorResponse
 } from '.././models';
@@ -53,6 +58,257 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
+ * Outstanding amount per shop bucketed by age (0-30, 31-60, 61-90, 90+ days). Collections are applied FIFO against oldest orders.
+ * @summary Receivables aging report
+ */
+export const getApiCollectionsAging = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiCollectionsAging200>(
+      {url: `/api/collections/aging`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiCollectionsAgingQueryKey = () => {
+    return [
+    `/api/collections/aging`
+    ] as const;
+    }
+
+    
+export const getGetApiCollectionsAgingQueryOptions = <TData = Awaited<ReturnType<typeof getApiCollectionsAging>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsAging>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiCollectionsAgingQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiCollectionsAging>>> = ({ signal }) => getApiCollectionsAging(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsAging>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiCollectionsAgingQueryResult = NonNullable<Awaited<ReturnType<typeof getApiCollectionsAging>>>
+export type GetApiCollectionsAgingQueryError = unknown
+
+
+export function useGetApiCollectionsAging<TData = Awaited<ReturnType<typeof getApiCollectionsAging>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsAging>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCollectionsAging>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCollectionsAging>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiCollectionsAging<TData = Awaited<ReturnType<typeof getApiCollectionsAging>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsAging>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCollectionsAging>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCollectionsAging>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiCollectionsAging<TData = Awaited<ReturnType<typeof getApiCollectionsAging>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsAging>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Receivables aging report
+ */
+
+export function useGetApiCollectionsAging<TData = Awaited<ReturnType<typeof getApiCollectionsAging>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsAging>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiCollectionsAgingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * Per driver — amount collected from shops via vehicle in the period, amount handed over, and all-time balance in hand.
+ * @summary Driver day-end cash settlement
+ */
+export const getApiCollectionsDriverSettlement = (
+    params?: GetApiCollectionsDriverSettlementParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiCollectionsDriverSettlement200>(
+      {url: `/api/collections/driver-settlement`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiCollectionsDriverSettlementQueryKey = (params?: GetApiCollectionsDriverSettlementParams,) => {
+    return [
+    `/api/collections/driver-settlement`, ...(params ? [params]: [])
+    ] as const;
+    }
+
+    
+export const getGetApiCollectionsDriverSettlementQueryOptions = <TData = Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError = unknown>(params?: GetApiCollectionsDriverSettlementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiCollectionsDriverSettlementQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>> = ({ signal }) => getApiCollectionsDriverSettlement(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiCollectionsDriverSettlementQueryResult = NonNullable<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>>
+export type GetApiCollectionsDriverSettlementQueryError = unknown
+
+
+export function useGetApiCollectionsDriverSettlement<TData = Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError = unknown>(
+ params: undefined |  GetApiCollectionsDriverSettlementParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiCollectionsDriverSettlement<TData = Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError = unknown>(
+ params?: GetApiCollectionsDriverSettlementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiCollectionsDriverSettlement<TData = Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError = unknown>(
+ params?: GetApiCollectionsDriverSettlementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Driver day-end cash settlement
+ */
+
+export function useGetApiCollectionsDriverSettlement<TData = Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError = unknown>(
+ params?: GetApiCollectionsDriverSettlementParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCollectionsDriverSettlement>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiCollectionsDriverSettlementQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Record a driver cash handover
+ */
+export const postApiCollectionsDriverSettlement = (
+    driverSettlementInput: DriverSettlementInput,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiCollectionsDriverSettlement201>(
+      {url: `/api/collections/driver-settlement`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: driverSettlementInput, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostApiCollectionsDriverSettlementMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiCollectionsDriverSettlement>>, TError,{data: DriverSettlementInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiCollectionsDriverSettlement>>, TError,{data: DriverSettlementInput}, TContext> => {
+
+const mutationKey = ['postApiCollectionsDriverSettlement'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiCollectionsDriverSettlement>>, {data: DriverSettlementInput}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiCollectionsDriverSettlement(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiCollectionsDriverSettlementMutationResult = NonNullable<Awaited<ReturnType<typeof postApiCollectionsDriverSettlement>>>
+    export type PostApiCollectionsDriverSettlementMutationBody = DriverSettlementInput
+    export type PostApiCollectionsDriverSettlementMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Record a driver cash handover
+ */
+export const usePostApiCollectionsDriverSettlement = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiCollectionsDriverSettlement>>, TError,{data: DriverSettlementInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiCollectionsDriverSettlement>>,
+        TError,
+        {data: DriverSettlementInput},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiCollectionsDriverSettlementMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
  * All shop orders with their collection summary (totalAmount, totalCollected, pendingAmount, collectionStatus) and individual collection records
  * @summary Get all collections
  */

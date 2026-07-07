@@ -37,6 +37,7 @@ import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import CategoryIcon from '@mui/icons-material/Category';
 import PriceCheckIcon from '@mui/icons-material/PriceCheck';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
@@ -49,12 +50,14 @@ type NavItem = {
 };
 
 const primaryNav: NavItem[] = [
+    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
     { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
     { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
     { label: 'Poultry Stats', path: '/poultry-stats', icon: <AssessmentIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
     { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
     { label: 'Expenses', path: '/delivery-expenses', icon: <MoneyOffIcon /> },
+    { label: 'Reports', path: '/reports', icon: <AssessmentIcon /> },
 ];
 
 const configNav: NavItem[] = [
@@ -68,6 +71,7 @@ const configNav: NavItem[] = [
 ];
 
 const headerNav: NavItem[] = [
+    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
     { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
     { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },

@@ -35,6 +35,8 @@ import type {
 import type {
   GetApiShops200,
   GetApiShopsId200,
+  GetApiShopsIdLedger200,
+  GetApiShopsIdLedgerParams,
   NotFoundResponse,
   PostApiShops201,
   ShopInput,
@@ -422,4 +424,104 @@ export const useDeleteApiShopsId = <TError = NotFoundResponse,
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Chronological orders (debits) and payments (credits) for a shop with running balance. Opening balance includes the shop's pre-system dues plus any activity before startDate.
+ * @summary Shop ledger / statement
+ */
+export const getApiShopsIdLedger = (
+    id: number,
+    params?: GetApiShopsIdLedgerParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiShopsIdLedger200>(
+      {url: `/api/shops/${id}/ledger`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiShopsIdLedgerQueryKey = (id?: number,
+    params?: GetApiShopsIdLedgerParams,) => {
+    return [
+    `/api/shops/${id}/ledger`, ...(params ? [params]: [])
+    ] as const;
+    }
+
     
+export const getGetApiShopsIdLedgerQueryOptions = <TData = Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError = NotFoundResponse>(id: number,
+    params?: GetApiShopsIdLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiShopsIdLedgerQueryKey(id,params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiShopsIdLedger>>> = ({ signal }) => getApiShopsIdLedger(id,params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiShopsIdLedgerQueryResult = NonNullable<Awaited<ReturnType<typeof getApiShopsIdLedger>>>
+export type GetApiShopsIdLedgerQueryError = NotFoundResponse
+
+
+export function useGetApiShopsIdLedger<TData = Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError = NotFoundResponse>(
+ id: number,
+    params: undefined |  GetApiShopsIdLedgerParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiShopsIdLedger>>,
+          TError,
+          Awaited<ReturnType<typeof getApiShopsIdLedger>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiShopsIdLedger<TData = Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError = NotFoundResponse>(
+ id: number,
+    params?: GetApiShopsIdLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiShopsIdLedger>>,
+          TError,
+          Awaited<ReturnType<typeof getApiShopsIdLedger>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiShopsIdLedger<TData = Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError = NotFoundResponse>(
+ id: number,
+    params?: GetApiShopsIdLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Shop ledger / statement
+ */
+
+export function useGetApiShopsIdLedger<TData = Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError = NotFoundResponse>(
+ id: number,
+    params?: GetApiShopsIdLedgerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiShopsIdLedger>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiShopsIdLedgerQueryOptions(id,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+

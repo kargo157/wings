@@ -1,0 +1,31 @@
+import { useState } from 'react';
+import { Box, Tab, Tabs, Typography } from '@mui/material';
+
+import AgingReport from '../components/reports/AgingReport';
+import DriverSettlementReport from '../components/reports/DriverSettlementReport';
+import ReconciliationReport from '../components/reports/ReconciliationReport';
+
+export default function Reports() {
+    const [tab, setTab] = useState(0);
+
+    return (
+        <Box sx={{ p: { xs: 2, md: 4 } }}>
+            <Typography variant='h4' sx={{ mb: 2, fontWeight: 'bold' }}>Reports</Typography>
+            <Tabs
+                value={tab}
+                onChange={(_, v) => setTab(v)}
+                sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+                variant='scrollable'
+                allowScrollButtonsMobile
+            >
+                <Tab label='Outstanding (Aging)' />
+                <Tab label='Driver Settlement' />
+                <Tab label='Bird Reconciliation' />
+            </Tabs>
+
+            {tab === 0 && <AgingReport />}
+            {tab === 1 && <DriverSettlementReport />}
+            {tab === 2 && <ReconciliationReport />}
+        </Box>
+    );
+}

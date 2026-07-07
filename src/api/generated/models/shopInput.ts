@@ -45,4 +45,16 @@ export interface ShopInput {
   additionalPrice?: number;
   /** Selected price type from Rates model */
   choosePrice?: ShopInputChoosePrice;
+  /**
+   * Shop contact number (used for WhatsApp share)
+   * @nullable
+   */
+  phone?: string | null;
+  /** Amount the shop owed before this system went live */
+  openingBalance?: number;
+  /**
+   * Warn when outstanding exceeds this amount
+   * @nullable
+   */
+  creditLimit?: number | null;
 }

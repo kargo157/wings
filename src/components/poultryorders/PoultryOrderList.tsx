@@ -30,6 +30,7 @@ import {
     getGetApiPoultryOrdersQueryKey,
 } from '../../api/generated/poultry-orders/poultry-orders';
 import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models';
+import { exportToCsv } from '../../utils/exportUtils';
 
 // Extended type to include henTypeId until the openapi spec is regenerated
 type PoultryOrderFormData = PoultryOrderInput & { henTypeId?: number | null };
@@ -467,6 +468,45 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     }}
                 >
                     New Poultry Order
+                </Button>
+                <Button
+                    variant='outlined'
+                    onClick={() => exportToCsv('poultry-orders', rows.map(o => ({
+                        poultryOrderCode: o.poultryOrderCode ?? '',
+                        date: o.date ? format(parseISO(o.date), 'yyyy-MM-dd') : '',
+                        poultryFarmName: o.poultryFarmName ?? '',
+                        registrationNumber: o.registrationNumber ?? '',
+                        driverName: o.driverName ?? '',
+                        birds: o.birds ?? 0,
+                        totalWeight: o.totalWeight ?? '',
+                        deliveredWeight: o.deliveredWeight ?? '',
+                        tentativePrice: o.tentativePrice ?? '',
+                        billingPrice: o.billingPrice ?? '',
+                        status: o.status ?? '',
+                    })), [
+                        { key: 'poultryOrderCode', label: 'Order Code' },
+                        { key: 'date', label: 'Date' },
+                        { key: 'poultryFarmName', label: 'Farm' },
+                        { key: 'registrationNumber', label: 'Vehicle' },
+                        { key: 'driverName', label: 'Driver' },
+                        { key: 'birds', label: 'Birds' },
+                        { key: 'totalWeight', label: 'Total Weight (kg)' },
+                        { key: 'deliveredWeight', label: 'Delivered Weight (kg)' },
+                        { key: 'tentativePrice', label: 'Tentative Price' },
+                        { key: 'billingPrice', label: 'Billing Price' },
+                        { key: 'status', label: 'Status' },
+                    ])}
+                    sx={{
+                        borderRadius: '14px',
+                        height: { xs: 40, sm: 48 },
+                        px: { xs: 2, sm: 3 },
+                        width: { xs: '100%', sm: 'auto' },
+                        borderWidth: '2px',
+                        fontSize: { xs: '0.875rem', sm: '1rem' },
+                        '&:hover': { borderWidth: '2px' },
+                    }}
+                >
+                    Export
                 </Button>
             </Box>
 

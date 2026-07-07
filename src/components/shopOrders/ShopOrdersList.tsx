@@ -36,7 +36,9 @@ import {
     Delete as DeleteIcon,
     Edit as EditIcon,
     FilterList as FilterListIcon,
+    Print as PrintIcon,
     Search as SearchIcon,
+    WhatsApp as WhatsAppIcon,
 } from '@mui/icons-material';
 import { InputAdornment, TextField } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
@@ -53,7 +55,9 @@ import {
     useGetApiPoultryOrders,
 } from '../../api/generated/poultry-orders/poultry-orders';
 import { useGetApiShops } from '../../api/generated/shops/shops';
-import type { ShopOrderWithRelations, ShopOrderInput } from '../../api/generated/models';
+import type { ShopOrderWithRelations, ShopOrderInput, Shop } from '../../api/generated/models';
+import { printOrderInvoice, shareOrderOnWhatsApp } from '../../utils/invoiceUtils';
+import { exportToCsv } from '../../utils/exportUtils';
 import DeleteShopOrders from './DeleteShopOrders';
 import { useApproveOrder, useBulkAssignPoultryOrder } from '../../api/custom/ordersApi';
 import ShopOrdersForm from './ShopOrdersForm';
@@ -106,6 +110,13 @@ export default function ShopOrdersList() {
         (shopsData?.data || []).forEach(s => {
             if (s.code) map.set(s.code, { state: s.state, city: s.city, zone: s.zone });
         });
+        return map;
+    }, [shopsData]);
+
+    // ── Full shop objects by code (for invoice printing / WhatsApp share) ─────
+    const shopByCode = useMemo(() => {
+        const map = new Map<string, Shop>();
+        (shopsData?.data || []).forEach(s => { if (s.code) map.set(s.code, s); });
         return map;
     }, [shopsData]);
 
@@ -433,7 +444,7 @@ export default function ShopOrdersList() {
             {
                 field: 'actions',
                 headerName: 'Actions',
-                width: 160,
+                width: 220,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => (
                     <Box>
                         {(params.row.status as string) === 'Approve' && (
@@ -446,6 +457,23 @@ export default function ShopOrdersList() {
                         <IconButton onClick={() => handleEditClick(params.row)} color='primary' size='small'>
                             <EditIcon />
                         </IconButton>
+                        <Tooltip title='Print Invoice'>
+                            <IconButton
+                                onClick={() => printOrderInvoice(params.row, params.row.shopCode ? shopByCode.get(params.row.shopCode) : undefined)}
+                                size='small'
+                            >
+                                <PrintIcon />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title='Share on WhatsApp'>
+                            <IconButton
+                                onClick={() => shareOrderOnWhatsApp(params.row, params.row.shopCode ? shopByCode.get(params.row.shopCode) : undefined)}
+                                color='success'
+                                size='small'
+                            >
+                                <WhatsAppIcon />
+                            </IconButton>
+                        </Tooltip>
                         <IconButton onClick={() => handleDeleteClick(params.row)} color='error' size='small'>
                             <DeleteIcon />
                         </IconButton>
@@ -454,7 +482,7 @@ export default function ShopOrdersList() {
             },
         ],
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [poultryOrders, vehiclesData],
+        [poultryOrders, vehiclesData, shopByCode],
     );
 
     if (isLoading) {
@@ -516,6 +544,38 @@ export default function ShopOrdersList() {
                         }}
                     >
                         New Order
+                    </Button>
+                    <Button
+                        variant='outlined'
+                        onClick={() => exportToCsv('shop-orders', rows.map(o => ({
+                            orderCode: o.orderCode ?? '',
+                            shopCode: o.shopCode ?? '',
+                            shopName: o.shopName ?? '',
+                            status: (o.status as string) ?? '',
+                            orderDate: o.orderDate ? format(parseISO(o.orderDate), 'yyyy-MM-dd') : '',
+                            poultryOrderCode: o.poultryOrderCode ?? '',
+                            vehicle: o.assignedVehicleNo ?? '',
+                            amount: o.amount ?? 0,
+                        })), [
+                            { key: 'orderCode', label: 'Order Code' },
+                            { key: 'shopCode', label: 'Shop Code' },
+                            { key: 'shopName', label: 'Shop' },
+                            { key: 'status', label: 'Status' },
+                            { key: 'orderDate', label: 'Order Date' },
+                            { key: 'poultryOrderCode', label: 'Poultry Order' },
+                            { key: 'vehicle', label: 'Vehicle' },
+                            { key: 'amount', label: 'Amount' },
+                        ])}
+                        sx={{
+                            borderRadius: '10px',
+                            height: { xs: 36, sm: 40 },
+                            px: { xs: 1.5, sm: 2 },
+                            fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                            fontWeight: 700,
+                            textTransform: 'none',
+                        }}
+                    >
+                        Export
                     </Button>
                 </Box>
                 <TextField

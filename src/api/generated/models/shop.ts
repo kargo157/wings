@@ -43,6 +43,18 @@ export interface Shop {
    * @nullable
    */
   choosePrice?: ShopChoosePrice;
+  /**
+   * Shop contact number (used for WhatsApp share)
+   * @nullable
+   */
+  phone?: string | null;
+  /** Amount the shop owed before this system went live */
+  openingBalance?: number;
+  /**
+   * Warn when outstanding exceeds this amount
+   * @nullable
+   */
+  creditLimit?: number | null;
   createdAt?: string;
   updatedAt?: string;
   /** @nullable */

@@ -36,6 +36,7 @@ import type {
   GetApiOrders200,
   GetApiOrdersId200,
   GetApiOrdersIdDelivery200,
+  GetApiOrdersParams,
   NotFoundResponse,
   PatchApiOrdersBulkAssignPoultry200,
   PatchApiOrdersBulkAssignPoultryBody,
@@ -54,17 +55,18 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * Retrieve all orders with shop, vehicle, order details, and delivery data map
+ * Retrieve all orders with shop, vehicle, order details, and delivery data map. Supports optional date filtering and pagination.
  * @summary Get all orders
  */
 export const getApiOrders = (
-    
+    params?: GetApiOrdersParams,
  options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
 ) => {
       
       
       return customInstance<GetApiOrders200>(
-      {url: `/api/orders`, method: 'GET', signal
+      {url: `/api/orders`, method: 'GET',
+        params, signal
     },
       options);
     }
@@ -72,23 +74,23 @@ export const getApiOrders = (
 
 
 
-export const getGetApiOrdersQueryKey = () => {
+export const getGetApiOrdersQueryKey = (params?: GetApiOrdersParams,) => {
     return [
-    `/api/orders`
+    `/api/orders`, ...(params ? [params]: [])
     ] as const;
     }
 
     
-export const getGetApiOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+export const getGetApiOrdersQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(params?: GetApiOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApiOrdersQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getGetApiOrdersQueryKey(params);
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiOrders>>> = ({ signal }) => getApiOrders(requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiOrders>>> = ({ signal }) => getApiOrders(params, requestOptions, signal);
 
       
 
@@ -102,7 +104,7 @@ export type GetApiOrdersQueryError = unknown
 
 
 export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>> & Pick<
+ params: undefined |  GetApiOrdersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiOrders>>,
           TError,
@@ -112,7 +114,7 @@ export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>> & Pick<
+ params?: GetApiOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiOrders>>,
           TError,
@@ -122,7 +124,7 @@ export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ params?: GetApiOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -130,11 +132,11 @@ export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>
  */
 
 export function useGetApiOrders<TData = Awaited<ReturnType<typeof getApiOrders>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ params?: GetApiOrdersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrders>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiOrdersQueryOptions(options)
+  const queryOptions = getGetApiOrdersQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

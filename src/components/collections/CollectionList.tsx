@@ -36,6 +36,9 @@ import SearchIcon from '@mui/icons-material/Search';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import HandshakeIcon from '@mui/icons-material/Handshake';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import PrintIcon from '@mui/icons-material/Print';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { printCollectionReceipt, shareReceiptOnWhatsApp } from '../../utils/invoiceUtils';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     usePostApiCollections,
@@ -279,6 +282,28 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                                 <EditIcon sx={{ fontSize: 15 }} />
                             </IconButton>
                         </Tooltip>
+                    )}
+                    {!isCancelled && (
+                        <>
+                            <Tooltip title='Print receipt'>
+                                <IconButton
+                                    size='small'
+                                    sx={{ color: 'text.disabled', '&:hover': { color: 'primary.main' } }}
+                                    onClick={e => { e.stopPropagation(); printCollectionReceipt(record, group.shopName); }}
+                                >
+                                    <PrintIcon sx={{ fontSize: 15 }} />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title='Share receipt on WhatsApp'>
+                                <IconButton
+                                    size='small'
+                                    sx={{ color: 'text.disabled', '&:hover': { color: 'success.main' } }}
+                                    onClick={e => { e.stopPropagation(); shareReceiptOnWhatsApp(record, group.shopName); }}
+                                >
+                                    <WhatsAppIcon sx={{ fontSize: 15 }} />
+                                </IconButton>
+                            </Tooltip>
+                        </>
                     )}
                 </Box>
             </TableCell>

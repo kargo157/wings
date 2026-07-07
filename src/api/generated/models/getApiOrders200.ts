@@ -18,5 +18,11 @@ import type { ShopOrderWithRelations } from './shopOrderWithRelations';
 export type GetApiOrders200 = {
   success?: boolean;
   count?: number;
+  /** Total matching rows (present when paginated) */
+  total?: number;
+  /** Current page (present when paginated) */
+  page?: number;
+  /** Total pages (present when paginated) */
+  totalPages?: number;
   data?: ShopOrderWithRelations[];
 };

@@ -35,6 +35,8 @@ import type {
 import type {
   DeleteApiVehiclesId200,
   GetApiVehicles200,
+  GetApiVehiclesExpiringDocuments200,
+  GetApiVehiclesExpiringDocumentsParams,
   GetApiVehiclesId200,
   NotFoundResponse,
   PostApiVehicles201,
@@ -426,4 +428,97 @@ export const useDeleteApiVehiclesId = <TError = NotFoundResponse,
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Compliance documents (service, insurance, FC, tax, permit, pollution, state permits) already expired or expiring within the given days.
+ * @summary Expiring vehicle documents
+ */
+export const getApiVehiclesExpiringDocuments = (
+    params?: GetApiVehiclesExpiringDocumentsParams,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiVehiclesExpiringDocuments200>(
+      {url: `/api/vehicles/expiring-documents`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiVehiclesExpiringDocumentsQueryKey = (params?: GetApiVehiclesExpiringDocumentsParams,) => {
+    return [
+    `/api/vehicles/expiring-documents`, ...(params ? [params]: [])
+    ] as const;
+    }
+
     
+export const getGetApiVehiclesExpiringDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError = unknown>(params?: GetApiVehiclesExpiringDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiVehiclesExpiringDocumentsQueryKey(params);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>> = ({ signal }) => getApiVehiclesExpiringDocuments(params, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiVehiclesExpiringDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>>
+export type GetApiVehiclesExpiringDocumentsQueryError = unknown
+
+
+export function useGetApiVehiclesExpiringDocuments<TData = Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError = unknown>(
+ params: undefined |  GetApiVehiclesExpiringDocumentsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiVehiclesExpiringDocuments<TData = Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError = unknown>(
+ params?: GetApiVehiclesExpiringDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiVehiclesExpiringDocuments<TData = Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError = unknown>(
+ params?: GetApiVehiclesExpiringDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Expiring vehicle documents
+ */
+
+export function useGetApiVehiclesExpiringDocuments<TData = Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError = unknown>(
+ params?: GetApiVehiclesExpiringDocumentsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiVehiclesExpiringDocuments>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiVehiclesExpiringDocumentsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
