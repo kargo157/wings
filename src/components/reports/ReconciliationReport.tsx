@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Button, Card, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import DownloadIcon from '@mui/icons-material/Download';
-import { format } from 'date-fns';
+import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from 'date-fns';
 
 import { useGetApiPoultryOrdersReconciliation } from '../../api/generated/poultry-orders/poultry-orders';
 import type { ReconciliationRow } from '../../api/generated/models';
@@ -11,6 +11,32 @@ import { exportToCsv, formatInr } from '../../utils/exportUtils';
 export default function ReconciliationReport() {
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [filterType, setFilterType] = useState<'all' | 'week' | 'month' | 'custom'>('all');
+
+    const handleFilterChange = (type: 'all' | 'week' | 'month' | 'custom') => {
+        setFilterType(type);
+        const today = new Date();
+
+        if (type === 'all') {
+            setStartDate('');
+            setEndDate('');
+        } else if (type === 'week') {
+            // Last week: Monday to Sunday
+            const lastMonday = startOfWeek(subDays(today, 7), { weekStartsOn: 1 });
+            const lastSunday = endOfWeek(subDays(today, 1), { weekStartsOn: 1 });
+            setStartDate(format(lastMonday, 'yyyy-MM-dd'));
+            setEndDate(format(lastSunday, 'yyyy-MM-dd'));
+        } else if (type === 'month') {
+            // Last month
+            const lastMonth = subDays(today, 30);
+            const monthStart = startOfMonth(lastMonth);
+            const monthEnd = endOfMonth(lastMonth);
+            setStartDate(format(monthStart, 'yyyy-MM-dd'));
+            setEndDate(format(monthEnd, 'yyyy-MM-dd'));
+        } else if (type === 'custom') {
+            // Keep existing values for custom
+        }
+    };
 
     const params = {
         ...(startDate ? { startDate } : {}),
@@ -80,23 +106,85 @@ export default function ReconciliationReport() {
 
     return (
         <Box>
-            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1} sx={{ mb: 2 }}>
-                <Stack direction='row' spacing={1} alignItems='center' flexWrap='wrap' useFlexGap>
-                    <TextField
-                        type='date' size='small' label='From' value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                    />
-                    <TextField
-                        type='date' size='small' label='To' value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                    />
-                    {totals && (
+            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 2 }}>
+                <Stack direction='column' spacing={1.5} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+                    {/* Filter preset buttons */}
+                    <Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+                        <Button
+                            size='small'
+                            variant={filterType === 'all' ? 'contained' : 'outlined'}
+                            onClick={() => handleFilterChange('all')}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: filterType === 'all' ? 700 : 500,
+                            }}
+                        >
+                            All time
+                        </Button>
+                        <Button
+                            size='small'
+                            variant={filterType === 'week' ? 'contained' : 'outlined'}
+                            onClick={() => handleFilterChange('week')}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: filterType === 'week' ? 700 : 500,
+                            }}
+                        >
+                            Last week
+                        </Button>
+                        <Button
+                            size='small'
+                            variant={filterType === 'month' ? 'contained' : 'outlined'}
+                            onClick={() => handleFilterChange('month')}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: filterType === 'month' ? 700 : 500,
+                            }}
+                        >
+                            Last month
+                        </Button>
+                        <Button
+                            size='small'
+                            variant={filterType === 'custom' ? 'contained' : 'outlined'}
+                            onClick={() => setFilterType('custom')}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: filterType === 'custom' ? 700 : 500,
+                            }}
+                        >
+                            Custom
+                        </Button>
+                    </Stack>
+
+                    {/* Custom date inputs - only show when custom filter selected */}
+                    {filterType === 'custom' && (
+                        <Stack direction='row' spacing={1} alignItems='center' flexWrap='wrap' useFlexGap>
+                            <TextField
+                                type='date' size='small' label='From' value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                InputLabelProps={{ shrink: true }}
+                            />
+                            <TextField
+                                type='date' size='small' label='To' value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                                InputLabelProps={{ shrink: true }}
+                            />
+                            {totals && (
+                                <Chip
+                                    label={`Unaccounted birds: ${totals.birdsUnaccounted ?? 0}`}
+                                    color={Number(totals.birdsUnaccounted) > 0 ? 'error' : 'success'}
+                                    sx={{ fontWeight: 700 }}
+                                />
+                            )}
+                        </Stack>
+                    )}
+
+                    {/* Show chip for non-custom filters */}
+                    {filterType !== 'custom' && totals && (
                         <Chip
                             label={`Unaccounted birds: ${totals.birdsUnaccounted ?? 0}`}
                             color={Number(totals.birdsUnaccounted) > 0 ? 'error' : 'success'}
-                            sx={{ fontWeight: 700 }}
+                            sx={{ fontWeight: 700, alignSelf: 'flex-start' }}
                         />
                     )}
                 </Stack>
