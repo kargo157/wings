@@ -23,16 +23,15 @@ export default function ReconciliationReport() {
         } else if (type === 'week') {
             // Last week: Monday to Sunday
             const lastMonday = startOfWeek(subDays(today, 7), { weekStartsOn: 1 });
-            const lastSunday = endOfWeek(subDays(today, 1), { weekStartsOn: 1 });
+            const lastSunday = endOfWeek(subDays(today, 7), { weekStartsOn: 1 });
             setStartDate(format(lastMonday, 'yyyy-MM-dd'));
             setEndDate(format(lastSunday, 'yyyy-MM-dd'));
         } else if (type === 'month') {
-            // Last month
-            const lastMonth = subDays(today, 30);
-            const monthStart = startOfMonth(lastMonth);
-            const monthEnd = endOfMonth(lastMonth);
-            setStartDate(format(monthStart, 'yyyy-MM-dd'));
-            setEndDate(format(monthEnd, 'yyyy-MM-dd'));
+            // Last month: anchor on the previous month's last day so this
+            // works on every day of the current month
+            const lastMonth = subDays(startOfMonth(today), 1);
+            setStartDate(format(startOfMonth(lastMonth), 'yyyy-MM-dd'));
+            setEndDate(format(endOfMonth(lastMonth), 'yyyy-MM-dd'));
         } else if (type === 'custom') {
             // Keep existing values for custom
         }

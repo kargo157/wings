@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from 'date-fns';
 import {
     Box,
     Button,
@@ -39,10 +40,33 @@ const money = (v: unknown) => formatInr(typeof v === 'number' ? v : 0);
 export default function DriverSettlementReport() {
     const [startDate, setStartDate] = useState(todayStr());
     const [endDate, setEndDate] = useState(todayStr());
+    const [filterType, setFilterType] = useState<'today' | 'week' | 'month' | 'custom'>('today');
     const [dialogOpen, setDialogOpen] = useState(false);
     const [driverId, setDriverId] = useState<number | ''>('');
     const [amount, setAmount] = useState('');
     const [notes, setNotes] = useState('');
+
+    const handleFilterChange = (type: 'today' | 'week' | 'month' | 'custom') => {
+        setFilterType(type);
+        const today = new Date();
+
+        if (type === 'today') {
+            setStartDate(todayStr());
+            setEndDate(todayStr());
+        } else if (type === 'week') {
+            // Last week: Monday to Sunday
+            const lastMonday = startOfWeek(subDays(today, 7), { weekStartsOn: 1 });
+            const lastSunday = endOfWeek(subDays(today, 7), { weekStartsOn: 1 });
+            setStartDate(format(lastMonday, 'yyyy-MM-dd'));
+            setEndDate(format(lastSunday, 'yyyy-MM-dd'));
+        } else if (type === 'month') {
+            // Last month
+            const lastMonth = subDays(startOfMonth(today), 1);
+            setStartDate(format(startOfMonth(lastMonth), 'yyyy-MM-dd'));
+            setEndDate(format(endOfMonth(lastMonth), 'yyyy-MM-dd'));
+        }
+        // 'custom' keeps the existing values for manual editing
+    };
 
     const queryClient = useQueryClient();
     const params = { startDate, endDate };
@@ -122,18 +146,47 @@ export default function DriverSettlementReport() {
     return (
         <Box>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={1} sx={{ mb: 2 }}>
-                <Stack direction='row' spacing={1} alignItems='center' flexWrap='wrap' useFlexGap>
-                    <TextField
-                        type='date' size='small' label='From' value={startDate}
-                        onChange={(e) => e.target.value && setStartDate(e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                    />
-                    <TextField
-                        type='date' size='small' label='To' value={endDate}
-                        onChange={(e) => e.target.value && setEndDate(e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                    />
-                    <Chip label={`Cash with drivers: ${formatInr(totalInHand)}`} color={totalInHand > 0 ? 'warning' : 'success'} sx={{ fontWeight: 700 }} />
+                <Stack direction='column' spacing={1.5} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+                    {/* Filter preset buttons */}
+                    <Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
+                        {([
+                            ['today', 'Today'],
+                            ['week', 'Last week'],
+                            ['month', 'Last month'],
+                            ['custom', 'Custom'],
+                        ] as const).map(([type, label]) => (
+                            <Button
+                                key={type}
+                                size='small'
+                                variant={filterType === type ? 'contained' : 'outlined'}
+                                onClick={() => handleFilterChange(type)}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: filterType === type ? 700 : 500,
+                                }}
+                            >
+                                {label}
+                            </Button>
+                        ))}
+                    </Stack>
+
+                    <Stack direction='row' spacing={1} alignItems='center' flexWrap='wrap' useFlexGap>
+                        {filterType === 'custom' && (
+                            <>
+                                <TextField
+                                    type='date' size='small' label='From' value={startDate}
+                                    onChange={(e) => e.target.value && setStartDate(e.target.value)}
+                                    InputLabelProps={{ shrink: true }}
+                                />
+                                <TextField
+                                    type='date' size='small' label='To' value={endDate}
+                                    onChange={(e) => e.target.value && setEndDate(e.target.value)}
+                                    InputLabelProps={{ shrink: true }}
+                                />
+                            </>
+                        )}
+                        <Chip label={`Cash with drivers: ${formatInr(totalInHand)}`} color={totalInHand > 0 ? 'warning' : 'success'} sx={{ fontWeight: 700 }} />
+                    </Stack>
                 </Stack>
                 <Stack direction='row' spacing={1}>
                     <Button startIcon={<DownloadIcon />} onClick={handleCsv} variant='outlined' size='small'>CSV</Button>

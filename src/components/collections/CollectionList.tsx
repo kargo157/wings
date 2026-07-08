@@ -723,7 +723,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     }}
                 >
                     {[
-                        { label: 'Total Due', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)' },
+                        { label: 'Total Billed', value: formatCurrency(summary.totalAmount), color: 'text.primary', bg: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)' },
                         { label: 'Collected', value: formatCurrency(summary.totalCollected), color: 'success.main', bg: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(34, 197, 94, 0.05)' },
                         { label: 'Missing / Due', value: formatCurrency(summary.totalPending), color: 'error.main', bg: theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(239, 68, 68, 0.05)' },
                         { label: 'To Verify', value: formatCurrency(totalUnverified), color: 'warning.main', bg: totalUnverified > 0 ? 'rgba(245, 158, 11, 0.1)' : (theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)') },

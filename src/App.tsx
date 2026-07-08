@@ -25,6 +25,7 @@ const PoultryStats = lazy(() => import('./pages/PoultryStats'));
 const HenTypes = lazy(() => import('./pages/HenTypes'));
 const Rates = lazy(() => import('./pages/Rates'));
 const Reports = lazy(() => import('./pages/Reports'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 const LoadingFallback = () => (
     <Box
@@ -73,6 +74,7 @@ function App() {
                                     <Route path='/hen-types' element={<HenTypes />} />
                                     <Route path='/rates' element={<Rates />} />
                                     <Route path='/reports' element={<Reports />} />
+                                    <Route path='*' element={<NotFound />} />
                                 </Routes>
                             </Box>
                         </Suspense>
