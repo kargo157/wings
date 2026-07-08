@@ -39,7 +39,12 @@ export default function ReconciliationReport() {
         },
         {
             field: 'sinkagePercent', headerName: 'Sinkage %', width: 110, type: 'number',
-            valueFormatter: (val) => val !== null && val !== undefined ? `${Number(val).toFixed(2)}%` : '—',
+            // Weight-based sinkage is meaningless until the truck finishes
+            // its route — undelivered load is not sinkage.
+            renderCell: (p) =>
+                p.row.status === 'Completed' && p.value !== null && p.value !== undefined
+                    ? `${Number(p.value).toFixed(2)}%`
+                    : '—',
         },
         { field: 'salesAmount', headerName: 'Sales (₹)', width: 130, type: 'number', valueFormatter: (val) => formatInr(typeof val === 'number' ? val : 0) },
         { field: 'status', headerName: 'Status', width: 110 },

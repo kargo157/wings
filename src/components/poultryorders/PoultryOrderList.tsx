@@ -4,6 +4,7 @@ import {
     Button,
     Card,
     CardContent,
+    Chip,
     Divider,
     IconButton,
     Stack,
@@ -211,6 +212,20 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 headerName: 'Vehicle',
                 width: 140,
                 valueFormatter: (value) => value || 'N/A',
+            },
+            {
+                field: 'status',
+                headerName: 'Status',
+                width: 130,
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const status = params.value as string | undefined;
+                    if (!status) {return null;}
+                    const color =
+                        status === 'Completed' ? 'success' :
+                            status === 'In Transit' ? 'info' :
+                                status === 'Loaded' ? 'warning' : 'default';
+                    return <Chip label={status} size='small' color={color} variant='outlined' />;
+                },
             },
             {
                 field: 'birds',
