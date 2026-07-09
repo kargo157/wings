@@ -79,16 +79,19 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
 
     const EXCLUDED_RATE_KEYS = new Set(['tentative price', 'tentative rate', 'tentativerate', 'tentativeprice']);
 
+    // Normalized to lowercase so keys match the RateDetail fields (vencob/ctbta/cpwa)
+    // regardless of how they are cased in henType.rates (e.g. "CTBTA").
     const getHenTypeRates = (henTypeId: number): string[] => {
         const henType = henTypes.find((h) => h.id === henTypeId);
-        return (henType?.rates || []).filter((r) => !EXCLUDED_RATE_KEYS.has(r.toLowerCase()));
+        return (henType?.rates || [])
+            .map((r) => r.toLowerCase())
+            .filter((r) => !EXCLUDED_RATE_KEYS.has(r));
     };
 
     const RATE_FIELD_LABELS: Record<string, string> = {
         vencob: 'VENCOB (₹)',
         ctbta: 'CTBTA (₹)',
         cpwa: 'CPWA (₹)',
-        'tentative price': 'Tentative Price (₹)',
     };
 
     const getRateFieldLabel = (rateKey: string): string =>
@@ -115,8 +118,7 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
             if (detail.avgWeightPerHen === undefined || detail.avgWeightPerHen === null) {
                 newErrors[`detail_${index}_avgWeightPerHen`] = 'Avg weight is required';
             }
-            const henTypeRates = getHenTypeRates(detail.henTypeId || 0);
-            henTypeRates.forEach((rateKey) => {
+            getHenTypeRates(detail.henTypeId || 0).forEach((rateKey) => {
                 const val = detail[rateKey as keyof RateDetailWithRates] as number | undefined;
                 if (val === undefined || val === null) {
                     newErrors[`detail_${index}_${rateKey}`] = `${getRateFieldLabel(rateKey)} is required`;
@@ -137,8 +139,8 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
                     tentativeRate: detail.tentativeRate,
                     avgWeightPerHen: detail.avgWeightPerHen,
                     vencob: henTypeRates.includes('vencob') ? (detail.vencob ?? null) : null,
-                    ctbta: henTypeRates.includes('CTBTA') || henTypeRates.includes('ctbta') ? (detail.ctbta ?? null) : null,
-                    cpwa: henTypeRates.includes('CPWA') || henTypeRates.includes('cpwa') ? (detail.cpwa ?? null) : null,
+                    ctbta: henTypeRates.includes('ctbta') ? (detail.ctbta ?? null) : null,
+                    cpwa: henTypeRates.includes('cpwa') ? (detail.cpwa ?? null) : null,
                 };
             });
 
