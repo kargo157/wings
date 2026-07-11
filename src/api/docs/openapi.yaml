@@ -1704,6 +1704,11 @@ paths:
       tags:
         - Rates
       summary: Create a new rate with rate details
+      description: |
+        Create a rate with pricing details for one or more hen types. The vencob, ctbta, cpwa fields
+        in each rate detail are optional and should be included/omitted based on the hen type's
+        configured rates (henType.rates). For example, Broiler includes all three; Layer includes none.
+        Date must be unique (no other rate for that date can exist).
       requestBody:
         required: true
         content:
@@ -1753,6 +1758,10 @@ paths:
       tags:
         - Rates
       summary: Update rate and rate details
+      description: |
+        Update an existing rate's date and/or rate details. If changing the date, the new date
+        must be unique (no other rate for that date). Rate details (vencob, ctbta, cpwa) should
+        be included/omitted based on the hen type's configured rates (henType.rates).
       parameters:
         - $ref: "#/components/parameters/RateId"
       requestBody:
@@ -2213,7 +2222,11 @@ components:
           type: array
           items:
             type: string
-          description: List of applicable rate field names for this hen type
+          description: |
+            List of rate pricing fields applicable to this hen type. Controls which fields
+            (vencob, ctbta, cpwa) are expected when creating/editing rates for this hen type.
+            Example: Broiler has [vencob, CTBTA, CPWA, Tentative Price]; Layer has [Tentative Price] only.
+            Keys may be mixed-case but are normalized to lowercase in API requests.
         createdAt:
           type: string
           format: date-time
@@ -2237,7 +2250,11 @@ components:
           type: array
           items:
             type: string
-          description: List of applicable rate field names for this hen type
+          description: |
+            List of rate pricing fields applicable to this hen type. Controls which fields
+            (vencob, ctbta, cpwa) are expected when creating/editing rates for this hen type.
+            Example: Broiler has [vencob, CTBTA, CPWA, Tentative Price]; Layer has [Tentative Price] only.
+            Keys may be mixed-case but are normalized to lowercase in API requests.
 
     Shop:
       type: object
@@ -2827,16 +2844,19 @@ components:
           type: number
           format: float
           minimum: 0
+          nullable: true
         billingAmount:
           type: number
           format: float
           readOnly: true
-          description: Calculated as totalWeight * billingPrice
+          nullable: true
+          description: Calculated as totalWeight * billingPrice; null until billingPrice is set
         difference:
           type: number
           format: float
           readOnly: true
-          description: Calculated as billingAmount - tentativeAmount
+          nullable: true
+          description: Calculated as billingAmount - tentativeAmount; null until billingPrice is set
         status:
           type: string
           enum: [Pending, Loaded, In Transit, Completed]
@@ -2858,21 +2878,37 @@ components:
       type: object
       required:
         - poultryFarmId
+        - poultryFarmName
         - birds
         - totalWeight
         - tentativePrice
-        - billingPrice
       properties:
         poultryFarmId:
           type: integer
+        poultryFarmName:
+          type: string
         vehicleId:
           type: integer
           nullable: true
           description: ID of the vehicle assigned to this order
+        registrationNumber:
+          type: string
+          nullable: true
+          description: Registration number of the assigned vehicle
         driverId:
           type: integer
           nullable: true
           description: ID of the driver (user) assigned to this route
+        driverName:
+          type: string
+          nullable: true
+          description: Name of the assigned driver
+        henTypeId:
+          type: integer
+          nullable: true
+        henTypeName:
+          type: string
+          nullable: true
         date:
           type: string
           format: date-time
@@ -2898,6 +2934,8 @@ components:
           type: number
           format: float
           minimum: 0
+          nullable: true
+          description: Optional — can be set later via edit; difference is not calculated until provided
 
     Error:
       type: object
@@ -3252,7 +3290,10 @@ components:
 
     RateDetail:
       type: object
-      description: Hen type specific rate details including applicable pricing fields
+      description: |
+        Hen type specific rate details. The vencob, ctbta, cpwa fields are optional and typically set to null
+        for hen types not configured with them. The henType.rates array controls which pricing fields are expected
+        for each hen type (e.g. Broiler: [vencob, CTBTA, CPWA]; Layer: [Tentative Price] only).
       properties:
         id:
           type: integer
@@ -3318,7 +3359,12 @@ components:
 
     RateDetailInput:
       type: object
-      description: Hen type rate details for input — vencob/ctbta/cpwa populated based on hen type config
+      description: |
+        Hen type rate details for input. vencob, ctbta, cpwa are optional fields (can be null).
+        Include them only if configured in the hen type's rates array. Note: although HenType.rates
+        may use mixed-case keys (e.g. "CTBTA", "CPWA"), request bodies normalize them to lowercase
+        (vencob, ctbta, cpwa). Example: Broiler (rates: [vencob, CTBTA, CPWA]) should include all three;
+        Layer (rates: [Tentative Price]) should omit them or set to null.
       required:
         - henTypeId
         - tentativeRate

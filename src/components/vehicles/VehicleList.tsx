@@ -282,32 +282,6 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 },
             },
             {
-                field: 'permitDate',
-                headerName: 'Permit Exp',
-                flex: 1,
-                minWidth: 160,
-                renderCell: (params: GridRenderCellParams<Vehicle, string>) => {
-                    const dateInfo = getDateDisplayInfo(params.value);
-                    const color = getDaysColor(dateInfo.daysRemaining, dateInfo.isExpired);
-                    return (
-                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                            <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                                {dateInfo.formattedDate}
-                            </Typography>
-                            <Typography
-                                variant='caption'
-                                sx={{
-                                    color: color === 'error' ? 'error.main' : color === 'warning' ? 'warning.main' : 'text.secondary',
-                                    fontWeight: 600,
-                                }}
-                            >
-                                {dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`}
-                            </Typography>
-                        </Box>
-                    );
-                },
-            },
-            {
                 field: 'pollutionDate',
                 headerName: 'Pollution Due',
                 flex: 1,

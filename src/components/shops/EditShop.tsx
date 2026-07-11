@@ -25,27 +25,41 @@ interface EditShopProps {
     shop: Shop;
 }
 
-const getInitialFormData = (shop: Shop): ShopInput => ({
-    code: shop.code || '',
-    name: shop.name || '',
-    owner: shop.owner || '',
-    discountPrice: shop.discountPrice ?? 0,
-    zone: shop.zone || '',
-    city: shop.city || '',
-    district: shop.district || '',
-    state: shop.state || '',
-    pin_code: shop.pin_code || '',
-    country: shop.country || 'India',
-    status: (shop.status as ShopInputStatus) || 'Active',
-    additionalPrice: shop.additionalPrice ?? 0,
-    choosePrice: shop.choosePrice || undefined,
-});
+interface EditShopFormData extends ShopInput {
+    priceType?: 'Discount' | 'Additional';
+    priceValue?: number;
+}
+
+const getInitialFormData = (shop: Shop): EditShopFormData => {
+    const discountPrice = shop.discountPrice ?? 0;
+    const additionalPrice = shop.additionalPrice ?? 0;
+    const priceType = additionalPrice > 0 ? 'Additional' : 'Discount';
+    const priceValue = additionalPrice > 0 ? additionalPrice : discountPrice;
+
+    return {
+        code: shop.code || '',
+        name: shop.name || '',
+        owner: shop.owner || '',
+        zone: shop.zone || '',
+        city: shop.city || '',
+        district: shop.district || '',
+        state: shop.state || '',
+        pin_code: shop.pin_code || '',
+        country: shop.country || 'India',
+        status: (shop.status as ShopInputStatus) || 'Active',
+        discountPrice,
+        additionalPrice,
+        choosePrice: shop.choosePrice || undefined,
+        priceType,
+        priceValue,
+    };
+};
 
 const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const [formData, setFormData] = useState<ShopInput>(getInitialFormData(shop));
-    const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
+    const [formData, setFormData] = useState<EditShopFormData>(getInitialFormData(shop));
+    const [errors, setErrors] = useState<Partial<Record<keyof EditShopFormData, string>>>({});
     const { mutate: updateShop, isPending, error: apiError } = usePutApiShopsId();
 
     useEffect(() => {
@@ -55,7 +69,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
     }, [shop]);
 
     const validateForm = () => {
-        const newErrors: Partial<Record<keyof Shop, string>> = {};
+        const newErrors: Partial<Record<keyof EditShopFormData, string>> = {};
 
         if (!formData.code) {
             newErrors.code = 'Code is required';
@@ -64,11 +78,8 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         if (!formData.name) {
             newErrors.name = 'Name is required';
         }
-        if ((formData.discountPrice ?? 0) < 0) {
-            newErrors.discountPrice = 'Discount price cannot be negative';
-        }
-        if ((formData.additionalPrice ?? 0) < 0) {
-            newErrors.additionalPrice = 'Additional price cannot be negative';
+        if ((formData.priceValue ?? 0) < 0) {
+            newErrors.priceValue = 'Price value cannot be negative';
         }
 
         setErrors(newErrors);
@@ -77,7 +88,22 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
 
     const handleSubmit = () => {
         if (validateForm() && shop.id) {
-            updateShop({ id: shop.id, data: formData }, {
+            const submitData: ShopInput = {
+                code: formData.code,
+                name: formData.name,
+                owner: formData.owner || '',
+                zone: formData.zone || '',
+                city: formData.city || '',
+                district: formData.district || '',
+                state: formData.state || '',
+                pin_code: formData.pin_code || '',
+                country: formData.country || 'India',
+                status: formData.status || 'Active',
+                choosePrice: formData.choosePrice,
+                discountPrice: formData.priceType === 'Discount' ? (formData.priceValue ?? 0) : 0,
+                additionalPrice: formData.priceType === 'Additional' ? (formData.priceValue ?? 0) : 0,
+            };
+            updateShop({ id: shop.id, data: submitData }, {
                 onSuccess: () => {
                     onSuccess();
                 },
@@ -95,14 +121,6 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
         setFormData(prev => ({ ...prev, [field]: value }));
         if (errors[field]) {
             setErrors(prev => ({ ...prev, [field]: '' }));
-        }
-    };
-
-    const handleDiscountPriceChange = (value: string) => {
-        const parsed = value === '' ? 0 : Number(value);
-        setFormData(prev => ({ ...prev, discountPrice: Number.isNaN(parsed) ? 0 : parsed }));
-        if (errors.discountPrice) {
-            setErrors(prev => ({ ...prev, discountPrice: '' }));
         }
     };
 
@@ -194,33 +212,36 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                         onChange={(e) => handleChange('country', e.target.value)}
                         margin='normal'
                     />
+                    <FormControl fullWidth margin='normal'>
+                        <InputLabel>Price Adjustment Type</InputLabel>
+                        <Select
+                            value={formData.priceType || 'Discount'}
+                            label='Price Adjustment Type'
+                            onChange={(e) => {
+                                const type = e.target.value as 'Discount' | 'Additional';
+                                setFormData(prev => ({ ...prev, priceType: type }));
+                            }}
+                            size='small'
+                        >
+                            <MenuItem value='Discount'>Discount Price</MenuItem>
+                            <MenuItem value='Additional'>Additional Charge</MenuItem>
+                        </Select>
+                    </FormControl>
                     <TextField
                         fullWidth
                         type='number'
-                        label='Discount Price'
+                        label='Price Value'
                         size='small'
-                        value={formData.discountPrice ?? 0}
-                        onChange={(e) => handleDiscountPriceChange(e.target.value)}
-                        error={!!errors.discountPrice}
-                        helperText={errors.discountPrice}
-                        margin='normal'
-                        inputProps={{ min: 0, step: '0.01' }}
-                    />
-                    <TextField
-                        fullWidth
-                        type='number'
-                        label='Additional Price'
-                        size='small'
-                        value={formData.additionalPrice ?? 0}
+                        value={formData.priceValue ?? 0}
                         onChange={(e) => {
                             const parsed = e.target.value === '' ? 0 : Number(e.target.value);
-                            setFormData(prev => ({ ...prev, additionalPrice: Number.isNaN(parsed) ? 0 : parsed }));
-                            if (errors.additionalPrice) {
-                                setErrors(prev => ({ ...prev, additionalPrice: '' }));
+                            setFormData(prev => ({ ...prev, priceValue: Number.isNaN(parsed) ? 0 : parsed }));
+                            if (errors.priceValue) {
+                                setErrors(prev => ({ ...prev, priceValue: '' }));
                             }
                         }}
-                        error={!!errors.additionalPrice}
-                        helperText={errors.additionalPrice}
+                        error={!!errors.priceValue}
+                        helperText={errors.priceValue}
                         margin='normal'
                         inputProps={{ min: 0, step: '0.01' }}
                     />

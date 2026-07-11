@@ -6,7 +6,6 @@ import {
     InputLabel,
     Select,
     MenuItem,
-    TextField,
     IconButton,
     Typography,
     Chip,
@@ -15,10 +14,11 @@ import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
+import { AppDatePicker } from '../common/AppDatePickers';
 
 const INDIAN_STATES = [
     'AP', 'AR', 'AS', 'BR', 'CG', 'CH', 'CT', 'DL', 'GA', 'GJ', 'HR', 'HP', 'JK', 'JH',
-    'KA', 'KL', 'MP', 'MH', 'MN', 'ML', 'MZ', 'OD', 'OR', 'PB', 'RJ', 'SK', 'TN', 'TR', 'UP', 'UT', 'WB'
+    'KA', 'KL', 'MP', 'MH', 'MN', 'ML', 'MZ', 'OD', 'OR', 'PB', 'RJ', 'SK', 'TN', 'TR', 'UP', 'UT', 'WB',
 ];
 
 interface PermitExpiryByStateProps {
@@ -39,7 +39,7 @@ export default function PermitExpiryByState({ permitByState, onPermitChange }: P
     }, [permitByState]);
 
     const getPermitByStateObj = (): Record<string, string> => {
-        if (!permitByState) return {};
+        if (!permitByState) {return {};}
         // If permitByState is already an object (from API response), return it directly
         if (typeof permitByState === 'object') {
             return permitByState as Record<string, string>;
@@ -53,7 +53,7 @@ export default function PermitExpiryByState({ permitByState, onPermitChange }: P
     };
 
     const handleAddPermitState = () => {
-        if (!selectedState || !permitDate) return;
+        if (!selectedState || !permitDate) {return;}
 
         const permitByStateObj = getPermitByStateObj();
         permitByStateObj[selectedState] = permitDate;
@@ -76,7 +76,7 @@ export default function PermitExpiryByState({ permitByState, onPermitChange }: P
     };
 
     const handleUpdatePermitState = () => {
-        if (!editingState || !editDate) return;
+        if (!editingState || !editDate) {return;}
 
         const permitByStateObj = getPermitByStateObj();
         permitByStateObj[editingState] = editDate;
@@ -92,7 +92,7 @@ export default function PermitExpiryByState({ permitByState, onPermitChange }: P
     };
 
     const formatDateToInput = (dateValue?: string | null): string => {
-        if (!dateValue) return '';
+        if (!dateValue) {return '';}
         const date = new Date(dateValue);
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -148,13 +148,11 @@ export default function PermitExpiryByState({ permitByState, onPermitChange }: P
                 </FormControl>
 
                 <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
-                    <TextField
+                    <AppDatePicker
                         fullWidth
                         label='Expiry Date'
-                        type='date'
                         value={editingState ? editDate : permitDate}
-                        onChange={(e) => editingState ? setEditDate(e.target.value) : setPermitDate(e.target.value)}
-                        InputLabelProps={{ shrink: true }}
+                        onChange={(value) => editingState ? setEditDate(value) : setPermitDate(value)}
                         size='small'
                     />
                     {!editingState ? (
@@ -166,7 +164,7 @@ export default function PermitExpiryByState({ permitByState, onPermitChange }: P
                                 minWidth: 'auto',
                                 height: 40,
                                 width: 40,
-                                mt: 1
+                                mt: 1,
                             }}
                             title='Add permit for selected state'
                         >

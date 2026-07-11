@@ -23,6 +23,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
+import { AppDateTimePicker } from '../common/AppDatePickers';
 import type { VehicleMaintenanceItem } from '../../api/generated/models';
 import { formatDate, formatPrice } from '../../utils/formatters';
 
@@ -193,14 +194,11 @@ export default function MaintenanceTable({ records, onRecordsChange }: Maintenan
                 </DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} sx={{ mt: 2 }}>
-                        <TextField
+                        <AppDateTimePicker
                             fullWidth
                             label='Date'
-                            name='date'
-                            type='datetime-local'
                             value={formData.date || ''}
-                            onChange={handleInputChange}
-                            InputLabelProps={{ shrink: true }}
+                            onChange={(value) => setFormData((prev) => ({ ...prev, date: value }))}
                             required
                         />
                         <TextField

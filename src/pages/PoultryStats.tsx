@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Box, Button, Card, CardContent, CircularProgress, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, CircularProgress, Stack, Typography } from '@mui/material';
+import { AppDatePicker } from '../components/common/AppDatePickers';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import ScaleIcon from '@mui/icons-material/Scale';
@@ -158,15 +159,15 @@ export default function PoultryStats() {
                     {/* Custom date inputs - only show when custom filter selected */}
                     {filterType === 'custom' && (
                         <Stack direction='row' spacing={1} alignItems='center'>
-                            <TextField
-                                type='date' size='small' label='From' value={startDate}
-                                onChange={(e) => setStartDate(e.target.value)}
-                                InputLabelProps={{ shrink: true }}
+                            <AppDatePicker
+                                size='small' label='From' value={startDate}
+                                onChange={setStartDate}
+                                sx={{ width: 180 }}
                             />
-                            <TextField
-                                type='date' size='small' label='To' value={endDate}
-                                onChange={(e) => setEndDate(e.target.value)}
-                                InputLabelProps={{ shrink: true }}
+                            <AppDatePicker
+                                size='small' label='To' value={endDate}
+                                onChange={setEndDate}
+                                sx={{ width: 180 }}
                             />
                         </Stack>
                     )}

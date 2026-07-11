@@ -8,9 +8,9 @@ import {
     CircularProgress,
     Divider,
     Stack,
-    TextField,
     Typography,
 } from '@mui/material';
+import { AppDatePicker } from '../components/common/AppDatePickers';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import PaymentsIcon from '@mui/icons-material/Payments';
@@ -84,13 +84,12 @@ export default function Dashboard() {
         <Box sx={{ p: { xs: 2, md: 4 } }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 3 }}>
                 <Typography variant='h4' sx={{ fontWeight: 'bold' }}>Dashboard</Typography>
-                <TextField
-                    type='date'
+                <AppDatePicker
                     size='small'
                     label='Day'
                     value={date}
-                    onChange={(e) => e.target.value && setDate(e.target.value)}
-                    InputLabelProps={{ shrink: true }}
+                    onChange={(value) => value && setDate(value)}
+                    sx={{ width: 180 }}
                 />
             </Stack>
 

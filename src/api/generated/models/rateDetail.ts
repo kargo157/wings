@@ -16,7 +16,10 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 import type { RateDetailHenType } from './rateDetailHenType';
 
 /**
- * Hen type specific rate details including applicable pricing fields
+ * Hen type specific rate details. The vencob, ctbta, cpwa fields are optional and typically set to null
+for hen types not configured with them. The henType.rates array controls which pricing fields are expected
+for each hen type (e.g. Broiler: [vencob, CTBTA, CPWA]; Layer: [Tentative Price] only).
+
  */
 export interface RateDetail {
   id?: number;

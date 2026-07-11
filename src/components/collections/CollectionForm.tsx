@@ -23,7 +23,7 @@ import {
 } from '@mui/material';
 import StoreIcon from '@mui/icons-material/Storefront';
 import PersonIcon from '@mui/icons-material/Person';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import { AppDateTimePicker } from '../common/AppDatePickers';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
 import { useGetApiUsers } from '../../api/generated/users/users';
@@ -241,7 +241,9 @@ const CollectionForm: FC<CollectionFormProps> = ({
                             <Box>
                                 <Typography variant='caption' color='text.secondary'>Total Bill</Typography>
                                 <Typography variant='body1' fontWeight={700} color='primary.main'>
-                                    ₹{Number(totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                    {shop?.totalAmount === null || shop?.totalAmount === undefined
+                                        ? 'N/A'
+                                        : `₹${Number(totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
                                 </Typography>
                             </Box>
                             <Box>
@@ -493,23 +495,14 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         />
 
                         {/* ── Collected At ── */}
-                        <TextField
+                        <AppDateTimePicker
                             label='Collection Date & Time'
-                            type='datetime-local'
                             fullWidth
                             size='small'
                             value={collectedAt}
-                            onChange={e => setCollectedAt(e.target.value)}
-                            InputLabelProps={{ shrink: true }}
+                            onChange={setCollectedAt}
                             disabled={isVerified}
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position='start'>
-                                        <CalendarTodayIcon fontSize='small' />
-                                    </InputAdornment>
-                                ),
-                                readOnly: isVerified,
-                            }}
+                            readOnly={isVerified}
                         />
 
                         {/* ── Notes ── */}

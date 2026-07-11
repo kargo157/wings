@@ -58,7 +58,7 @@ const UserForm: FC<UserFormProps> = ({
         } else {
             setFormData(initialFormState);
         }
-    }, [user]);
+    }, [user, open]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

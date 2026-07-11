@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Box, Button, Card, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Card, Chip, CircularProgress, Stack, Typography } from '@mui/material';
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import DownloadIcon from '@mui/icons-material/Download';
+import { AppDatePicker } from '../common/AppDatePickers';
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, subDays } from 'date-fns';
 
 import { useGetApiPoultryOrdersReconciliation } from '../../api/generated/poultry-orders/poultry-orders';
@@ -158,15 +159,15 @@ export default function ReconciliationReport() {
                     {/* Custom date inputs - only show when custom filter selected */}
                     {filterType === 'custom' && (
                         <Stack direction='row' spacing={1} alignItems='center' flexWrap='wrap' useFlexGap>
-                            <TextField
-                                type='date' size='small' label='From' value={startDate}
-                                onChange={(e) => setStartDate(e.target.value)}
-                                InputLabelProps={{ shrink: true }}
+                            <AppDatePicker
+                                size='small' label='From' value={startDate}
+                                onChange={setStartDate}
+                                sx={{ width: 180 }}
                             />
-                            <TextField
-                                type='date' size='small' label='To' value={endDate}
-                                onChange={(e) => setEndDate(e.target.value)}
-                                InputLabelProps={{ shrink: true }}
+                            <AppDatePicker
+                                size='small' label='To' value={endDate}
+                                onChange={setEndDate}
+                                sx={{ width: 180 }}
                             />
                             {totals && (
                                 <Chip

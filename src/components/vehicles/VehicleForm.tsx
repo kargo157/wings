@@ -25,6 +25,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import BuildIcon from '@mui/icons-material/Build';
 import GasMeterIcon from '@mui/icons-material/GasMeter';
 import ShieldIcon from '@mui/icons-material/Shield';
+import { AppDatePicker } from '../common/AppDatePickers';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem, VehiclePermitByState } from '../../api/generated/models';
 import MaintenanceTable from './MaintenanceTable';
 import DieselRefillTable from './DieselRefillTable';
@@ -73,10 +74,10 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
     const formatRegistrationNumber = (input: string): string => {
         const cleaned = input.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-        if (cleaned.length === 0) return '';
-        if (cleaned.length <= 2) return cleaned;
-        if (cleaned.length <= 4) return `${cleaned.substring(0, 2)}-${cleaned.substring(2)}`;
-        if (cleaned.length <= 6) return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4)}`;
+        if (cleaned.length === 0) {return '';}
+        if (cleaned.length <= 2) {return cleaned;}
+        if (cleaned.length <= 4) {return `${cleaned.substring(0, 2)}-${cleaned.substring(2)}`;}
+        if (cleaned.length <= 6) {return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4)}`;}
         return `${cleaned.substring(0, 2)}-${cleaned.substring(2, 4)}-${cleaned.substring(4, 6)}-${cleaned.substring(6, 10)}`;
     };
 
@@ -97,6 +98,13 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                     : dateFields.includes(name)
                         ? finalValue || undefined
                         : finalValue,
+        }));
+    };
+
+    const handleDateChange = (name: keyof Vehicle) => (value: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value || undefined,
         }));
     };
 
@@ -174,7 +182,7 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
             }}
         >
             <DialogTitle sx={{ px: { xs: 2, sm: 3 }, py: { xs: 2, sm: 3 }, pb: { xs: 1.5, sm: 2 } }}>
-                <Typography variant='h5' sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                <Typography variant='h5' component='span' sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
                     <Box component='span' sx={{ fontSize: '1.2em' }}>{initialData ? '📝' : '🚛'}</Box>
                     {initialData ? 'Edit Vehicle' : 'Add New Vehicle'}
                 </Typography>
@@ -274,14 +282,11 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         </AccordionSummary>
                         <AccordionDetails sx={{ pt: 2 }}>
                             <Stack spacing={2} sx={{ width: '100%' }}>
-                                <TextField
+                                <AppDatePicker
                                     fullWidth
                                     label='Next Service Date'
-                                    name='serviceDate'
-                                    type='date'
                                     value={formatDateToInput(formData.serviceDate)}
-                                    onChange={handleInputChange}
-                                    InputLabelProps={{ shrink: true }}
+                                    onChange={handleDateChange('serviceDate')}
                                 />
 
                                 <Box sx={{ mt: 2 }}>
@@ -360,34 +365,25 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                         <AccordionDetails sx={{ pt: 2 }}>
                             <Stack spacing={2}>
                                 <Box sx={{ display: 'flex', gap: 2 }}>
-                                    <TextField
+                                    <AppDatePicker
                                         fullWidth
                                         label='Insurance Expiry'
-                                        name='insuranceDate'
-                                        type='date'
                                         value={formatDateToInput(formData.insuranceDate)}
-                                        onChange={handleInputChange}
-                                        InputLabelProps={{ shrink: true }}
+                                        onChange={handleDateChange('insuranceDate')}
                                     />
-                                    <TextField
+                                    <AppDatePicker
                                         fullWidth
                                         label='FC Due Date'
-                                        name='fcDueDate'
-                                        type='date'
                                         value={formatDateToInput(formData.fcDueDate)}
-                                        onChange={handleInputChange}
-                                        InputLabelProps={{ shrink: true }}
+                                        onChange={handleDateChange('fcDueDate')}
                                     />
                                 </Box>
                                 <Box sx={{ display: 'flex', gap: 2 }}>
-                                    <TextField
+                                    <AppDatePicker
                                         fullWidth
                                         label='Tax Due Date'
-                                        name='taxDate'
-                                        type='date'
                                         value={formatDateToInput(formData.taxDate)}
-                                        onChange={handleInputChange}
-                                        InputLabelProps={{ shrink: true }}
+                                        onChange={handleDateChange('taxDate')}
                                     />
                                 </Box>
 
@@ -396,14 +392,11 @@ export default function VehicleForm({ open, onClose, onSubmit, initialData }: Ve
                                     permitByState={formData.permitByState ? JSON.stringify(formData.permitByState) : undefined}
                                     onPermitChange={handlePermitChange}
                                 />
-                                <TextField
+                                <AppDatePicker
                                     fullWidth
                                     label='Pollution (PUC) Due Date'
-                                    name='pollutionDate'
-                                    type='date'
                                     value={formatDateToInput(formData.pollutionDate)}
-                                    onChange={handleInputChange}
-                                    InputLabelProps={{ shrink: true }}
+                                    onChange={handleDateChange('pollutionDate')}
                                 />
                             </Stack>
                         </AccordionDetails>

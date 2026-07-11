@@ -15,6 +15,7 @@ import {
     useTheme,
     useMediaQuery,
 } from '@mui/material';
+import { AppDatePicker } from '../common/AppDatePickers';
 import type { PoultryOrder, PoultryOrderInput } from '../../api/generated/models';
 import { useGetApiPoultryFarms } from '../../api/generated/poultry-farms/poultry-farms';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
@@ -34,9 +35,13 @@ interface PoultryOrderFormProps {
 
 const initialFormState: PoultryOrderFormData = {
     poultryFarmId: 0,
+    poultryFarmName: '',
     vehicleId: null,
+    registrationNumber: '',
     driverId: null,
+    driverName: '',
     henTypeId: null,
+    henTypeName: '',
     date: new Date().toISOString().split('T')[0],
     birds: 0,
     totalWeight: 0,
@@ -73,9 +78,13 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
         if (poultryOrder) {
             setFormData({
                 poultryFarmId: poultryOrder.poultryFarmId || 0,
+                poultryFarmName: (poultryOrder as any).poultryFarmName || '',
                 vehicleId: poultryOrder.vehicleId || null,
+                registrationNumber: (poultryOrder as any).registrationNumber || '',
                 driverId: poultryOrder.driverId || null,
+                driverName: (poultryOrder as any).driverName || '',
                 henTypeId: (poultryOrder as any).henTypeId || null,
+                henTypeName: (poultryOrder as any).henTypeName || '',
                 date: poultryOrder.date ? new Date(poultryOrder.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
                 birds: poultryOrder.birds || 0,
                 totalWeight: poultryOrder.totalWeight || 0,
@@ -96,10 +105,27 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
     const handleChange = (e: React.ChangeEvent<HTMLInputElement> | { target: { name?: string; value: unknown } }) => {
         const { name, value } = e.target;
         if (name) {
-            setFormData((prev) => ({
-                ...prev,
+            const updatedData: any = {
+                ...formData,
                 [name]: value,
-            }));
+            };
+
+            // Auto-populate name fields when IDs are selected
+            if (name === 'poultryFarmId') {
+                const farm = poultryFarms.find(f => f.id === value);
+                updatedData.poultryFarmName = farm?.name || '';
+            } else if (name === 'vehicleId') {
+                const vehicle = vehicles.find(v => v.id === value);
+                updatedData.registrationNumber = vehicle?.registrationNumber || '';
+            } else if (name === 'driverId') {
+                const driver = drivers.find((d: any) => d.id === value);
+                updatedData.driverName = driver ? `${driver.firstName} ${driver.lastName}`.trim() : '';
+            } else if (name === 'henTypeId') {
+                const henType = henTypes.find((ht: any) => ht.id === value);
+                updatedData.henTypeName = henType?.name || '';
+            }
+
+            setFormData(updatedData);
         }
     };
 
@@ -147,6 +173,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 py: 2,
                             }}
                         >
+                            {/* Row 1: Poultry Farm + Date */}
                             <FormControl fullWidth required>
                                 <InputLabel id='poultryFarm-label'>Poultry Farm</InputLabel>
                                 <Select
@@ -168,6 +195,16 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 </Select>
                             </FormControl>
 
+                            <AppDatePicker
+                                required
+                                label='Date'
+                                fullWidth
+                                value={formData.date}
+                                onChange={(value) => setFormData((prev) => ({ ...prev, date: value }))}
+                                size='small'
+                            />
+
+                            {/* Row 2: Vehicle + Driver */}
                             <FormControl fullWidth required>
                                 <InputLabel id='vehicle-label'>Vehicle</InputLabel>
                                 <Select
@@ -211,6 +248,7 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 </Select>
                             </FormControl>
 
+                            {/* Row 3: Hen Type + Number of Birds */}
                             <FormControl fullWidth>
                                 <InputLabel id='henType-label'>Hen Type</InputLabel>
                                 <Select
@@ -231,20 +269,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                     ))}
                                 </Select>
                             </FormControl>
-
-                            <TextField
-                                required
-                                name='date'
-                                label='Date'
-                                type='date'
-                                fullWidth
-                                value={formData.date}
-                                onChange={handleChange}
-                                InputLabelProps={{
-                                    shrink: true,
-                                }}
-                                size='small'
-                            />
 
                             <TextField
                                 required
@@ -298,7 +322,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                             />
 
                             <TextField
-                                required
                                 name='billingPrice'
                                 label='Billing Price (₹/kg)'
                                 type='number'
@@ -309,7 +332,6 @@ const PoultryOrderForm: FC<PoultryOrderFormProps> = ({
                                 helperText='Final purchase price per kg'
                                 size='small'
                             />
-
 
                         </Box>
                     )}

@@ -11,6 +11,7 @@ import {
     useTheme,
     useMediaQuery,
 } from '@mui/material';
+import { AppDateTimePicker } from '../common/AppDatePickers';
 import type { VehicleDieselItem } from '../../api/generated/models';
 
 interface QuickAddDieselDialogProps {
@@ -92,14 +93,14 @@ export default function QuickAddDieselDialog({
                 <Stack spacing={2} sx={{ mt: 2 }}>
                     {validationError && <Alert severity='error'>{validationError}</Alert>}
 
-                    <TextField
+                    <AppDateTimePicker
                         fullWidth
-                        label='Date & Time *'
-                        name='date'
-                        type='datetime-local'
+                        label='Date & Time'
                         value={formData.date || ''}
-                        onChange={handleInputChange}
-                        InputLabelProps={{ shrink: true }}
+                        onChange={(value) => {
+                            setFormData((prev) => ({ ...prev, date: value }));
+                            setValidationError('');
+                        }}
                         required
                         size='small'
                     />

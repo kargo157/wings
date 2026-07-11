@@ -15,7 +15,12 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 /**
- * Hen type rate details for input — vencob/ctbta/cpwa populated based on hen type config
+ * Hen type rate details for input. vencob, ctbta, cpwa are optional fields (can be null).
+Include them only if configured in the hen type's rates array. Note: although HenType.rates
+may use mixed-case keys (e.g. "CTBTA", "CPWA"), request bodies normalize them to lowercase
+(vencob, ctbta, cpwa). Example: Broiler (rates: [vencob, CTBTA, CPWA]) should include all three;
+Layer (rates: [Tentative Price]) should omit them or set to null.
+
  */
 export interface RateDetailInput {
   henTypeId: number;

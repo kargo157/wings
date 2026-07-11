@@ -18,13 +18,158 @@ import {
 import { usePostApiShops } from '../../api/generated/shops/shops';
 import type { Shop, ShopInput } from '../../api/generated/models';
 
+// India location data: State -> District -> City -> Zones
+const INDIA_LOCATIONS: Record<string, Record<string, Record<string, string[]>>> = {
+    'Andhra Pradesh': {
+        'Anantapur': { 'Anantapur': ['Zone-1', 'Zone-2'] },
+        'Chittoor': { 'Chittoor': ['Zone-1', 'Zone-2'] },
+        'Kadapa': { 'Kadapa': ['Zone-1', 'Zone-2'] },
+        'Nellore': { 'Nellore': ['Zone-1'] },
+        'Tirupati': { 'Tirupati': ['Zone-1'] },
+    },
+    'Arunachal Pradesh': {
+        'Papum Pare': { 'Itanagar': ['Zone-1'] },
+        'Changlang': { 'Changlang': ['Zone-1'] },
+    },
+    'Assam': {
+        'Kamrup': { 'Guwahati': ['Zone-1', 'Zone-2'] },
+        'Nagaon': { 'Nagaon': ['Zone-1'] },
+    },
+    'Bihar': {
+        'Patna': { 'Patna': ['Zone-1', 'Zone-2'] },
+        'East Champaran': { 'Motihari': ['Zone-1'] },
+    },
+    'Chhattisgarh': {
+        'Raipur': { 'Raipur': ['Zone-1', 'Zone-2'] },
+        'Durg': { 'Durg': ['Zone-1'] },
+    },
+    'Goa': {
+        'North Goa': { 'Panaji': ['Zone-1'] },
+        'South Goa': { 'Margao': ['Zone-1'] },
+    },
+    'Gujarat': {
+        'Ahmedabad': { 'Ahmedabad': ['Zone-1', 'Zone-2', 'Zone-3'] },
+        'Surat': { 'Surat': ['Zone-1', 'Zone-2'] },
+        'Vadodara': { 'Vadodara': ['Zone-1'] },
+        'Rajkot': { 'Rajkot': ['Zone-1'] },
+    },
+    'Haryana': {
+        'Faridabad': { 'Faridabad': ['Zone-1', 'Zone-2'] },
+        'Gurgaon': { 'Gurgaon': ['Zone-1', 'Zone-2'] },
+        'Hisar': { 'Hisar': ['Zone-1'] },
+    },
+    'Himachal Pradesh': {
+        'Kangra': { 'Kangra': ['Zone-1'] },
+        'Mandi': { 'Mandi': ['Zone-1'] },
+        'Shimla': { 'Shimla': ['Zone-1'] },
+    },
+    'Jharkhand': {
+        'Ranchi': { 'Ranchi': ['Zone-1'] },
+        'Dhanbad': { 'Dhanbad': ['Zone-1'] },
+    },
+    'Karnataka': {
+        'Bangalore': { 'Bangalore': ['Zone-1', 'Zone-2', 'Zone-3'] },
+        'Belgaum': { 'Belgaum': ['Zone-1'] },
+        'Mangalore': { 'Mangalore': ['Zone-1'] },
+        'Mysore': { 'Mysore': ['Zone-1', 'Zone-2'] },
+    },
+    'Kerala': {
+        'Ernakulam': { 'Kochi': ['Zone-1', 'Zone-2'] },
+        'Thiruvananthapuram': { 'Thiruvananthapuram': ['Zone-1'] },
+        'Kozhikode': { 'Kozhikode': ['Zone-1'] },
+    },
+    'Madhya Pradesh': {
+        'Indore': { 'Indore': ['Zone-1', 'Zone-2'] },
+        'Bhopal': { 'Bhopal': ['Zone-1', 'Zone-2'] },
+        'Jabalpur': { 'Jabalpur': ['Zone-1'] },
+    },
+    'Maharashtra': {
+        'Mumbai': { 'Mumbai': ['Zone-1', 'Zone-2', 'Zone-3', 'Zone-4'] },
+        'Pune': { 'Pune': ['Zone-1', 'Zone-2'] },
+        'Nagpur': { 'Nagpur': ['Zone-1'] },
+        'Aurangabad': { 'Aurangabad': ['Zone-1'] },
+    },
+    'Manipur': {
+        'Imphal': { 'Imphal': ['Zone-1'] },
+        'Bishnupur': { 'Bishnupur': ['Zone-1'] },
+    },
+    'Meghalaya': {
+        'East Khasi Hills': { 'Shillong': ['Zone-1'] },
+    },
+    'Mizoram': {
+        'Aizawl': { 'Aizawl': ['Zone-1'] },
+    },
+    'Nagaland': {
+        'Kohima': { 'Kohima': ['Zone-1'] },
+        'Dimapur': { 'Dimapur': ['Zone-1'] },
+    },
+    'Odisha': {
+        'Cuttack': { 'Cuttack': ['Zone-1'] },
+        'Bhubaneswar': { 'Bhubaneswar': ['Zone-1', 'Zone-2'] },
+    },
+    'Punjab': {
+        'Amritsar': { 'Amritsar': ['Zone-1'] },
+        'Ludhiana': { 'Ludhiana': ['Zone-1', 'Zone-2'] },
+        'Chandigarh': { 'Chandigarh': ['Zone-1'] },
+    },
+    'Rajasthan': {
+        'Jaipur': { 'Jaipur': ['Zone-1', 'Zone-2'] },
+        'Jodhpur': { 'Jodhpur': ['Zone-1'] },
+        'Udaipur': { 'Udaipur': ['Zone-1'] },
+    },
+    'Sikkim': {
+        'East Sikkim': { 'Gangtok': ['Zone-1'] },
+    },
+    'Tamil Nadu': {
+        'Chennai': { 'Chennai': ['Zone-1', 'Zone-2', 'Zone-3'] },
+        'Coimbatore': { 'Coimbatore': ['Zone-1', 'Zone-2'] },
+        'Madurai': { 'Madurai': ['Zone-1'] },
+        'Tiruchirappalli': { 'Tiruchirappalli': ['Zone-1'] },
+        'Salem': { 'Salem': ['Zone-1'] },
+    },
+    'Telangana': {
+        'Hyderabad': { 'Hyderabad': ['Zone-1', 'Zone-2', 'Zone-3'] },
+        'Secunderabad': { 'Secunderabad': ['Zone-1'] },
+        'Warangal': { 'Warangal': ['Zone-1'] },
+    },
+    'Tripura': {
+        'West Tripura': { 'Agartala': ['Zone-1'] },
+    },
+    'Uttar Pradesh': {
+        'Lucknow': { 'Lucknow': ['Zone-1', 'Zone-2'] },
+        'Kanpur': { 'Kanpur': ['Zone-1'] },
+        'Agra': { 'Agra': ['Zone-1'] },
+        'Varanasi': { 'Varanasi': ['Zone-1'] },
+    },
+    'Uttarakhand': {
+        'Dehradun': { 'Dehradun': ['Zone-1'] },
+        'Nainital': { 'Nainital': ['Zone-1'] },
+    },
+    'West Bengal': {
+        'Kolkata': { 'Kolkata': ['Zone-1', 'Zone-2'] },
+        'Darjeeling': { 'Darjeeling': ['Zone-1'] },
+        'Howrah': { 'Howrah': ['Zone-1'] },
+    },
+    'Delhi': {
+        'Delhi': { 'Delhi': ['Zone-1', 'Zone-2', 'Zone-3'] },
+    },
+    'Puducherry': {
+        'Puducherry': { 'Puducherry': ['Zone-1'] },
+    },
+};
+
 interface AddShopProps {
     open: boolean;
     onClose: () => void;
     onSuccess: () => void;
 }
 
-const initialShop: ShopInput = {
+interface ShopFormData extends ShopInput {
+    priceType?: 'Discount' | 'Additional';
+    priceValue?: number;
+}
+
+const initialShop: ShopFormData = {
     code: '',
     name: '',
     owner: '',
@@ -38,17 +183,19 @@ const initialShop: ShopInput = {
     discountPrice: 0,
     additionalPrice: 0,
     choosePrice: undefined,
+    priceType: 'Discount',
+    priceValue: 0,
 };
 
 const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const [formData, setFormData] = useState<ShopInput>(initialShop);
-    const [errors, setErrors] = useState<Partial<Record<keyof ShopInput, string>>>({});
+    const [formData, setFormData] = useState<ShopFormData>(initialShop);
+    const [errors, setErrors] = useState<Partial<Record<keyof ShopFormData, string>>>({});
     const { mutate: createShop, isPending, error: apiError } = usePostApiShops();
 
     const validateForm = () => {
-        const newErrors: Partial<Record<keyof Shop, string>> = {};
+        const newErrors: Partial<Record<keyof ShopFormData, string>> = {};
 
         if (!formData.code) {
             newErrors.code = 'Code is required';
@@ -57,11 +204,8 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
         if (!formData.name) {
             newErrors.name = 'Name is required';
         }
-        if ((formData.discountPrice ?? 0) < 0) {
-            newErrors.discountPrice = 'Discount price cannot be negative';
-        }
-        if ((formData.additionalPrice ?? 0) < 0) {
-            newErrors.additionalPrice = 'Additional price cannot be negative';
+        if ((formData.priceValue ?? 0) < 0) {
+            newErrors.priceValue = 'Price value cannot be negative';
         }
 
         setErrors(newErrors);
@@ -70,7 +214,22 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
 
     const handleSubmit = () => {
         if (validateForm()) {
-            createShop({ data: formData }, {
+            const submitData: ShopInput = {
+                code: formData.code,
+                name: formData.name,
+                owner: formData.owner || '',
+                zone: formData.zone || '',
+                city: formData.city || '',
+                district: formData.district || '',
+                state: formData.state || '',
+                pin_code: formData.pin_code || '',
+                country: formData.country || 'India',
+                status: formData.status || 'Active',
+                choosePrice: formData.choosePrice,
+                discountPrice: formData.priceType === 'Discount' ? (formData.priceValue ?? 0) : 0,
+                additionalPrice: formData.priceType === 'Additional' ? (formData.priceValue ?? 0) : 0,
+            };
+            createShop({ data: submitData }, {
                 onSuccess: () => {
                     setFormData(initialShop);
                     onSuccess();
@@ -86,10 +245,58 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     };
 
     const handleChange = (field: keyof ShopInput, value: string) => {
-        setFormData((prev: ShopInput) => ({ ...prev, [field]: value }));
+        const newData = { ...formData, [field]: value };
+
+        // Auto-populate location fields based on hierarchy for India
+        if (formData.country === 'India') {
+            if (field === 'state') {
+                newData.district = '';
+                newData.city = '';
+                newData.zone = '';
+            } else if (field === 'district') {
+                newData.city = '';
+                newData.zone = '';
+            } else if (field === 'city') {
+                newData.zone = '';
+            }
+        }
+
+        setFormData(newData);
         if (errors[field]) {
             setErrors((prev: Partial<Record<keyof ShopInput, string>>) => ({ ...prev, [field]: '' }));
         }
+    };
+
+    // Get available states for selected country
+    const getStates = () => {
+        if (formData.country === 'India') {
+            return Object.keys(INDIA_LOCATIONS);
+        }
+        return [];
+    };
+
+    // Get available districts for selected state
+    const getDistricts = () => {
+        if (formData.country === 'India' && formData.state) {
+            return Object.keys(INDIA_LOCATIONS[formData.state] || {});
+        }
+        return [];
+    };
+
+    // Get available cities for selected district
+    const getCities = () => {
+        if (formData.country === 'India' && formData.state && formData.district) {
+            return Object.keys(INDIA_LOCATIONS[formData.state]?.[formData.district] || {});
+        }
+        return [];
+    };
+
+    // Get available zones for selected city
+    const getZones = () => {
+        if (formData.country === 'India' && formData.state && formData.district && formData.city) {
+            return INDIA_LOCATIONS[formData.state]?.[formData.district]?.[formData.city] || [];
+        }
+        return [];
     };
 
     return (
@@ -132,38 +339,117 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         helperText={errors.owner}
                         margin='normal'
                     />
-                    <TextField
-                        fullWidth
-                        label='Zone'
-                        size='small'
-                        value={formData.zone || ''}
-                        onChange={(e) => handleChange('zone', e.target.value)}
-                        margin='normal'
-                    />
-                    <TextField
-                        fullWidth
-                        label='City'
-                        size='small'
-                        value={formData.city || ''}
-                        onChange={(e) => handleChange('city', e.target.value)}
-                        margin='normal'
-                    />
-                    <TextField
-                        fullWidth
-                        label='District'
-                        size='small'
-                        value={formData.district || ''}
-                        onChange={(e) => handleChange('district', e.target.value)}
-                        margin='normal'
-                    />
-                    <TextField
-                        fullWidth
-                        label='State'
-                        size='small'
-                        value={formData.state || ''}
-                        onChange={(e) => handleChange('state', e.target.value)}
-                        margin='normal'
-                    />
+                    {formData.country === 'India' ? (
+                        <>
+                            <FormControl fullWidth margin='normal'>
+                                <InputLabel>State</InputLabel>
+                                <Select
+                                    value={formData.state || ''}
+                                    label='State'
+                                    onChange={(e) => handleChange('state', e.target.value)}
+                                    size='small'
+                                >
+                                    <MenuItem value=''>
+                                        <em>Select State</em>
+                                    </MenuItem>
+                                    {getStates().map((state) => (
+                                        <MenuItem key={state} value={state}>
+                                            {state}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <FormControl fullWidth margin='normal' disabled={!formData.state}>
+                                <InputLabel>District</InputLabel>
+                                <Select
+                                    value={formData.district || ''}
+                                    label='District'
+                                    onChange={(e) => handleChange('district', e.target.value)}
+                                    size='small'
+                                >
+                                    <MenuItem value=''>
+                                        <em>Select District</em>
+                                    </MenuItem>
+                                    {getDistricts().map((district) => (
+                                        <MenuItem key={district} value={district}>
+                                            {district}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <FormControl fullWidth margin='normal' disabled={!formData.district}>
+                                <InputLabel>City</InputLabel>
+                                <Select
+                                    value={formData.city || ''}
+                                    label='City'
+                                    onChange={(e) => handleChange('city', e.target.value)}
+                                    size='small'
+                                >
+                                    <MenuItem value=''>
+                                        <em>Select City</em>
+                                    </MenuItem>
+                                    {getCities().map((city) => (
+                                        <MenuItem key={city} value={city}>
+                                            {city}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                            <FormControl fullWidth margin='normal' disabled={!formData.city}>
+                                <InputLabel>Zone</InputLabel>
+                                <Select
+                                    value={formData.zone || ''}
+                                    label='Zone'
+                                    onChange={(e) => handleChange('zone', e.target.value)}
+                                    size='small'
+                                >
+                                    <MenuItem value=''>
+                                        <em>Select Zone</em>
+                                    </MenuItem>
+                                    {getZones().map((zone) => (
+                                        <MenuItem key={zone} value={zone}>
+                                            {zone}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </>
+                    ) : (
+                        <>
+                            <TextField
+                                fullWidth
+                                label='State'
+                                size='small'
+                                value={formData.state || ''}
+                                onChange={(e) => handleChange('state', e.target.value)}
+                                margin='normal'
+                            />
+                            <TextField
+                                fullWidth
+                                label='District'
+                                size='small'
+                                value={formData.district || ''}
+                                onChange={(e) => handleChange('district', e.target.value)}
+                                margin='normal'
+                            />
+                            <TextField
+                                fullWidth
+                                label='City'
+                                size='small'
+                                value={formData.city || ''}
+                                onChange={(e) => handleChange('city', e.target.value)}
+                                margin='normal'
+                            />
+                            <TextField
+                                fullWidth
+                                label='Zone'
+                                size='small'
+                                value={formData.zone || ''}
+                                onChange={(e) => handleChange('zone', e.target.value)}
+                                margin='normal'
+                            />
+                        </>
+                    )}
                     <TextField
                         fullWidth
                         label='Pin Code'
@@ -180,39 +466,36 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         onChange={(e) => handleChange('country', e.target.value)}
                         margin='normal'
                     />
+                    <FormControl fullWidth margin='normal'>
+                        <InputLabel>Price Adjustment Type</InputLabel>
+                        <Select
+                            value={formData.priceType || 'Discount'}
+                            label='Price Adjustment Type'
+                            onChange={(e) => {
+                                const type = e.target.value as 'Discount' | 'Additional';
+                                setFormData(prev => ({ ...prev, priceType: type }));
+                            }}
+                            size='small'
+                        >
+                            <MenuItem value='Discount'>Discount Price</MenuItem>
+                            <MenuItem value='Additional'>Additional Charge</MenuItem>
+                        </Select>
+                    </FormControl>
                     <TextField
                         fullWidth
                         type='number'
-                        label='Discount Price'
+                        label='Price Value'
                         size='small'
-                        value={formData.discountPrice ?? 0}
+                        value={formData.priceValue ?? 0}
                         onChange={(e) => {
                             const parsed = e.target.value === '' ? 0 : Number(e.target.value);
-                            setFormData(prev => ({ ...prev, discountPrice: Number.isNaN(parsed) ? 0 : parsed }));
-                            if (errors.discountPrice) {
-                                setErrors(prev => ({ ...prev, discountPrice: '' }));
+                            setFormData(prev => ({ ...prev, priceValue: Number.isNaN(parsed) ? 0 : parsed }));
+                            if (errors.priceValue) {
+                                setErrors(prev => ({ ...prev, priceValue: '' }));
                             }
                         }}
-                        error={!!errors.discountPrice}
-                        helperText={errors.discountPrice}
-                        margin='normal'
-                        inputProps={{ min: 0, step: '0.01' }}
-                    />
-                    <TextField
-                        fullWidth
-                        type='number'
-                        label='Additional Price'
-                        size='small'
-                        value={formData.additionalPrice ?? 0}
-                        onChange={(e) => {
-                            const parsed = e.target.value === '' ? 0 : Number(e.target.value);
-                            setFormData(prev => ({ ...prev, additionalPrice: Number.isNaN(parsed) ? 0 : parsed }));
-                            if (errors.additionalPrice) {
-                                setErrors(prev => ({ ...prev, additionalPrice: '' }));
-                            }
-                        }}
-                        error={!!errors.additionalPrice}
-                        helperText={errors.additionalPrice}
+                        error={!!errors.priceValue}
+                        helperText={errors.priceValue}
                         margin='normal'
                         inputProps={{ min: 0, step: '0.01' }}
                     />

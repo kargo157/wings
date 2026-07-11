@@ -11,6 +11,7 @@ import {
     useTheme,
     useMediaQuery,
 } from '@mui/material';
+import { AppDateTimePicker } from '../common/AppDatePickers';
 import type { VehicleMaintenanceItem } from '../../api/generated/models';
 
 interface QuickAddMaintenanceDialogProps {
@@ -76,15 +77,15 @@ export default function QuickAddMaintenanceDialog({
                 <Stack spacing={2} sx={{ mt: 2 }}>
                     {validationError && <Alert severity='error'>{validationError}</Alert>}
 
-                    <TextField
+                    <AppDateTimePicker
                         fullWidth
                         label='Date & Time'
-                        name='date'
-                        type='datetime-local'
                         value={formData.date || ''}
                         size='small'
-                        onChange={handleInputChange}
-                        InputLabelProps={{ shrink: true }}
+                        onChange={(value) => {
+                            setFormData((prev) => ({ ...prev, date: value }));
+                            setValidationError('');
+                        }}
                         required
                     />
                     <TextField

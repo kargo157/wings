@@ -16,6 +16,7 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import PersonIcon from '@mui/icons-material/Person';
 import EditIcon from '@mui/icons-material/Edit';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Divider, Stack, useTheme } from '@mui/material';
 import {
     useGetApiDeliveriesSummary,
@@ -552,16 +553,21 @@ export const DeliveryList: FC = () => {
                                                         </Box>
                                                     </Box>
                                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                        <Tooltip title='Edit Delivery'>
+                                                        <Tooltip title={collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}>
                                                             <IconButton
                                                                 size='small'
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     handleEditClick(order);
                                                                 }}
-                                                                sx={{ color: 'rgba(255,255,255,0.4)', '&:hover': { color: 'primary.main' } }}
+                                                                sx={{
+                                                                    color: collected.length > 0 ? 'rgba(255,255,255,0.4)' : 'success.main',
+                                                                    '&:hover': { color: 'primary.main' },
+                                                                }}
                                                             >
-                                                                <EditIcon fontSize='small' />
+                                                                {collected.length > 0
+                                                                    ? <EditIcon fontSize='small' />
+                                                                    : <AddCircleOutlineIcon fontSize='small' />}
                                                             </IconButton>
                                                         </Tooltip>
                                                         {/* Record Collection Button — only for delivered orders */}

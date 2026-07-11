@@ -16,16 +16,31 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
 export interface PoultryOrderInput {
   poultryFarmId: number;
+  poultryFarmName: string;
   /**
    * ID of the vehicle assigned to this order
    * @nullable
    */
   vehicleId?: number | null;
   /**
+   * Registration number of the assigned vehicle
+   * @nullable
+   */
+  registrationNumber?: string | null;
+  /**
    * ID of the driver (user) assigned to this route
    * @nullable
    */
   driverId?: number | null;
+  /**
+   * Name of the assigned driver
+   * @nullable
+   */
+  driverName?: string | null;
+  /** @nullable */
+  henTypeId?: number | null;
+  /** @nullable */
+  henTypeName?: string | null;
   /** Optional, defaults to current date */
   date?: string;
   /** @minimum 1 */
@@ -42,6 +57,10 @@ export interface PoultryOrderInput {
   deliveredWeight?: number | null;
   /** @minimum 0 */
   tentativePrice: number;
-  /** @minimum 0 */
-  billingPrice: number;
+  /**
+   * Optional — can be set later via edit; difference is not calculated until provided
+   * @minimum 0
+   * @nullable
+   */
+  billingPrice?: number | null;
 }

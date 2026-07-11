@@ -64,12 +64,21 @@ export interface PoultryOrder {
    * @nullable
    */
   readonly sinkageAmount?: number | null;
-  /** @minimum 0 */
-  billingPrice?: number;
-  /** Calculated as totalWeight * billingPrice */
-  readonly billingAmount?: number;
-  /** Calculated as billingAmount - tentativeAmount */
-  readonly difference?: number;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  billingPrice?: number | null;
+  /**
+   * Calculated as totalWeight * billingPrice; null until billingPrice is set
+   * @nullable
+   */
+  readonly billingAmount?: number | null;
+  /**
+   * Calculated as billingAmount - tentativeAmount; null until billingPrice is set
+   * @nullable
+   */
+  readonly difference?: number | null;
   status?: PoultryOrderStatus;
   totalExpense?: number;
   netMargin?: number;

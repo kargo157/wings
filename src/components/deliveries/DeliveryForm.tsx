@@ -58,6 +58,16 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
 
     const [formData, setFormData] = useState<DeliveryInput>(makeInitialState(preselectedOrderId));
 
+    // Hen types actually ordered on a given shop order — the delivery grid is scoped
+    // to these instead of the full hen type catalog
+    const henTypesForOrder = (orderId: string): string[] => {
+        const order = orders.find(o => ((o as any).orderID ?? (o as any).orderId) === orderId);
+        const ordered = ((order as any)?.orderDetails ?? [])
+            .map((d: { henType?: string }) => d.henType)
+            .filter(Boolean) as string[];
+        return ordered.length > 0 ? Array.from(new Set(ordered)) : henTypeCodes;
+    };
+
     useEffect(() => {
         if (!open) {return;}
 
@@ -65,7 +75,12 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
             // ── Edit mode ────────────────────────────────────────────────────
             const existingDeliveries: DeliveryDataHenDeliveriesItem[] = delivery.henDeliveries ?? [];
 
-            const mergedEntries: DeliveryDataHenDeliveriesItem[] = henTypeCodes.map(type => {
+            // Find the orderId from the matched order or props
+            const matchedOrder = orders.find(o => o.delivery?.id === delivery.id);
+            const resolvedOrderId = (matchedOrder as any)?.orderID ?? (matchedOrder as any)?.orderId ?? (delivery as any).orderId ?? preselectedOrderId ?? '';
+
+            const scopedTypes = henTypesForOrder(resolvedOrderId);
+            const mergedEntries: DeliveryDataHenDeliveriesItem[] = scopedTypes.map(type => {
                 const existing = existingDeliveries.find(d => d.henType === type);
                 return existing
                     ? { ...existing, quantity: existing.quantity ?? 0, totalWeightKg: existing.totalWeightKg ?? 0 }
@@ -74,14 +89,10 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
 
             // Preserve any non-standard types that came from the server
             existingDeliveries.forEach(d => {
-                if (d.henType && !henTypeCodes.includes(d.henType)) {
+                if (d.henType && !scopedTypes.includes(d.henType)) {
                     mergedEntries.push({ ...d, quantity: d.quantity ?? 0, totalWeightKg: d.totalWeightKg ?? 0 });
                 }
             });
-
-            // Find the orderId from the matched order or props
-            const matchedOrder = orders.find(o => o.delivery?.id === delivery.id);
-            const resolvedOrderId = (matchedOrder as any)?.orderID ?? (matchedOrder as any)?.orderId ?? (delivery as any).orderId ?? preselectedOrderId ?? '';
 
             setFormData({
                 orderId: resolvedOrderId,
@@ -93,7 +104,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
             // ── Create mode ──────────────────────────────────────────────────
             setFormData({
                 ...makeInitialState(preselectedOrderId),
-                henDeliveries: henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
+                henDeliveries: henTypesForOrder(preselectedOrderId ?? '').map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
             });
         }
     }, [open, delivery, preselectedOrderId, henTypeCodes]);
@@ -105,7 +116,7 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
             if ((prev.henDeliveries?.length ?? 0) > 0) {return prev;}
             return {
                 ...prev,
-                henDeliveries: henTypeCodes.map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
+                henDeliveries: henTypesForOrder(prev.orderId ?? '').map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
             };
         });
     }, [henTypeCodes.length, open]);
@@ -124,7 +135,17 @@ const DeliveryForm: FC<DeliveryFormProps> = ({
     };
 
     const handleChange = (field: keyof DeliveryInput, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+        setFormData(prev => {
+            if (field === 'orderId' && !isEditMode) {
+                // Re-scope the hen delivery grid to the newly selected order
+                return {
+                    ...prev,
+                    orderId: value,
+                    henDeliveries: henTypesForOrder(value).map(type => ({ henType: type, quantity: 0, totalWeightKg: 0 })),
+                };
+            }
+            return { ...prev, [field]: value };
+        });
     };
 
     // ── Submission ───────────────────────────────────────────────────────────

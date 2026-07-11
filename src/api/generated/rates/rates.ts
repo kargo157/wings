@@ -143,6 +143,11 @@ export function useGetApiRates<TData = Awaited<ReturnType<typeof getApiRates>>, 
 
 
 /**
+ * Create a rate with pricing details for one or more hen types. The vencob, ctbta, cpwa fields
+in each rate detail are optional and should be included/omitted based on the hen type's
+configured rates (henType.rates). For example, Broiler includes all three; Layer includes none.
+Date must be unique (no other rate for that date can exist).
+
  * @summary Create a new rate with rate details
  */
 export const postApiRates = (
@@ -299,6 +304,10 @@ export function useGetApiRatesId<TData = Awaited<ReturnType<typeof getApiRatesId
 
 
 /**
+ * Update an existing rate's date and/or rate details. If changing the date, the new date
+must be unique (no other rate for that date). Rate details (vencob, ctbta, cpwa) should
+be included/omitted based on the hen type's configured rates (henType.rates).
+
  * @summary Update rate and rate details
  */
 export const putApiRatesId = (

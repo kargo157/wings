@@ -15,6 +15,7 @@ import {
     useMediaQuery,
 } from '@mui/material';
 import RouteIcon from '@mui/icons-material/Route';
+import { AppDatePicker } from '../common/AppDatePickers';
 
 interface Props {
     open: boolean;
@@ -179,14 +180,12 @@ export default function DeliveryExpenseForm({ open, expense, poultryOrders, isSu
                     </Box>
                 )}
 
-                <TextField
+                <AppDatePicker
                     label='Expense Date'
-                    type='date'
                     size='small'
                     fullWidth
                     value={form.expenseDate}
-                    onChange={(e) => handleChange('expenseDate', e.target.value)}
-                    InputLabelProps={{ shrink: true }}
+                    onChange={(value) => handleChange('expenseDate', value)}
                 />
 
                 {/* KM Section */}

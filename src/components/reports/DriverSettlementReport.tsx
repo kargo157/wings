@@ -18,6 +18,7 @@ import {
 import { DataGrid, type GridColDef } from '@mui/x-data-grid';
 import DownloadIcon from '@mui/icons-material/Download';
 import AddIcon from '@mui/icons-material/Add';
+import { AppDatePicker } from '../common/AppDatePickers';
 import toast from 'react-hot-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -173,15 +174,15 @@ export default function DriverSettlementReport() {
                     <Stack direction='row' spacing={1} alignItems='center' flexWrap='wrap' useFlexGap>
                         {filterType === 'custom' && (
                             <>
-                                <TextField
-                                    type='date' size='small' label='From' value={startDate}
-                                    onChange={(e) => e.target.value && setStartDate(e.target.value)}
-                                    InputLabelProps={{ shrink: true }}
+                                <AppDatePicker
+                                    size='small' label='From' value={startDate}
+                                    onChange={(value) => value && setStartDate(value)}
+                                    sx={{ width: 180 }}
                                 />
-                                <TextField
-                                    type='date' size='small' label='To' value={endDate}
-                                    onChange={(e) => e.target.value && setEndDate(e.target.value)}
-                                    InputLabelProps={{ shrink: true }}
+                                <AppDatePicker
+                                    size='small' label='To' value={endDate}
+                                    onChange={(value) => value && setEndDate(value)}
+                                    sx={{ width: 180 }}
                                 />
                             </>
                         )}

@@ -74,6 +74,12 @@ const statusColors: Record<string, 'default' | 'primary' | 'secondary' | 'error'
     Cancelled: 'error',
 };
 
+// Display labels — 'Approve' is the raw DB status but reads as an action; show it as a state
+const statusLabels: Record<string, string> = {
+    Approve: 'Pending Approval',
+};
+const statusLabel = (status: string) => statusLabels[status] || status;
+
 export default function ShopOrdersList() {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -397,7 +403,7 @@ export default function ShopOrdersList() {
                     const status = params.row.delivery?.status || params.value;
                     if (!status) return null;
                     const color = statusColors[status] || 'default';
-                    return <Chip label={status} color={color as 'success' | 'error' | 'warning' | 'info' | 'default'} size='small' />;
+                    return <Chip label={statusLabel(status)} color={color as 'success' | 'error' | 'warning' | 'info' | 'default'} size='small' />;
                 },
             },
             {
@@ -406,7 +412,7 @@ export default function ShopOrdersList() {
                 width: 120,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
                     const amount = params.value;
-                    if (amount === null || amount === undefined) return '-';
+                    if (amount === null || amount === undefined) return 'N/A';
                     return <Typography variant='body2'>₹{Number(amount).toLocaleString('en-IN')}</Typography>;
                 },
             },
@@ -862,7 +868,7 @@ export default function ShopOrdersList() {
                                                 </Typography>
                                             </Box>
                                             <Chip
-                                                label={status}
+                                                label={statusLabel(status)}
                                                 color={(statusColors[status] || 'default') as 'success' | 'error' | 'warning' | 'info' | 'default'}
                                                 size='small'
                                             />
@@ -872,7 +878,7 @@ export default function ShopOrdersList() {
                                         </Typography>
                                         <Divider />
                                         <Typography variant='body2'>Vehicle: {resolveVehicleLabel(order)}</Typography>
-                                        <Typography variant='body2'>Amount: {order.amount !== null && order.amount !== undefined ? `₹${Number(order.amount).toLocaleString('en-IN')}` : '-'}</Typography>
+                                        <Typography variant='body2'>Amount: {order.amount !== null && order.amount !== undefined ? `₹${Number(order.amount).toLocaleString('en-IN')}` : 'N/A'}</Typography>
                                         <Typography variant='body2'>Order Date: {orderDate}</Typography>
 
                                         {/* Inline Poultry Order Select (mobile) */}

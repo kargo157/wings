@@ -18,6 +18,10 @@ export interface HenTypeInput {
   code: string;
   name: string;
   description?: string;
-  /** List of applicable rate field names for this hen type */
+  /** List of rate pricing fields applicable to this hen type. Controls which fields
+(vencob, ctbta, cpwa) are expected when creating/editing rates for this hen type.
+Example: Broiler has [vencob, CTBTA, CPWA, Tentative Price]; Layer has [Tentative Price] only.
+Keys may be mixed-case but are normalized to lowercase in API requests.
+ */
   rates?: string[];
 }

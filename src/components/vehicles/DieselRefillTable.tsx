@@ -23,6 +23,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
+import { AppDateTimePicker } from '../common/AppDatePickers';
 import type { VehicleDieselItem } from '../../api/generated/models';
 import { formatDate } from '../../utils/formatters';
 
@@ -127,7 +128,6 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
     const averageMileage = totalLiters > 0 && totalKMTraveled > 0
         ? totalKMTraveled / totalLiters
         : 0;
-
 
     return (
         <Box sx={{ width: '100%' }}>
@@ -270,14 +270,11 @@ export default function DieselRefillTable({ records, onRecordsChange }: DieselRe
                 </DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} sx={{ mt: 2 }}>
-                        <TextField
+                        <AppDateTimePicker
                             fullWidth
-                            label='Date & Time *'
-                            name='date'
-                            type='datetime-local'
+                            label='Date & Time'
                             value={formData.date || ''}
-                            onChange={handleInputChange}
-                            InputLabelProps={{ shrink: true }}
+                            onChange={(value) => setFormData((prev) => ({ ...prev, date: value }))}
                             required
                         />
                         <TextField
