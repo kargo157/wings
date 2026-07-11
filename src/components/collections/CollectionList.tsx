@@ -38,7 +38,7 @@ import HandshakeIcon from '@mui/icons-material/Handshake';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import PrintIcon from '@mui/icons-material/Print';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { printCollectionReceipt, downloadCollectionReceiptPdf } from '../../utils/invoiceUtils';
+import { printCollectionReceipt, shareReceiptOnWhatsApp } from '../../utils/invoiceUtils';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     usePostApiCollections,
@@ -296,11 +296,11 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                                     <PrintIcon sx={{ fontSize: 15 }} />
                                 </IconButton>
                             </Tooltip>
-                            <Tooltip title='Download receipt as PDF to share on WhatsApp'>
+                            <Tooltip title='Share receipt on WhatsApp'>
                                 <IconButton
                                     size='small'
                                     sx={{ color: 'text.disabled', '&:hover': { color: 'success.main' } }}
-                                    onClick={e => { e.stopPropagation(); downloadCollectionReceiptPdf(record, group.shopName); }}
+                                    onClick={e => { e.stopPropagation(); shareReceiptOnWhatsApp(record, group.shopName); }}
                                 >
                                     <WhatsAppIcon sx={{ fontSize: 15 }} />
                                 </IconButton>
