@@ -372,7 +372,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                                                 <MenuItem value=''>
                                                     <em>— Select Agent —</em>
                                                 </MenuItem>
-                                                {users.filter((u: any) => ['admin', 'manager', 'owner'].includes(u.role?.toLowerCase?.())).map((u: any) => (
+                                                {users.filter((u: any) => ['admin', 'manager', 'owner', 'collection'].includes(u.role?.toLowerCase?.())).map((u: any) => (
                                                     <MenuItem key={u.id} value={String(u.id)}>
                                                         {u.firstName} {u.lastName}
                                                         {u.role ? ` (${u.role})` : ''}

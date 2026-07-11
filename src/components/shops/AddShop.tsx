@@ -16,7 +16,7 @@ import {
     useMediaQuery,
 } from '@mui/material';
 import { usePostApiShops } from '../../api/generated/shops/shops';
-import type { Shop, ShopInput } from '../../api/generated/models';
+import type { ShopInput } from '../../api/generated/models';
 
 // India location data: State -> District -> City -> Zones
 const INDIA_LOCATIONS: Record<string, Record<string, Record<string, string[]>>> = {
