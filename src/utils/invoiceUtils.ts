@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import type { ShopOrderWithRelations, Shop, CollectionRecord } from '../api/generated/models';
 import { formatInr, printDocument, shareOnWhatsApp } from './exportUtils';
+import html2pdf from 'html2pdf.js';
 
 /** Print a customer invoice for a shop order. */
 export function printOrderInvoice(order: ShopOrderWithRelations, shop?: Shop): void {
@@ -132,4 +133,69 @@ export function shareReceiptOnWhatsApp(
     ].filter((l) => l !== '').join('\n');
 
     shareOnWhatsApp(text, shopPhone);
+}
+
+/** Download payment receipt as PDF. */
+export function downloadCollectionReceiptPdf(
+    collection: CollectionRecord,
+    shopName: string,
+): void {
+    const receiptHtml = `
+        <div style="font-family: Arial, sans-serif; color: #333; padding: 20px; max-width: 400px;">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <h1 style="margin: 0; font-size: 18px; font-weight: bold;">WINGS — Payment Receipt</h1>
+                ${collection.billNumber ? `<div style="color: #999; font-size: 12px; margin-top: 4px;">Ref: ${collection.billNumber}</div>` : ''}
+            </div>
+
+            <div style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #ddd;">
+                <div style="font-weight: bold; font-size: 14px;">${shopName}</div>
+                <div style="font-size: 12px; color: #999; margin-top: 4px;">
+                    ${collection.collectedAt ? format(new Date(collection.collectedAt), 'dd MMM yyyy, hh:mm a') : ''}
+                </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px;">
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 8px 0; color: #666;">Amount received</td>
+                    <td style="padding: 8px 0; text-align: right; font-weight: bold;">${formatInr(collection.amountCollected)}</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 8px 0; color: #666;">Payment mode</td>
+                    <td style="padding: 8px 0; text-align: right;">${collection.paymentMode ?? '-'}</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 8px 0; color: #666;">Received via</td>
+                    <td style="padding: 8px 0; text-align: right;">${collection.source === 'Vehicle' ? 'Driver (on delivery)' : 'Shop (direct)'}</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 8px 0; color: #666;">Collected by</td>
+                    <td style="padding: 8px 0; text-align: right;">${getCollectorName(collection)}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #666;">Status</td>
+                    <td style="padding: 8px 0; text-align: right;">${collection.status ?? '-'}</td>
+                </tr>
+            </table>
+
+            <div style="text-align: center; color: #999; font-size: 12px;">
+                <div>Thank you for your payment.</div>
+                <div style="margin-top: 4px;">WINGS Poultry Logistics</div>
+            </div>
+        </div>
+    `;
+
+    const element = document.createElement('div');
+    element.innerHTML = receiptHtml;
+
+    const filename = `Receipt_${shopName.replace(/\s+/g, '_')}_${format(new Date(collection.collectedAt ?? new Date()), 'yyyy-MM-dd')}.pdf`;
+
+    const opt = {
+        margin: 10,
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' },
+    };
+
+    html2pdf().set(opt).from(element).save();
 }
