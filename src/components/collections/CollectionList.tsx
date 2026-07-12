@@ -153,47 +153,30 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                 {formatDate(record.collectedAt)}
             </TableCell>
 
-            {/* Source label */}
-            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
-                <Chip
-                    icon={isVehicleContext ? <LocalShippingIcon sx={{ fontSize: '0.7rem !important' }} /> : <StoreIcon sx={{ fontSize: '0.7rem !important' }} />}
-                    label={isVehicleContext ? 'Driver' : 'Shop'}
-                    size='small'
-                    sx={{
-                        fontSize: '0.68rem',
-                        height: 22,
-                        bgcolor: isVehicleContext ? 'rgba(3, 169, 244, 0.08)' : 'rgba(255, 255, 255, 0.05)',
-                        color: isVehicleContext ? 'info.light' : 'text.secondary',
-                        borderColor: isVehicleContext ? 'rgba(3, 169, 244, 0.2)' : 'rgba(255, 255, 255, 0.12)',
-                        variant: 'outlined',
-                        '& .MuiChip-icon': { ml: '4px', color: 'inherit' },
-                    }}
-                />
-            </TableCell>
-
-            {/* Agent / Receiver */}
-            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                    <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
-                    <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {(record.source as any) === 'Vehicle' && (record as any).driver
-                            ? `${(record as any).driver.firstName} ${(record as any).driver.lastName}`.trim()
-                            : `${record.collectedBy?.firstName || ''} ${record.collectedBy?.lastName || ''}`.trim() || 'Admin'}
-                    </Typography>
-                </Box>
-            </TableCell>
-
-            {/* Vehicle Origin */}
+            {/* Source + Vehicle Number */}
             <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
                 {(() => {
-                    // Only show vehicle if it was a driver collection
                     const vehicleReg = record.vehicle?.registrationNumber ||
                         group.orders?.find(o => o.orderId === record.orderId)?.vehicle?.registrationNumber ||
                         group.orders?.find(o => o.orderId === record.orderId)?.assignedVehicleNo;
 
-                    if (isVehicleContext && vehicleReg) {
-                        return (
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+                    return (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                            <Chip
+                                icon={isVehicleContext ? <LocalShippingIcon sx={{ fontSize: '0.7rem !important' }} /> : <StoreIcon sx={{ fontSize: '0.7rem !important' }} />}
+                                label={isVehicleContext ? 'Driver' : 'Shop'}
+                                size='small'
+                                sx={{
+                                    fontSize: '0.68rem',
+                                    height: 22,
+                                    bgcolor: isVehicleContext ? 'rgba(3, 169, 244, 0.08)' : 'rgba(255, 255, 255, 0.05)',
+                                    color: isVehicleContext ? 'info.light' : 'text.secondary',
+                                    borderColor: isVehicleContext ? 'rgba(3, 169, 244, 0.2)' : 'rgba(255, 255, 255, 0.12)',
+                                    variant: 'outlined',
+                                    '& .MuiChip-icon': { ml: '4px', color: 'inherit' },
+                                }}
+                            />
+                            {isVehicleContext && vehicleReg && (
                                 <Chip
                                     label={vehicleReg}
                                     size='small'
@@ -207,20 +190,39 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                                         border: '1px solid rgba(255, 255, 255, 0.1)',
                                     }}
                                 />
-                                {(record.source as any) === 'Vehicle' && (
-                                    <Typography variant='caption' color='text.secondary' sx={{ opacity: 0.7, fontSize: '0.6rem', ml: 0.5 }}>Driver Vehicle</Typography>
-                                )}
-                            </Box>
-                        );
-                    }
-
-                    return (
-                        <Typography variant='caption' color='text.disabled' sx={{ opacity: 0.6, fontSize: '0.65rem' }}>
-                            Direct (Shop)
-                        </Typography>
+                            )}
+                        </Box>
                     );
                 })()}
             </TableCell>
+
+            {/* Agent / Receiver — name + role so the owner knows exactly who collected */}
+            <TableCell sx={{ borderColor: 'rgba(255,255,255,0.05)', py: 1 }}>
+                {(() => {
+                    const driver = (record as any).driver;
+                    const useDriver = (record.source as any) === 'Vehicle' && driver;
+                    const agent: any = useDriver ? driver : record.collectedBy;
+                    const name = `${agent?.firstName || ''} ${agent?.lastName || ''}`.trim() || 'Admin';
+                    const role = useDriver ? 'driver' : (record.collectedBy as any)?.role;
+                    const roleLabel = role ? role.charAt(0).toUpperCase() + role.slice(1).toLowerCase() : '';
+                    return (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                            <AccountCircleIcon sx={{ fontSize: 13, color: 'primary.light', opacity: 0.8 }} />
+                            <Box>
+                                <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600, display: 'block', lineHeight: 1.3 }}>
+                                    {name}
+                                </Typography>
+                                {roleLabel && (
+                                    <Typography variant='caption' sx={{ color: 'info.light', fontSize: '0.62rem', display: 'block', lineHeight: 1.2, opacity: 0.85 }}>
+                                        {roleLabel}
+                                    </Typography>
+                                )}
+                            </Box>
+                        </Box>
+                    );
+                })()}
+            </TableCell>
+
 
             {/* Mode */}
             <TableCell sx={{ fontSize: '0.78rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
@@ -494,7 +496,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                 <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
                                     <TableHead>
                                         <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
-                                            {['Date', 'Source', 'Collected By', 'Vehicle No.', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
+                                            {['Date', 'Source', 'Collected By', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
                                                     align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}

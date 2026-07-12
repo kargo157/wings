@@ -68,6 +68,15 @@ export function shareOrderOnWhatsApp(order: ShopOrderWithRelations, shop?: Shop)
     shareOnWhatsApp(text, shop?.phone);
 }
 
+/** Name + role of the agent who collected a payment, e.g. "Ravi Kumar (collection)". */
+function getCollectorName(collection: CollectionRecord): string {
+    const agent = (collection as any).collectedBy;
+    if (!agent) { return '-'; }
+    const name = `${agent.firstName ?? ''} ${agent.lastName ?? ''}`.trim();
+    if (!name) { return '-'; }
+    return agent.role ? `${name} (${agent.role})` : name;
+}
+
 /** Print a payment receipt for a collection record. */
 export function printCollectionReceipt(
     collection: CollectionRecord,
@@ -91,6 +100,7 @@ export function printCollectionReceipt(
                 <tr><td>Amount received</td><td class="num" style="width:180px"><strong>${formatInr(collection.amountCollected)}</strong></td></tr>
                 <tr><td>Payment mode</td><td class="num">${collection.paymentMode ?? '-'}</td></tr>
                 <tr><td>Received via</td><td class="num">${collection.source === 'Vehicle' ? 'Driver (on delivery)' : 'Shop (direct)'}</td></tr>
+                <tr><td>Collected by</td><td class="num">${getCollectorName(collection)}</td></tr>
                 <tr><td>Status</td><td class="num">${collection.status ?? '-'}</td></tr>
                 ${collection.notes ? `<tr><td>Notes</td><td class="num">${collection.notes}</td></tr>` : ''}
             </tbody>
@@ -115,6 +125,7 @@ export function shareReceiptOnWhatsApp(
         ``,
         `*Amount received: ${formatInr(collection.amountCollected)}*`,
         `Mode: ${collection.paymentMode ?? '-'}`,
+        `Collected by: ${getCollectorName(collection)}`,
         collection.billNumber ? `Ref: ${collection.billNumber}` : '',
         ``,
         `Thank you for your payment!`,
