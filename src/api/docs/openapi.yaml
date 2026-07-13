@@ -2218,6 +2218,16 @@ components:
           type: string
         description:
           type: string
+        tentativePrice:
+          type: number
+          format: decimal
+          nullable: true
+          description: Provisional or estimated price for the hen type
+        billingPrice:
+          type: number
+          format: decimal
+          nullable: true
+          description: Actual price used for order billing and invoicing
         rates:
           type: array
           items:
@@ -2246,6 +2256,16 @@ components:
           type: string
         description:
           type: string
+        tentativePrice:
+          type: number
+          format: decimal
+          nullable: true
+          description: Provisional or estimated price for the hen type
+        billingPrice:
+          type: number
+          format: decimal
+          nullable: true
+          description: Actual price used for order billing and invoicing
         rates:
           type: array
           items:
