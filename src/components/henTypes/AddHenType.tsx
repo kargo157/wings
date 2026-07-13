@@ -25,8 +25,6 @@ const initialHenType: HenTypeInput = {
     code: '',
     name: '',
     description: '',
-    tentativePrice: null,
-    billingPrice: null,
     rates: ['Tentative Price', 'Billing Price'],
 };
 
@@ -106,28 +104,8 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
                         rows={2}
                         size='small'
                     />
-                    <TextField
-                        fullWidth
-                        label='Tentative Price'
-                        type='number'
-                        inputProps={{ step: '0.01', min: '0' }}
-                        value={formData.tentativePrice ?? ''}
-                        onChange={(e) => handleChange('tentativePrice', e.target.value ? parseFloat(e.target.value) : null)}
-                        helperText='Provisional or estimated price'
-                        size='small'
-                    />
-                    <TextField
-                        fullWidth
-                        label='Billing Price'
-                        type='number'
-                        inputProps={{ step: '0.01', min: '0' }}
-                        value={formData.billingPrice ?? ''}
-                        onChange={(e) => handleChange('billingPrice', e.target.value ? parseFloat(e.target.value) : null)}
-                        helperText='Actual price used for order billing'
-                        size='small'
-                    />
                     <RateNamesList
-                        rates={formData.rates || ['Tentative Price']}
+                        rates={formData.rates || ['Tentative Price', 'Billing Price']}
                         onRatesChange={(rates) => handleChange('rates', rates)}
                     />
                 </Box>

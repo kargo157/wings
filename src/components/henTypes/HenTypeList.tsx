@@ -59,28 +59,12 @@ export default function HenTypeList(): React.ReactElement {
     }, [henTypes, searchQuery]);
 
     const columns: GridColDef[] = [
-        { field: 'code', headerName: 'Code', width: 100 },
-        { field: 'name', headerName: 'Name', width: 140 },
-        {
-            field: 'tentativePrice',
-            headerName: 'Tentative Price',
-            width: 120,
-            renderCell: (params: GridRenderCellParams<HenType>) => (
-                <Box>{params.row.tentativePrice ? `₹${Number(params.row.tentativePrice).toFixed(2)}` : '-'}</Box>
-            ),
-        },
-        {
-            field: 'billingPrice',
-            headerName: 'Billing Price',
-            width: 120,
-            renderCell: (params: GridRenderCellParams<HenType>) => (
-                <Box>{params.row.billingPrice ? `₹${Number(params.row.billingPrice).toFixed(2)}` : '-'}</Box>
-            ),
-        },
+        { field: 'code', headerName: 'Code', width: 120 },
+        { field: 'name', headerName: 'Name', width: 180 },
         {
             field: 'rates',
             headerName: 'Rates',
-            width: 200,
+            width: 250,
             renderCell: (params: GridRenderCellParams<HenType>) => (
                 <Box sx={{ fontSize: '0.85rem' }}>
                     {Array.isArray(params.row.rates) ? params.row.rates.join(', ') : 'Tentative Price'}
