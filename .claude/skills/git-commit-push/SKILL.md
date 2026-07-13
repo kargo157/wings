@@ -1,6 +1,6 @@
 ---
 name: git-commit-push
-description: Automate git workflow by staging all changes, creating a commit with a message, and pushing to the remote branch. Use this skill whenever the user asks to "git add commit and push", "commit and push changes", "save changes to git", "push my work", or similar. The skill will stage all modifications, create a descriptive commit message, and push to the current branch.
+description: Automate git workflow by staging all changes, creating a commit with a message, and pushing to the remote branch. Use this skill whenever the user asks to "git add commit and push", "commit and push changes", "save changes to git", "push my work", or similar. Works for both WINGS repos (wings and wings-api); when changes span both, the workflow runs once per repo. The skill will stage all modifications, create a descriptive commit message, and push to the current branch.
 compatibility: Requires git to be installed and the repository to have a configured remote origin
 ---
 
@@ -14,6 +14,14 @@ This skill automates the complete git workflow:
 - **Push to remote**: `git push origin <branch>` to sync with GitHub
 
 Perfect for quickly saving your work without manually running three separate git commands.
+
+## Dual-Repo Rule (IMPORTANT)
+
+`wings` (frontend) and `wings-api` (backend) are **separate git repositories** with separate remotes and branches (e.g., `develop-ui` / `develop-api`).
+
+1. First run `git status` in **both** repos to see where changes live.
+2. If both repos have changes, run the full workflow **twice — API repo first, then UI** — each from its own directory.
+3. Never stage from the parent folder; always `cd` into the specific repo.
 
 ## When to Use This Skill
 
@@ -36,7 +44,7 @@ Trigger this skill when you want to:
 
 ### Pre-Commit Validation
 
-1. **Check git status:**
+1. **Check git status (per repo):**
    - Verify repository is initialized
    - Confirm a remote `origin` is configured
    - Display current branch name
@@ -44,11 +52,12 @@ Trigger this skill when you want to:
 
 2. **Ask for confirmation:**
    ```
-   Current branch: develop-ui
+   Repo: wings-api
+   Current branch: develop-api
    Files to commit: 5 modified, 2 new files
-   
+
    Commit message: "chore: update configuration and add documentation"
-   
+
    ✓ Proceed with git add, commit, and push?
    ```
 
@@ -67,14 +76,15 @@ Generate intelligent commit messages based on detected changes:
 - `perf:` — Performance improvements
 
 **Example messages:**
-- "feat: add git-commit-push skill for automated git workflow"
+- "feat(api): add delivery-expenses endpoint"
+- "feat(ui): add rates management page"
 - "fix: resolve TypeScript compilation errors"
 - "docs: update README with setup instructions"
 - "chore: update package.json dependencies"
 
 ### Execution Steps
 
-1. **Stage all changes:**
+1. **Stage all changes (from inside the repo):**
    ```bash
    git add .
    ```
@@ -98,20 +108,21 @@ Generate intelligent commit messages based on detected changes:
 
 ### Post-Push Status
 
-Display confirmation:
+Display confirmation (per repo):
 ```
 ✅ Changes Committed and Pushed
 
-Branch: develop-ui
-Commit: a1b2c3d4 - feat: add git-commit-push skill
+Repo: wings-api
+Branch: develop-api
+Commit: a1b2c3d4 - feat(api): add delivery-expenses endpoint
 Files changed: 5 modified, 2 new files
 Insertions: 247
 Deletions: 18
 
-Remote status: develop-ui → origin/develop-ui (up to date)
+Remote status: develop-api → origin/develop-api (up to date)
 
 🔗 View on GitHub:
-https://github.com/kargo157/wings/commit/a1b2c3d4
+https://github.com/kargo157/<repo>/commit/a1b2c3d4
 ```
 
 ## Commit Message Format
@@ -140,19 +151,19 @@ Closes #42
 
 | Type | When to Use | Example |
 |------|-------------|---------|
-| `feat` | New feature or functionality | Adding a new React component |
+| `feat` | New feature or functionality | New React component / API endpoint |
 | `fix` | Bug fix | Resolving a data parsing issue |
 | `docs` | Documentation changes | Updating README or guides |
 | `style` | Code style (no logic change) | Fixing eslint warnings |
 | `refactor` | Code restructuring | Extracting to utility function |
-| `perf` | Performance improvement | Optimizing render performance |
-| `test` | Adding/modifying tests | New component test coverage |
+| `perf` | Performance improvement | Optimizing render / database query |
+| `test` | Adding/modifying tests | New unit test coverage |
 | `chore` | Build, deps, config | Updating package.json |
 | `ci` | CI/CD changes | GitHub Actions workflow |
 
 ## Error Handling
 
-### Port Conflicts
+### Uncommitted Changes Review
 If you have uncommitted changes from unfinished work:
 ```
 ⚠️  Warning: Uncommitted changes detected in:
@@ -181,11 +192,11 @@ Fix:
 ```
 ❌ Push rejected — your branch is behind origin
 
-Your branch: develop-ui (3 commits ahead)
-Remote branch: develop-ui (5 commits ahead)
+Your branch: <branch> (3 commits ahead)
+Remote branch: <branch> (5 commits ahead)
 
 Fix:
-1. Pull latest: git pull origin develop-ui
+1. Pull latest: git pull origin <branch>
 2. Resolve conflicts manually
 3. Retry push
 ```
@@ -218,15 +229,14 @@ This skill always stages ALL changes. Use git manually if you need selective sta
 
 ## Success Criteria
 
-✅ All modified files staged with `git add .`
+✅ Changes staged from inside the correct repo (`git add .`)
 ✅ Commit created with descriptive message
 ✅ Changes pushed to remote branch
+✅ When both repos changed: two commits, two pushes (API first)
 ✅ Confirmation message shows commit SHA and stats
 ✅ GitHub URL provided for easy viewing
 
 ## Related Skills
 
-- `/git-status` — Check current git status
-- `/git-log` — View commit history
-- `/git-pull` — Fetch and merge remote changes
-- `/git-revert` — Undo last commit
+- `/create-branch` — Create a new feature branch from main
+- `/start-wings-servers` — Start both dev servers

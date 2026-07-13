@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/opt/homebrew/bin/graphify hook-guard search"
+            "command": "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"; if command -v graphify >/dev/null 2>&1; then exec graphify hook-guard search; fi; exit 0"
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/opt/homebrew/bin/graphify hook-guard read"
+            "command": "export PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"; if command -v graphify >/dev/null 2>&1; then exec graphify hook-guard read; fi; exit 0"
           }
         ]
       }

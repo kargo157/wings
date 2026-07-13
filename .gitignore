@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 qa/current/
 graphify-out/
+
+# Claude Code personal settings (machine-specific)
+.claude/settings.local.json
