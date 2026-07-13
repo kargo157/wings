@@ -9,6 +9,7 @@
 - [Shared Skills (Both Repos)](#shared-skills-both-repos)
 - [WINGS-API Backend Skills](#wings-api-backend-skills)
 - [WINGS Frontend Skills](#wings-frontend-skills)
+- [React Loading & Performance Skills (NEW)](#react-loading--performance-skills-new)
 - [Quick Start Examples](#quick-start-examples)
 
 ---
@@ -239,6 +240,57 @@ test('should create a new shop', async ({ page }) => {
 
 ---
 
+## 🚀 REACT LOADING & PERFORMANCE SKILLS (NEW)
+
+### 1. **react-query** (TanStack Query v5)
+**Status:** ✅ Installed | **Stack:** React + TanStack Query | **When:** Data fetching optimization
+
+| Usage | Command |
+|-------|---------|
+| Query caching patterns | `/react-query optimize query caching for collections` |
+| Request deduplication | `react-query parallel query patterns` |
+| Pagination optimization | `react-query cursor-based pagination` |
+
+**Quick Tips:**
+- We use TanStack Query v5 for all API calls
+- Optimize stale time settings for faster loads
+- Use `useQueries` for parallel requests
+- Enable Request Deduplication by default
+
+---
+
+### 2. **performance-optimization**
+**Status:** ✅ Installed | **When:** Fixing slow page loads
+
+| Usage | Command |
+|-------|---------|
+| Core Web Vitals | `/performance-optimization how to improve LCP?` |
+| Bundle analysis | `analyze my bundle size` |
+| Loading performance | `why is this page slow?` |
+
+**Quick Tips:**
+- Focus on: LCP (Largest Contentful Paint), FID (First Input Delay), CLS (Cumulative Layout Shift)
+- Use Vite dev server for fast iteration
+- Profile with React DevTools Profiler
+
+---
+
+### 3. **vercel-optimize**
+**Status:** ✅ Installed | **When:** Production build optimization
+
+| Usage | Command |
+|-------|---------|
+| Vite optimization | `/vercel-optimize how to reduce bundle?` |
+| Code splitting | `vercel optimize code splitting for routes` |
+| Image & asset loading | `optimize image loading strategy` |
+
+**Quick Tips:**
+- React.lazy() + Suspense for route-level code splitting
+- Vite's automatic chunk splitting for deps
+- Consider Image optimization for large tables
+
+---
+
 ---
 
 ## 💡 QUICK START EXAMPLES
@@ -283,21 +335,24 @@ test('should create a new shop', async ({ page }) => {
 
 ## 📚 SKILL MATRIX
 
-| Skill | Backend | Frontend | DevOps | Testing | Design |
-|-------|---------|----------|--------|---------|--------|
-| git-branch | ✅ | ✅ | ✅ | ✅ | ✅ |
-| git-commit-push | ✅ | ✅ | ✅ | ✅ | ✅ |
-| start-wings-servers | ✅ | ✅ | ✅ | ✅ | ✅ |
-| graphify | ✅ | ✅ | ✓ | ✓ | ✓ |
-| sequelize | ✅ | - | - | ✓ | - |
-| joi | ✅ | - | - | ✓ | - |
-| database-migration | ✅ | - | ✅ | ✓ | - |
-| nodejs-backend-patterns | ✅ | - | ✓ | ✓ | - |
-| playwright-e2e-testing | ✓ | ✅ | - | ✅ | - |
-| playwright-cli | ✓ | ✅ | - | ✅ | - |
-| rest-api-design | ✅ | ✅ | - | ✓ | ✓ |
-| vercel-react-best-practices | - | ✅ | - | ✓ | ✓ |
-| frontend-design | ✓ | ✅ | - | ✓ | ✅ |
+| Skill | Backend | Frontend | DevOps | Testing | Design | Perf |
+|-------|---------|----------|--------|---------|--------|------|
+| git-branch | ✅ | ✅ | ✅ | ✅ | ✅ | - |
+| git-commit-push | ✅ | ✅ | ✅ | ✅ | ✅ | - |
+| start-wings-servers | ✅ | ✅ | ✅ | ✅ | ✅ | - |
+| graphify | ✅ | ✅ | ✓ | ✓ | ✓ | - |
+| sequelize | ✅ | - | - | ✓ | - | - |
+| joi | ✅ | - | - | ✓ | - | - |
+| database-migration | ✅ | - | ✅ | ✓ | - | - |
+| nodejs-backend-patterns | ✅ | - | ✓ | ✓ | - | - |
+| playwright-e2e-testing | ✓ | ✅ | - | ✅ | - | - |
+| playwright-cli | ✓ | ✅ | - | ✅ | - | - |
+| rest-api-design | ✅ | ✅ | - | ✓ | ✓ | - |
+| vercel-react-best-practices | - | ✅ | - | ✓ | ✓ | ✓ |
+| frontend-design | ✓ | ✅ | - | ✓ | ✅ | - |
+| **react-query** | - | ✅ | - | - | - | ✅ |
+| **performance-optimization** | - | ✅ | ✓ | ✓ | - | ✅ |
+| **vercel-optimize** | - | ✅ | ✓ | - | - | ✅ |
 
 ---
 
@@ -329,6 +384,9 @@ Before Commit:
 4. **playwright-e2e-testing > manual testing** - automate your QA
 5. **vercel-react-best-practices prevents re-render bugs** - ask it BEFORE optimizing
 6. **frontend-design catches UX issues early** - review before PR
+7. **For slow page loads, ask react-query first** - Often the API calls are the bottleneck
+8. **performance-optimization helps with Core Web Vitals** - LCP, FID, CLS metrics
+9. **Use vercel-optimize for production bundle analysis** - Reduce chunk sizes with code splitting
 
 ---
 
@@ -338,7 +396,10 @@ Before Commit:
 |---------|----------|
 | "What does this function do?" | `graphify explain` |
 | "How are these modules connected?" | `graphify path` |
-| "Query is slow" | `sequelize` |
+| "Query is slow (API)" | `sequelize` OR `react-query` |
+| "Page loads slowly" | `performance-optimization` |
+| "TanStack Query needs optimization" | `react-query` |
+| "Bundle is too large" | `vercel-optimize` |
 | "Need a new schema field" | `database-migration` |
 | "How to validate this?" | `joi` |
 | "Component re-renders too much" | `vercel-react-best-practices` |
@@ -361,5 +422,6 @@ Before Commit:
 ---
 
 **Last Updated:** 2026-07-13  
-**Skills Count:** 18 total (9 per repo)  
+**Skills Count:** 21 total (13 in wings + 8 in wings-api)  
 **Status:** All operational ✅
+**New This Session:** react-query, performance-optimization, vercel-optimize (React loading optimization)
