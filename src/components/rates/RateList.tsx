@@ -378,7 +378,7 @@ export default function RateList(): React.ReactElement {
                     autoHeight
                     disableRowSelectionOnClick
                     sx={(t) => ({
-                        border: 'none',
+                        border: `1px solid ${t.palette.divider}`,
                         borderRadius: 3,
                         bgcolor: 'background.paper',
                         boxShadow: t.palette.mode === 'dark'
@@ -396,6 +396,16 @@ export default function RateList(): React.ReactElement {
                             color: 'text.secondary',
                         },
                         '& .MuiDataGrid-columnSeparator': { display: 'none' },
+                        // Ledger rules: hen type row / rate-name row / body separations
+                        '& .MuiDataGrid-columnHeader--filledGroup, & .MuiDataGrid-columnHeader--emptyGroup': {
+                            borderBottom: `1px solid ${t.palette.divider}`,
+                        },
+                        '& .MuiDataGrid-columnHeaders': {
+                            borderBottom: `2px solid ${alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.5 : 0.35)}`,
+                        },
+                        '& .MuiDataGrid-footerContainer': {
+                            borderTop: `1px solid ${t.palette.divider}`,
+                        },
                         // Hen type bands: alternating tint + dashed boundary between groups
                         '& .band-tint': {
                             bgcolor: alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.05 : 0.03),
@@ -409,7 +419,11 @@ export default function RateList(): React.ReactElement {
                                 bgcolor: alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.16 : 0.09),
                             },
                         },
-                        '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center' },
+                        '& .MuiDataGrid-cell': {
+                            display: 'flex',
+                            alignItems: 'center',
+                            borderTop: `1px solid ${t.palette.divider}`,
+                        },
                     })}
                 />
             )}
