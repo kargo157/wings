@@ -27,3 +27,37 @@ graphify-out/
 
 # Claude Code personal settings (machine-specific)
 .claude/settings.local.json
+
+# Claude Code skills (keep .claude/skills symlinks, ignore untracked marketplace cache)
+.agents/skills/
+!.agents/skills/database-migration/
+!.agents/skills/joi/
+!.agents/skills/nodejs-backend-patterns/
+!.agents/skills/sequelize/
+!.agents/skills/playwright-e2e-testing/
+!.agents/skills/playwright-cli/
+!.agents/skills/rest-api-design/
+!.agents/skills/vercel-react-best-practices/
+!.agents/skills/react-query/
+!.agents/skills/performance-optimization/
+!.agents/skills/vercel-optimize/
+
+# Only track specific Claude Code skills symlinks
+.claude/skills/
+!.claude/skills/database-migration
+!.claude/skills/joi
+!.claude/skills/nodejs-backend-patterns
+!.claude/skills/sequelize
+!.claude/skills/playwright-e2e-testing
+!.claude/skills/playwright-cli
+!.claude/skills/rest-api-design
+!.claude/skills/vercel-react-best-practices
+!.claude/skills/react-query
+!.claude/skills/performance-optimization
+!.claude/skills/vercel-optimize
+!.claude/skills/graphify
+!.claude/skills/git-branch
+!.claude/skills/git-commit-push
+!.claude/skills/start-wings-servers
+!.claude/skills/frontend-design
+!.claude/skills/vite
