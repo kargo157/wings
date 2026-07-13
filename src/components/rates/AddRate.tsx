@@ -20,6 +20,7 @@ import { usePostApiRates } from '../../api/generated/rates/rates';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { RateDetailInput } from '../../api/generated/models';
 import { format } from 'date-fns';
+import { henTypeColor } from './henTypeColors';
 
 interface AddRateProps {
     open: boolean;
@@ -166,17 +167,26 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                     />
 
                     <Stack spacing={1.5}>
-                        {henTypes.map((henType) => (
+                        {henTypes.map((henType, henTypeIndex) => (
                             <Paper
                                 key={henType.id}
-                                sx={{ p: 1.5, bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}
+                                elevation={0}
+                                sx={{
+                                    p: 1.5,
+                                    bgcolor: 'action.hover',
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    borderLeft: `3px solid ${henTypeColor(henTypeIndex)}`,
+                                    borderRadius: 2,
+                                }}
                             >
                                 <Stack spacing={1}>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: henTypeColor(henTypeIndex) }} />
                                         <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
                                             {henType.name}
                                         </Typography>
-                                        <Chip label={henType.code} size='small' variant='outlined' />
+                                        <Chip label={henType.code} size='small' variant='outlined' sx={{ height: 20, fontSize: '0.65rem' }} />
                                     </Box>
                                     {getRateNames(henType.rates).map((rateName) => (
                                         <TextField

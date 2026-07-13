@@ -90,7 +90,7 @@ export const ColorModeProvider = ({ children }: { children: ReactNode }) => {
                 MuiCssBaseline: {
                     styleOverrides: {
                         body: {
-                            scrollbarColor: '#6366F1 #0F172A',
+                            scrollbarColor: mode === 'dark' ? '#6366F1 #0F172A' : '#A5B4FC #F1F5F9',
                             '&::-webkit-scrollbar, & *::-webkit-scrollbar': {
                                 width: '8px',
                                 height: '8px',
