@@ -27,7 +27,7 @@ const initialHenType: HenTypeInput = {
     description: '',
     tentativePrice: null,
     billingPrice: null,
-    rates: ['Tentative Price'],
+    rates: ['Tentative Price', 'Billing Price'],
 };
 
 const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {

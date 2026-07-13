@@ -31,7 +31,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
         description: henType.description || '',
         tentativePrice: henType.tentativePrice || null,
         billingPrice: henType.billingPrice || null,
-        rates: henType.rates || ['Tentative Price'],
+        rates: henType.rates || ['Tentative Price', 'Billing Price'],
     });
     const [errors, setErrors] = useState<Partial<Record<keyof HenTypeInput, string>>>({});
     const { mutate: updateHenType, isPending, error: apiError } = usePutApiHenTypesId();
@@ -44,7 +44,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                 description: henType.description || '',
                 tentativePrice: henType.tentativePrice || null,
                 billingPrice: henType.billingPrice || null,
-                rates: henType.rates || ['Tentative Price'],
+                rates: henType.rates || ['Tentative Price', 'Billing Price'],
             });
         }
     }, [henType]);
@@ -74,7 +74,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
             description: henType.description || '',
             tentativePrice: henType.tentativePrice || null,
             billingPrice: henType.billingPrice || null,
-            rates: henType.rates || ['Tentative Price'],
+            rates: henType.rates || ['Tentative Price', 'Billing Price'],
         });
         setErrors({});
         onClose();
