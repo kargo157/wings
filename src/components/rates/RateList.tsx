@@ -1,5 +1,10 @@
 import { useState, useMemo } from 'react';
-import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
+import {
+    DataGrid,
+    type GridColDef,
+    type GridColumnGroupingModel,
+    type GridRenderCellParams,
+} from '@mui/x-data-grid';
 import {
     Box,
     Button,
@@ -24,10 +29,23 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useGetApiRates, getGetApiRatesQueryKey } from '../../api/generated/rates/rates';
-import type { Rate } from '../../api/generated/models';
+import type { Rate, RateDetail } from '../../api/generated/models';
 import AddRate from './AddRate';
 import EditRate from './EditRate';
 import DeleteRate from './DeleteRate';
+
+// Hen type group shown as a first-level header spanning its rate-name columns
+interface HenTypeGroup {
+    henTypeId: number;
+    name: string;
+    rateNames: string[];
+}
+
+const getDetailValue = (detail: RateDetail | undefined, rateName: string): number | null => {
+    const values = (detail?.values || {}) as Record<string, number | null>;
+    const match = Object.keys(values).find((k) => k.toLowerCase() === rateName.toLowerCase());
+    return match !== undefined && values[match] !== null ? Number(values[match]) : null;
+};
 
 export default function RateList(): React.ReactElement {
     const theme = useTheme();
@@ -50,49 +68,66 @@ export default function RateList(): React.ReactElement {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) {return rates;}
+        if (!searchQuery) { return rates; }
         const q = searchQuery.toLowerCase();
         return rates.filter((r) =>
             (r.date ? format(new Date(r.date), 'yyyy-MM-dd').toLowerCase().includes(q) : false) ||
             r.rateDetails?.some((d) => d.henType?.name?.toLowerCase().includes(q)) ||
-            r.rateDetails?.some((d) => {
-                const det = d as Record<string, unknown>;
-                return (
-                    det.vencob?.toString().includes(q) ||
-                    det.ctbta?.toString().includes(q) ||
-                    det.cpwa?.toString().includes(q)
-                );
-            }),
+            r.rateDetails?.some((d) =>
+                Object.values(d.values || {}).some((v) => v !== null && v !== undefined && String(v).includes(q)),
+            ),
         );
     }, [rates, searchQuery]);
 
-    // Collect available rate keys from rateDetails (vencob/ctbta/cpwa now live per detail)
-    const availableRates = useMemo(() => {
-        const rateNames = new Set<string>();
+    // First level: hen types; second level: each hen type's rate names
+    const henTypeGroups = useMemo((): HenTypeGroup[] => {
+        const groups = new Map<number, HenTypeGroup>();
         rates.forEach((rate) => {
             rate.rateDetails?.forEach((detail) => {
-                if ((detail as Record<string, unknown>).vencob != null) rateNames.add('vencob');
-                if ((detail as Record<string, unknown>).ctbta != null) rateNames.add('ctbta');
-                if ((detail as Record<string, unknown>).cpwa != null) rateNames.add('cpwa');
-            });
-        });
-        return Array.from(rateNames).sort();
-    }, [rates]);
-
-    const uniqueHenTypes = useMemo(() => {
-        const henTypeSet = new Set<string>();
-        rates.forEach((rate) => {
-            rate.rateDetails?.forEach((detail) => {
-                if (detail.henType?.name) {
-                    henTypeSet.add(detail.henType.name);
+                if (!detail.henTypeId || !detail.henType?.name) { return; }
+                const existing = groups.get(detail.henTypeId);
+                const configured = Array.isArray(detail.henType.rates) ? detail.henType.rates : [];
+                const valueKeys = Object.keys(detail.values || {});
+                if (!existing) {
+                    const rateNames = [...configured];
+                    valueKeys.forEach((k) => {
+                        if (!rateNames.some((n) => n.toLowerCase() === k.toLowerCase())) {
+                            rateNames.push(k);
+                        }
+                    });
+                    groups.set(detail.henTypeId, {
+                        henTypeId: detail.henTypeId,
+                        name: detail.henType.name,
+                        rateNames,
+                    });
+                } else {
+                    valueKeys.forEach((k) => {
+                        if (!existing.rateNames.some((n) => n.toLowerCase() === k.toLowerCase())) {
+                            existing.rateNames.push(k);
+                        }
+                    });
                 }
             });
         });
-        return Array.from(henTypeSet).sort();
+        return Array.from(groups.values()).sort((a, b) => a.henTypeId - b.henTypeId);
     }, [rates]);
 
     const columns: GridColDef[] = useMemo(() => {
-        const baseColumns: GridColDef[] = [
+        const valueColumns: GridColDef[] = henTypeGroups.flatMap((group) =>
+            group.rateNames.map((rateName): GridColDef => ({
+                field: `ht_${group.henTypeId}_${rateName}`,
+                headerName: rateName,
+                width: 110,
+                sortable: false,
+                renderCell: (params: GridRenderCellParams<Rate>) => {
+                    const detail = params.row.rateDetails?.find((d) => d.henTypeId === group.henTypeId);
+                    const value = getDetailValue(detail, rateName);
+                    return value !== null ? `₹${value.toFixed(2)}` : '-';
+                },
+            })),
+        );
+
+        return [
             {
                 field: 'date',
                 headerName: 'Date',
@@ -100,47 +135,7 @@ export default function RateList(): React.ReactElement {
                 renderCell: (params: GridRenderCellParams<Rate>) =>
                     params.value ? format(new Date(params.value), 'yyyy-MM-dd') : '-',
             },
-        ];
-
-        // Rate columns (vencob/ctbta/cpwa) — sourced from the first detail that has them
-        const rateColumns = availableRates.map((rateName) => ({
-            field: rateName,
-            headerName: rateName.toUpperCase(),
-            width: 100,
-            renderCell: (params: GridRenderCellParams<Rate>) => {
-                const detail = params.row.rateDetails?.find(
-                    (d) => (d as Record<string, unknown>)[rateName] != null
-                );
-                const value = detail ? (detail as Record<string, unknown>)[rateName] : null;
-                return value != null ? `₹${Number(value).toFixed(2)}` : '-';
-            },
-        }));
-
-        const henTypeColumns = uniqueHenTypes.map((henType) => ({
-            field: `henType_${henType}`,
-            headerName: henType,
-            width: 140,
-            sortable: false,
-            renderCell: (params: GridRenderCellParams<Rate>) => {
-                const detail = params.row.rateDetails?.find((d: NonNullable<Rate['rateDetails']>[number]) => d.henType?.name === henType);
-                if (!detail) {return '-';}
-                return (
-                    <Stack spacing={0.2} sx={{ py: 0.3 }}>
-                        <Typography variant='caption' sx={{ fontWeight: 600 }}>
-                            ₹{Number(detail.tentativeRate).toFixed(2)}
-                        </Typography>
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
-                            {Number(detail.avgWeightPerHen).toFixed(2)} kg
-                        </Typography>
-                    </Stack>
-                );
-            },
-        }));
-
-        return [
-            ...baseColumns,
-            ...rateColumns,
-            ...henTypeColumns,
+            ...valueColumns,
             {
                 field: 'actions',
                 headerName: 'Actions',
@@ -177,7 +172,18 @@ export default function RateList(): React.ReactElement {
                 ),
             },
         ];
-    }, [uniqueHenTypes, availableRates]);
+    }, [henTypeGroups]);
+
+    // Hen type name spans its rate-name columns as a grouped header
+    const columnGroupingModel: GridColumnGroupingModel = useMemo(() =>
+        henTypeGroups.map((group) => ({
+            groupId: `group_${group.henTypeId}`,
+            headerName: group.name,
+            headerAlign: 'center' as const,
+            children: group.rateNames.map((rateName) => ({
+                field: `ht_${group.henTypeId}_${rateName}`,
+            })),
+        })), [henTypeGroups]);
 
     if (isLoading) {
         return (
@@ -264,29 +270,19 @@ export default function RateList(): React.ReactElement {
                                             {format(new Date(rate.date || new Date()), 'dd MMM yyyy')}
                                         </Typography>
                                     </Box>
-                                    <Typography variant='caption' color='text.secondary'>
-                                        {availableRates.map((rateKey) => {
-                                            const detail = rate.rateDetails?.find(
-                                                (d) => (d as Record<string, unknown>)[rateKey] != null
-                                            );
-                                            const value = detail ? (detail as Record<string, unknown>)[rateKey] : null;
-                                            return value != null ? `${rateKey.toUpperCase()}: ₹${Number(value).toFixed(2)}` : null;
-                                        }).filter(Boolean).join(' • ')}
-                                    </Typography>
-                                    <Divider />
-                                    <Typography variant='caption' color='text.secondary'>
-                                        Hen Types: {rate.rateDetails?.length || 0}
-                                    </Typography>
-                                    {rate.rateDetails && rate.rateDetails.length > 0 && (
-                                        <Box sx={{ pt: 1 }}>
-                                            <Typography variant='caption' sx={{ fontWeight: 600 }}>Details:</Typography>
-                                            {rate.rateDetails.map((detail) => (
-                                                <Typography key={detail.id} variant='caption' display='block'>
-                                                    {detail.henType?.name}: ₹{Number(detail.tentativeRate).toFixed(2)} ({Number(detail.avgWeightPerHen).toFixed(2)} kg)
+                                    {rate.rateDetails?.map((detail) => (
+                                        <Box key={detail.id}>
+                                            <Divider sx={{ mb: 0.5 }} />
+                                            <Typography variant='caption' sx={{ fontWeight: 700 }}>
+                                                {detail.henType?.name}
+                                            </Typography>
+                                            {Object.entries(detail.values || {}).map(([rateName, value]) => (
+                                                <Typography key={rateName} variant='caption' display='block' color='text.secondary'>
+                                                    {rateName}: {value !== null && value !== undefined ? `₹${Number(value).toFixed(2)}` : '-'}
                                                 </Typography>
                                             ))}
                                         </Box>
-                                    )}
+                                    ))}
                                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, pt: 1 }}>
                                         <Tooltip title='Edit'>
                                             <IconButton
@@ -322,6 +318,7 @@ export default function RateList(): React.ReactElement {
                 <DataGrid
                     rows={rows}
                     columns={columns}
+                    columnGroupingModel={columnGroupingModel}
                     getRowId={(row) => row.id}
                     getRowHeight={() => 'auto'}
                     initialState={{

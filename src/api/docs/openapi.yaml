@@ -3291,9 +3291,10 @@ components:
     RateDetail:
       type: object
       description: |
-        Hen type specific rate details. The vencob, ctbta, cpwa fields are optional and typically set to null
-        for hen types not configured with them. The henType.rates array controls which pricing fields are expected
-        for each hen type (e.g. Broiler: [vencob, CTBTA, CPWA]; Layer: [Tentative Price] only).
+        Hen type specific rate values. The values object is keyed by the hen type's
+        configured rate names (henType.rates), e.g. Broiler → { "vencob": 120.5,
+        "CTBTA": 95.25, "CPWA": 110.75 }; Layer → { "Tentative Price": 100.75,
+        "Billing Price": 98.5 }.
       properties:
         id:
           type: integer
@@ -3301,24 +3302,12 @@ components:
           type: integer
         henTypeId:
           type: integer
-        tentativeRate:
-          type: number
-          format: float
-        avgWeightPerHen:
-          type: number
-          format: float
-        vencob:
-          type: number
-          format: float
-          nullable: true
-        ctbta:
-          type: number
-          format: float
-          nullable: true
-        cpwa:
-          type: number
-          format: float
-          nullable: true
+        values:
+          type: object
+          description: Rate values keyed by the hen type's configured rate names
+          additionalProperties:
+            type: number
+            nullable: true
         henType:
           type: object
           properties:
@@ -3360,36 +3349,23 @@ components:
     RateDetailInput:
       type: object
       description: |
-        Hen type rate details for input. vencob, ctbta, cpwa are optional fields (can be null).
-        Include them only if configured in the hen type's rates array. Note: although HenType.rates
-        may use mixed-case keys (e.g. "CTBTA", "CPWA"), request bodies normalize them to lowercase
-        (vencob, ctbta, cpwa). Example: Broiler (rates: [vencob, CTBTA, CPWA]) should include all three;
-        Layer (rates: [Tentative Price]) should omit them or set to null.
+        Hen type rate values for input. The values object must be keyed by rate names
+        configured on the hen type (henType.rates); keys are matched case-insensitively
+        and stored under the hen type's canonical rate names. Unknown keys are rejected
+        with a 400. Example: Broiler (rates: [vencob, CTBTA, CPWA, Tentative Price,
+        Billing Price]) → { "CTBTA": 95.25, "CPWA": 110.75 }.
       required:
         - henTypeId
-        - tentativeRate
-        - avgWeightPerHen
+        - values
       properties:
         henTypeId:
           type: integer
-        tentativeRate:
-          type: number
-          format: float
-        avgWeightPerHen:
-          type: number
-          format: float
-        vencob:
-          type: number
-          format: float
-          nullable: true
-        ctbta:
-          type: number
-          format: float
-          nullable: true
-        cpwa:
-          type: number
-          format: float
-          nullable: true
+        values:
+          type: object
+          description: Rate values keyed by the hen type's configured rate names
+          additionalProperties:
+            type: number
+            nullable: true
 
     RateUpdateInput:
       type: object

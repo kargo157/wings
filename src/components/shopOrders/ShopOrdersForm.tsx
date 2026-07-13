@@ -56,17 +56,25 @@ const defaultFormState: FormData = {
     rateId: undefined,
 };
 
+// Rate values live in detail.values keyed by the hen type's configured
+// rate names; keys are matched case-insensitively
+const getRateValueByName = (detail: NonNullable<Rate['rateDetails']>[number] | undefined, rateName: string): number | undefined => {
+    const values = (detail?.values || {}) as Record<string, number | null>;
+    const match = Object.keys(values).find(k => k.toLowerCase() === rateName.toLowerCase());
+    return match !== undefined && values[match] !== null && values[match] !== undefined ? Number(values[match]) : undefined;
+};
+
 const getRateDetailValue = (rate: Rate, key: string): number => {
     for (const detail of rate.rateDetails ?? []) {
-        const val = (detail as Record<string, unknown>)[key];
-        if (val != null) return Number(val);
+        const val = getRateValueByName(detail, key);
+        if (val !== undefined) {return val;}
     }
     return 0;
 };
 
 const getEffectivePrice = (rate: Rate, choosePrice?: string | null): number => {
-    if (choosePrice === 'CTBTA') return getRateDetailValue(rate, 'ctbta');
-    if (choosePrice === 'CPWA') return getRateDetailValue(rate, 'cpwa');
+    if (choosePrice === 'CTBTA') {return getRateDetailValue(rate, 'ctbta');}
+    if (choosePrice === 'CPWA') {return getRateDetailValue(rate, 'cpwa');}
     return getRateDetailValue(rate, 'vencob');
 };
 
@@ -82,7 +90,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
 
     // Active rate = whichever rate is linked (could be today's or a manually picked one)
     const getActiveRate = (): Rate | undefined => {
-        if (!formData.rateId) return todayRate;
+        if (!formData.rateId) {return todayRate;}
         return allRates.find(r => r.id === formData.rateId) ?? todayRate;
     };
 
@@ -141,13 +149,15 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     const activeRate = getActiveRate();
 
     const getAvgWeight = (henTypeCode: string): number | undefined => {
-        if (!activeRate?.rateDetails) return undefined;
-        return activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.avgWeightPerHen;
+        if (!activeRate?.rateDetails) {return undefined;}
+        const detail = activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode);
+        return getRateValueByName(detail, 'Avg Weight Per Hen');
     };
 
     const getTentativeRate = (henTypeCode: string): number | undefined => {
-        if (!activeRate?.rateDetails) return undefined;
-        return activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode)?.tentativeRate;
+        if (!activeRate?.rateDetails) {return undefined;}
+        const detail = activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode);
+        return getRateValueByName(detail, 'Tentative Price');
     };
 
     const handleOrderDetailChange = (
@@ -160,7 +170,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
             const existingIndex = currentDetails.findIndex(d => d.henType === henType);
             const newDetails = [...currentDetails];
 
-            let updatedEntry: ShopOrderInputOrderDetailsItem =
+            const updatedEntry: ShopOrderInputOrderDetailsItem =
                 existingIndex >= 0
                     ? { ...newDetails[existingIndex], [field]: value }
                     : {
@@ -246,7 +256,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                 size='small'
                                 renderValue={(val) => {
                                     const s = shopsData?.data?.find(sh => sh.id === val);
-                                    if (!s) return '';
+                                    if (!s) {return '';}
                                     const meta = [(s as { zone?: string }).zone, s.code].filter(Boolean).join(' · ');
                                     return (
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
