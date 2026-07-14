@@ -27,7 +27,7 @@ graphify-out/
 
 # Claude Code personal settings (machine-specific)
 .claude/settings.local.json
-
+.playwright-mcp
 # Claude Code skills (keep .claude/skills symlinks, ignore untracked marketplace cache)
 .agents/skills/
 !.agents/skills/database-migration/

@@ -300,7 +300,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 headerName: 'Gross Diff (₹)',
                 width: 140,
                 type: 'number',
-                valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const diff = Number(params.value || 0);
+                    const billAmt = Number(params.row.billingAmount || 0);
+                    const pct = billAmt ? ((diff / billAmt) * 100).toFixed(1) : '0.0';
+                    const color = diff > 0 ? 'success.main' : diff < 0 ? 'error.main' : 'inherit';
+                    return <Box sx={{ color, fontWeight: 600 }}>₹{diff.toLocaleString('en-IN', { minimumFractionDigits: 2 })} <span style={{ opacity: 0.7, fontSize: '0.8em', fontWeight: 400 }}>({pct}%)</span></Box>;
+                },
             },
             {
                 field: 'actions',
