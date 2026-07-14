@@ -70,12 +70,14 @@ export interface PoultryOrder {
    */
   billingPrice?: number | null;
   /**
-   * Calculated as totalWeight * billingPrice; null until billingPrice is set
+   * Calculated as totalWeight * billingPrice (same manner as tentativeAmount); null until billingPrice is set
    * @nullable
    */
   readonly billingAmount?: number | null;
+  /** Realized shop sales linked to this poultry order (sum of shop order amounts) */
+  readonly totalRevenue?: number;
   /**
-   * Calculated as billingAmount - tentativeAmount; null until billingPrice is set
+   * Gross difference — totalRevenue minus billingAmount (falls back to tentativeAmount while billingPrice is not set); null until sales exist
    * @nullable
    */
   readonly difference?: number | null;

@@ -21,7 +21,13 @@ export interface PoultryStats {
   totalDeliveredWeight?: number;
   averageBirdWeight?: number;
   totalTentativeAmount?: number;
+  /** Sum of totalWeight * billingPrice across orders (same manner as tentative) */
   totalBillingAmount?: number;
+  /** Purchase cost basis — billing price per order when available, else tentative price */
+  totalCostAmount?: number;
+  /** Realized shop sales in the period */
+  totalRevenue?: number;
   totalExpenseAmount?: number;
+  /** Gross difference — totalRevenue minus totalCostAmount minus expenses */
   differenceAmount?: number;
 }

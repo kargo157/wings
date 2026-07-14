@@ -2394,6 +2394,8 @@ components:
             birds: { type: integer }
             weight: { type: number }
             tentativeAmount: { type: number }
+            billingAmount: { type: number, description: Sum of totalWeight * billingPrice }
+            amount: { type: number, description: Purchase cost — billing price when available, else tentative }
         sales:
           type: object
           properties:
@@ -2850,13 +2852,18 @@ components:
           format: float
           readOnly: true
           nullable: true
-          description: Calculated as totalWeight * billingPrice; null until billingPrice is set
+          description: Calculated as totalWeight * billingPrice (same manner as tentativeAmount); null until billingPrice is set
+        totalRevenue:
+          type: number
+          format: float
+          readOnly: true
+          description: Realized shop sales linked to this poultry order (sum of shop order amounts)
         difference:
           type: number
           format: float
           readOnly: true
           nullable: true
-          description: Calculated as billingAmount - tentativeAmount; null until billingPrice is set
+          description: Gross difference — totalRevenue minus billingAmount (falls back to tentativeAmount while billingPrice is not set); null until sales exist
         status:
           type: string
           enum: [Pending, Loaded, In Transit, Completed]
@@ -3259,10 +3266,18 @@ components:
           type: number
         totalBillingAmount:
           type: number
+          description: Sum of totalWeight * billingPrice across orders (same manner as tentative)
+        totalCostAmount:
+          type: number
+          description: Purchase cost basis — billing price per order when available, else tentative price
+        totalRevenue:
+          type: number
+          description: Realized shop sales in the period
         totalExpenseAmount:
           type: number
         differenceAmount:
           type: number
+          description: Gross difference — totalRevenue minus totalCostAmount minus expenses
 
     Rate:
       type: object

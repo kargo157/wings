@@ -19,4 +19,8 @@ export type DashboardSummaryPurchases = {
   birds?: number;
   weight?: number;
   tentativeAmount?: number;
+  /** Sum of totalWeight * billingPrice */
+  billingAmount?: number;
+  /** Purchase cost — billing price when available */
+  amount?: number;
 };
