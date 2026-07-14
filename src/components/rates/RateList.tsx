@@ -398,10 +398,13 @@ export default function RateList(): React.ReactElement {
                         '& .MuiDataGrid-columnSeparator': { display: 'none' },
                         // Ledger rules: hen type row / rate-name row / body separations
                         '& .MuiDataGrid-columnHeader--filledGroup, & .MuiDataGrid-columnHeader--emptyGroup': {
-                            borderBottom: `1px solid ${t.palette.divider}`,
+                            borderBottom: `2px solid ${alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.4 : 0.3)}`,
+                            borderLeft: `1px solid ${t.palette.divider}`,
+                            borderRight: `1px solid ${t.palette.divider}`,
                         },
                         '& .MuiDataGrid-columnHeaders': {
                             borderBottom: `2px solid ${alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.5 : 0.35)}`,
+                            borderTop: `1px solid ${t.palette.divider}`,
                         },
                         '& .MuiDataGrid-footerContainer': {
                             borderTop: `1px solid ${t.palette.divider}`,
