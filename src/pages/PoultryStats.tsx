@@ -55,11 +55,11 @@ export default function PoultryStats() {
     const stats = statsData.data;
     const ordersArray = ordersData?.data || [];
 
-    const marginPct = stats.differenceAmount && stats.totalBillingAmount
-        ? ((stats.differenceAmount / stats.totalBillingAmount) * 100).toFixed(2)
+    const marginPct = stats.differenceAmount && stats.totalRevenue
+        ? ((stats.differenceAmount / stats.totalRevenue) * 100).toFixed(2)
         : '0.00';
-    const expensePct = stats.totalExpenseAmount && stats.totalBillingAmount
-        ? ((stats.totalExpenseAmount / stats.totalBillingAmount) * 100).toFixed(2)
+    const expensePct = stats.totalExpenseAmount && stats.totalRevenue
+        ? ((stats.totalExpenseAmount / stats.totalRevenue) * 100).toFixed(2)
         : '0.00';
 
     const kpiCards = [
@@ -68,7 +68,8 @@ export default function PoultryStats() {
         { title: 'Total Net Wt (kg)', value: stats.totalWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize='medium' color='info' /> },
         { title: 'Avg Bird Wt (kg)', value: stats.averageBirdWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <TrendingUpIcon fontSize='medium' color='success' /> },
         { title: 'Delivered Wt (kg)', value: stats.totalDeliveredWeight?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <ScaleIcon fontSize='medium' color='warning' /> },
-        { title: 'Total Revenue (₹)', value: stats.totalBillingAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize='medium' color='success' /> },
+        { title: 'Total Revenue (₹)', value: stats.totalRevenue?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize='medium' color='success' /> },
+        { title: 'Billing Amount (₹)', value: stats.totalBillingAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 }), icon: <AttachMoneyIcon fontSize='medium' color='info' /> },
         { title: 'Total Expenses (₹)', value: `${stats.totalExpenseAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${expensePct}%)`, icon: <MoneyOffIcon fontSize='medium' color='error' /> },
         { title: 'Net Margin/Diff (₹)', value: `${stats.differenceAmount?.toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${marginPct}%)`, icon: <AttachMoneyIcon fontSize='medium' sx={{ color: stats.differenceAmount && stats.differenceAmount > 0 ? 'success.main' : 'error.main' }} /> },
     ];
@@ -82,21 +83,22 @@ export default function PoultryStats() {
         { field: 'averageBirdWeight', headerName: 'Avg Bird (kg)', width: 130, type: 'number', valueFormatter: (val) => val ? Number(val).toFixed(2) : '-' },
         { field: 'tentativePrice', headerName: 'Mkt Rate', width: 110, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toFixed(2)}` : '-' },
         { field: 'billingPrice', headerName: 'Bill Rate', width: 110, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toFixed(2)}` : '-' },
-        { field: 'billingAmount', headerName: 'Total Rev (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
+        { field: 'billingAmount', headerName: 'Billing Amount (₹)', width: 150, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
+        { field: 'totalRevenue', headerName: 'Total Rev (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
         { field: 'difference', headerName: 'Gross Diff (₹)', width: 130, type: 'number', valueFormatter: (val) => val ? `₹${Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '-' },
         {
             field: 'totalExpense', headerName: 'Expense (₹)', width: 130, type: 'number', renderCell: (params) => {
                 const exp = Number(params.value || 0);
-                const billAmt = Number(params.row.billingAmount || 0);
-                const pct = billAmt ? ((exp / billAmt) * 100).toFixed(1) : '0.0';
+                const revenue = Number(params.row.totalRevenue || 0);
+                const pct = revenue ? ((exp / revenue) * 100).toFixed(1) : '0.0';
                 return <Box>₹{exp.toFixed(2)} <span style={{ opacity: 0.6, fontSize: '0.8em' }}>({pct}%)</span></Box>;
             },
         },
         {
             field: 'netMargin', headerName: 'Net Margin (₹)', width: 150, type: 'number', renderCell: (params) => {
                 const margin = Number(params.value || 0);
-                const billAmt = Number(params.row.billingAmount || 0);
-                const pct = billAmt ? ((margin / billAmt) * 100).toFixed(1) : '0.0';
+                const revenue = Number(params.row.totalRevenue || 0);
+                const pct = revenue ? ((margin / revenue) * 100).toFixed(1) : '0.0';
                 const color = margin > 0 ? 'success.main' : margin < 0 ? 'error.main' : 'inherit';
                 return <Box sx={{ color, fontWeight: 600 }}>₹{margin.toLocaleString('en-IN', { minimumFractionDigits: 2 })} <span style={{ opacity: 0.7, fontSize: '0.8em', fontWeight: 400 }}>({pct}%)</span></Box>;
             },

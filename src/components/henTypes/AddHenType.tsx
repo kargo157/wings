@@ -25,7 +25,7 @@ const initialHenType: HenTypeInput = {
     code: '',
     name: '',
     description: '',
-    rates: ['Tentative Price'],
+    rates: ['Tentative Price', 'Billing Price'],
 };
 
 const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
@@ -105,7 +105,7 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
                         size='small'
                     />
                     <RateNamesList
-                        rates={formData.rates || ['Tentative Price']}
+                        rates={formData.rates || ['Tentative Price', 'Billing Price']}
                         onRatesChange={(rates) => handleChange('rates', rates)}
                     />
                 </Box>

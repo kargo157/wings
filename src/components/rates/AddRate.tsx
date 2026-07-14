@@ -11,19 +11,16 @@ import {
     useTheme,
     useMediaQuery,
     Stack,
-    IconButton,
-    Tooltip,
     Paper,
     Typography,
-    MenuItem,
+    Chip,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
 import { DatePicker } from '@mui/x-date-pickers';
 import { usePostApiRates } from '../../api/generated/rates/rates';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { RateDetailInput } from '../../api/generated/models';
 import { format } from 'date-fns';
+import { henTypeColor } from './henTypeColors';
 
 interface AddRateProps {
     open: boolean;
@@ -31,16 +28,8 @@ interface AddRateProps {
     onSuccess: () => void;
 }
 
-interface RateDetailWithRates extends RateDetailInput {
-    vencob?: number;
-    ctbta?: number;
-    cpwa?: number;
-}
-
-interface RateForm {
-    date: Date;
-    rateDetails: RateDetailWithRates[];
-}
+// Values entered per hen type, keyed by rate name (kept as strings while editing)
+type ValuesByHenType = Record<number, Record<string, string>>;
 
 const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
     const theme = useTheme();
@@ -48,77 +37,65 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
     const { data: henTypesResponse, isLoading: isLoadingHenTypes } = useGetApiHenTypes();
     const henTypes = henTypesResponse?.data || [];
 
-    const [formData, setFormData] = useState<RateForm>({
-        date: new Date(),
-        rateDetails: [],
-    });
-
-    const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
+    const [date, setDate] = useState<Date>(new Date());
+    const [values, setValues] = useState<ValuesByHenType>({});
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const { mutate: createRate, isPending, error: apiError } = usePostApiRates();
 
     useEffect(() => {
-        if (open && henTypes.length > 0 && formData.rateDetails.length === 0) {
-            const defaultDetails = henTypes.map((henType) => ({
-                henTypeId: henType.id || 0,
-                tentativeRate: 0,
-                avgWeightPerHen: 0,
-                vencob: undefined,
-                ctbta: undefined,
-                cpwa: undefined,
-            }));
-
-            setFormData((prev) => ({
-                ...prev,
-                rateDetails: defaultDetails,
-            }));
+        if (open) {
+            setDate(new Date());
+            setValues({});
+            setErrors({});
         }
-    }, [open, henTypes]);
+    }, [open]);
 
-    const EXCLUDED_RATE_KEYS = new Set(['tentative price', 'tentative rate', 'tentativerate', 'tentativeprice']);
+    const getRateNames = (henTypeRates?: string[]): string[] =>
+        Array.isArray(henTypeRates) ? henTypeRates : [];
 
-    // Normalized to lowercase so keys match the RateDetail fields (vencob/ctbta/cpwa)
-    // regardless of how they are cased in henType.rates (e.g. "CTBTA").
-    const getHenTypeRates = (henTypeId: number): string[] => {
-        const henType = henTypes.find((h) => h.id === henTypeId);
-        return (henType?.rates || [])
-            .map((r) => r.toLowerCase())
-            .filter((r) => !EXCLUDED_RATE_KEYS.has(r));
+    const handleValueChange = (henTypeId: number, rateName: string, value: string) => {
+        setValues((prev) => ({
+            ...prev,
+            [henTypeId]: { ...prev[henTypeId], [rateName]: value },
+        }));
+        if (errors[`${henTypeId}_${rateName}`]) {
+            setErrors((prev) => ({ ...prev, [`${henTypeId}_${rateName}`]: '' }));
+        }
     };
 
-    const RATE_FIELD_LABELS: Record<string, string> = {
-        vencob: 'VENCOB (₹)',
-        ctbta: 'CTBTA (₹)',
-        cpwa: 'CPWA (₹)',
+    // Hen types with no values entered are skipped; empty inputs are omitted
+    const buildRateDetails = (): RateDetailInput[] => {
+        const details: RateDetailInput[] = [];
+        henTypes.forEach((henType) => {
+            if (!henType.id) { return; }
+            const entered = values[henType.id] || {};
+            const cleaned: Record<string, number> = {};
+            getRateNames(henType.rates).forEach((rateName) => {
+                const raw = entered[rateName];
+                if (raw !== undefined && raw !== '') {
+                    cleaned[rateName] = parseFloat(raw);
+                }
+            });
+            if (Object.keys(cleaned).length > 0) {
+                details.push({ henTypeId: henType.id, values: cleaned });
+            }
+        });
+        return details;
     };
 
-    const getRateFieldLabel = (rateKey: string): string =>
-        RATE_FIELD_LABELS[rateKey.toLowerCase()] || rateKey.toUpperCase();
+    const validateForm = (details: RateDetailInput[]) => {
+        const newErrors: Record<string, string> = {};
 
-    const validateForm = () => {
-        const newErrors: Partial<Record<string, string>> = {};
-
-        if (!formData.date) {
+        if (!date) {
             newErrors.date = 'Date is required';
         }
-
-        if (!formData.rateDetails || formData.rateDetails.length === 0) {
-            newErrors.rateDetails = 'At least one rate detail is required';
+        if (details.length === 0) {
+            newErrors.form = 'Enter at least one rate value';
         }
-
-        formData.rateDetails?.forEach((detail, index) => {
-            if (!detail.henTypeId || detail.henTypeId === 0) {
-                newErrors[`detail_${index}_henTypeId`] = 'Hen type is required';
-            }
-            if (detail.tentativeRate === undefined || detail.tentativeRate === null || detail.tentativeRate < 0) {
-                newErrors[`detail_${index}_tentativeRate`] = 'Tentative rate is required';
-            }
-            if (detail.avgWeightPerHen === undefined || detail.avgWeightPerHen === null || detail.avgWeightPerHen < 0) {
-                newErrors[`detail_${index}_avgWeightPerHen`] = 'Avg weight is required';
-            }
-            getHenTypeRates(detail.henTypeId || 0).forEach((rateKey) => {
-                const val = detail[rateKey as keyof RateDetailWithRates] as number | undefined;
-                if (val === undefined || val === null || val < 0) {
-                    newErrors[`detail_${index}_${rateKey}`] = `${getRateFieldLabel(rateKey)} is required`;
+        details.forEach((detail) => {
+            Object.entries(detail.values).forEach(([rateName, value]) => {
+                if (value === null || Number.isNaN(value) || Number(value) < 0) {
+                    newErrors[`${detail.henTypeId}_${rateName}`] = 'Enter a valid amount';
                 }
             });
         });
@@ -128,26 +105,10 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
     };
 
     const handleSubmit = () => {
-        if (validateForm()) {
-            const cleanedRateDetails = formData.rateDetails.map((detail) => {
-                const henTypeRates = getHenTypeRates(detail.henTypeId || 0);
-                return {
-                    henTypeId: detail.henTypeId,
-                    tentativeRate: detail.tentativeRate,
-                    avgWeightPerHen: detail.avgWeightPerHen,
-                    vencob: henTypeRates.includes('vencob') ? (detail.vencob ?? null) : null,
-                    ctbta: henTypeRates.includes('ctbta') ? (detail.ctbta ?? null) : null,
-                    cpwa: henTypeRates.includes('cpwa') ? (detail.cpwa ?? null) : null,
-                };
-            });
-
+        const rateDetails = buildRateDetails();
+        if (validateForm(rateDetails)) {
             createRate(
-                {
-                    data: {
-                        date: format(formData.date, 'yyyy-MM-dd'),
-                        rateDetails: cleanedRateDetails,
-                    },
-                },
+                { data: { date: format(date, 'yyyy-MM-dd'), rateDetails } },
                 {
                     onSuccess: () => {
                         handleClose();
@@ -159,56 +120,9 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
     };
 
     const handleClose = () => {
-        setFormData({
-            date: new Date(),
-            rateDetails: [],
-        });
+        setValues({});
         setErrors({});
         onClose();
-    };
-
-    const handleChange = (field: keyof RateForm, value: string | number | undefined | Date) => {
-        setFormData((prev) => ({ ...prev, [field]: value }));
-        if (errors[field]) {
-            setErrors((prev) => ({ ...prev, [field]: '' }));
-        }
-    };
-
-    const handleAddDetail = () => {
-        setFormData((prev) => ({
-            ...prev,
-            rateDetails: [
-                ...prev.rateDetails,
-                {
-                    henTypeId: 0,
-                    tentativeRate: 0,
-                    avgWeightPerHen: 0,
-                    vencob: undefined,
-                    ctbta: undefined,
-                    cpwa: undefined,
-                },
-            ],
-        }));
-    };
-
-    const handleUpdateDetail = (index: number, field: keyof RateDetailWithRates, value: string | number | undefined) => {
-        setFormData((prev) => {
-            const newDetails = [...prev.rateDetails];
-            const numValue = typeof value === 'string' ? (value ? parseFloat(value) : undefined) : value;
-            newDetails[index] = { ...newDetails[index], [field]: numValue };
-            return { ...prev, rateDetails: newDetails };
-        });
-        setErrors((prev) => ({
-            ...prev,
-            [`detail_${index}_${field}`]: '',
-        }));
-    };
-
-    const handleRemoveDetail = (index: number) => {
-        setFormData((prev) => ({
-            ...prev,
-            rateDetails: prev.rateDetails.filter((_, i) => i !== index),
-        }));
     };
 
     return (
@@ -220,6 +134,11 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                 {apiError && (
                     <Alert severity='error' sx={{ mb: 2 }}>
                         Failed to create rate: {apiError.message}
+                    </Alert>
+                )}
+                {errors.form && (
+                    <Alert severity='error' sx={{ mb: 2 }}>
+                        {errors.form}
                     </Alert>
                 )}
                 {!henTypes.length && !isLoadingHenTypes && (
@@ -235,8 +154,8 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                 <Box component='form' sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <DatePicker
                         label='Date'
-                        value={formData.date}
-                        onChange={(newValue) => handleChange('date', newValue || new Date())}
+                        value={date}
+                        onChange={(newValue) => setDate(newValue || new Date())}
                         slotProps={{
                             textField: {
                                 size: 'small',
@@ -247,121 +166,60 @@ const AddRate: FC<AddRateProps> = ({ open, onClose, onSuccess }) => {
                         }}
                     />
 
-                    <Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                            <Typography variant='subtitle2' sx={{ fontWeight: 600 }}>
-                                Rate Details (Hen Types)
-                            </Typography>
-                            <Tooltip title='Add rate detail'>
-                                <IconButton size='small' onClick={handleAddDetail} color='primary' disabled={henTypes.length === 0 || isLoadingHenTypes}>
-                                    <AddIcon fontSize='small' />
-                                </IconButton>
-                            </Tooltip>
-                        </Box>
-                        {errors.rateDetails && (
-                            <Alert severity='error' sx={{ mb: 1 }}>
-                                {errors.rateDetails}
-                            </Alert>
-                        )}
-                        <Stack spacing={1.5}>
-                            {formData.rateDetails.map((detail, index) => (
-                                <Paper key={index} sx={{ p: 1.5, bgcolor: 'action.hover', border: '1px solid', borderColor: 'divider' }}>
-                                    <Stack spacing={1}>
-                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                            <Typography variant='caption' sx={{ fontWeight: 600 }}>
-                                                Detail {index + 1} {detail.henTypeId ? `- ${henTypes.find(h => h.id === detail.henTypeId)?.name || ''}` : ''}
-                                            </Typography>
-                                            <IconButton
-                                                size='small'
-                                                onClick={() => handleRemoveDetail(index)}
-                                                color='error'
-                                            >
-                                                <DeleteIcon fontSize='small' />
-                                            </IconButton>
-                                        </Box>
+                    <Stack spacing={1.5}>
+                        {henTypes.map((henType, henTypeIndex) => (
+                            <Paper
+                                key={henType.id}
+                                elevation={0}
+                                sx={{
+                                    p: 1.5,
+                                    bgcolor: 'action.hover',
+                                    border: '1px solid',
+                                    borderColor: 'divider',
+                                    borderLeft: `3px solid ${henTypeColor(henTypeIndex)}`,
+                                    borderRadius: 2,
+                                }}
+                            >
+                                <Stack spacing={1}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: henTypeColor(henTypeIndex) }} />
+                                        <Typography variant='subtitle2' sx={{ fontWeight: 700 }}>
+                                            {henType.name}
+                                        </Typography>
+                                        <Chip label={henType.code} size='small' variant='outlined' sx={{ height: 20, fontSize: '0.65rem' }} />
+                                    </Box>
+                                    {getRateNames(henType.rates).map((rateName) => (
                                         <TextField
+                                            key={rateName}
                                             fullWidth
-                                            select
-                                            label='Hen Type'
-                                            value={detail.henTypeId || ''}
-                                            onChange={(e) => handleUpdateDetail(index, 'henTypeId', e.target.value ? parseInt(e.target.value) : undefined)}
-                                            error={!!errors[`detail_${index}_henTypeId`]}
-                                            helperText={errors[`detail_${index}_henTypeId`] || (isLoadingHenTypes ? 'Loading...' : 'Select a hen type')}
-                                            disabled={isLoadingHenTypes}
-                                            size='small'
-                                        >
-                                            <MenuItem value=''>
-                                                <em>-- Select Hen Type --</em>
-                                            </MenuItem>
-                                            {henTypes.map((ht) => (
-                                                <MenuItem key={ht.id} value={ht.id}>
-                                                    {ht.name} ({ht.code})
-                                                </MenuItem>
-                                            ))}
-                                            {!isLoadingHenTypes && henTypes.length === 0 && (
-                                                <MenuItem disabled>
-                                                    <em>No hen types available</em>
-                                                </MenuItem>
-                                            )}
-                                        </TextField>
-                                        <TextField
-                                            fullWidth
-                                            label='Tentative Rate (₹)'
+                                            label={`${rateName} (₹)`}
                                             type='number'
-                                            value={detail.tentativeRate || ''}
+                                            value={values[henType.id || 0]?.[rateName] ?? ''}
                                             onChange={(e) =>
-                                                handleUpdateDetail(index, 'tentativeRate', e.target.value ? parseFloat(e.target.value) : undefined)
+                                                handleValueChange(henType.id || 0, rateName, e.target.value)
                                             }
                                             inputProps={{ step: '0.01', min: '0' }}
-                                            error={!!errors[`detail_${index}_tentativeRate`]}
-                                            helperText={errors[`detail_${index}_tentativeRate`]}
+                                            error={!!errors[`${henType.id}_${rateName}`]}
+                                            helperText={errors[`${henType.id}_${rateName}`]}
                                             size='small'
                                         />
-                                        {getHenTypeRates(detail.henTypeId || 0).length > 0 && (
-                                            <Box sx={{ display: 'flex', gap: 1 }}>
-                                                {getHenTypeRates(detail.henTypeId || 0).map((rateKey) => (
-                                                    <TextField
-                                                        key={rateKey}
-                                                        fullWidth
-                                                        label={getRateFieldLabel(rateKey)}
-                                                        type='number'
-                                                        value={detail[rateKey as keyof RateDetailWithRates] !== undefined ? detail[rateKey as keyof RateDetailWithRates] : ''}
-                                                        onChange={(e) =>
-                                                            handleUpdateDetail(index, rateKey as keyof RateDetailWithRates, e.target.value ? parseFloat(e.target.value) : undefined)
-                                                        }
-                                                        inputProps={{ step: '0.01', min: '0' }}
-                                                        error={!!errors[`detail_${index}_${rateKey}`]}
-                                                        helperText={errors[`detail_${index}_${rateKey}`]}
-                                                        size='small'
-                                                    />
-                                                ))}
-                                            </Box>
-                                        )}
-                                        <TextField
-                                            fullWidth
-                                            label='Avg Weight Per Hen (kg)'
-                                            type='number'
-                                            value={detail.avgWeightPerHen || ''}
-                                            onChange={(e) =>
-                                                handleUpdateDetail(index, 'avgWeightPerHen', e.target.value ? parseFloat(e.target.value) : undefined)
-                                            }
-                                            inputProps={{ step: '0.01', min: '0' }}
-                                            error={!!errors[`detail_${index}_avgWeightPerHen`]}
-                                            helperText={errors[`detail_${index}_avgWeightPerHen`]}
-                                            size='small'
-                                        />
-                                    </Stack>
-                                </Paper>
-                            ))}
-                        </Stack>
-                    </Box>
+                                    ))}
+                                </Stack>
+                            </Paper>
+                        ))}
+                    </Stack>
                 </Box>
             </DialogContent>
             <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
                 <Button onClick={handleClose} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     Cancel
                 </Button>
-                <Button onClick={handleSubmit} variant='contained' disabled={isPending || henTypes.length === 0 || isLoadingHenTypes} sx={{ width: { xs: '100%', sm: 'auto' } }}>
+                <Button
+                    onClick={handleSubmit}
+                    variant='contained'
+                    disabled={isPending || henTypes.length === 0 || isLoadingHenTypes}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
+                >
                     {isPending ? 'Adding...' : 'Add Rate'}
                 </Button>
             </DialogActions>

@@ -29,7 +29,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
         code: henType.code || '',
         name: henType.name || '',
         description: henType.description || '',
-        rates: henType.rates || ['Tentative Price'],
+        rates: henType.rates || ['Tentative Price', 'Billing Price'],
     });
     const [errors, setErrors] = useState<Partial<Record<keyof HenTypeInput, string>>>({});
     const { mutate: updateHenType, isPending, error: apiError } = usePutApiHenTypesId();
@@ -40,7 +40,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                 code: henType.code || '',
                 name: henType.name || '',
                 description: henType.description || '',
-                rates: henType.rates || ['Tentative Price'],
+                rates: henType.rates || ['Tentative Price', 'Billing Price'],
             });
         }
     }, [henType]);
@@ -68,7 +68,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
             code: henType.code || '',
             name: henType.name || '',
             description: henType.description || '',
-            rates: henType.rates || ['Tentative Price'],
+            rates: henType.rates || ['Tentative Price', 'Billing Price'],
         });
         setErrors({});
         onClose();
@@ -119,7 +119,7 @@ const EditHenType: FC<EditHenTypeProps> = ({ open, onClose, onSuccess, henType }
                         size='small'
                     />
                     <RateNamesList
-                        rates={formData.rates || ['Tentative Price']}
+                        rates={formData.rates || ['Tentative Price', 'Billing Price']}
                         onRatesChange={(rates) => handleChange('rates', rates)}
                     />
                 </Box>

@@ -1,8 +1,14 @@
 import { useState, useMemo } from 'react';
-import { DataGrid, type GridColDef, type GridRenderCellParams } from '@mui/x-data-grid';
+import {
+    DataGrid,
+    type GridColDef,
+    type GridColumnGroupingModel,
+    type GridRenderCellParams,
+} from '@mui/x-data-grid';
 import {
     Box,
     Button,
+    Chip,
     IconButton,
     Tooltip,
     CircularProgress,
@@ -17,17 +23,32 @@ import {
     TextField,
     InputAdornment,
 } from '@mui/material';
+import { alpha } from '@mui/material/styles';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { format, isToday } from 'date-fns';
+import { henTypeColor } from './henTypeColors';
 import { useGetApiRates, getGetApiRatesQueryKey } from '../../api/generated/rates/rates';
-import type { Rate } from '../../api/generated/models';
+import type { Rate, RateDetail } from '../../api/generated/models';
 import AddRate from './AddRate';
 import EditRate from './EditRate';
 import DeleteRate from './DeleteRate';
+
+// Hen type group shown as a first-level header spanning its rate-name columns
+interface HenTypeGroup {
+    henTypeId: number;
+    name: string;
+    rateNames: string[];
+}
+
+const getDetailValue = (detail: RateDetail | undefined, rateName: string): number | null => {
+    const values = (detail?.values || {}) as Record<string, number | null>;
+    const match = Object.keys(values).find((k) => k.toLowerCase() === rateName.toLowerCase());
+    return match !== undefined && values[match] !== null ? Number(values[match]) : null;
+};
 
 export default function RateList(): React.ReactElement {
     const theme = useTheme();
@@ -50,97 +71,101 @@ export default function RateList(): React.ReactElement {
     };
 
     const rows = useMemo(() => {
-        if (!searchQuery) {return rates;}
+        if (!searchQuery) { return rates; }
         const q = searchQuery.toLowerCase();
         return rates.filter((r) =>
             (r.date ? format(new Date(r.date), 'yyyy-MM-dd').toLowerCase().includes(q) : false) ||
             r.rateDetails?.some((d) => d.henType?.name?.toLowerCase().includes(q)) ||
-            r.rateDetails?.some((d) => {
-                const det = d as Record<string, unknown>;
-                return (
-                    det.vencob?.toString().includes(q) ||
-                    det.ctbta?.toString().includes(q) ||
-                    det.cpwa?.toString().includes(q)
-                );
-            }),
+            r.rateDetails?.some((d) =>
+                Object.values(d.values || {}).some((v) => v !== null && v !== undefined && String(v).includes(q)),
+            ),
         );
     }, [rates, searchQuery]);
 
-    // Collect available rate keys from rateDetails (vencob/ctbta/cpwa now live per detail)
-    const availableRates = useMemo(() => {
-        const rateNames = new Set<string>();
+    // First level: hen types; second level: each hen type's rate names
+    const henTypeGroups = useMemo((): HenTypeGroup[] => {
+        const groups = new Map<number, HenTypeGroup>();
         rates.forEach((rate) => {
             rate.rateDetails?.forEach((detail) => {
-                if ((detail as Record<string, unknown>).vencob != null) rateNames.add('vencob');
-                if ((detail as Record<string, unknown>).ctbta != null) rateNames.add('ctbta');
-                if ((detail as Record<string, unknown>).cpwa != null) rateNames.add('cpwa');
-            });
-        });
-        return Array.from(rateNames).sort();
-    }, [rates]);
-
-    const uniqueHenTypes = useMemo(() => {
-        const henTypeSet = new Set<string>();
-        rates.forEach((rate) => {
-            rate.rateDetails?.forEach((detail) => {
-                if (detail.henType?.name) {
-                    henTypeSet.add(detail.henType.name);
+                if (!detail.henTypeId || !detail.henType?.name) { return; }
+                const existing = groups.get(detail.henTypeId);
+                const configured = Array.isArray(detail.henType.rates) ? detail.henType.rates : [];
+                const valueKeys = Object.keys(detail.values || {});
+                if (!existing) {
+                    const rateNames = [...configured];
+                    valueKeys.forEach((k) => {
+                        if (!rateNames.some((n) => n.toLowerCase() === k.toLowerCase())) {
+                            rateNames.push(k);
+                        }
+                    });
+                    groups.set(detail.henTypeId, {
+                        henTypeId: detail.henTypeId,
+                        name: detail.henType.name,
+                        rateNames,
+                    });
+                } else {
+                    valueKeys.forEach((k) => {
+                        if (!existing.rateNames.some((n) => n.toLowerCase() === k.toLowerCase())) {
+                            existing.rateNames.push(k);
+                        }
+                    });
                 }
             });
         });
-        return Array.from(henTypeSet).sort();
+        return Array.from(groups.values()).sort((a, b) => a.henTypeId - b.henTypeId);
     }, [rates]);
 
     const columns: GridColDef[] = useMemo(() => {
-        const baseColumns: GridColDef[] = [
+        const valueColumns: GridColDef[] = henTypeGroups.flatMap((group, groupIndex) =>
+            group.rateNames.map((rateName, nameIndex): GridColDef => {
+                const bandClasses = [
+                    groupIndex % 2 === 1 ? 'band-tint' : '',
+                    nameIndex === 0 ? 'band-start' : '',
+                ].filter(Boolean).join(' ');
+                return {
+                    field: `ht_${group.henTypeId}_${rateName}`,
+                    headerName: rateName,
+                    width: 112,
+                    sortable: false,
+                    disableColumnMenu: true,
+                    headerClassName: bandClasses,
+                    cellClassName: bandClasses,
+                    renderCell: (params: GridRenderCellParams<Rate>) => {
+                        const detail = params.row.rateDetails?.find((d) => d.henTypeId === group.henTypeId);
+                        const value = getDetailValue(detail, rateName);
+                        return value !== null ? (
+                            <Typography variant='body2' sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                                ₹{value.toFixed(2)}
+                            </Typography>
+                        ) : (
+                            <Typography variant='body2' sx={{ color: 'text.disabled' }}>—</Typography>
+                        );
+                    },
+                };
+            }),
+        );
+
+        return [
             {
                 field: 'date',
                 headerName: 'Date',
-                width: 120,
-                renderCell: (params: GridRenderCellParams<Rate>) =>
-                    params.value ? format(new Date(params.value), 'yyyy-MM-dd') : '-',
+                width: 150,
+                renderCell: (params: GridRenderCellParams<Rate>) => {
+                    if (!params.value) { return '—'; }
+                    const dateValue = new Date(params.value);
+                    return (
+                        <Stack direction='row' spacing={0.8} alignItems='center'>
+                            <Typography variant='body2' sx={{ fontWeight: 700 }}>
+                                {format(dateValue, 'dd MMM yyyy')}
+                            </Typography>
+                            {isToday(dateValue) && (
+                                <Chip label='Today' size='small' color='primary' sx={{ height: 18, fontSize: '0.62rem', fontWeight: 700 }} />
+                            )}
+                        </Stack>
+                    );
+                },
             },
-        ];
-
-        // Rate columns (vencob/ctbta/cpwa) — sourced from the first detail that has them
-        const rateColumns = availableRates.map((rateName) => ({
-            field: rateName,
-            headerName: rateName.toUpperCase(),
-            width: 100,
-            renderCell: (params: GridRenderCellParams<Rate>) => {
-                const detail = params.row.rateDetails?.find(
-                    (d) => (d as Record<string, unknown>)[rateName] != null
-                );
-                const value = detail ? (detail as Record<string, unknown>)[rateName] : null;
-                return value != null ? `₹${Number(value).toFixed(2)}` : '-';
-            },
-        }));
-
-        const henTypeColumns = uniqueHenTypes.map((henType) => ({
-            field: `henType_${henType}`,
-            headerName: henType,
-            width: 140,
-            sortable: false,
-            renderCell: (params: GridRenderCellParams<Rate>) => {
-                const detail = params.row.rateDetails?.find((d: NonNullable<Rate['rateDetails']>[number]) => d.henType?.name === henType);
-                if (!detail) {return '-';}
-                return (
-                    <Stack spacing={0.2} sx={{ py: 0.3 }}>
-                        <Typography variant='caption' sx={{ fontWeight: 600 }}>
-                            ₹{Number(detail.tentativeRate).toFixed(2)}
-                        </Typography>
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.7rem' }}>
-                            {Number(detail.avgWeightPerHen).toFixed(2)} kg
-                        </Typography>
-                    </Stack>
-                );
-            },
-        }));
-
-        return [
-            ...baseColumns,
-            ...rateColumns,
-            ...henTypeColumns,
+            ...valueColumns,
             {
                 field: 'actions',
                 headerName: 'Actions',
@@ -177,7 +202,26 @@ export default function RateList(): React.ReactElement {
                 ),
             },
         ];
-    }, [uniqueHenTypes, availableRates]);
+    }, [henTypeGroups]);
+
+    // Hen type name spans its rate-name columns as a grouped header
+    const columnGroupingModel: GridColumnGroupingModel = useMemo(() =>
+        henTypeGroups.map((group, groupIndex) => ({
+            groupId: `group_${group.henTypeId}`,
+            headerName: group.name,
+            headerAlign: 'center' as const,
+            renderHeaderGroup: () => (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mx: 'auto' }}>
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: henTypeColor(groupIndex), flexShrink: 0 }} />
+                    <Typography variant='caption' sx={{ fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', fontSize: '0.68rem' }}>
+                        {group.name}
+                    </Typography>
+                </Box>
+            ),
+            children: group.rateNames.map((rateName) => ({
+                field: `ht_${group.henTypeId}_${rateName}`,
+            })),
+        })), [henTypeGroups]);
 
     if (isLoading) {
         return (
@@ -264,29 +308,25 @@ export default function RateList(): React.ReactElement {
                                             {format(new Date(rate.date || new Date()), 'dd MMM yyyy')}
                                         </Typography>
                                     </Box>
-                                    <Typography variant='caption' color='text.secondary'>
-                                        {availableRates.map((rateKey) => {
-                                            const detail = rate.rateDetails?.find(
-                                                (d) => (d as Record<string, unknown>)[rateKey] != null
-                                            );
-                                            const value = detail ? (detail as Record<string, unknown>)[rateKey] : null;
-                                            return value != null ? `${rateKey.toUpperCase()}: ₹${Number(value).toFixed(2)}` : null;
-                                        }).filter(Boolean).join(' • ')}
-                                    </Typography>
-                                    <Divider />
-                                    <Typography variant='caption' color='text.secondary'>
-                                        Hen Types: {rate.rateDetails?.length || 0}
-                                    </Typography>
-                                    {rate.rateDetails && rate.rateDetails.length > 0 && (
-                                        <Box sx={{ pt: 1 }}>
-                                            <Typography variant='caption' sx={{ fontWeight: 600 }}>Details:</Typography>
-                                            {rate.rateDetails.map((detail) => (
-                                                <Typography key={detail.id} variant='caption' display='block'>
-                                                    {detail.henType?.name}: ₹{Number(detail.tentativeRate).toFixed(2)} ({Number(detail.avgWeightPerHen).toFixed(2)} kg)
-                                                </Typography>
-                                            ))}
-                                        </Box>
-                                    )}
+                                    {rate.rateDetails?.map((detail) => {
+                                        const groupIndex = henTypeGroups.findIndex((g) => g.henTypeId === detail.henTypeId);
+                                        return (
+                                            <Box key={detail.id}>
+                                                <Divider sx={{ mb: 0.5 }} />
+                                                <Stack direction='row' spacing={0.8} alignItems='center'>
+                                                    <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: henTypeColor(Math.max(groupIndex, 0)) }} />
+                                                    <Typography variant='caption' sx={{ fontWeight: 700 }}>
+                                                        {detail.henType?.name}
+                                                    </Typography>
+                                                </Stack>
+                                                {Object.entries(detail.values || {}).map(([rateName, value]) => (
+                                                    <Typography key={rateName} variant='caption' display='block' color='text.secondary' sx={{ pl: 1.9 }}>
+                                                        {rateName}: {value !== null && value !== undefined ? `₹${Number(value).toFixed(2)}` : '—'}
+                                                    </Typography>
+                                                ))}
+                                            </Box>
+                                        );
+                                    })}
                                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5, pt: 1 }}>
                                         <Tooltip title='Edit'>
                                             <IconButton
@@ -322,8 +362,13 @@ export default function RateList(): React.ReactElement {
                 <DataGrid
                     rows={rows}
                     columns={columns}
+                    columnGroupingModel={columnGroupingModel}
                     getRowId={(row) => row.id}
-                    getRowHeight={() => 'auto'}
+                    getRowClassName={(params) =>
+                        params.row.date && isToday(new Date(params.row.date)) ? 'row-today' : ''
+                    }
+                    columnHeaderHeight={52}
+                    rowHeight={46}
                     initialState={{
                         pagination: {
                             paginationModel: { page: 0, pageSize: 10 },
@@ -331,6 +376,58 @@ export default function RateList(): React.ReactElement {
                     }}
                     pageSizeOptions={[5, 10]}
                     autoHeight
+                    disableRowSelectionOnClick
+                    sx={(t) => ({
+                        border: `1px solid ${t.palette.divider}`,
+                        borderRadius: 3,
+                        bgcolor: 'background.paper',
+                        boxShadow: t.palette.mode === 'dark'
+                            ? '0 1px 3px rgba(0, 0, 0, 0.5)'
+                            : '0 1px 3px rgba(15, 23, 42, 0.08)',
+                        overflow: 'hidden',
+                        // Ledger-style column headers: small caps, room to wrap
+                        '& .MuiDataGrid-columnHeaderTitle': {
+                            whiteSpace: 'normal',
+                            lineHeight: 1.2,
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            letterSpacing: '0.05em',
+                            textTransform: 'uppercase',
+                            color: 'text.secondary',
+                        },
+                        '& .MuiDataGrid-columnSeparator': { display: 'none' },
+                        // Ledger rules: hen type row / rate-name row / body separations
+                        '& .MuiDataGrid-columnHeader--filledGroup, & .MuiDataGrid-columnHeader--emptyGroup': {
+                            borderBottom: `2px solid ${alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.4 : 0.3)}`,
+                            borderLeft: `1px solid ${t.palette.divider}`,
+                            borderRight: `1px solid ${t.palette.divider}`,
+                        },
+                        '& .MuiDataGrid-columnHeaders': {
+                            borderBottom: `2px solid ${alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.5 : 0.35)}`,
+                            borderTop: `1px solid ${t.palette.divider}`,
+                        },
+                        '& .MuiDataGrid-footerContainer': {
+                            borderTop: `1px solid ${t.palette.divider}`,
+                        },
+                        // Hen type bands: alternating tint + dashed boundary between groups
+                        '& .band-tint': {
+                            bgcolor: alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.05 : 0.03),
+                        },
+                        '& .band-start': {
+                            borderLeft: `1px dashed ${t.palette.divider}`,
+                        },
+                        '& .row-today': {
+                            bgcolor: alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.12 : 0.06),
+                            '&:hover': {
+                                bgcolor: alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.16 : 0.09),
+                            },
+                        },
+                        '& .MuiDataGrid-cell': {
+                            display: 'flex',
+                            alignItems: 'center',
+                            borderTop: `1px solid ${t.palette.divider}`,
+                        },
+                    })}
                 />
             )}
 

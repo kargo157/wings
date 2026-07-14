@@ -40,7 +40,7 @@ export default function Dashboard() {
     const kpiCards = summary ? [
         {
             title: 'Purchases',
-            value: inr(summary.purchases?.tentativeAmount),
+            value: inr(summary.purchases?.amount ?? summary.purchases?.tentativeAmount),
             subtitle: `${summary.purchases?.orders ?? 0} orders · ${(summary.purchases?.birds ?? 0).toLocaleString()} birds · ${(summary.purchases?.weight ?? 0).toLocaleString('en-IN')} kg`,
             icon: <ShoppingCartIcon fontSize='medium' color='info' />,
             onClick: () => navigate('/poultryorders'),

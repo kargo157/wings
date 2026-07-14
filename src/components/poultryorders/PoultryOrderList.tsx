@@ -270,6 +270,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             },
             {
                 field: 'billingAmount',
+                headerName: 'Billing Amount (₹)',
+                width: 150,
+                type: 'number',
+                valueFormatter: (value: number | undefined | null) => (value ? `${value}` : 'N/A'),
+            },
+            {
+                field: 'totalRevenue',
                 headerName: 'Total Rev (₹)',
                 width: 140,
                 type: 'number',
@@ -300,7 +307,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 headerName: 'Gross Diff (₹)',
                 width: 140,
                 type: 'number',
-                valueFormatter: (value: number | undefined) => (value ? `${value}` : '0'),
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const diff = Number(params.value || 0);
+                    const revenue = Number(params.row.totalRevenue || 0);
+                    const pct = revenue ? ((diff / revenue) * 100).toFixed(1) : '0.0';
+                    const color = diff > 0 ? 'success.main' : diff < 0 ? 'error.main' : 'inherit';
+                    return <Box sx={{ color, fontWeight: 600 }}>₹{diff.toLocaleString('en-IN', { minimumFractionDigits: 2 })} <span style={{ opacity: 0.7, fontSize: '0.8em', fontWeight: 400 }}>({pct}%)</span></Box>;
+                },
             },
             {
                 field: 'actions',
@@ -496,7 +509,11 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         totalWeight: o.totalWeight ?? '',
                         deliveredWeight: o.deliveredWeight ?? '',
                         tentativePrice: o.tentativePrice ?? '',
+                        tentativeAmount: o.tentativeAmount ?? '',
                         billingPrice: o.billingPrice ?? '',
+                        billingAmount: o.billingAmount ?? '',
+                        totalRevenue: o.totalRevenue ?? '',
+                        difference: o.difference ?? '',
                         status: o.status ?? '',
                     })), [
                         { key: 'poultryOrderCode', label: 'Order Code' },
@@ -508,7 +525,11 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         { key: 'totalWeight', label: 'Total Weight (kg)' },
                         { key: 'deliveredWeight', label: 'Delivered Weight (kg)' },
                         { key: 'tentativePrice', label: 'Tentative Price' },
+                        { key: 'tentativeAmount', label: 'Tentative Amount' },
                         { key: 'billingPrice', label: 'Billing Price' },
+                        { key: 'billingAmount', label: 'Billing Amount' },
+                        { key: 'totalRevenue', label: 'Total Revenue' },
+                        { key: 'difference', label: 'Gross Difference' },
                         { key: 'status', label: 'Status' },
                     ])}
                     sx={{
@@ -567,7 +588,10 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                             Total Weight: {order.totalWeight || 0} kg
                                         </Typography>
                                         <Typography variant='body2'>
-                                            Billing Amount: {order.billingAmount || 0}
+                                            Billing Amount: {order.billingAmount ?? 'N/A'}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Total Rev: {order.totalRevenue || 0}
                                         </Typography>
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                                             <Tooltip title='Edit'>
