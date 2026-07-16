@@ -16,7 +16,7 @@ import {
     Chip,
 } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers';
-import { usePutApiRatesId } from '../../api/generated/rates/rates';
+import { usePutApiRatesId, useGetApiRateNames } from '../../api/generated/rates/rates';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
 import type { Rate, RateDetailInput } from '../../api/generated/models';
 import { format } from 'date-fns';
@@ -42,22 +42,34 @@ const EditRate: FC<EditRateProps> = ({ open, onClose, onSuccess, rate }) => {
     const [values, setValues] = useState<ValuesByHenType>({});
     const [errors, setErrors] = useState<Record<string, string>>({});
     const { mutate: updateRate, isPending, error: apiError } = usePutApiRatesId();
+    const { data: rateNamesData } = useGetApiRateNames();
 
-    // Seed inputs from the rate's stored values (keyed by canonical rate names)
+    // Seed inputs from the rate's stored values. Rows saved before a rename
+    // keep the old key, so map each stored key to its current registry name —
+    // that's what the form fields (driven by henType.rates) are keyed by.
     const initializeValues = useCallback((): ValuesByHenType => {
+        const registry = rateNamesData?.data ?? [];
+        const canonicalName = (storedName: string): string => {
+            const lower = storedName.toLowerCase();
+            const entry = registry.find((r) =>
+                (r.name ?? '').toLowerCase() === lower ||
+                (r.aliases ?? []).some((a) => a.toLowerCase() === lower));
+            return entry?.name ?? storedName;
+        };
+
         const initial: ValuesByHenType = {};
         (rate.rateDetails || []).forEach((detail) => {
             if (!detail.henTypeId) { return; }
             const entered: Record<string, string> = {};
             Object.entries(detail.values || {}).forEach(([rateName, value]) => {
                 if (value !== null && value !== undefined) {
-                    entered[rateName] = String(value);
+                    entered[canonicalName(rateName)] = String(value);
                 }
             });
             initial[detail.henTypeId] = entered;
         });
         return initial;
-    }, [rate]);
+    }, [rate, rateNamesData]);
 
     useEffect(() => {
         if (open) {

@@ -31,8 +31,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useQueryClient } from '@tanstack/react-query';
 import { format, isToday } from 'date-fns';
 import { henTypeColor } from './henTypeColors';
-import { useGetApiRates, getGetApiRatesQueryKey } from '../../api/generated/rates/rates';
-import type { Rate, RateDetail } from '../../api/generated/models';
+import { useGetApiRates, useGetApiRateNames, getGetApiRatesQueryKey } from '../../api/generated/rates/rates';
+import type { Rate, RateDetail, RateName } from '../../api/generated/models';
+import { resolveRateEntry, sameRateName } from '../../utils/rateNameUtils';
 import AddRate from './AddRate';
 import EditRate from './EditRate';
 import DeleteRate from './DeleteRate';
@@ -44,10 +45,12 @@ interface HenTypeGroup {
     rateNames: string[];
 }
 
-const getDetailValue = (detail: RateDetail | undefined, rateName: string): number | null => {
+// Resolves through registry aliases so rows saved under a former spelling
+// of a renamed rate name still display their value
+const getDetailValue = (detail: RateDetail | undefined, rateName: string, registry?: RateName[]): number | null => {
     const values = (detail?.values || {}) as Record<string, number | null>;
-    const match = Object.keys(values).find((k) => k.toLowerCase() === rateName.toLowerCase());
-    return match !== undefined && values[match] !== null ? Number(values[match]) : null;
+    const value = resolveRateEntry(values, rateName, registry);
+    return value !== null && value !== undefined ? Number(value) : null;
 };
 
 export default function RateList(): React.ReactElement {
@@ -55,6 +58,8 @@ export default function RateList(): React.ReactElement {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const queryClient = useQueryClient();
     const { data: apiResponse, isLoading, error } = useGetApiRates();
+    const { data: rateNamesResponse } = useGetApiRateNames();
+    const rateNameRegistry = rateNamesResponse?.data;
     const rates = apiResponse?.data || [];
     const [openAdd, setOpenAdd] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
@@ -91,10 +96,12 @@ export default function RateList(): React.ReactElement {
                 const existing = groups.get(detail.henTypeId);
                 const configured = Array.isArray(detail.henType.rates) ? detail.henType.rates : [];
                 const valueKeys = Object.keys(detail.values || {});
+                // A stored key that is just a former spelling of a configured
+                // name (registry alias) must not become its own column
                 if (!existing) {
                     const rateNames = [...configured];
                     valueKeys.forEach((k) => {
-                        if (!rateNames.some((n) => n.toLowerCase() === k.toLowerCase())) {
+                        if (!rateNames.some((n) => sameRateName(n, k, rateNameRegistry))) {
                             rateNames.push(k);
                         }
                     });
@@ -105,7 +112,7 @@ export default function RateList(): React.ReactElement {
                     });
                 } else {
                     valueKeys.forEach((k) => {
-                        if (!existing.rateNames.some((n) => n.toLowerCase() === k.toLowerCase())) {
+                        if (!existing.rateNames.some((n) => sameRateName(n, k, rateNameRegistry))) {
                             existing.rateNames.push(k);
                         }
                     });
@@ -113,7 +120,7 @@ export default function RateList(): React.ReactElement {
             });
         });
         return Array.from(groups.values()).sort((a, b) => a.henTypeId - b.henTypeId);
-    }, [rates]);
+    }, [rates, rateNameRegistry]);
 
     const columns: GridColDef[] = useMemo(() => {
         const valueColumns: GridColDef[] = henTypeGroups.flatMap((group, groupIndex) =>
@@ -132,7 +139,7 @@ export default function RateList(): React.ReactElement {
                     cellClassName: bandClasses,
                     renderCell: (params: GridRenderCellParams<Rate>) => {
                         const detail = params.row.rateDetails?.find((d) => d.henTypeId === group.henTypeId);
-                        const value = getDetailValue(detail, rateName);
+                        const value = getDetailValue(detail, rateName, rateNameRegistry);
                         return value !== null ? (
                             <Typography variant='body2' sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
                                 ₹{value.toFixed(2)}
@@ -202,7 +209,7 @@ export default function RateList(): React.ReactElement {
                 ),
             },
         ];
-    }, [henTypeGroups]);
+    }, [henTypeGroups, rateNameRegistry]);
 
     // Hen type name spans its rate-name columns as a grouped header
     const columnGroupingModel: GridColumnGroupingModel = useMemo(() =>

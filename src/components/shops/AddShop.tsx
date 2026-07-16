@@ -1,4 +1,4 @@
-import { type FC, useState } from 'react';
+import { type FC, useState, useEffect } from 'react';
 import {
     Box,
     Button,
@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import { usePostApiShops } from '../../api/generated/shops/shops';
 import type { ShopInput } from '../../api/generated/models';
+import axiosInstance from '../../lib/api-client';
 
 // India location data: State -> District -> City -> Zones
 const INDIA_LOCATIONS: Record<string, Record<string, Record<string, string[]>>> = {
@@ -182,7 +183,7 @@ const initialShop: ShopFormData = {
     status: 'Active',
     discountPrice: 0,
     additionalPrice: 0,
-    choosePrice: undefined,
+    choosePrice: 'Billing Price',
     priceType: 'Discount',
     priceValue: 0,
 };
@@ -192,7 +193,20 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<ShopFormData>(initialShop);
     const [errors, setErrors] = useState<Partial<Record<keyof ShopFormData, string>>>({});
+    const [rateNames, setRateNames] = useState<{ id: number; name: string }[]>([]);
     const { mutate: createShop, isPending, error: apiError } = usePostApiShops();
+
+    useEffect(() => {
+        const fetchRateNames = async () => {
+            try {
+                const response = await axiosInstance.get('/api/rate-names');
+                setRateNames(response.data.data || []);
+            } catch (err) {
+                console.error('Failed to fetch rate names:', err);
+            }
+        };
+        fetchRateNames();
+    }, []);
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof ShopFormData, string>> = {};
@@ -502,16 +516,20 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                     <FormControl fullWidth margin='normal'>
                         <InputLabel>Choose Price</InputLabel>
                         <Select
-                            value={formData.choosePrice || ''}
+                            value={formData.choosePrice || 'Billing Price'}
                             label='Choose Price'
                             onChange={(e) => handleChange('choosePrice', e.target.value)}
                             size='small'
                         >
-                            <MenuItem value=''>
-                                <em>None</em>
-                            </MenuItem>
+                            <MenuItem value='Billing Price'>Billing Price (Default)</MenuItem>
+                            <MenuItem value='VENCOB'>VENCOB</MenuItem>
                             <MenuItem value='CTBTA'>CTBTA</MenuItem>
                             <MenuItem value='CPWA'>CPWA</MenuItem>
+                            {rateNames.map((rateName) => (
+                                <MenuItem key={rateName.id} value={rateName.name}>
+                                    {rateName.name}
+                                </MenuItem>
+                            ))}
                         </Select>
                     </FormControl>
                     <FormControl fullWidth margin='normal'>

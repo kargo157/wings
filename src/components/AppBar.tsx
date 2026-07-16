@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import {
     AppBar as MuiAppBar,
     Avatar,
@@ -21,62 +21,17 @@ import {
     useTheme,
 } from '@mui/material';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import MenuIcon from '@mui/icons-material/Menu';
-import PeopleIcon from '@mui/icons-material/People';
-import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
-import EggIcon from '@mui/icons-material/Egg';
-import StoreIcon from '@mui/icons-material/Store';
+import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
-import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import EggAltIcon from '@mui/icons-material/EggAlt';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import PaymentsIcon from '@mui/icons-material/Payments';
-import KeyboardArrowRightIcon from '@mui/icons-material/KeyboardArrowRight';
-import MoneyOffIcon from '@mui/icons-material/MoneyOff';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import CategoryIcon from '@mui/icons-material/Category';
-import PriceCheckIcon from '@mui/icons-material/PriceCheck';
-import DashboardIcon from '@mui/icons-material/Dashboard';
 
 import { useGetApiUsersId } from '../api/generated/users/users';
 import { useColorMode } from '../context/ColorModeContext';
 import { useAuth } from '../context/AuthContext';
+import { mobilePrimaryNav, navGroups } from '../config/navigation';
 
-type NavItem = {
-    label: string;
-    path: string;
-    icon: ReactNode;
-};
-
-const primaryNav: NavItem[] = [
-    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
-    { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
-    { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
-    { label: 'Poultry Stats', path: '/poultry-stats', icon: <AssessmentIcon /> },
-    { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
-    { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
-    { label: 'Expenses', path: '/delivery-expenses', icon: <MoneyOffIcon /> },
-    { label: 'Reports', path: '/reports', icon: <AssessmentIcon /> },
-];
-
-const configNav: NavItem[] = [
-    { label: 'Users', path: '/users', icon: <PeopleIcon /> },
-    { label: 'Vehicles', path: '/vehicles', icon: <DirectionsCarIcon /> },
-    { label: 'Poultry', path: '/poultry', icon: <EggIcon /> },
-    { label: 'Shops', path: '/shops', icon: <StoreIcon /> },
-    { label: 'Delivery Routes', path: '/delivery-routes', icon: <LocalShippingIcon /> },
-    { label: 'Hen Types', path: '/hen-types', icon: <CategoryIcon /> },
-    { label: 'Rates', path: '/rates', icon: <PriceCheckIcon /> },
-];
-
-const headerNav: NavItem[] = [
-    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
-    { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
-    { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
-    { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
-    { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
-];
+const MORE_VALUE = '__more__';
 
 export default function AppBar() {
     const theme = useTheme();
@@ -86,7 +41,7 @@ export default function AppBar() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
     const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null);
 
     const settingsOpen = Boolean(settingsAnchorEl);
@@ -101,13 +56,26 @@ export default function AppBar() {
     const isActive = (path: string) =>
         location.pathname === path || location.pathname.startsWith(path + '/');
 
-    const activePrimaryPath = useMemo(
-        () => primaryNav.find((item) => isActive(item.path))?.path || primaryNav[0].path,
+    const isOnPrimaryTab = useMemo(
+        () => mobilePrimaryNav.some((item) => isActive(item.path)),
         [location.pathname],
     );
+    const activeBottomValue = useMemo(() => {
+        if (!isOnPrimaryTab) { return MORE_VALUE; }
+        return mobilePrimaryNav.find((item) => isActive(item.path))?.path || mobilePrimaryNav[0].path;
+    }, [location.pathname, isOnPrimaryTab]);
+
     const goTo = (path: string) => {
         navigate(path);
-        setDrawerOpen(false);
+        setMoreOpen(false);
+    };
+
+    const handleBottomNavChange = (_: React.SyntheticEvent, value: string) => {
+        if (value === MORE_VALUE) {
+            setMoreOpen(true);
+        } else {
+            goTo(value);
+        }
     };
 
     return (
@@ -120,8 +88,8 @@ export default function AppBar() {
                 sx={{
                     top: 0,
                     zIndex: (theme) => theme.zIndex.drawer + 1,
-                    background: theme.palette.mode === 'dark' 
-                        ? 'rgba(15, 23, 42, 0.75) !important' 
+                    background: theme.palette.mode === 'dark'
+                        ? 'rgba(15, 23, 42, 0.75) !important'
                         : 'rgba(255, 255, 255, 0.75) !important',
                 }}
             >
@@ -132,16 +100,7 @@ export default function AppBar() {
                         gap: 1.5,
                     }}
                 >
-                    <IconButton
-                        color='inherit'
-                        onClick={() => setDrawerOpen(true)}
-                        aria-label='Open navigation'
-                        sx={{ ml: -1, mr: 1 }}
-                    >
-                        <MenuIcon />
-                    </IconButton>
-
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mr: 4 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                         <Avatar
                             sx={{
                                 bgcolor: 'primary.main',
@@ -168,60 +127,6 @@ export default function AppBar() {
                             WINGS
                         </Typography>
                     </Box>
-
-                    {!isMobile && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexGrow: 1 }}>
-                            {headerNav.map((item) => {
-                                const active = isActive(item.path);
-                                return (
-                                    <ListItemButton
-                                        key={item.path}
-                                        onClick={() => goTo(item.path)}
-                                        selected={active}
-                                        sx={{
-                                            width: 'auto',
-                                            borderRadius: '12px',
-                                            px: 2,
-                                            py: 0.8,
-                                            mx: 0.5,
-                                            transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                                            color: active ? 'primary.main' : 'text.secondary',
-                                            '&.Mui-selected': {
-                                                backgroundColor: theme.palette.mode === 'dark' 
-                                                    ? 'rgba(99, 102, 241, 0.12)' 
-                                                    : 'rgba(79, 70, 229, 0.08)',
-                                                color: 'primary.main',
-                                                '&:hover': {
-                                                    backgroundColor: theme.palette.mode === 'dark' 
-                                                        ? 'rgba(99, 102, 241, 0.2)' 
-                                                        : 'rgba(79, 70, 229, 0.12)',
-                                                },
-                                            },
-                                            '&:hover': {
-                                                backgroundColor: theme.palette.mode === 'dark' 
-                                                    ? 'rgba(255, 255, 255, 0.03)' 
-                                                    : 'rgba(0, 0, 0, 0.03)',
-                                                transform: 'translateY(-1px)',
-                                            },
-                                        }}
-                                    >
-                                        <ListItemText
-                                            primary={item.label}
-                                            slotProps={{
-                                                primary: {
-                                                    variant: 'body2',
-                                                    sx: {
-                                                        fontWeight: active ? 700 : 500,
-                                                        letterSpacing: '0.01em',
-                                                    },
-                                                },
-                                            }}
-                                        />
-                                    </ListItemButton>
-                                );
-                            })}
-                        </Box>
-                    )}
 
                     <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         {!isMobile && (
@@ -255,71 +160,6 @@ export default function AppBar() {
                 </Toolbar>
             </MuiAppBar>
 
-            <Drawer
-                anchor='left'
-                open={drawerOpen}
-                onClose={() => setDrawerOpen(false)}
-                PaperProps={{ sx: { width: 300 } }}
-            >
-                <Box sx={{ p: 2, borderBottom: `1px solid ${theme.palette.divider}` }}>
-                    <Typography variant='subtitle1' sx={{ fontWeight: 800 }}>
-                        Wings Console
-                    </Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                        Mobile-ready operations hub
-                    </Typography>
-                </Box>
-
-                <List subheader={<Typography sx={{ px: 2, pt: 1.5, pb: 0.5, fontSize: 12, color: 'text.secondary' }}>Operations</Typography>}>
-                    {primaryNav.map((item) => (
-                        <ListItemButton
-                            key={item.path}
-                            selected={isActive(item.path)}
-                            onClick={() => goTo(item.path)}
-                            sx={{ py: 1.1 }}
-                        >
-                            <ListItemIcon>{item.icon}</ListItemIcon>
-                            <ListItemText primary={item.label} />
-                            <KeyboardArrowRightIcon fontSize='small' color='disabled' />
-                        </ListItemButton>
-                    ))}
-                </List>
-
-                <List
-                    subheader={
-                        <Typography sx={{ px: 2, pt: 2, pb: 0.5, fontSize: 12, color: 'text.secondary' }}>
-                            Configuration
-                        </Typography>
-                    }
-                >
-                    {configNav.map((item) => (
-                        <ListItemButton
-                            key={item.path}
-                            selected={isActive(item.path)}
-                            onClick={() => goTo(item.path)}
-                            sx={{ py: 1.1 }}
-                        >
-                            <ListItemIcon>{item.icon}</ListItemIcon>
-                            <ListItemText primary={item.label} />
-                        </ListItemButton>
-                    ))}
-                </List>
-
-                <Box sx={{ mt: 'auto', p: 2 }}>
-                    <ListItemButton
-                        onClick={toggleColorMode}
-                        sx={{ borderRadius: 2, border: `1px solid ${theme.palette.divider}` }}
-                    >
-                        <ListItemIcon>
-                            {theme.palette.mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
-                        </ListItemIcon>
-                        <ListItemText
-                            primary={`Switch to ${theme.palette.mode === 'dark' ? 'Light' : 'Dark'} Mode`}
-                        />
-                    </ListItemButton>
-                </Box>
-            </Drawer>
-
             <Menu
                 id='settings-menu'
                 anchorEl={settingsAnchorEl}
@@ -333,33 +173,85 @@ export default function AppBar() {
             </Menu>
 
             {isMobile && (
-                <Paper
-                    elevation={8}
-                    sx={{
-                        position: 'fixed',
-                        left: 8,
-                        right: 8,
-                        bottom: 8,
-                        borderRadius: 3,
-                        overflow: 'hidden',
-                        zIndex: (zIndexTheme) => zIndexTheme.zIndex.appBar,
-                    }}
-                >
-                    <BottomNavigation
-                        showLabels
-                        value={activePrimaryPath}
-                        onChange={(_, value: string) => goTo(value)}
+                <>
+                    <Paper
+                        elevation={8}
+                        sx={{
+                            position: 'fixed',
+                            left: 8,
+                            right: 8,
+                            bottom: 8,
+                            borderRadius: 3,
+                            overflow: 'hidden',
+                            zIndex: (zIndexTheme) => zIndexTheme.zIndex.appBar,
+                        }}
                     >
-                        {primaryNav.map((item) => (
+                        <BottomNavigation
+                            showLabels
+                            value={activeBottomValue}
+                            onChange={handleBottomNavChange}
+                        >
+                            {mobilePrimaryNav.map((item) => (
+                                <BottomNavigationAction
+                                    key={item.path}
+                                    value={item.path}
+                                    label={item.label}
+                                    icon={item.icon}
+                                />
+                            ))}
                             <BottomNavigationAction
-                                key={item.path}
-                                value={item.path}
-                                label={item.label}
-                                icon={item.icon}
+                                value={MORE_VALUE}
+                                label='More'
+                                icon={<MoreHorizIcon />}
+                                aria-label='More pages'
                             />
+                        </BottomNavigation>
+                    </Paper>
+
+                    <Drawer
+                        anchor='bottom'
+                        open={moreOpen}
+                        onClose={() => setMoreOpen(false)}
+                        PaperProps={{
+                            sx: {
+                                borderTopLeftRadius: 20,
+                                borderTopRightRadius: 20,
+                                maxHeight: '75vh',
+                                pb: 2,
+                            },
+                        }}
+                    >
+                        <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: 'divider', mx: 'auto', mt: 1.5, mb: 1 }} />
+                        <Box sx={{ px: 2, pb: 1 }}>
+                            <Typography variant='subtitle1' sx={{ fontWeight: 800 }}>
+                                All Pages
+                            </Typography>
+                        </Box>
+
+                        {navGroups.map((group) => (
+                            <List
+                                key={group.title}
+                                subheader={
+                                    <Typography sx={{ px: 2, pt: 1, pb: 0.5, fontSize: 12, color: 'text.secondary' }}>
+                                        {group.title}
+                                    </Typography>
+                                }
+                            >
+                                {group.items.map((item) => (
+                                    <ListItemButton
+                                        key={item.path}
+                                        selected={isActive(item.path)}
+                                        onClick={() => goTo(item.path)}
+                                        sx={{ py: 1.1 }}
+                                    >
+                                        <ListItemIcon>{item.icon}</ListItemIcon>
+                                        <ListItemText primary={item.label} />
+                                    </ListItemButton>
+                                ))}
+                            </List>
                         ))}
-                    </BottomNavigation>
-                </Paper>
+                    </Drawer>
+                </>
             )}
         </>
     );

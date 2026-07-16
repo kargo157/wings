@@ -1678,6 +1678,97 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/rate-names:
+    get:
+      tags:
+        - Rates
+      summary: Get all rate names ever used across hen types
+      description: |
+        Registry of every rate name configured on any hen type (e.g. 'Tentative Price',
+        'Billing Price', 'CTBTA'). Auto-populated whenever a hen type is created or
+        updated — use it to suggest existing names and avoid spelling drift.
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/RateName"
+
+    post:
+      tags:
+        - Rates
+      summary: Add a rate name to the registry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RateNameInput"
+      responses:
+        "201":
+          description: Rate name created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/RateName"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/rate-names/{id}:
+    put:
+      tags:
+        - Rates
+      summary: Rename a rate name (history-safe)
+      description: |
+        Renames a registry entry. The old spelling is kept as an alias and price
+        lookups resolve through aliases, so existing rates keep their original
+        keys and no historical data or calculation is affected. Hen types that
+        reference the old name are updated to the new spelling so forms and
+        future rates use it.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RateNameInput"
+      responses:
+        "200":
+          description: Rate name renamed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/RateName"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/rates:
     get:
       tags:
@@ -2233,6 +2324,38 @@ components:
         updatedAt:
           type: string
           format: date-time
+
+    RateName:
+      type: object
+      description: |
+        A rate name from the registry of every name used across hen types.
+        Auto-maintained when hen types are created/updated.
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+          description: Former spellings of this name — kept so historical rates and calculations survive renames
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    RateNameInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
 
     HenTypeInput:
       type: object
