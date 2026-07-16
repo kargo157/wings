@@ -63,3 +63,4 @@ graphify-out/
 !.claude/skills/start-wings-servers
 !.claude/skills/frontend-design
 !.claude/skills/vite
+.playwright-cli/

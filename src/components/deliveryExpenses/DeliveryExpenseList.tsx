@@ -108,10 +108,22 @@ export default function DeliveryExpenseList() {
     return (
         <Box sx={{ width: '100%' }}>
             {/* Header */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
-                    <Typography variant='h5' fontWeight={800} sx={{ letterSpacing: -0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
-                        🧾 Delivery Expenses
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 3 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2.5 }, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
+                    <Typography
+                        variant='h4'
+                        sx={{
+                            fontWeight: 900,
+                            color: 'text.primary',
+                            letterSpacing: '-0.02em',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1.5,
+                            fontSize: { xs: '1.25rem', sm: '2.125rem' },
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        <Box component='span' sx={{ fontSize: '1.2em' }}>🧾</Box> Expenses
                     </Typography>
                     <Button
                         variant='contained'

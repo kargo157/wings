@@ -83,7 +83,20 @@ export default function Dashboard() {
     return (
         <Box sx={{ p: { xs: 2, md: 4 } }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 3 }}>
-                <Typography variant='h4' sx={{ fontWeight: 'bold' }}>Dashboard</Typography>
+                <Typography
+                    variant='h4'
+                    sx={{
+                        fontWeight: 900,
+                        color: 'text.primary',
+                        letterSpacing: '-0.02em',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        fontSize: { xs: '1.25rem', sm: '2.125rem' },
+                    }}
+                >
+                    <Box component='span' sx={{ fontSize: '1.2em' }}>📊</Box> Dashboard
+                </Typography>
                 <AppDatePicker
                     size='small'
                     label='Day'

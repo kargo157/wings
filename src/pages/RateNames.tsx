@@ -164,19 +164,37 @@ export default function RateNames() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 4 } }}>
-            <Stack direction='row' alignItems='center' spacing={2} sx={{ mb: 1 }}>
-                <Typography variant='h4' sx={{ fontWeight: 900, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <SellIcon fontSize='large' color='primary' /> Rate Names
-                </Typography>
-                <Button
-                    variant='contained'
-                    startIcon={<AddIcon />}
-                    onClick={() => { setNewName(''); setAddOpen(true); }}
-                    sx={{ borderRadius: '10px', fontWeight: 700, textTransform: 'none' }}
-                >
-                    Add Rate Name
-                </Button>
-            </Stack>
+            <Box sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: { xs: 1.5, sm: 2 },
+                mb: 2,
+            }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, whiteSpace: 'nowrap', fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                        <SellIcon fontSize='inherit' color='primary' sx={{ verticalAlign: 'middle', mr: 1 }} />Rate Names
+                    </Typography>
+                    <Button
+                        variant='contained'
+                        startIcon={<AddIcon />}
+                        onClick={() => { setNewName(''); setAddOpen(true); }}
+                        sx={{
+                            borderRadius: '10px',
+                            height: { xs: 36, sm: 40 },
+                            px: { xs: 1.5, sm: 2.5 },
+                            fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                            fontWeight: 700,
+                            textTransform: 'none',
+                            boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
+                            '&:hover': { boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)' },
+                        }}
+                    >
+                        Add Rate Name
+                    </Button>
+                </Box>
+            </Box>
             <Typography variant='body2' color='text.secondary' sx={{ mb: 3 }}>
                 Every rate name used across hen types. Renaming is history-safe: rates already
                 entered and all amounts stay exactly as they are — only new entries use the new name.

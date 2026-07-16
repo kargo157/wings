@@ -2420,9 +2420,8 @@ components:
           description: Additional price markup/deduction
         choosePrice:
           type: string
-          enum: [CTBTA, CPWA]
           nullable: true
-          description: Selected price type from Rates model
+          description: Selected price type from Rates model (VENCOB, CTBTA, CPWA, Billing Price, or custom rate name)
         phone:
           type: string
           nullable: true
@@ -2490,8 +2489,8 @@ components:
           minimum: 0
         choosePrice:
           type: string
-          enum: [CTBTA, CPWA]
-          description: Selected price type from Rates model
+          nullable: true
+          description: Selected price type from Rates model (VENCOB, CTBTA, CPWA, Billing Price, or custom rate name)
         phone:
           type: string
           nullable: true

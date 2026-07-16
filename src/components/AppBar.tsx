@@ -5,6 +5,7 @@ import {
     BottomNavigation,
     BottomNavigationAction,
     Box,
+    Button,
     Drawer,
     IconButton,
     List,
@@ -127,6 +128,39 @@ export default function AppBar() {
                             WINGS
                         </Typography>
                     </Box>
+
+                    {!isMobile && (
+                        <Box sx={{ display: 'flex', gap: 0.5, ml: 3 }}>
+                            {mobilePrimaryNav.map((item) => (
+                                <Button
+                                    key={item.path}
+                                    component={Link}
+                                    to={item.path}
+                                    sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: 0.75,
+                                        px: 1.5,
+                                        py: 0.75,
+                                        fontSize: '0.875rem',
+                                        fontWeight: isActive(item.path) ? 700 : 500,
+                                        color: isActive(item.path) ? 'primary.main' : 'text.primary',
+                                        borderBottom: isActive(item.path) ? '2px solid' : 'none',
+                                        borderColor: 'primary.main',
+                                        transition: 'all 200ms ease',
+                                        '&:hover': {
+                                            color: 'primary.main',
+                                        },
+                                    }}
+                                >
+                                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                        {item.icon}
+                                    </Box>
+                                    {item.label}
+                                </Button>
+                            ))}
+                        </Box>
+                    )}
 
                     <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         {!isMobile && (

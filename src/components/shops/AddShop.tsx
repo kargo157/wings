@@ -1,4 +1,4 @@
-import { type FC, useState, useEffect } from 'react';
+import { type FC, useState } from 'react';
 import {
     Box,
     Button,
@@ -16,8 +16,8 @@ import {
     useMediaQuery,
 } from '@mui/material';
 import { usePostApiShops } from '../../api/generated/shops/shops';
+import { useGetApiRateNames } from '../../api/generated/rates/rates';
 import type { ShopInput } from '../../api/generated/models';
-import axiosInstance from '../../lib/api-client';
 
 // India location data: State -> District -> City -> Zones
 const INDIA_LOCATIONS: Record<string, Record<string, Record<string, string[]>>> = {
@@ -193,20 +193,9 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [formData, setFormData] = useState<ShopFormData>(initialShop);
     const [errors, setErrors] = useState<Partial<Record<keyof ShopFormData, string>>>({});
-    const [rateNames, setRateNames] = useState<{ id: number; name: string }[]>([]);
+    const { data: rateNamesResponse } = useGetApiRateNames();
+    const rateNames = rateNamesResponse?.data || [];
     const { mutate: createShop, isPending, error: apiError } = usePostApiShops();
-
-    useEffect(() => {
-        const fetchRateNames = async () => {
-            try {
-                const response = await axiosInstance.get('/api/rate-names');
-                setRateNames(response.data.data || []);
-            } catch (err) {
-                console.error('Failed to fetch rate names:', err);
-            }
-        };
-        fetchRateNames();
-    }, []);
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof ShopFormData, string>> = {};
@@ -525,11 +514,13 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                             <MenuItem value='VENCOB'>VENCOB</MenuItem>
                             <MenuItem value='CTBTA'>CTBTA</MenuItem>
                             <MenuItem value='CPWA'>CPWA</MenuItem>
-                            {rateNames.map((rateName) => (
-                                <MenuItem key={rateName.id} value={rateName.name}>
-                                    {rateName.name}
-                                </MenuItem>
-                            ))}
+                            {rateNames
+                                .filter((rateName) => rateName.name && !['Billing Price', 'VENCOB', 'CTBTA', 'CPWA'].includes(rateName.name))
+                                .map((rateName) => (
+                                    <MenuItem key={rateName.id} value={rateName.name}>
+                                        {rateName.name}
+                                    </MenuItem>
+                                ))}
                         </Select>
                     </FormControl>
                     <FormControl fullWidth margin='normal'>

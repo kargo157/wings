@@ -108,7 +108,20 @@ export default function PoultryStats() {
     return (
         <Box sx={{ p: { xs: 2, md: 4 } }}>
             <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 4 }}>
-                <Typography variant='h4' sx={{ fontWeight: 'bold' }}>Poultry Stats Overview</Typography>
+                <Typography
+                    variant='h4'
+                    sx={{
+                        fontWeight: 900,
+                        color: 'text.primary',
+                        letterSpacing: '-0.02em',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        fontSize: { xs: '1.25rem', sm: '2.125rem' },
+                    }}
+                >
+                    <Box component='span' sx={{ fontSize: '1.2em' }}>📈</Box> Poultry Stats
+                </Typography>
                 <Stack direction='column' spacing={1.5} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                     {/* Filter preset buttons */}
                     <Stack direction='row' spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>

@@ -14,7 +14,6 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.3.0
  */
 import type { ShopStatus } from './shopStatus';
-import type { ShopChoosePrice } from './shopChoosePrice';
 
 export interface Shop {
   id?: number;
@@ -39,10 +38,10 @@ export interface Shop {
   /** Additional price markup/deduction */
   additionalPrice?: number;
   /**
-   * Selected price type from Rates model
+   * Selected price type from Rates model (VENCOB, CTBTA, CPWA, Billing Price, or custom rate name)
    * @nullable
    */
-  choosePrice?: ShopChoosePrice;
+  choosePrice?: string | null;
   /**
    * Shop contact number (used for WhatsApp share)
    * @nullable
