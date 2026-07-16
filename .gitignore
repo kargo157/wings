@@ -42,6 +42,7 @@ graphify-out/
 !.agents/skills/react-query/
 !.agents/skills/performance-optimization/
 !.agents/skills/vercel-optimize/
+.playwright-mcp
 
 # Only track specific Claude Code skills symlinks
 .claude/skills/

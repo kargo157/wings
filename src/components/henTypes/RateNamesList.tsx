@@ -1,5 +1,6 @@
-import { type FC, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import {
+    Autocomplete,
     Box,
     Button,
     TextField,
@@ -18,6 +19,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
+import { useGetApiRateNames } from '../../api/generated/rates/rates';
 
 interface RateNamesListProps {
     rates: string[];
@@ -30,12 +32,27 @@ const RateNamesList: FC<RateNamesListProps> = ({ rates, onRatesChange }) => {
     const [editValue, setEditValue] = useState('');
     const [deletingIndex, setDeletingIndex] = useState<number | null>(null);
 
-    const handleAddRate = () => {
-        if (newRate.trim() && !rates.includes(newRate.trim())) {
-            onRatesChange([...rates, newRate.trim()]);
+    // Every rate name ever used (registry, auto-synced on hen type save) —
+    // suggested here so the same spelling is reused across hen types
+    const { data: rateNamesData } = useGetApiRateNames();
+    const suggestions = useMemo(() => {
+        const used = new Set(rates.map(r => r.toLowerCase()));
+        return (rateNamesData?.data ?? [])
+            .map(r => r.name ?? '')
+            .filter(name => name && !used.has(name.toLowerCase()));
+    }, [rateNamesData, rates]);
+
+    const hasRate = (name: string) => rates.some(r => r.toLowerCase() === name.toLowerCase());
+
+    const addRate = (value: string) => {
+        const trimmed = value.trim();
+        if (trimmed && !hasRate(trimmed)) {
+            onRatesChange([...rates, trimmed]);
             setNewRate('');
         }
     };
+
+    const handleAddRate = () => addRate(newRate);
 
     const handleDeleteRate = (index: number) => {
         setDeletingIndex(index);
@@ -94,15 +111,37 @@ const RateNamesList: FC<RateNamesListProps> = ({ rates, onRatesChange }) => {
             </Typography>
 
             <Stack direction='row' spacing={1}>
-                <TextField
-                    size='small'
-                    placeholder={editingIndex !== null ? 'Edit rate name' : 'Enter rate name'}
-                    value={editingIndex !== null ? editValue : newRate}
-                    onChange={(e) => (editingIndex !== null ? setEditValue(e.target.value) : setNewRate(e.target.value))}
-                    onKeyPress={handleKeyPress}
-                    fullWidth
-                    sx={{ flex: 1 }}
-                />
+                {editingIndex !== null ? (
+                    <TextField
+                        size='small'
+                        placeholder='Edit rate name'
+                        value={editValue}
+                        onChange={(e) => setEditValue(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        fullWidth
+                        sx={{ flex: 1 }}
+                    />
+                ) : (
+                    <Autocomplete
+                        freeSolo
+                        options={suggestions}
+                        inputValue={newRate}
+                        onInputChange={(_, value, reason) => setNewRate(reason === 'reset' ? '' : value)}
+                        onChange={(_, value) => {
+                            if (typeof value === 'string') { addRate(value); }
+                        }}
+                        size='small'
+                        fullWidth
+                        sx={{ flex: 1 }}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                placeholder='Enter or pick a rate name'
+                                onKeyPress={handleKeyPress}
+                            />
+                        )}
+                    />
+                )}
                 {editingIndex !== null ? (
                     <Box sx={{ display: 'flex', gap: 0.5 }}>
                         <Tooltip title='Save'>
@@ -130,7 +169,7 @@ const RateNamesList: FC<RateNamesListProps> = ({ rates, onRatesChange }) => {
                         variant='outlined'
                         startIcon={<AddIcon />}
                         onClick={handleAddRate}
-                        disabled={!newRate.trim() || rates.includes(newRate.trim())}
+                        disabled={!newRate.trim() || hasRate(newRate)}
                         sx={{ whiteSpace: 'nowrap' }}
                     >
                         Add

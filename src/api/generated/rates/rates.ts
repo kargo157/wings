@@ -33,12 +33,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  GetApiRateNames200,
   GetApiRates200,
   GetApiRatesId200,
   NotFoundResponse,
+  PostApiRateNames201,
   PostApiRates201,
+  PutApiRateNamesId200,
   PutApiRatesId200,
   RateInput,
+  RateNameInput,
   RateUpdateInput,
   ValidationErrorResponse
 } from '.././models';
@@ -51,6 +55,236 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
+ * Registry of every rate name configured on any hen type (e.g. 'Tentative Price',
+'Billing Price', 'CTBTA'). Auto-populated whenever a hen type is created or
+updated — use it to suggest existing names and avoid spelling drift.
+
+ * @summary Get all rate names ever used across hen types
+ */
+export const getApiRateNames = (
+    
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiRateNames200>(
+      {url: `/api/rate-names`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiRateNamesQueryKey = () => {
+    return [
+    `/api/rate-names`
+    ] as const;
+    }
+
+    
+export const getGetApiRateNamesQueryOptions = <TData = Awaited<ReturnType<typeof getApiRateNames>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiRateNames>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiRateNamesQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiRateNames>>> = ({ signal }) => getApiRateNames(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiRateNames>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiRateNamesQueryResult = NonNullable<Awaited<ReturnType<typeof getApiRateNames>>>
+export type GetApiRateNamesQueryError = unknown
+
+
+export function useGetApiRateNames<TData = Awaited<ReturnType<typeof getApiRateNames>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiRateNames>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiRateNames>>,
+          TError,
+          Awaited<ReturnType<typeof getApiRateNames>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiRateNames<TData = Awaited<ReturnType<typeof getApiRateNames>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiRateNames>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiRateNames>>,
+          TError,
+          Awaited<ReturnType<typeof getApiRateNames>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiRateNames<TData = Awaited<ReturnType<typeof getApiRateNames>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiRateNames>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get all rate names ever used across hen types
+ */
+
+export function useGetApiRateNames<TData = Awaited<ReturnType<typeof getApiRateNames>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiRateNames>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiRateNamesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
+/**
+ * @summary Add a rate name to the registry
+ */
+export const postApiRateNames = (
+    rateNameInput: RateNameInput,
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<PostApiRateNames201>(
+      {url: `/api/rate-names`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: rateNameInput, signal
+    },
+      options);
+    }
+  
+
+
+export const getPostApiRateNamesMutationOptions = <TError = ValidationErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiRateNames>>, TError,{data: RateNameInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiRateNames>>, TError,{data: RateNameInput}, TContext> => {
+
+const mutationKey = ['postApiRateNames'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiRateNames>>, {data: RateNameInput}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiRateNames(data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiRateNamesMutationResult = NonNullable<Awaited<ReturnType<typeof postApiRateNames>>>
+    export type PostApiRateNamesMutationBody = RateNameInput
+    export type PostApiRateNamesMutationError = ValidationErrorResponse
+
+    /**
+ * @summary Add a rate name to the registry
+ */
+export const usePostApiRateNames = <TError = ValidationErrorResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiRateNames>>, TError,{data: RateNameInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiRateNames>>,
+        TError,
+        {data: RateNameInput},
+        TContext
+      > => {
+
+      const mutationOptions = getPostApiRateNamesMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
+ * Renames a registry entry. The old spelling is kept as an alias and price
+lookups resolve through aliases, so existing rates keep their original
+keys and no historical data or calculation is affected. Hen types that
+reference the old name are updated to the new spelling so forms and
+future rates use it.
+
+ * @summary Rename a rate name (history-safe)
+ */
+export const putApiRateNamesId = (
+    id: number,
+    rateNameInput: RateNameInput,
+ options?: SecondParameter<typeof customInstance>,) => {
+      
+      
+      return customInstance<PutApiRateNamesId200>(
+      {url: `/api/rate-names/${id}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: rateNameInput
+    },
+      options);
+    }
+  
+
+
+export const getPutApiRateNamesIdMutationOptions = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiRateNamesId>>, TError,{id: number;data: RateNameInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiRateNamesId>>, TError,{id: number;data: RateNameInput}, TContext> => {
+
+const mutationKey = ['putApiRateNamesId'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiRateNamesId>>, {id: number;data: RateNameInput}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  putApiRateNamesId(id,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiRateNamesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiRateNamesId>>>
+    export type PutApiRateNamesIdMutationBody = RateNameInput
+    export type PutApiRateNamesIdMutationError = ValidationErrorResponse | NotFoundResponse
+
+    /**
+ * @summary Rename a rate name (history-safe)
+ */
+export const usePutApiRateNamesId = <TError = ValidationErrorResponse | NotFoundResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiRateNamesId>>, TError,{id: number;data: RateNameInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiRateNamesId>>,
+        TError,
+        {id: number;data: RateNameInput},
+        TContext
+      > => {
+
+      const mutationOptions = getPutApiRateNamesIdMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    /**
  * @summary Get all rates with details
  */
 export const getApiRates = (

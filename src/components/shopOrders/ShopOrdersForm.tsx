@@ -30,7 +30,9 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useGetApiShops } from '../../api/generated/shops/shops';
 import type { ShopOrderInput, ShopOrderWithRelations, ShopOrderInputOrderDetailsItem } from '../../api/generated/models';
 import { useGetApiHenTypes } from '../../api/generated/hen-types/hen-types';
-import { useGetApiRates } from '../../api/generated/rates/rates';
+import { useGetApiRates, useGetApiRateNames } from '../../api/generated/rates/rates';
+import type { RateName } from '../../api/generated/models';
+import { resolveRateEntry } from '../../utils/rateNameUtils';
 import { useTodayRate } from '../../api/custom/ordersApi';
 import type { Rate } from '../../api/generated/models';
 import { format } from 'date-fns';
@@ -57,25 +59,26 @@ const defaultFormState: FormData = {
 };
 
 // Rate values live in detail.values keyed by the hen type's configured
-// rate names; keys are matched case-insensitively
-const getRateValueByName = (detail: NonNullable<Rate['rateDetails']>[number] | undefined, rateName: string): number | undefined => {
+// rate names; keys are matched case-insensitively and resolve through the
+// registry's aliases so renamed rate names still find old rows' values
+const getRateValueByName = (detail: NonNullable<Rate['rateDetails']>[number] | undefined, rateName: string, registry?: RateName[]): number | undefined => {
     const values = (detail?.values || {}) as Record<string, number | null>;
-    const match = Object.keys(values).find(k => k.toLowerCase() === rateName.toLowerCase());
-    return match !== undefined && values[match] !== null && values[match] !== undefined ? Number(values[match]) : undefined;
+    const value = resolveRateEntry(values, rateName, registry);
+    return value !== null && value !== undefined ? Number(value) : undefined;
 };
 
-const getRateDetailValue = (rate: Rate, key: string): number => {
+const getRateDetailValue = (rate: Rate, key: string, registry?: RateName[]): number => {
     for (const detail of rate.rateDetails ?? []) {
-        const val = getRateValueByName(detail, key);
+        const val = getRateValueByName(detail, key, registry);
         if (val !== undefined) {return val;}
     }
     return 0;
 };
 
-const getEffectivePrice = (rate: Rate, choosePrice?: string | null): number => {
-    if (choosePrice === 'CTBTA') {return getRateDetailValue(rate, 'ctbta');}
-    if (choosePrice === 'CPWA') {return getRateDetailValue(rate, 'cpwa');}
-    return getRateDetailValue(rate, 'vencob');
+const getEffectivePrice = (rate: Rate, choosePrice?: string | null, registry?: RateName[]): number => {
+    if (choosePrice === 'CTBTA') {return getRateDetailValue(rate, 'ctbta', registry);}
+    if (choosePrice === 'CPWA') {return getRateDetailValue(rate, 'cpwa', registry);}
+    return getRateDetailValue(rate, 'vencob', registry);
 };
 
 export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }: ShopOrdersFormProps) {
@@ -100,6 +103,8 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     })) || [];
 
     const { data: allRatesData } = useGetApiRates();
+    const { data: rateNamesData } = useGetApiRateNames();
+    const rateNameRegistry = rateNamesData?.data;
     const allRates: Rate[] = (allRatesData?.data as Rate[] | undefined) || [];
 
     const [formData, setFormData] = useState<FormData>(defaultFormState);
@@ -151,13 +156,13 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     const getAvgWeight = (henTypeCode: string): number | undefined => {
         if (!activeRate?.rateDetails) {return undefined;}
         const detail = activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode);
-        return getRateValueByName(detail, 'Avg Weight Per Hen');
+        return getRateValueByName(detail, 'Avg Weight Per Hen', rateNameRegistry);
     };
 
     const getTentativeRate = (henTypeCode: string): number | undefined => {
         if (!activeRate?.rateDetails) {return undefined;}
         const detail = activeRate.rateDetails.find(rd => rd.henType?.code === henTypeCode);
-        return getRateValueByName(detail, 'Tentative Price');
+        return getRateValueByName(detail, 'Tentative Price', rateNameRegistry);
     };
 
     const handleOrderDetailChange = (
@@ -233,7 +238,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
     }
 
     const selectedShopId = shopsData?.data?.find(s => s.code === formData.shopCode)?.id || '';
-    const effectivePrice = activeRate ? getEffectivePrice(activeRate, choosePrice) : null;
+    const effectivePrice = activeRate ? getEffectivePrice(activeRate, choosePrice, rateNameRegistry) : null;
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'md'} fullWidth>
@@ -305,9 +310,9 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                     <Typography variant='caption' color='primary' fontWeight={700} sx={{ whiteSpace: 'nowrap' }}>
                                         {activeRate.id === todayRate?.id ? "Today's Rate" : 'Linked Rate'}
                                     </Typography>
-                                    {choosePrice === 'CTBTA' && <Chip label={`CTBTA: ₹${getRateDetailValue(activeRate, 'ctbta').toFixed(2)}`} size='small' variant='filled' color='primary' />}
-                                    {choosePrice === 'CPWA'  && <Chip label={`CPWA: ₹${getRateDetailValue(activeRate, 'cpwa').toFixed(2)}`}  size='small' variant='filled' color='primary' />}
-                                    {(!choosePrice || (choosePrice as string) === 'VENCOB') && <Chip label={`VENCOB: ₹${getRateDetailValue(activeRate, 'vencob').toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    {choosePrice === 'CTBTA' && <Chip label={`CTBTA: ₹${getRateDetailValue(activeRate, 'ctbta', rateNameRegistry).toFixed(2)}`} size='small' variant='filled' color='primary' />}
+                                    {choosePrice === 'CPWA'  && <Chip label={`CPWA: ₹${getRateDetailValue(activeRate, 'cpwa', rateNameRegistry).toFixed(2)}`}  size='small' variant='filled' color='primary' />}
+                                    {(!choosePrice || (choosePrice as string) === 'VENCOB') && <Chip label={`VENCOB: ₹${getRateDetailValue(activeRate, 'vencob', rateNameRegistry).toFixed(2)}`} size='small' variant='filled' color='primary' />}
                                     <Chip label={`${activeRate.date ? format(new Date(activeRate.date), 'dd MMM yyyy') : `#${activeRate.id}`}`} size='small' color='primary' variant='outlined' />
                                     <Tooltip title='Change rate'>
                                         <IconButton size='small' onClick={() => setShowRatePicker(p => !p)} color='primary' sx={{ ml: 'auto' }}>
@@ -333,7 +338,7 @@ export default function ShopOrdersForm({ open, onClose, onSubmit, initialData }:
                                         >
                                             {allRates.map(r => {
                                                 const rPriceKey = choosePrice === 'CTBTA' ? 'ctbta' : choosePrice === 'CPWA' ? 'cpwa' : 'vencob';
-                                                const rPrice = getRateDetailValue(r, rPriceKey);
+                                                const rPrice = getRateDetailValue(r, rPriceKey, rateNameRegistry);
                                                 const label = choosePrice ?? 'VENCOB';
                                                 return (
                                                     <MenuItem key={r.id} value={r.id}>

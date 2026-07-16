@@ -4,11 +4,13 @@ import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { Box, CircularProgress } from '@mui/material';
 import AppBar from './components/AppBar';
+import Sidebar from './components/Sidebar';
 import ErrorBoundary from './components/ErrorBoundary';
 import './App.css';
 import { Toaster } from 'react-hot-toast';
 import { ColorModeProvider } from './context/ColorModeContext';
 import { AuthProvider } from './context/AuthContext';
+import { SidebarProvider, SIDEBAR_WIDTH_COLLAPSED, SIDEBAR_WIDTH_EXPANDED, useSidebar } from './context/SidebarContext';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Users = lazy(() => import('./pages/Users'));
@@ -23,6 +25,7 @@ const Collections = lazy(() => import('./pages/Collections'));
 const DeliveryExpenses = lazy(() => import('./pages/DeliveryExpenses'));
 const PoultryStats = lazy(() => import('./pages/PoultryStats'));
 const HenTypes = lazy(() => import('./pages/HenTypes'));
+const RateNames = lazy(() => import('./pages/RateNames'));
 const Rates = lazy(() => import('./pages/Rates'));
 const Reports = lazy(() => import('./pages/Reports'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -40,48 +43,62 @@ const LoadingFallback = () => (
     </Box>
 );
 
+function AppShell() {
+    const { collapsed } = useSidebar();
+
+    return (
+        <div className='App'>
+            <AppBar />
+            <Sidebar />
+            <ErrorBoundary>
+                <Suspense fallback={<LoadingFallback />}>
+                    <Box
+                        component='main'
+                        sx={{
+                            px: { xs: 1, sm: 2, md: 3 },
+                            pb: { xs: 11, md: 4 },
+                            pt: { xs: 1, md: 2 },
+                            ml: { xs: 0, md: `${collapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED}px` },
+                            transition: 'margin-left 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        }}
+                    >
+                        <Routes>
+                            <Route path='/' element={<Navigate to='/dashboard' replace />} />
+                            <Route path='/dashboard' element={<Dashboard />} />
+                            <Route path='/users' element={<Users />} />
+                            <Route path='/shops' element={<Shops />} />
+                            <Route path='/poultry' element={<Poultry />} />
+                            <Route path='/vehicles' element={<Vehicles />} />
+                            <Route path='/shoporders' element={<ShopOrders />} />
+                            <Route path='/delivery' element={<Delivery />} />
+                            <Route path='/delivery-routes' element={<DeliveryRoutes />} />
+                            <Route path='/poultryorders' element={<PoultryOrders />} />
+                            <Route path='/collections' element={<Collections />} />
+                            <Route path='/delivery-expenses' element={<DeliveryExpenses />} />
+                            <Route path='/poultry-stats' element={<PoultryStats />} />
+                            <Route path='/hen-types' element={<HenTypes />} />
+                            <Route path='/rate-names' element={<RateNames />} />
+                            <Route path='/rates' element={<Rates />} />
+                            <Route path='/reports' element={<Reports />} />
+                            <Route path='*' element={<NotFound />} />
+                        </Routes>
+                    </Box>
+                </Suspense>
+            </ErrorBoundary>
+            <Toaster position='top-right' />
+        </div>
+    );
+}
+
 function App() {
     return (
         <AuthProvider>
             <ColorModeProvider>
-                <LocalizationProvider dateAdapter={AdapterDateFns}>
-                <div className='App'>
-                    <AppBar />
-                    <ErrorBoundary>
-                        <Suspense fallback={<LoadingFallback />}>
-                            <Box
-                                component='main'
-                                sx={{
-                                    px: { xs: 1, sm: 2, md: 2 },
-                                    pb: { xs: 11, md: 4 },
-                                    pt: { xs: 1, md: 1 },
-                                }}
-                            >
-                                <Routes>
-                                    <Route path='/' element={<Navigate to='/dashboard' replace />} />
-                                    <Route path='/dashboard' element={<Dashboard />} />
-                                    <Route path='/users' element={<Users />} />
-                                    <Route path='/shops' element={<Shops />} />
-                                    <Route path='/poultry' element={<Poultry />} />
-                                    <Route path='/vehicles' element={<Vehicles />} />
-                                    <Route path='/shoporders' element={<ShopOrders />} />
-                                    <Route path='/delivery' element={<Delivery />} />
-                                    <Route path='/delivery-routes' element={<DeliveryRoutes />} />
-                                    <Route path='/poultryorders' element={<PoultryOrders />} />
-                                    <Route path='/collections' element={<Collections />} />
-                                    <Route path='/delivery-expenses' element={<DeliveryExpenses />} />
-                                    <Route path='/poultry-stats' element={<PoultryStats />} />
-                                    <Route path='/hen-types' element={<HenTypes />} />
-                                    <Route path='/rates' element={<Rates />} />
-                                    <Route path='/reports' element={<Reports />} />
-                                    <Route path='*' element={<NotFound />} />
-                                </Routes>
-                            </Box>
-                        </Suspense>
-                    </ErrorBoundary>
-                    <Toaster position='top-right' />
-                </div>
-            </LocalizationProvider>
+                <SidebarProvider>
+                    <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <AppShell />
+                    </LocalizationProvider>
+                </SidebarProvider>
             </ColorModeProvider>
         </AuthProvider>
     );
