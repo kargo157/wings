@@ -55,9 +55,9 @@ function AppShell() {
                     <Box
                         component='main'
                         sx={{
-                            px: { xs: 1, sm: 2, md: 3 },
+                            px: { xs: 0, sm: 0, md: 0 },
                             pb: { xs: 11, md: 4 },
-                            pt: { xs: 1, md: 2 },
+                            pt: 0,
                             ml: { xs: 0, md: `${collapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED}px` },
                             transition: 'margin-left 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                         }}
