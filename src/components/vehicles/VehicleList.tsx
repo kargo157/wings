@@ -404,24 +404,12 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                 justifyContent: 'space-between',
                 alignItems: { xs: 'flex-start', sm: 'center' },
                 flexDirection: { xs: 'column', sm: 'row' },
-                gap: { xs: 2, sm: 3 },
-                mb: 3,
+                gap: { xs: 1.5, sm: 2 },
+                mb: 2,
             }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap' }}>
-                    <Typography
-                        variant='h4'
-                        sx={{
-                            fontWeight: 900,
-                            color: 'text.primary',
-                            letterSpacing: '-0.02em',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: { xs: 0.5, sm: 1.5 },
-                            whiteSpace: 'nowrap',
-                            fontSize: { xs: '1.5rem', sm: '2.125rem' },
-                        }}
-                    >
-                        <Box component='span' sx={{ fontSize: { xs: '1em', sm: '1.2em' } }}>🚛</Box> Vehicles
+                    <Typography variant='h5' fontWeight={800} sx={{ color: 'text.primary', letterSpacing: -0.5, whiteSpace: 'nowrap', fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+                        🚛 Vehicles
                     </Typography>
                     <Button
                         variant='contained'

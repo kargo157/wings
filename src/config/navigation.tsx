@@ -28,17 +28,17 @@ export type NavGroup = {
 };
 
 /**
- * Ordered by how often ops staff touch each page day-to-day. The first five
- * double as the mobile bottom nav, so keep that subset stable.
+ * Ordered by frequency. The first five are core operations — displayed in top navbar
+ * (desktop) and mobile bottom nav. Keep this subset stable.
  */
 export const operationsNav: NavItem[] = [
-    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
+    { label: 'Rates', path: '/rates', icon: <PriceCheckIcon /> },
     { label: 'Shop Orders', path: '/shoporders', icon: <ReceiptLongIcon /> },
     { label: 'Poultry Orders', path: '/poultryorders', icon: <EggAltIcon /> },
     { label: 'Delivery', path: '/delivery', icon: <LocalShippingIcon /> },
     { label: 'Collections', path: '/collections', icon: <PaymentsIcon /> },
+    { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
     { label: 'Poultry Stats', path: '/poultry-stats', icon: <AssessmentIcon /> },
-    { label: 'Rates', path: '/rates', icon: <PriceCheckIcon /> },
     { label: 'Expenses', path: '/delivery-expenses', icon: <MoneyOffIcon /> },
     { label: 'Reports', path: '/reports', icon: <SummarizeIcon /> },
 ];

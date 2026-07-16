@@ -14,7 +14,6 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.3.0
  */
 import type { ShopInputStatus } from './shopInputStatus';
-import type { ShopInputChoosePrice } from './shopInputChoosePrice';
 
 export interface ShopInput {
   code: string;
@@ -43,8 +42,11 @@ export interface ShopInput {
    * @minimum 0
    */
   additionalPrice?: number;
-  /** Selected price type from Rates model */
-  choosePrice?: ShopInputChoosePrice;
+  /**
+   * Selected price type from Rates model (VENCOB, CTBTA, CPWA, Billing Price, or custom rate name)
+   * @nullable
+   */
+  choosePrice?: string | null;
   /**
    * Shop contact number (used for WhatsApp share)
    * @nullable

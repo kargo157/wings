@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Tab, Tabs, Typography } from '@mui/material';
+import { Box, Stack, Tab, Tabs, Typography } from '@mui/material';
 
 import AgingReport from '../components/reports/AgingReport';
 import DriverSettlementReport from '../components/reports/DriverSettlementReport';
@@ -10,7 +10,22 @@ export default function Reports() {
 
     return (
         <Box sx={{ p: { xs: 2, md: 4 } }}>
-            <Typography variant='h4' sx={{ mb: 2, fontWeight: 'bold' }}>Reports</Typography>
+            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent='space-between' alignItems={{ xs: 'flex-start', sm: 'center' }} spacing={2} sx={{ mb: 3 }}>
+                <Typography
+                    variant='h4'
+                    sx={{
+                        fontWeight: 900,
+                        color: 'text.primary',
+                        letterSpacing: '-0.02em',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        fontSize: { xs: '1.25rem', sm: '2.125rem' },
+                    }}
+                >
+                    <Box component='span' sx={{ fontSize: '1.2em' }}>📋</Box> Reports
+                </Typography>
+            </Stack>
             <Tabs
                 value={tab}
                 onChange={(_, v) => setTab(v)}
