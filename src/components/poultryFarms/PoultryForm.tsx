@@ -25,7 +25,6 @@ interface PoultryFormProps {
 }
 
 const initialFormState: PoultryFarmInput = {
-    code: '',
     name: '',
     location: '',
     owner: '',
@@ -49,7 +48,6 @@ const PoultryForm: FC<PoultryFormProps> = ({
     useEffect(() => {
         if (poultry) {
             setFormData({
-                code: poultry.code || '',
                 name: poultry.name || '',
                 location: poultry.location || '',
                 owner: poultry.owner || '',
@@ -107,17 +105,6 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             py: 2,
                         }}
                     >
-                        {!isEditMode && (
-                            <TextField
-                                name='code'
-                                label='Code'
-                                fullWidth
-                                value={formData.code}
-                                onChange={handleChange}
-                                helperText='Leave blank to auto-generate (PH001, PH002, …)'
-                                size='small'
-                            />
-                        )}
                         <TextField
                             required
                             name='name'

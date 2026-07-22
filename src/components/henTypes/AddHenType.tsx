@@ -22,7 +22,6 @@ interface AddHenTypeProps {
 }
 
 const initialHenType: HenTypeInput = {
-    code: '',
     name: '',
     description: '',
     rates: ['Tentative Price', 'Billing Price'],
@@ -37,7 +36,6 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof HenTypeInput, string>> = {};
-        // Code is optional — auto-generated (HN001, HN002, ...) when left blank
         if (!formData.name) { newErrors.name = 'Name is required'; }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -77,15 +75,6 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
                     </Alert>
                 )}
                 <Box component='form' sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    <TextField
-                        fullWidth
-                        label='Code'
-                        value={formData.code}
-                        onChange={(e) => handleChange('code', e.target.value)}
-                        error={!!errors.code}
-                        helperText={errors.code || 'Leave blank to auto-generate (HN001, HN002, …)'}
-                        size='small'
-                    />
                     <TextField
                         fullWidth
                         label='Name'
