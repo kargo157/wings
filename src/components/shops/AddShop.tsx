@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import { usePostApiShops } from '../../api/generated/shops/shops';
 import { useGetApiRateNames } from '../../api/generated/rates/rates';
+import { useGetApiZones } from '../../api/generated/zones/zones';
 import type { ShopInput } from '../../api/generated/models';
 
 // India location data: State -> District -> City -> Zones
@@ -195,15 +196,14 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     const [errors, setErrors] = useState<Partial<Record<keyof ShopFormData, string>>>({});
     const { data: rateNamesResponse } = useGetApiRateNames();
     const rateNames = rateNamesResponse?.data || [];
+    const { data: zonesResponse } = useGetApiZones();
+    const zones = zonesResponse?.data || [];
     const { mutate: createShop, isPending, error: apiError } = usePostApiShops();
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof ShopFormData, string>> = {};
 
-        if (!formData.code) {
-            newErrors.code = 'Code is required';
-        }
-        // Uniqueness check is now handled by backend/API
+        // Code is optional — auto-generated (SH001, SH002, ...) when left blank
         if (!formData.name) {
             newErrors.name = 'Name is required';
         }
@@ -218,7 +218,8 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     const handleSubmit = () => {
         if (validateForm()) {
             const submitData: ShopInput = {
-                code: formData.code,
+                // Omit code when blank so the backend auto-generates SH001, SH002, ...
+                ...(formData.code?.trim() ? { code: formData.code.trim() } : {}),
                 name: formData.name,
                 owner: formData.owner || '',
                 zone: formData.zone || '',
@@ -250,17 +251,15 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
     const handleChange = (field: keyof ShopInput, value: string) => {
         const newData = { ...formData, [field]: value };
 
-        // Auto-populate location fields based on hierarchy for India
+        // Auto-populate location fields based on hierarchy for India.
+        // Zone is managed independently (from the Zones catalog), so it is not
+        // reset by the state/district/city cascade.
         if (formData.country === 'India') {
             if (field === 'state') {
                 newData.district = '';
                 newData.city = '';
-                newData.zone = '';
             } else if (field === 'district') {
                 newData.city = '';
-                newData.zone = '';
-            } else if (field === 'city') {
-                newData.zone = '';
             }
         }
 
@@ -294,14 +293,6 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
         return [];
     };
 
-    // Get available zones for selected city
-    const getZones = () => {
-        if (formData.country === 'India' && formData.state && formData.district && formData.city) {
-            return INDIA_LOCATIONS[formData.state]?.[formData.district]?.[formData.city] || [];
-        }
-        return [];
-    };
-
     return (
         <Dialog open={open} onClose={handleClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth>
             <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 } }}>Add New Shop</DialogTitle>
@@ -319,7 +310,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         value={formData.code}
                         onChange={(e) => handleChange('code', e.target.value)}
                         error={!!errors.code}
-                        helperText={errors.code}
+                        helperText={errors.code || 'Leave blank to auto-generate (SH001, SH002, …)'}
                         margin='normal'
                     />
                     <TextField
@@ -398,24 +389,6 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                                     ))}
                                 </Select>
                             </FormControl>
-                            <FormControl fullWidth margin='normal' disabled={!formData.city}>
-                                <InputLabel>Zone</InputLabel>
-                                <Select
-                                    value={formData.zone || ''}
-                                    label='Zone'
-                                    onChange={(e) => handleChange('zone', e.target.value)}
-                                    size='small'
-                                >
-                                    <MenuItem value=''>
-                                        <em>Select Zone</em>
-                                    </MenuItem>
-                                    {getZones().map((zone) => (
-                                        <MenuItem key={zone} value={zone}>
-                                            {zone}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
                         </>
                     ) : (
                         <>
@@ -443,16 +416,26 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                                 onChange={(e) => handleChange('city', e.target.value)}
                                 margin='normal'
                             />
-                            <TextField
-                                fullWidth
-                                label='Zone'
-                                size='small'
-                                value={formData.zone || ''}
-                                onChange={(e) => handleChange('zone', e.target.value)}
-                                margin='normal'
-                            />
                         </>
                     )}
+                    <FormControl fullWidth margin='normal'>
+                        <InputLabel>Zone</InputLabel>
+                        <Select
+                            value={formData.zone || ''}
+                            label='Zone'
+                            onChange={(e) => handleChange('zone', e.target.value)}
+                            size='small'
+                        >
+                            <MenuItem value=''>
+                                <em>Select Zone</em>
+                            </MenuItem>
+                            {zones.map((zone) => (
+                                <MenuItem key={zone.id} value={zone.name}>
+                                    {zone.name}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
                     <TextField
                         fullWidth
                         label='Pin Code'

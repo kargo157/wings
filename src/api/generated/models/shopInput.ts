@@ -16,7 +16,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 import type { ShopInputStatus } from './shopInputStatus';
 
 export interface ShopInput {
-  code: string;
+  /** Optional — auto-generated (SH001, SH002, ...) when omitted */
+  code?: string;
   name: string;
   owner?: string;
   status?: ShopInputStatus;

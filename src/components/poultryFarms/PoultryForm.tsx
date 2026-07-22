@@ -107,16 +107,17 @@ const PoultryForm: FC<PoultryFormProps> = ({
                             py: 2,
                         }}
                     >
-                        <TextField
-                            required
-                            name='code'
-                            label='Code'
-                            fullWidth
-                            value={formData.code}
-                            onChange={handleChange}
-                            helperText='Required and must be unique'
-                            size='small'
-                        />
+                        {!isEditMode && (
+                            <TextField
+                                name='code'
+                                label='Code'
+                                fullWidth
+                                value={formData.code}
+                                onChange={handleChange}
+                                helperText='Leave blank to auto-generate (PH001, PH002, …)'
+                                size='small'
+                            />
+                        )}
                         <TextField
                             required
                             name='name'

@@ -26,6 +26,7 @@ const DeliveryExpenses = lazy(() => import('./pages/DeliveryExpenses'));
 const PoultryStats = lazy(() => import('./pages/PoultryStats'));
 const HenTypes = lazy(() => import('./pages/HenTypes'));
 const RateNames = lazy(() => import('./pages/RateNames'));
+const Zones = lazy(() => import('./pages/Zones'));
 const Rates = lazy(() => import('./pages/Rates'));
 const Reports = lazy(() => import('./pages/Reports'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -78,6 +79,7 @@ function AppShell() {
                             <Route path='/poultry-stats' element={<PoultryStats />} />
                             <Route path='/hen-types' element={<HenTypes />} />
                             <Route path='/rate-names' element={<RateNames />} />
+                            <Route path='/zones' element={<Zones />} />
                             <Route path='/rates' element={<Rates />} />
                             <Route path='/reports' element={<Reports />} />
                             <Route path='*' element={<NotFound />} />

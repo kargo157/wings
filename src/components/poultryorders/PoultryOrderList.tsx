@@ -316,6 +316,25 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 },
             },
             {
+                field: 'totalExpense',
+                headerName: 'Expense (₹)',
+                width: 130,
+                type: 'number',
+                valueFormatter: (value: number | undefined | null) =>
+                    value ? `₹${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '₹0.00',
+            },
+            {
+                field: 'netMargin',
+                headerName: 'Net Margin (₹)',
+                width: 150,
+                type: 'number',
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const margin = Number(params.value || 0);
+                    const color = margin > 0 ? 'success.main' : margin < 0 ? 'error.main' : 'inherit';
+                    return <Box sx={{ color, fontWeight: 600 }}>₹{margin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Box>;
+                },
+            },
+            {
                 field: 'actions',
                 headerName: 'Actions',
                 width: 120,
@@ -514,6 +533,8 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         billingAmount: o.billingAmount ?? '',
                         totalRevenue: o.totalRevenue ?? '',
                         difference: o.difference ?? '',
+                        totalExpense: o.totalExpense ?? '',
+                        netMargin: o.netMargin ?? '',
                         status: o.status ?? '',
                     })), [
                         { key: 'poultryOrderCode', label: 'Order Code' },
@@ -530,6 +551,8 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         { key: 'billingAmount', label: 'Billing Amount' },
                         { key: 'totalRevenue', label: 'Total Revenue' },
                         { key: 'difference', label: 'Gross Difference' },
+                        { key: 'totalExpense', label: 'Expense' },
+                        { key: 'netMargin', label: 'Net Margin' },
                         { key: 'status', label: 'Status' },
                     ])}
                     sx={{
@@ -592,6 +615,18 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                         </Typography>
                                         <Typography variant='body2'>
                                             Total Rev: {order.totalRevenue || 0}
+                                        </Typography>
+                                        <Typography variant='body2'>
+                                            Expense: ₹{Number(order.totalExpense || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                        </Typography>
+                                        <Typography
+                                            variant='body2'
+                                            sx={{
+                                                fontWeight: 700,
+                                                color: Number(order.netMargin || 0) > 0 ? 'success.main' : Number(order.netMargin || 0) < 0 ? 'error.main' : 'text.primary',
+                                            }}
+                                        >
+                                            Net Margin: ₹{Number(order.netMargin || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </Typography>
                                         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.5 }}>
                                             <Tooltip title='Edit'>

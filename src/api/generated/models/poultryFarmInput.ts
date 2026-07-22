@@ -16,7 +16,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 import type { PoultryFarmInputStatus } from './poultryFarmInputStatus';
 
 export interface PoultryFarmInput {
-  code: string;
+  code?: string;
   name: string;
   location?: string;
   owner?: string;

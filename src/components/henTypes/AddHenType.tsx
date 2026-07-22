@@ -37,7 +37,7 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
 
     const validateForm = () => {
         const newErrors: Partial<Record<keyof HenTypeInput, string>> = {};
-        if (!formData.code) { newErrors.code = 'Code is required'; }
+        // Code is optional — auto-generated (HN001, HN002, ...) when left blank
         if (!formData.name) { newErrors.name = 'Name is required'; }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -83,7 +83,7 @@ const AddHenType: FC<AddHenTypeProps> = ({ open, onClose, onSuccess }) => {
                         value={formData.code}
                         onChange={(e) => handleChange('code', e.target.value)}
                         error={!!errors.code}
-                        helperText={errors.code}
+                        helperText={errors.code || 'Leave blank to auto-generate (HN001, HN002, …)'}
                         size='small'
                     />
                     <TextField

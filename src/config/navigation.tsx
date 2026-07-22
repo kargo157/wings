@@ -15,6 +15,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import CategoryIcon from '@mui/icons-material/Category';
 import PriceCheckIcon from '@mui/icons-material/PriceCheck';
 import SellIcon from '@mui/icons-material/Sell';
+import MapIcon from '@mui/icons-material/Map';
 
 export type NavItem = {
     label: string;
@@ -52,6 +53,7 @@ export const masterDataNav: NavItem[] = [
     { label: 'Users', path: '/users', icon: <PeopleIcon /> },
     { label: 'Hen Types', path: '/hen-types', icon: <CategoryIcon /> },
     { label: 'Rate Names', path: '/rate-names', icon: <SellIcon /> },
+    { label: 'Zones', path: '/zones', icon: <MapIcon /> },
 ];
 
 export const navGroups: NavGroup[] = [
