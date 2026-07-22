@@ -15,7 +15,8 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 
 export interface HenTypeInput {
-  code: string;
+  /** Optional — auto-generated (HN001, HN002, ...) when omitted */
+  code?: string;
   name: string;
   description?: string;
   /** List of rate pricing fields applicable to this hen type. Controls which fields

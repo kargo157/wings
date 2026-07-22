@@ -91,13 +91,14 @@ export const formatPermitByStateForDisplay = (permitByState?: string | null | Re
             return '-';
         }
 
-        // Sort by state code and format
+        // Sort by state code and format with days remaining
         const entries = Object.entries(permitObj)
             .sort(([stateA], [stateB]) => stateA.localeCompare(stateB))
             .map(([state, date]) => {
                 const dateInfo = getDateDisplayInfo(date as string);
                 const statusIcon = dateInfo.isExpired ? '🔴' : dateInfo.isWarning ? '🟡' : '🟢';
-                return `${statusIcon} ${state}: ${dateInfo.formattedDate}`;
+                const daysText = dateInfo.isExpired ? `${Math.abs(dateInfo.daysRemaining)} days ago` : `${dateInfo.daysRemaining} days`;
+                return `${statusIcon} ${state}: ${dateInfo.formattedDate} (${daysText})`;
             });
 
         return entries.join('\n');

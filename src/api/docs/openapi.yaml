@@ -1890,6 +1890,125 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/zones:
+    get:
+      tags:
+        - Zones
+      summary: List all zones
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Zone"
+    post:
+      tags:
+        - Zones
+      summary: Create a zone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ZoneInput"
+      responses:
+        "201":
+          description: Zone created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Zone"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/zones/{id}:
+    get:
+      tags:
+        - Zones
+      summary: Get zone by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Zone"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Zones
+      summary: Update a zone
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ZoneInput"
+      responses:
+        "200":
+          description: Zone updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Zone"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Zones
+      summary: Delete a zone
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Zone deleted successfully
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
 
   parameters:
@@ -2276,7 +2395,6 @@ components:
     PoultryFarmInput:
       type: object
       required:
-        - code
         - name
       properties:
         code:
@@ -2297,6 +2415,37 @@ components:
           type: string
           enum: [Active, Inactive]
           default: Active
+
+    Zone:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ZoneInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+          maxLength: 255
 
     HenType:
       type: object
@@ -2360,11 +2509,11 @@ components:
     HenTypeInput:
       type: object
       required:
-        - code
         - name
       properties:
         code:
           type: string
+          description: Optional — auto-generated (HN001, HN002, ...) when omitted
         name:
           type: string
         description:
@@ -2447,11 +2596,11 @@ components:
     ShopInput:
       type: object
       required:
-        - code
         - name
       properties:
         code:
           type: string
+          description: Optional — auto-generated (SH001, SH002, ...) when omitted
         name:
           type: string
         owner:
