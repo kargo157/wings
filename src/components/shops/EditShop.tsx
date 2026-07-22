@@ -231,14 +231,14 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                             }}
                             size='small'
                         >
-                            <MenuItem value='Discount'>Discount (choose one)</MenuItem>
-                            <MenuItem value='Additional'>Additional Charge (choose one)</MenuItem>
+                            <MenuItem value='Discount'>Discount Price (only)</MenuItem>
+                            <MenuItem value='Additional'>Additional Charge (only)</MenuItem>
                         </Select>
                     </FormControl>
                     <TextField
                         fullWidth
                         type='number'
-                        label='Price Value'
+                        label={formData.priceType === 'Discount' ? 'Discount Amount' : 'Additional Charge Amount'}
                         size='small'
                         value={formData.priceValue ?? 0}
                         onChange={(e) => {
@@ -249,7 +249,7 @@ const EditShop: FC<EditShopProps> = ({ open, onClose, onSuccess, shop }) => {
                             }
                         }}
                         error={!!errors.priceValue}
-                        helperText={errors.priceValue}
+                        helperText={errors.priceValue || `Enter ${formData.priceType === 'Discount' ? 'discount' : 'additional charge'} amount (only one type allowed)`}
                         margin='normal'
                         inputProps={{ min: 0, step: '0.01' }}
                     />

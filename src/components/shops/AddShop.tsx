@@ -441,24 +441,24 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                         margin='normal'
                     />
                     <FormControl fullWidth margin='normal'>
-                        <InputLabel>Price Adjustment Type</InputLabel>
+                        <InputLabel>Price Adjustment</InputLabel>
                         <Select
                             value={formData.priceType || 'Discount'}
-                            label='Price Adjustment Type'
+                            label='Price Adjustment'
                             onChange={(e) => {
                                 const type = e.target.value as 'Discount' | 'Additional';
-                                setFormData(prev => ({ ...prev, priceType: type }));
+                                setFormData(prev => ({ ...prev, priceType: type, priceValue: 0 }));
                             }}
                             size='small'
                         >
-                            <MenuItem value='Discount'>Discount Price</MenuItem>
-                            <MenuItem value='Additional'>Additional Charge</MenuItem>
+                            <MenuItem value='Discount'>Discount Price (only)</MenuItem>
+                            <MenuItem value='Additional'>Additional Charge (only)</MenuItem>
                         </Select>
                     </FormControl>
                     <TextField
                         fullWidth
                         type='number'
-                        label='Price Value'
+                        label={formData.priceType === 'Discount' ? 'Discount Amount' : 'Additional Charge Amount'}
                         size='small'
                         value={formData.priceValue ?? 0}
                         onChange={(e) => {
@@ -469,7 +469,7 @@ const AddShop: FC<AddShopProps> = ({ open, onClose, onSuccess }) => {
                             }
                         }}
                         error={!!errors.priceValue}
-                        helperText={errors.priceValue}
+                        helperText={errors.priceValue || `Enter ${formData.priceType === 'Discount' ? 'discount' : 'additional charge'} amount (only one type allowed)`}
                         margin='normal'
                         inputProps={{ min: 0, step: '0.01' }}
                     />
