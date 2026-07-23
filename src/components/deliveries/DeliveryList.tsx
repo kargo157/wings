@@ -15,8 +15,6 @@ import {
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import EditIcon from '@mui/icons-material/Edit';
-import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -373,50 +371,72 @@ const VehicleRow: FC<VehicleRowProps> = ({
                                                 mb: 0.75,
                                             }}
                                         >
-                                            {/* Order header: Shop + Status + Actions inline */}
-                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.5, mb: 0.5, flexWrap: 'wrap' }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
-                                                    <Typography variant='caption' fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.78rem' }}>
-                                                        {order.shopName}
+                                            {/* Order header: Shop + ID + Amount in single line + Status + Actions */}
+                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75, mb: 0.5, flexWrap: 'wrap' }}>
+                                                {/* Left: Shop name + ID + Amount */}
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flex: 1, minWidth: 0 }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                        <Typography variant='caption' fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.78rem' }}>
+                                                            {order.shopName}
+                                                        </Typography>
+                                                        {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 12, color: 'success.main' }} />}
+                                                    </Box>
+                                                    <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
+                                                        {order.orderCode}
                                                     </Typography>
-                                                    {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 12, color: 'success.main' }} />}
+                                                    {(order as any).totalCollected > 0 && (
+                                                        <Typography variant='caption' sx={{ color: 'success.light', fontSize: '0.65rem', fontWeight: 600 }}>
+                                                            ₹{Number((order as any).totalCollected).toLocaleString()}
+                                                        </Typography>
+                                                    )}
                                                 </Box>
-                                                <Chip
-                                                    label={order.status}
-                                                    size='small'
-                                                    color={isOrdDelivered ? 'success' : 'warning'}
-                                                    sx={{ fontWeight: 700, fontSize: '0.62rem', height: 18, flexShrink: 0 }}
-                                                />
-                                                {/* Action Buttons Row */}
-                                                <Box sx={{ display: 'flex', gap: 0.5 }}>
+
+                                                {/* Right: Status + Actions */}
+                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                    <Chip
+                                                        label={order.status}
+                                                        size='small'
+                                                        color={isOrdDelivered ? 'success' : 'warning'}
+                                                        sx={{ fontWeight: 700, fontSize: '0.62rem', height: 18, flexShrink: 0 }}
+                                                    />
+                                                    {/* Action Buttons with Labels */}
                                                     <Tooltip title={collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}>
-                                                        <IconButton
-                                                            size='small'
+                                                        <Box
                                                             onClick={() => onEditOrder(order)}
                                                             sx={{
-                                                                color: collected.length > 0 ? 'text.secondary' : 'success.main',
-                                                                padding: '4px',
-                                                                '&:hover': { color: 'primary.main', bgcolor: 'rgba(99, 102, 241, 0.1)' },
-                                                                fontSize: '0.78rem',
+                                                                px: 0.6,
+                                                                py: 0.3,
+                                                                borderRadius: '6px',
+                                                                border: '1px solid rgba(148, 163, 184, 0.2)',
+                                                                bgcolor: collected.length > 0 ? 'rgba(148, 163, 184, 0.06)' : 'rgba(76, 175, 80, 0.08)',
+                                                                cursor: 'pointer',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: 0.3,
+                                                                '&:hover': { bgcolor: 'rgba(99, 102, 241, 0.1)' },
+                                                                transition: 'all 0.2s',
+                                                                flexShrink: 0,
                                                             }}
                                                         >
-                                                            {collected.length > 0 ? <EditIcon sx={{ fontSize: 14 }} /> : <AddCircleOutlineIcon sx={{ fontSize: 14 }} />}
-                                                        </IconButton>
+                                                            <Typography sx={{ color: collected.length > 0 ? 'text.secondary' : 'success.main', fontSize: '0.65rem', fontWeight: 600 }}>
+                                                                {collected.length > 0 ? '✏️ Edit' : '➕ Add'}
+                                                            </Typography>
+                                                        </Box>
                                                     </Tooltip>
                                                     {isOrdDelivered && (
                                                         <Tooltip title={(order as any).collectionRecord ? 'Edit Payment' : 'Record Payment'}>
                                                             <Box
                                                                 onClick={() => onCollectClick(order, vehicle)}
                                                                 sx={{
-                                                                    px: 0.75,
-                                                                    py: 0.4,
+                                                                    px: 0.6,
+                                                                    py: 0.3,
                                                                     borderRadius: '6px',
                                                                     border: (order as any).collectionRecord ? '1px solid rgba(255,193,7,0.4)' : '1px solid rgba(76,175,80,0.4)',
                                                                     bgcolor: (order as any).collectionRecord ? 'rgba(255,193,7,0.08)' : 'rgba(76,175,80,0.08)',
                                                                     cursor: 'pointer',
                                                                     display: 'flex',
                                                                     alignItems: 'center',
-                                                                    gap: 0.25,
+                                                                    gap: 0.3,
                                                                     '&:hover': {
                                                                         bgcolor: (order as any).collectionRecord ? 'rgba(255,193,7,0.18)' : 'rgba(76,175,80,0.18)',
                                                                     },
@@ -424,27 +444,18 @@ const VehicleRow: FC<VehicleRowProps> = ({
                                                                     flexShrink: 0,
                                                                 }}
                                                             >
-                                                                <Typography variant='caption' fontWeight={700} sx={{
+                                                                <Typography sx={{
                                                                     color: (order as any).collectionRecord ? 'warning.light' : 'success.light',
                                                                     fontSize: '0.65rem',
+                                                                    fontWeight: 600,
                                                                 }}>
-                                                                    {(order as any).collectionRecord ? '✏️' : '💰'}
+                                                                    {(order as any).collectionRecord ? '✏️ Pay' : '💰 Pay'}
                                                                 </Typography>
                                                             </Box>
                                                         </Tooltip>
                                                     )}
                                                 </Box>
                                             </Box>
-                                            <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', fontSize: '0.65rem', mb: 0.5 }}>
-                                                {order.orderCode}
-                                            </Typography>
-                                            {(order as any).totalCollected > 0 && (
-                                                <Chip
-                                                    label={`₹${Number((order as any).totalCollected).toLocaleString()}`}
-                                                    size='small'
-                                                    sx={{ height: 16, fontSize: '0.62rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600, mb: 0.5 }}
-                                                />
-                                            )}
 
                                             {/* Hen Types Comparison Table */}
                                             {(() => {
