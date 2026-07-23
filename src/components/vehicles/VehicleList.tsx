@@ -26,6 +26,7 @@ import AddIcon from '@mui/icons-material/Add';
 import BuildIcon from '@mui/icons-material/Build';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SearchIcon from '@mui/icons-material/Search';
+import { Link as RouterLink } from 'react-router-dom';
 import type { Vehicle, VehicleMaintenanceItem, VehicleDieselItem } from '../../api/generated/models';
 import { getDateDisplayInfo, getDaysColor, formatPermitByStateForDisplay } from '../../utils/dateFormatters';
 import VehicleForm from './VehicleForm';
@@ -459,6 +460,26 @@ export default function VehicleList({ vehicles, onAddVehicle, onEditVehicle, onD
                         }}
                     >
                         Add Vehicle
+                    </Button>
+                    <Button
+                        component={RouterLink}
+                        to='/fuel-maintenance'
+                        variant='outlined'
+                        startIcon={<LocalGasStationIcon />}
+                        size='small'
+                        sx={{
+                            borderRadius: '12px',
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            height: { xs: 36, sm: 44 },
+                            px: { xs: 1.75, sm: 2.5 },
+                            whiteSpace: 'nowrap',
+                            borderColor: 'rgba(148,163,184,0.4)',
+                            color: 'text.secondary',
+                            '&:hover': { borderColor: 'primary.main', color: 'primary.main', bgcolor: 'rgba(99,102,241,0.06)' },
+                        }}
+                    >
+                        Fuel &amp; Maintenance
                     </Button>
                 </Box>
                 <TextField

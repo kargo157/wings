@@ -6,6 +6,7 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import MoneyOffIcon from '@mui/icons-material/MoneyOff';
+import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import StoreIcon from '@mui/icons-material/Store';
 import AgricultureIcon from '@mui/icons-material/Agriculture';
@@ -41,6 +42,7 @@ export const operationsNav: NavItem[] = [
     { label: 'Dashboard', path: '/dashboard', icon: <DashboardIcon /> },
     { label: 'Poultry Stats', path: '/poultry-stats', icon: <AssessmentIcon /> },
     { label: 'Expenses', path: '/delivery-expenses', icon: <MoneyOffIcon /> },
+    { label: 'Fuel & Maintenance', path: '/fuel-maintenance', icon: <LocalGasStationIcon /> },
     { label: 'Reports', path: '/reports', icon: <SummarizeIcon /> },
 ];
 
