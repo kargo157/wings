@@ -322,7 +322,45 @@ const VehicleRow: FC<VehicleRowProps> = ({
                         </Box>
                     )}
 
-                    {/* Orders */}
+                    {/* Vehicle Summary Stats */}
+                    <Box sx={{ px: 2.5, mb: 1.5, p: 1.5, bgcolor: 'rgba(99, 102, 241, 0.05)', borderRadius: '10px', border: '1px solid rgba(99, 102, 241, 0.1)' }}>
+                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr' }, gap: 1.5 }}>
+                            <Box>
+                                <Typography variant='caption' sx={{ fontSize: '0.60rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                    Birds Delivered
+                                </Typography>
+                                <Typography sx={{ fontWeight: 700, fontSize: '0.90rem', color: 'success.main' }}>
+                                    {vehicle.totalBirds || 0}
+                                </Typography>
+                            </Box>
+                            <Box>
+                                <Typography variant='caption' sx={{ fontSize: '0.60rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                    Planned Birds
+                                </Typography>
+                                <Typography sx={{ fontWeight: 700, fontSize: '0.90rem', color: 'text.primary' }}>
+                                    {vehicle.plannedBirds || 0}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+                                <Typography variant='caption' sx={{ fontSize: '0.60rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                    Weight Delivered
+                                </Typography>
+                                <Typography sx={{ fontWeight: 700, fontSize: '0.90rem', color: 'success.main' }}>
+                                    {(vehicle.totalWeight || 0).toFixed(1)} kg
+                                </Typography>
+                            </Box>
+                            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+                                <Typography variant='caption' sx={{ fontSize: '0.60rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                    Planned Weight
+                                </Typography>
+                                <Typography sx={{ fontWeight: 700, fontSize: '0.90rem', color: 'text.primary' }}>
+                                    {((vehicle.plannedWeight || 0).toFixed(1))} kg
+                                </Typography>
+                            </Box>
+                        </Box>
+                    </Box>
+
+                    {/* Orders (Collapsible) */}
                     <Box sx={{ px: 2.5 }}>
                         <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
                             Orders ({vehicle.orders?.length || 0})
