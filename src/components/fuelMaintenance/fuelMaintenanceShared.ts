@@ -7,6 +7,10 @@ export const FUEL = '#F59E0B';   // amber — diesel
 export const MAINT = '#38BDF8';  // steel blue — repairs
 export const RUNNING_GRADIENT = 'linear-gradient(90deg, #6366F1 0%, #A855F7 100%)';
 
+/** Vehicle-status accent used for the row/drawer left border and status dot. */
+export const statusHex = (status?: string): string =>
+    status === 'Active' ? '#22C55E' : status === 'Maintenance' ? '#F59E0B' : status === 'Inactive' ? '#EF4444' : '#94A3B8';
+
 export const formatCurrency = (value: number): string =>
     `₹${Math.round(Number(value) || 0).toLocaleString('en-IN')}`;
 
