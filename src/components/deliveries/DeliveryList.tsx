@@ -279,60 +279,79 @@ const VehicleRow: FC<VehicleRowProps> = ({
             <Collapse in={isExpanded}>
                 <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.14)' }} />
                 <Box sx={{ px: 0, py: 2 }}>
-                    {/* Compact Summary Grid: Settlement + Birds/Weight */}
-                    <Box sx={{ px: 2.5, mb: 1.5 }}>
-                        <Box sx={{
-                            display: 'grid',
-                            gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(6, 1fr)' },
-                            gap: { xs: 0.75, sm: 1 },
-                            p: 1.25,
-                            bgcolor: 'rgba(99, 102, 241, 0.04)',
-                            borderRadius: '10px',
-                            border: '1px solid rgba(99, 102, 241, 0.15)',
-                        }}>
-                            {/* Driver Settlement Row (takes up 3 cols on desktop) */}
-                            {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0) && (
-                                <>
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                                        <Typography variant='caption' sx={{ fontSize: '0.55rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700 }}>💰 Collected</Typography>
-                                        <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#4ade80' }}>
-                                            ₹{Number((vehicle as any).totalCollectedFromShops || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
-                                        </Typography>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                                        <Typography variant='caption' sx={{ fontSize: '0.55rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700 }}>🧾 Expenses</Typography>
-                                        <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', color: '#f87171' }}>
-                                            − ₹{Number((vehicle as any).totalExpenses || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
-                                        </Typography>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                                        <Typography variant='caption' sx={{ fontSize: '0.55rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700 }}>📤 Net</Typography>
-                                        <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', color: 'warning.light' }}>
-                                            ₹{Number((vehicle as any).netHandover || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
-                                        </Typography>
-                                    </Box>
-                                </>
-                            )}
-
-                            {/* Birds/Weight Stats */}
-                            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.25 }}>
-                                <Typography variant='caption' sx={{ fontSize: '0.55rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700 }}>🐔 Birds</Typography>
-                                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', color: 'success.main' }}>
-                                    {vehicle.totalBirds || 0} / {vehicle.plannedBirds || 0}
-                                </Typography>
-                            </Box>
-                            <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', gap: 0.25 }}>
-                                <Typography variant='caption' sx={{ fontSize: '0.55rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700 }}>⚖️ Weight</Typography>
-                                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', color: 'success.main' }}>
-                                    {(vehicle.totalWeight || 0).toFixed(1)} / {((vehicle.plannedWeight || 0).toFixed(1))} kg
-                                </Typography>
+                    {/* Ultra-Compact Summary: Single Line */}
+                    {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0 || vehicle.totalBirds) && (
+                        <Box sx={{ px: 2.5, mb: 0.75 }}>
+                            <Box sx={{
+                                display: 'flex',
+                                gap: { xs: 1.5, sm: 2.5 },
+                                flexWrap: 'wrap',
+                                p: 0.75,
+                                bgcolor: 'rgba(99, 102, 241, 0.04)',
+                                borderRadius: '8px',
+                                border: '1px solid rgba(99, 102, 241, 0.12)',
+                                fontSize: '0.75rem',
+                            }}>
+                                {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0) && (
+                                    <>
+                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
+                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>💰</Typography>
+                                            <Box>
+                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Collected</Typography>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: '#4ade80', lineHeight: 1 }}>
+                                                    ₹{Number((vehicle as any).totalCollectedFromShops || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
+                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>🧾</Typography>
+                                            <Box>
+                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Exp</Typography>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: '#f87171', lineHeight: 1 }}>
+                                                    −₹{Number((vehicle as any).totalExpenses || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
+                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>📤</Typography>
+                                            <Box>
+                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Net</Typography>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: 'warning.light', lineHeight: 1 }}>
+                                                    ₹{Number((vehicle as any).netHandover || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    </>
+                                )}
+                                {vehicle.totalBirds && (
+                                    <>
+                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
+                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>🐔</Typography>
+                                            <Box>
+                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Birds</Typography>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: 'success.main', lineHeight: 1 }}>
+                                                    {vehicle.totalBirds} / {vehicle.plannedBirds}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                        <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 0.5, alignItems: 'baseline' }}>
+                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>⚖️</Typography>
+                                            <Box>
+                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Wt</Typography>
+                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: 'success.main', lineHeight: 1 }}>
+                                                    {(vehicle.totalWeight || 0).toFixed(1)} / {((vehicle.plannedWeight || 0).toFixed(1))}kg
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    </>
+                                )}
                             </Box>
                         </Box>
-                    </Box>
+                    )}
 
                     {/* Orders (Collapsible) */}
-                    <Box sx={{ px: 2.5 }}>
-                        <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                    <Box sx={{ px: 2.5, mb: 0.75 }}>
+                        <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.70rem' }}>
                             Orders ({vehicle.orders?.length || 0})
                         </Typography>
                         {vehicle.orders && vehicle.orders.length > 0 ? (
@@ -346,37 +365,38 @@ const VehicleRow: FC<VehicleRowProps> = ({
                                         <Box
                                             key={order.orderId}
                                             sx={{
-                                                p: 1.5,
+                                                p: 1,
                                                 border: '1px solid rgba(148, 163, 184, 0.12)',
-                                                borderRadius: '10px',
+                                                borderRadius: '8px',
                                                 bgcolor: isOrdDelivered ? 'rgba(76, 175, 80, 0.04)' : 'rgba(148, 163, 184, 0.04)',
                                                 '&:hover': { bgcolor: isOrdDelivered ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.08)' },
+                                                mb: 0.75,
                                             }}
                                         >
-                                            <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, mb: 1 }}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75, mb: 0.5 }}>
                                                 <Box sx={{ flex: 1, minWidth: 0 }}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.25 }}>
-                                                        <Typography variant='caption' fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.82rem' }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                        <Typography variant='caption' fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.78rem' }}>
                                                             {order.shopName}
                                                         </Typography>
-                                                        {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 14, color: 'success.main' }} />}
+                                                        {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 12, color: 'success.main' }} />}
                                                     </Box>
-                                                    <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block' }}>
-                                                        {order.orderCode} • ₹{Number(order.amount).toLocaleString()}
+                                                    <Typography variant='caption' sx={{ color: 'text.secondary', display: 'block', fontSize: '0.65rem' }}>
+                                                        {order.orderCode}
                                                     </Typography>
                                                 </Box>
                                                 <Chip
                                                     label={order.status}
                                                     size='small'
                                                     color={isOrdDelivered ? 'success' : 'warning'}
-                                                    sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+                                                    sx={{ fontWeight: 700, fontSize: '0.62rem', height: 18 }}
                                                 />
                                             </Box>
                                             {(order as any).totalCollected > 0 && (
                                                 <Chip
-                                                    label={`Collected: ₹${Number((order as any).totalCollected).toLocaleString()}`}
+                                                    label={`₹${Number((order as any).totalCollected).toLocaleString()}`}
                                                     size='small'
-                                                    sx={{ height: 18, fontSize: '0.65rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600, mb: 1 }}
+                                                    sx={{ height: 16, fontSize: '0.62rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600 }}
                                                 />
                                             )}
 
