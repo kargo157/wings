@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, type FC } from 'react';
+import { useState, useMemo, useCallback, useRef, type FC } from 'react';
 import {
     Box,
     Chip,
@@ -14,16 +14,15 @@ import {
     TableHead,
     TableRow,
     Button,
-    Collapse,
-    Divider,
+    Drawer,
     TableContainer,
     useTheme,
     TextField,
     InputAdornment,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import CloseIcon from '@mui/icons-material/Close';
 import StoreIcon from '@mui/icons-material/Store';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
@@ -232,7 +231,6 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                 })()}
             </TableCell>
 
-
             {/* Mode */}
             <TableCell sx={{ fontSize: '0.78rem', borderColor: 'rgba(255,255,255,0.05)', py: 0.75 }}>
                 <Chip label={record.paymentMode || '—'} size='small' sx={{ fontSize: '0.68rem', height: 20, bgcolor: 'rgba(255,255,255,0.06)' }} />
@@ -383,13 +381,10 @@ const LedgerHeader: FC = () => (
 interface ShopRowProps {
     group: ShopGroupRow;
     onRecord: (shopRow: ShopGroupRow) => void;
-    onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
-    onVerifyRecord: (r: CollectionRecord) => void;
+    onOpenDetail: (shopRow: ShopGroupRow) => void;
 }
 
-const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyRecord }) => {
-    const [open, setOpen] = useState(false);
-
+const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onOpenDetail }) => {
     const pct = group.totalAmount > 0
         ? Math.min(100, Math.round((group.totalCollected / group.totalAmount) * 100))
         : 0;
@@ -452,10 +447,16 @@ const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyReco
         </Button>
     );
 
-    const chevron = (
-        <IconButton size='small' onClick={e => { e.stopPropagation(); setOpen(o => !o); }} sx={{ color: 'text.secondary' }}>
-            {open ? <ExpandLessIcon fontSize='small' /> : <ExpandMoreIcon fontSize='small' />}
-        </IconButton>
+    const openButton = (
+        <Tooltip title='View payment history'>
+            <IconButton
+                size='small'
+                onClick={e => { e.stopPropagation(); onOpenDetail(group); }}
+                sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'rgba(99, 102, 241, 0.08)' } }}
+            >
+                <ChevronRightIcon fontSize='small' />
+            </IconButton>
+        </Tooltip>
     );
 
     return (
@@ -463,14 +464,13 @@ const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyReco
             sx={{
                 borderLeft: `3px solid ${statusColor}`,
                 borderBottom: '1px solid rgba(148, 163, 184, 0.12)',
-                bgcolor: open ? 'rgba(99, 102, 241, 0.04)' : 'transparent',
                 transition: 'background 0.15s',
                 '&:last-of-type': { borderBottom: 'none' },
             }}
         >
             {/* ── Desktop: single dense ledger line ── */}
             <Box
-                onClick={() => setOpen(o => !o)}
+                onClick={() => onOpenDetail(group)}
                 sx={{
                     display: { xs: 'none', md: 'grid' },
                     gridTemplateColumns: ROW_GRID,
@@ -511,13 +511,13 @@ const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyReco
                 {/* Actions */}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
                     {collectButton}
-                    {chevron}
+                    {openButton}
                 </Box>
             </Box>
 
             {/* ── Mobile: compact stacked card ── */}
             <Box
-                onClick={() => setOpen(o => !o)}
+                onClick={() => onOpenDetail(group)}
                 sx={{ display: { xs: 'block', md: 'none' }, px: 2, py: 1.5, cursor: 'pointer' }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
@@ -531,7 +531,7 @@ const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyReco
                         </Typography>
                     </Box>
                     {collectButton}
-                    {chevron}
+                    {openButton}
                 </Box>
                 <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1, mb: 1.25 }}>
                     {([
@@ -555,66 +555,183 @@ const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyReco
                 </Box>
             </Box>
 
-            {/* ── Payment history (shared, expandable) ── */}
-            <Collapse in={open}>
-                <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.14)' }} />
-                <Box sx={{ px: 0, pb: 2 }}>
-                    {(group.raw.collections?.length ?? 0) > 0 ? (
-                        <>
-                            <Box sx={{ px: 2.5, py: 1.5, mt: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                    Payments History ({group.paymentsCount} active
-                                    {(group.raw.collections?.length ?? 0) > group.paymentsCount
-                                        ? ` · ${(group.raw.collections?.length ?? 0) - group.paymentsCount} cancelled`
-                                        : ''})
-                                </Typography>
-                            </Box>
-                            <TableContainer sx={{ overflowX: 'auto' }}>
-                                <Table size='small' sx={{ minWidth: 640 }}>
-                                    <TableHead>
-                                        <TableRow sx={{ bgcolor: 'rgba(148, 163, 184, 0.06)' }}>
-                                            {['Date', 'Source', 'Collected By', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
-                                                <TableCell
-                                                    key={h || `pay-act-${i}`}
-                                                    align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}
-                                                    sx={{ color: 'text.secondary', fontSize: '0.68rem', fontWeight: 700, py: 1, borderColor: 'rgba(255,255,255,0.06)', textTransform: 'uppercase', letterSpacing: 0.5 }}
-                                                >
-                                                    {h}
-                                                </TableCell>
-                                            ))}
-                                        </TableRow>
-                                    </TableHead>
-                                    <TableBody>
-                                        {[...(group.raw.collections || [])]
-                                            .sort((a, b) => {
-                                                const dateA = new Date(a.collectedAt || 0).getTime();
-                                                const dateB = new Date(b.collectedAt || 0).getTime();
-                                                if (dateA !== dateB) { return dateB - dateA; }
-                                                return Number(b.id || 0) - Number(a.id || 0); // Stable fallback
-                                            })
-                                            .map(r => (
-                                                <RecordRow
-                                                    key={String(r.id)}
-                                                    record={r as any}
-                                                    group={group}
-                                                    onEdit={(rec) => onEditRecord(group, rec)}
-                                                    onVerify={onVerifyRecord}
-                                                />
-                                            ))}
-                                    </TableBody>
-                                </Table>
-                            </TableContainer>
-                        </>
-                    ) : (
-                        <Box sx={{ px: 2.5, py: 3, textAlign: 'center' }}>
-                            <Typography variant='body2' color='text.secondary'>
-                                No payments found for this shop.
+        </Box>
+    );
+};
+
+// ─── Shop Detail Drawer (full payment history — slides in from the right) ────────
+
+interface ShopDetailDrawerProps {
+    group: ShopGroupRow | null;
+    open: boolean;
+    onClose: () => void;
+    onRecord: (shopRow: ShopGroupRow) => void;
+    onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
+    onVerifyRecord: (r: CollectionRecord) => void;
+}
+
+const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onRecord, onEditRecord, onVerifyRecord }) => {
+    const theme = useTheme();
+    const isDark = theme.palette.mode === 'dark';
+
+    if (!group) { return null; }
+
+    const pct = group.totalAmount > 0
+        ? Math.min(100, Math.round((group.totalCollected / group.totalAmount) * 100))
+        : 0;
+    const isComplete = pct >= 100;
+    const statusColor = STATUS_HEX[group.status];
+    const allRecords = group.raw.collections || [];
+    const cancelledCount = allRecords.length - group.paymentsCount;
+    const sortedRecords = [...allRecords].sort((a, b) => {
+        const dateA = new Date(a.collectedAt || 0).getTime();
+        const dateB = new Date(b.collectedAt || 0).getTime();
+        if (dateA !== dateB) { return dateB - dateA; }
+        return Number(b.id || 0) - Number(a.id || 0); // Stable fallback
+    });
+
+    const stats: { label: string; value: string; color: string }[] = [
+        { label: 'Total Billed', value: formatCurrency(group.totalAmount), color: theme.palette.text.primary },
+        { label: 'Collected', value: formatCurrency(group.totalCollected), color: theme.palette.success.main },
+        { label: 'Pending', value: formatCurrency(group.pendingAmount), color: group.pendingAmount > 0 ? theme.palette.error.main : theme.palette.success.main },
+    ];
+
+    return (
+        <Drawer
+            anchor='right'
+            open={open}
+            onClose={onClose}
+            sx={{ zIndex: theme.zIndex.modal - 1 }}
+            PaperProps={{
+                sx: {
+                    width: { xs: '100%', md: '80%' },
+                    height: '100%',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(248, 250, 252, 0.98)',
+                    backgroundImage: 'none',
+                    backdropFilter: 'blur(18px)',
+                    borderLeft: `3px solid ${statusColor}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                },
+            }}
+        >
+            {/* ── Sticky header: identity + money summary + action ── */}
+            <Box
+                sx={{
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 2,
+                    px: { xs: 2, md: 3 },
+                    pt: 2.5,
+                    pb: 2,
+                    borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
+                    bgcolor: isDark ? 'rgba(15, 23, 42, 0.6)' : 'rgba(255, 255, 255, 0.6)',
+                    backdropFilter: 'blur(8px)',
+                }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2.5 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                        <Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: statusColor, flexShrink: 0, boxShadow: `0 0 10px ${statusColor}88` }} />
+                        <Box sx={{ minWidth: 0 }}>
+                            <Typography sx={{ fontWeight: 900, fontSize: { xs: '1.1rem', md: '1.35rem' }, color: 'text.primary', lineHeight: 1.2, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {group.shopName}
+                            </Typography>
+                            <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>
+                                {group.shopCode || '—'} · {group.paymentsCount} payments{cancelledCount > 0 ? ` · ${cancelledCount} cancelled` : ''} · {group.ordersCount} orders
                             </Typography>
                         </Box>
-                    )}
+                    </Box>
+                    <Tooltip title='Close'>
+                        <IconButton onClick={onClose} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary', bgcolor: 'rgba(148, 163, 184, 0.12)' } }}>
+                            <CloseIcon />
+                        </IconButton>
+                    </Tooltip>
                 </Box>
-            </Collapse>
-        </Box>
+
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr) 1.5fr' }, gap: 1.25 }}>
+                    {stats.map(s => (
+                        <Box key={s.label} sx={{ px: 1.75, py: 1.25, borderRadius: '12px', bgcolor: isDark ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.65)', border: '1px solid rgba(148, 163, 184, 0.16)' }}>
+                            <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em', mb: 0.25 }}>
+                                {s.label}
+                            </Typography>
+                            <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: s.color, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
+                                {s.value}
+                            </Typography>
+                        </Box>
+                    ))}
+                    <Box sx={{ px: 1.75, py: 1.25, borderRadius: '12px', bgcolor: isDark ? 'rgba(30, 41, 59, 0.5)' : 'rgba(255, 255, 255, 0.65)', border: '1px solid rgba(148, 163, 184, 0.16)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gridColumn: { xs: '1 / -1', sm: 'auto' } }}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 0.5 }}>
+                            <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                Collected
+                            </Typography>
+                            <Typography sx={{ fontSize: '0.85rem', fontWeight: 900, color: statusColor, fontVariantNumeric: 'tabular-nums' }}>
+                                {pct}%
+                            </Typography>
+                        </Box>
+                        <LinearProgress
+                            variant='determinate'
+                            value={pct}
+                            sx={{ height: 7, borderRadius: 4, bgcolor: 'rgba(148, 163, 184, 0.18)', '& .MuiLinearProgress-bar': { borderRadius: 4, background: isComplete ? 'linear-gradient(90deg, #22C55E 0%, #4ADE80 100%)' : 'linear-gradient(90deg, #6366F1 0%, #A855F7 100%)' } }}
+                        />
+                    </Box>
+                </Box>
+
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                    <Button
+                        variant='contained'
+                        startIcon={<AddIcon sx={{ fontSize: '1rem !important' }} />}
+                        disabled={group.orders.length === 0}
+                        onClick={() => onRecord(group)}
+                        sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px', px: 2.5, boxShadow: 'none', '&:hover': { boxShadow: '0 4px 12px rgba(99, 102, 241, 0.28)' } }}
+                    >
+                        Record Payment
+                    </Button>
+                </Box>
+            </Box>
+
+            {/* ── Scrollable payment history ── */}
+            <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 1, md: 2 }, py: 2 }}>
+                {sortedRecords.length > 0 ? (
+                    <TableContainer sx={{ overflowX: 'auto' }}>
+                        <Table size='small' sx={{ minWidth: 720 }}>
+                            <TableHead>
+                                <TableRow sx={{ bgcolor: 'rgba(148, 163, 184, 0.06)' }}>
+                                    {['Date', 'Source', 'Collected By', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
+                                        <TableCell
+                                            key={h || `pay-act-${i}`}
+                                            align={h === 'Amount' ? 'right' : h === '' ? 'center' : 'left'}
+                                            sx={{ color: 'text.secondary', fontSize: '0.68rem', fontWeight: 700, py: 1, borderColor: 'rgba(148, 163, 184, 0.14)', textTransform: 'uppercase', letterSpacing: 0.5 }}
+                                        >
+                                            {h}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {sortedRecords.map(r => (
+                                    <RecordRow
+                                        key={String(r.id)}
+                                        record={r as any}
+                                        group={group}
+                                        onEdit={(rec) => onEditRecord(group, rec)}
+                                        onVerify={onVerifyRecord}
+                                    />
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
+                ) : (
+                    <Box sx={{ py: 8, textAlign: 'center' }}>
+                        <Typography variant='body1' color='text.secondary' fontWeight={600}>
+                            No payments recorded yet
+                        </Typography>
+                        <Typography variant='body2' color='text.disabled' sx={{ mt: 0.5 }}>
+                            Use “Record Payment” to log the first collection for this shop.
+                        </Typography>
+                    </Box>
+                )}
+            </Box>
+        </Drawer>
     );
 };
 
@@ -630,6 +747,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const [selectedRecord, setSelectedRecord] = useState<CollectionRecord | null>(null);
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
+    const [detailShopId, setDetailShopId] = useState<number | null>(null);
 
     const createMutation = usePostApiCollections({
         mutation: {
@@ -728,6 +846,15 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
             const p = { Unpaid: 0, Partial: 1, Paid: 2 } as any;
             return p[a.status] - p[b.status];
         }), [filteredCollections]);
+
+    // The open drawer is keyed by shopId so its contents stay in sync with refetched data.
+    const detailGroup = useMemo(
+        () => (detailShopId === null ? null : shopGroups.find(g => g.shopId === detailShopId) ?? null),
+        [shopGroups, detailShopId],
+    );
+    // Retain the last group so the drawer keeps its contents during the slide-out animation.
+    const lastDetailGroupRef = useRef<ShopGroupRow | null>(null);
+    if (detailGroup) { lastDetailGroupRef.current = detailGroup; }
 
     const statusCounts = useMemo(() => ({
         Unpaid: shopGroups.filter(g => g.status === 'Unpaid').length,
@@ -914,13 +1041,22 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                                 key={group.shopId}
                                 group={group}
                                 onRecord={handleRecordClick}
-                                onEditRecord={handleEditRecord}
-                                onVerifyRecord={handleVerifyRecord}
+                                onOpenDetail={g => setDetailShopId(g.shopId)}
                             />
                         ))
                     )}
                 </Box>
             )}
+
+            {/* ── Shop Detail Drawer (slides in from the right) ── */}
+            <ShopDetailDrawer
+                group={detailGroup ?? lastDetailGroupRef.current}
+                open={detailShopId !== null}
+                onClose={() => setDetailShopId(null)}
+                onRecord={handleRecordClick}
+                onEditRecord={handleEditRecord}
+                onVerifyRecord={handleVerifyRecord}
+            />
 
             {/* ── Collection Form Dialog ── */}
             {formOpen && (
