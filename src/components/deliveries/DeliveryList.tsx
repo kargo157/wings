@@ -342,13 +342,15 @@ const VehicleRow: FC<VehicleRowProps> = ({
                         <Box sx={{ px: 2.5, mb: 0.75 }}>
                             <Box sx={{
                                 display: 'flex',
-                                gap: { xs: 1.5, sm: 2.5 },
-                                flexWrap: 'wrap',
+                                justifyContent: 'space-between',
+                                alignItems: 'flex-start',
+                                gap: 1,
                                 p: 0.75,
                                 bgcolor: 'rgba(99, 102, 241, 0.04)',
                                 borderRadius: '8px',
                                 border: '1px solid rgba(99, 102, 241, 0.12)',
                                 fontSize: '0.75rem',
+                                width: '100%',
                             }}>
                                 {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0) && (
                                     <>
