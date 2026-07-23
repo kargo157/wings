@@ -1,4 +1,4 @@
-import { useMemo, useState, type FC } from 'react';
+import { useMemo, useState, type FC, type ReactNode } from 'react';
 import {
     Box,
     Typography,
@@ -7,15 +7,9 @@ import {
     InputLabel,
     Select,
     MenuItem,
+    Tabs,
+    Tab,
     Chip,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    IconButton,
-    Tooltip,
     Dialog,
     DialogTitle,
     DialogContent,
@@ -27,10 +21,14 @@ import { Link as RouterLink } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import BuildIcon from '@mui/icons-material/Build';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SpeedIcon from '@mui/icons-material/Speed';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import type { Vehicle, VehicleDieselItem, VehicleMaintenanceItem } from '../../api/generated/models';
 import LogEntryDialog from './LogEntryDialog';
+import VehicleDetailDrawer from './VehicleDetailDrawer';
+import { CostBar, ActivityTable, formatDate } from './fuelMaintenanceUI';
 import {
     FUEL,
     MAINT,
@@ -40,6 +38,7 @@ import {
     relativeDay,
     availableMonths,
     monthLabel,
+    statusHex,
     buildLog,
     buildRollups,
     buildFleetTotals,
@@ -55,31 +54,19 @@ interface FuelMaintenanceDashboardProps {
     onDelete: (vehicleId: number, type: EntryType, index: number) => void;
 }
 
-const formatDate = (iso?: string) =>
-    iso ? new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-
-// ─── A stacked fuel/maintenance cost bar — the page's functional signature ──────
-const CostBar: FC<{ fuel: number; maint: number; max: number; height?: number }> = ({ fuel, maint, max, height = 10 }) => {
-    const total = fuel + maint;
-    const scale = max > 0 ? Math.max(total / max, total > 0 ? 0.04 : 0) : 0;
-    const fuelPct = total > 0 ? (fuel / total) * 100 : 0;
-    return (
-        <Box sx={{ height, borderRadius: 999, bgcolor: 'rgba(148, 163, 184, 0.16)', overflow: 'hidden', width: '100%' }}>
-            <Box sx={{ display: 'flex', height: '100%', width: `${scale * 100}%`, borderRadius: 999, overflow: 'hidden', transition: 'width 0.4s ease' }}>
-                <Box sx={{ width: `${fuelPct}%`, bgcolor: FUEL }} />
-                <Box sx={{ flex: 1, bgcolor: MAINT }} />
-            </Box>
-        </Box>
-    );
-};
-
 const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles, isSaving, onLog, onDelete }) => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
+    // Filters scope the KPI hero + both tabs.
     const [vehicleFilter, setVehicleFilter] = useState<number | ''>('');
     const [monthFilter, setMonthFilter] = useState<string>('');
+    const [activeTab, setActiveTab] = useState(0);
+
+    // Overlays.
+    const [drawerVehicleId, setDrawerVehicleId] = useState<number | null>(null);
     const [logOpen, setLogOpen] = useState(false);
+    const [logVehicle, setLogVehicle] = useState<number | ''>('');
     const [deleteTarget, setDeleteTarget] = useState<LogEvent | null>(null);
 
     const months = useMemo(() => availableMonths(vehicles), [vehicles]);
@@ -91,7 +78,7 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
         [rollups, vehicleFilter],
     );
     const totals = useMemo(() => buildFleetTotals(scopedRollups), [scopedRollups]);
-    const maxTotal = useMemo(() => Math.max(1, ...rollups.map((r) => r.total)), [rollups]);
+    const maxTotal = useMemo(() => Math.max(1, ...scopedRollups.map((r) => r.total)), [scopedRollups]);
 
     const fuelCount = log.filter((e) => e.type === 'Fuel').length;
     const maintCount = log.filter((e) => e.type === 'Maintenance').length;
@@ -99,9 +86,17 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
     const tileBg = isDark ? 'rgba(30, 41, 59, 0.45)' : 'rgba(255, 255, 255, 0.6)';
     const panelBg = isDark ? 'rgba(30, 41, 59, 0.35)' : 'rgba(255, 255, 255, 0.5)';
     const microLabel = { fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' } as const;
-    const scopeNote = [vehicleFilter === '' ? 'All vehicles' : vehicles.find((v) => v.id === vehicleFilter)?.registrationNumber, monthLabel(monthFilter)].join(' · ');
 
-    const hasAnyData = rollups.length > 0 || log.length > 0;
+    const selectedVehicleReg = vehicleFilter === '' ? 'All vehicles' : vehicles.find((v) => v.id === vehicleFilter)?.registrationNumber ?? '—';
+    const scopeNote = `${selectedVehicleReg} · ${monthLabel(monthFilter)}`;
+    const scopeLabel = `${vehicleFilter === '' ? 'the fleet' : selectedVehicleReg}${monthFilter === '' ? '' : ` in ${monthLabel(monthFilter)}`}`;
+
+    const drawerVehicle = drawerVehicleId === null ? null : vehicles.find((v) => v.id === drawerVehicleId) ?? null;
+
+    const openLog = (vehicleId?: number) => {
+        setLogVehicle(vehicleId ?? vehicleFilter);
+        setLogOpen(true);
+    };
 
     return (
         <Box sx={{ width: '100%', px: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 } }}>
@@ -139,7 +134,7 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
                         variant='contained'
                         startIcon={<AddIcon />}
                         disabled={vehicles.length === 0}
-                        onClick={() => setLogOpen(true)}
+                        onClick={() => openLog()}
                         sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px', px: 2, boxShadow: 'none', '&:hover': { boxShadow: '0 4px 12px rgba(99,102,241,0.28)' } }}
                     >
                         Log Entry
@@ -168,23 +163,15 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
                             </Typography>
                             <CostBar fuel={totals.fuelSpend} maint={totals.maintSpend} max={totals.total} height={12} />
                             <Box sx={{ display: 'flex', gap: 2.5, mt: 1.25 }}>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: FUEL }} />
-                                    <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(totals.fuelSpend)}</Typography>
-                                    <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>fuel</Typography>
-                                </Box>
-                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-                                    <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: MAINT }} />
-                                    <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(totals.maintSpend)}</Typography>
-                                    <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>repairs</Typography>
-                                </Box>
+                                <LegendDot color={FUEL} value={formatCurrency(totals.fuelSpend)} label='fuel' />
+                                <LegendDot color={MAINT} value={formatCurrency(totals.maintSpend)} label='repairs' />
                             </Box>
                         </Box>
 
                         {/* Fuel */}
-                        <StatTile bg={tileBg} accent={FUEL} label='Fuel Spend' value={formatCurrency(totals.fuelSpend)} sub={`${fuelCount} refills · ${formatNumber(totals.liters)} L`} icon={<LocalGasStationIcon sx={{ fontSize: 16 }} />} />
+                        <HeroStat accent={FUEL} label='Fuel Spend' value={formatCurrency(totals.fuelSpend)} sub={`${fuelCount} refills · ${formatNumber(totals.liters)} L`} icon={<LocalGasStationIcon sx={{ fontSize: 16 }} />} bg={tileBg} />
                         {/* Maintenance */}
-                        <StatTile bg={tileBg} accent={MAINT} label='Maintenance' value={formatCurrency(totals.maintSpend)} sub={`${maintCount} ${maintCount === 1 ? 'repair' : 'repairs'}`} icon={<BuildIcon sx={{ fontSize: 15 }} />} />
+                        <HeroStat accent={MAINT} label='Maintenance' value={formatCurrency(totals.maintSpend)} sub={`${maintCount} ${maintCount === 1 ? 'repair' : 'repairs'}`} icon={<BuildIcon sx={{ fontSize: 15 }} />} bg={tileBg} />
                         {/* Mileage */}
                         <Box sx={{ bgcolor: tileBg, border: '1px solid rgba(148,163,184,0.16)', borderRadius: '18px', px: 2.5, py: 1.75, backdropFilter: 'blur(10px)' }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5 }}>
@@ -201,82 +188,59 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
                         </Box>
                     </Box>
 
-                    {!hasAnyData ? (
-                        <Box sx={{ textAlign: 'center', py: 8, bgcolor: panelBg, borderRadius: '18px', border: '1px solid rgba(148,163,184,0.16)' }}>
-                            <Typography variant='h6' sx={{ fontWeight: 700, mb: 0.5 }}>Nothing logged for {monthLabel(monthFilter).toLowerCase()}</Typography>
-                            <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>Record a fuel refill or a repair to start building the fleet cost history.</Typography>
-                            <Button variant='contained' startIcon={<AddIcon />} onClick={() => setLogOpen(true)} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}>Log Entry</Button>
-                        </Box>
-                    ) : (
-                        <>
-                            {/* ── Per-vehicle rollup (only meaningful across the fleet) ── */}
-                            {vehicleFilter === '' && rollups.length > 0 && (
-                                <Box sx={{ mb: 2.5 }}>
-                                    <SectionHeading title='Running cost by vehicle' hint={`${rollups.length} ${rollups.length === 1 ? 'vehicle' : 'vehicles'} · tap to filter`} />
-                                    <Box sx={{ bgcolor: panelBg, border: '1px solid rgba(148,163,184,0.16)', borderRadius: '16px', backdropFilter: 'blur(10px)', overflow: 'hidden' }}>
-                                        {rollups.map((r) => (
-                                            <VehicleRollupRow key={r.vehicleId} rollup={r} max={maxTotal} onSelect={() => setVehicleFilter(r.vehicleId)} />
-                                        ))}
-                                    </Box>
-                                </Box>
-                            )}
+                    {/* ── Tabs ── */}
+                    <Tabs
+                        value={activeTab}
+                        onChange={(_, v: number) => setActiveTab(v)}
+                        sx={{
+                            minHeight: 42,
+                            mb: 2,
+                            borderBottom: '1px solid rgba(148,163,184,0.14)',
+                            '& .MuiTabs-indicator': { height: 3, borderRadius: 3, bgcolor: 'primary.main' },
+                            '& .MuiTab-root': { minHeight: 42, textTransform: 'none', fontWeight: 700, fontSize: '0.9rem', color: 'text.secondary', '&.Mui-selected': { color: 'text.primary' } },
+                        }}
+                    >
+                        <Tab label={<TabLabel icon={<DirectionsCarIcon sx={{ fontSize: 18 }} />} text='Running cost by vehicle' count={scopedRollups.length} />} />
+                        <Tab label={<TabLabel icon={<ReceiptLongIcon sx={{ fontSize: 18 }} />} text='Activity log' count={log.length} />} />
+                    </Tabs>
 
-                            {/* ── Unified activity log ── */}
-                            <SectionHeading title='Activity log' hint={`${log.length} ${log.length === 1 ? 'entry' : 'entries'}`} />
+                    {/* ── Tab 0: per-vehicle rollup (click a row → detail drawer) ── */}
+                    {activeTab === 0 && (
+                        scopedRollups.length > 0 ? (
                             <Box sx={{ bgcolor: panelBg, border: '1px solid rgba(148,163,184,0.16)', borderRadius: '16px', backdropFilter: 'blur(10px)', overflow: 'hidden' }}>
-                                <TableContainer sx={{ overflowX: 'auto' }}>
-                                    <Table size='small' sx={{ minWidth: 720 }}>
-                                        <TableHead>
-                                            <TableRow sx={{ bgcolor: 'rgba(148,163,184,0.06)' }}>
-                                                {['Date', 'Vehicle', 'Type', 'Details', 'Odometer', 'Amount', ''].map((h, i) => (
-                                                    <TableCell key={h || `act-${i}`} align={h === 'Amount' ? 'right' : h === 'Odometer' ? 'right' : 'left'} sx={{ color: 'text.secondary', fontSize: '0.66rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, borderColor: 'rgba(148,163,184,0.14)', py: 1 }}>
-                                                        {h}
-                                                    </TableCell>
-                                                ))}
-                                            </TableRow>
-                                        </TableHead>
-                                        <TableBody>
-                                            {log.map((e) => {
-                                                const accent = e.type === 'Fuel' ? FUEL : MAINT;
-                                                return (
-                                                    <TableRow key={e.key} sx={{ '&:hover': { bgcolor: 'rgba(148,163,184,0.05)' } }}>
-                                                        <TableCell sx={{ color: 'text.secondary', fontSize: '0.78rem', borderColor: 'rgba(148,163,184,0.08)', whiteSpace: 'nowrap' }}>{formatDate(e.date)}</TableCell>
-                                                        <TableCell sx={{ fontWeight: 700, fontSize: '0.8rem', borderColor: 'rgba(148,163,184,0.08)', whiteSpace: 'nowrap' }}>{e.reg}</TableCell>
-                                                        <TableCell sx={{ borderColor: 'rgba(148,163,184,0.08)' }}>
-                                                            <Chip
-                                                                size='small'
-                                                                icon={e.type === 'Fuel' ? <LocalGasStationIcon sx={{ fontSize: '0.8rem !important', color: `${accent} !important` }} /> : <BuildIcon sx={{ fontSize: '0.75rem !important', color: `${accent} !important` }} />}
-                                                                label={e.type}
-                                                                sx={{ height: 22, fontSize: '0.66rem', fontWeight: 700, color: accent, bgcolor: `${accent}1f`, border: `1px solid ${accent}44`, '& .MuiChip-icon': { ml: '5px' } }}
-                                                            />
-                                                        </TableCell>
-                                                        <TableCell sx={{ fontSize: '0.8rem', color: 'text.primary', borderColor: 'rgba(148,163,184,0.08)', maxWidth: 320 }}>{e.details}</TableCell>
-                                                        <TableCell align='right' sx={{ fontSize: '0.78rem', color: 'text.secondary', fontVariantNumeric: 'tabular-nums', borderColor: 'rgba(148,163,184,0.08)', whiteSpace: 'nowrap' }}>{e.km ? `${formatNumber(e.km)} km` : '—'}</TableCell>
-                                                        <TableCell align='right' sx={{ fontWeight: 800, fontSize: '0.82rem', color: accent, fontVariantNumeric: 'tabular-nums', borderColor: 'rgba(148,163,184,0.08)', whiteSpace: 'nowrap' }}>{formatCurrency(e.amount)}</TableCell>
-                                                        <TableCell align='center' sx={{ borderColor: 'rgba(148,163,184,0.08)' }}>
-                                                            <Tooltip title='Delete entry'>
-                                                                <IconButton size='small' onClick={() => setDeleteTarget(e)} sx={{ color: 'text.disabled', '&:hover': { color: 'error.main', bgcolor: 'rgba(239,68,68,0.08)' } }}>
-                                                                    <DeleteOutlineIcon sx={{ fontSize: 17 }} />
-                                                                </IconButton>
-                                                            </Tooltip>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                );
-                                            })}
-                                        </TableBody>
-                                    </Table>
-                                </TableContainer>
+                                {scopedRollups.map((r) => (
+                                    <VehicleRollupRow key={r.vehicleId} rollup={r} max={maxTotal} onSelect={() => setDrawerVehicleId(r.vehicleId)} />
+                                ))}
                             </Box>
-                        </>
+                        ) : (
+                            <EmptyState scope={scopeLabel} onLog={() => openLog()} bg={panelBg} />
+                        )
+                    )}
+
+                    {/* ── Tab 1: unified activity log ── */}
+                    {activeTab === 1 && (
+                        <Box sx={{ bgcolor: panelBg, border: '1px solid rgba(148,163,184,0.16)', borderRadius: '16px', backdropFilter: 'blur(10px)', overflow: 'hidden' }}>
+                            <ActivityTable log={log} onDelete={setDeleteTarget} emptyText={`No fuel or maintenance for ${scopeLabel}.`} />
+                        </Box>
                     )}
                 </>
             )}
+
+            {/* ── Vehicle detail drawer ── */}
+            <VehicleDetailDrawer
+                vehicle={drawerVehicle}
+                open={drawerVehicleId !== null}
+                isSaving={isSaving}
+                onClose={() => setDrawerVehicleId(null)}
+                onRequestLog={(id) => openLog(id)}
+                onRequestDelete={setDeleteTarget}
+            />
 
             {/* ── Log entry dialog ── */}
             <LogEntryDialog
                 open={logOpen}
                 vehicles={vehicles}
-                defaultVehicleId={vehicleFilter}
+                defaultVehicleId={logVehicle}
                 isSaving={isSaving}
                 onClose={() => setLogOpen(false)}
                 onSubmit={onLog}
@@ -312,9 +276,17 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
     );
 };
 
-// ─── Small presentational helpers ───────────────────────────────────────────────
+// ─── Presentational helpers ──────────────────────────────────────────────────────
 
-const StatTile: FC<{ bg: string; accent: string; label: string; value: string; sub: string; icon: React.ReactNode }> = ({ bg, accent, label, value, sub, icon }) => (
+const LegendDot: FC<{ color: string; value: string; label: string }> = ({ color, value, label }) => (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+        <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: color }} />
+        <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{value}</Typography>
+        <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{label}</Typography>
+    </Box>
+);
+
+const HeroStat: FC<{ bg: string; accent: string; label: string; value: string; sub: string; icon: ReactNode }> = ({ bg, accent, label, value, sub, icon }) => (
     <Box sx={{ bgcolor: bg, border: '1px solid rgba(148,163,184,0.16)', borderRadius: '18px', px: 2.5, py: 1.75, backdropFilter: 'blur(10px)' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.5, color: accent }}>
             {icon}
@@ -325,21 +297,31 @@ const StatTile: FC<{ bg: string; accent: string; label: string; value: string; s
     </Box>
 );
 
-const SectionHeading: FC<{ title: string; hint: string }> = ({ title, hint }) => (
-    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 1, mt: 0.5 }}>
-        <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.01em' }}>{title}</Typography>
-        <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 600 }}>{hint}</Typography>
+const TabLabel: FC<{ icon: ReactNode; text: string; count: number }> = ({ icon, text, count }) => (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.9 }}>
+        {icon}
+        <Box component='span'>{text}</Box>
+        <Chip label={count} size='small' sx={{ height: 19, minWidth: 19, fontSize: '0.66rem', fontWeight: 800, bgcolor: 'rgba(148,163,184,0.18)', color: 'text.secondary', '& .MuiChip-label': { px: 0.75 } }} />
     </Box>
 );
 
-const statusHex = (status?: string) => (status === 'Active' ? '#22C55E' : status === 'Maintenance' ? '#F59E0B' : status === 'Inactive' ? '#EF4444' : '#94A3B8');
+const EmptyState: FC<{ scope: string; onLog: () => void; bg: string }> = ({ scope, onLog, bg }) => (
+    <Box sx={{ textAlign: 'center', py: 8, bgcolor: bg, borderRadius: '16px', border: '1px solid rgba(148,163,184,0.16)' }}>
+        <Typography variant='h6' sx={{ fontWeight: 700, mb: 0.5 }}>Nothing logged for {scope}</Typography>
+        <Typography variant='body2' color='text.secondary' sx={{ mb: 2 }}>Record a fuel refill or a repair to start building the cost history.</Typography>
+        <Button variant='contained' startIcon={<AddIcon />} onClick={onLog} sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px' }}>Log Entry</Button>
+    </Box>
+);
 
 const VehicleRollupRow: FC<{ rollup: VehicleRollup; max: number; onSelect: () => void }> = ({ rollup: r, max, onSelect }) => (
     <Box
         onClick={onSelect}
+        role='button'
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } }}
         sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'minmax(150px, 1.4fr) minmax(120px, 2fr) 110px 96px 92px' },
+            gridTemplateColumns: { xs: '1fr auto', md: 'minmax(150px, 1.4fr) minmax(120px, 2fr) 104px 88px 84px 28px' },
             alignItems: 'center',
             gap: { xs: 1, md: 2 },
             px: 2.5,
@@ -349,6 +331,7 @@ const VehicleRollupRow: FC<{ rollup: VehicleRollup; max: number; onSelect: () =>
             borderBottom: '1px solid rgba(148,163,184,0.1)',
             transition: 'background 0.15s',
             '&:hover': { bgcolor: 'rgba(148,163,184,0.06)' },
+            '&:focus-visible': { outline: '2px solid', outlineColor: 'primary.main', outlineOffset: '-2px' },
             '&:last-of-type': { borderBottom: 'none' },
         }}
     >
@@ -366,19 +349,24 @@ const VehicleRollupRow: FC<{ rollup: VehicleRollup; max: number; onSelect: () =>
             </Box>
         </Box>
         {/* Total */}
-        <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+        <Box sx={{ textAlign: { xs: 'right', md: 'right' }, display: { xs: 'none', md: 'block' } }}>
             <Typography sx={{ fontWeight: 900, fontSize: '0.9rem', fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(r.total)}</Typography>
             <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>total</Typography>
         </Box>
         {/* Mileage */}
-        <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+        <Box sx={{ textAlign: 'right', display: { xs: 'none', md: 'block' } }}>
             <Typography sx={{ fontWeight: 800, fontSize: '0.82rem', color: r.mileage ? '#A855F7' : 'text.disabled', fontVariantNumeric: 'tabular-nums' }}>{r.mileage ? `${r.mileage.toFixed(1)}` : '—'}</Typography>
             <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>km/L</Typography>
         </Box>
         {/* Cost per km */}
-        <Box sx={{ textAlign: { xs: 'left', md: 'right' } }}>
+        <Box sx={{ textAlign: 'right', display: { xs: 'none', md: 'block' } }}>
             <Typography sx={{ fontWeight: 800, fontSize: '0.82rem', fontVariantNumeric: 'tabular-nums' }}>{r.costPerKm ? formatCurrency(r.costPerKm) : '—'}</Typography>
             <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>₹/km</Typography>
+        </Box>
+        {/* Mobile total + chevron affordance */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, justifySelf: 'end' }}>
+            <Typography sx={{ display: { xs: 'block', md: 'none' }, fontWeight: 900, fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(r.total)}</Typography>
+            <ChevronRightIcon sx={{ fontSize: 18, color: 'text.disabled' }} />
         </Box>
     </Box>
 );
