@@ -13,12 +13,10 @@ import {
     TableCell,
     TableHead,
     TableRow,
-    Avatar,
     Button,
     Collapse,
     Divider,
     TableContainer,
-    useMediaQuery,
     useTheme,
     TextField,
     InputAdornment,
@@ -121,6 +119,17 @@ interface ShopGroupRow {
     status: 'Paid' | 'Partial' | 'Unpaid';
     raw: CollectionOrderView;
 }
+
+type StatusFilter = 'All' | 'Unpaid' | 'Partial' | 'Paid';
+
+// Shared column template so the header row and every data row stay aligned like a ledger.
+const ROW_GRID = 'minmax(190px, 2.2fr) minmax(150px, 1.1fr) 108px 108px 108px 150px';
+
+const STATUS_HEX: Record<ShopGroupRow['status'], string> = {
+    Paid: '#22C55E',
+    Partial: '#F59E0B',
+    Unpaid: '#EF4444',
+};
 
 // ─── Collection History Row ────────────────────────────────────────────────────
 
@@ -313,176 +322,244 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
     );
 };
 
-// ─── Shop Card ─────────────────────────────────────────────────────────────────
+// ─── Amount cell (tabular figures keep the money columns optically aligned) ─────
 
-interface ShopCardProps {
+const Money: FC<{ value: number; color?: string; strong?: boolean }> = ({ value, color = 'text.primary', strong }) => (
+    <Typography
+        sx={{
+            fontWeight: strong ? 800 : 600,
+            color,
+            fontSize: '0.84rem',
+            fontVariantNumeric: 'tabular-nums',
+            textAlign: 'right',
+            lineHeight: 1.3,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+        }}
+    >
+        {formatCurrency(value)}
+    </Typography>
+);
+
+// ─── Ledger column header (desktop only, sticks to the top of the scroll area) ──
+
+const LedgerHeader: FC = () => (
+    <Box
+        sx={{
+            display: { xs: 'none', md: 'grid' },
+            gridTemplateColumns: ROW_GRID,
+            alignItems: 'center',
+            gap: 2,
+            px: 2.5,
+            py: 1.25,
+            position: 'sticky',
+            top: 0,
+            zIndex: 3,
+            bgcolor: 'background.paper',
+            borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
+        }}
+    >
+        {['Shop', 'Collection Progress', 'Total', 'Collected', 'Pending', ''].map((h, i) => (
+            <Typography
+                key={h || `hdr-${i}`}
+                variant='caption'
+                sx={{
+                    color: 'text.secondary',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    fontSize: '0.62rem',
+                    textAlign: i >= 2 && i <= 4 ? 'right' : 'left',
+                }}
+            >
+                {h}
+            </Typography>
+        ))}
+    </Box>
+);
+
+// ─── Shop Row (compact ledger line, expands to full payment history) ────────────
+
+interface ShopRowProps {
     group: ShopGroupRow;
     onRecord: (shopRow: ShopGroupRow) => void;
     onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
     onVerifyRecord: (r: CollectionRecord) => void;
 }
 
-const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRecord }) => {
-    const theme = useTheme();
-    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-    const [ordersOpen, setOrdersOpen] = useState(false);
+const ShopRow: FC<ShopRowProps> = ({ group, onRecord, onEditRecord, onVerifyRecord }) => {
+    const [open, setOpen] = useState(false);
 
     const pct = group.totalAmount > 0
         ? Math.min(100, Math.round((group.totalCollected / group.totalAmount) * 100))
         : 0;
     const isComplete = pct >= 100;
-    const hasPending = group.pendingAmount > 0;
+    const statusColor = STATUS_HEX[group.status];
 
-    const statusColor = group.status === 'Paid'
-        ? 'success.main'
-        : group.status === 'Partial'
-            ? 'warning.main'
-            : 'error.main';
+    const statusDot = (
+        <Box
+            component='span'
+            sx={{
+                width: 9,
+                height: 9,
+                borderRadius: '50%',
+                bgcolor: statusColor,
+                flexShrink: 0,
+                boxShadow: `0 0 8px ${statusColor}66`,
+            }}
+        />
+    );
+
+    const progressBar = (
+        <LinearProgress
+            variant='determinate'
+            value={pct}
+            sx={{
+                flex: 1,
+                height: 6,
+                borderRadius: 3,
+                bgcolor: 'rgba(148, 163, 184, 0.18)',
+                '& .MuiLinearProgress-bar': {
+                    borderRadius: 3,
+                    background: isComplete
+                        ? 'linear-gradient(90deg, #22C55E 0%, #4ADE80 100%)'
+                        : 'linear-gradient(90deg, #6366F1 0%, #A855F7 100%)',
+                },
+            }}
+        />
+    );
+
+    const collectButton = (
+        <Button
+            size='small'
+            variant='contained'
+            color='primary'
+            startIcon={<AddIcon sx={{ fontSize: '1rem !important' }} />}
+            disabled={group.orders.length === 0}
+            onClick={e => { e.stopPropagation(); onRecord(group); }}
+            sx={{
+                textTransform: 'none',
+                fontWeight: 700,
+                borderRadius: '10px',
+                px: 1.75,
+                minWidth: 0,
+                fontSize: '0.78rem',
+                boxShadow: 'none',
+                '&:hover': { boxShadow: '0 4px 12px rgba(99, 102, 241, 0.28)' },
+            }}
+        >
+            Collect
+        </Button>
+    );
+
+    const chevron = (
+        <IconButton size='small' onClick={e => { e.stopPropagation(); setOpen(o => !o); }} sx={{ color: 'text.secondary' }}>
+            {open ? <ExpandLessIcon fontSize='small' /> : <ExpandMoreIcon fontSize='small' />}
+        </IconButton>
+    );
 
     return (
         <Box
             sx={{
-                borderRadius: '20px',
-                overflow: 'hidden',
-                border: '1px solid',
-                borderColor: isComplete 
-                    ? 'rgba(34, 197, 94, 0.2)' 
-                    : hasPending 
-                        ? 'rgba(239, 68, 68, 0.2)' 
-                        : 'rgba(255, 255, 255, 0.05)',
-                bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)',
-                backdropFilter: 'blur(10px)',
-                mb: 2.5,
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                '&:hover': {
-                    borderColor: isComplete ? 'rgba(34, 197, 94, 0.4)' : 'rgba(255, 255, 255, 0.1)',
-                    transform: 'translateY(-2px)',
-                    boxShadow: '0 12px 20px -5px rgba(0, 0, 0, 0.15)',
-                },
+                borderLeft: `3px solid ${statusColor}`,
+                borderBottom: '1px solid rgba(148, 163, 184, 0.12)',
+                bgcolor: open ? 'rgba(99, 102, 241, 0.04)' : 'transparent',
+                transition: 'background 0.15s',
+                '&:last-of-type': { borderBottom: 'none' },
             }}
         >
-            {/* ── Card Header ── */}
-            <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', sm: 'center' }, gap: { xs: 1.5, sm: 2.5 }, px: { xs: 2, sm: 3 }, py: { xs: 1.5, sm: 2.5 }, flexWrap: 'wrap', flexDirection: { xs: 'column', sm: 'row' } }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, sm: 2.5 }, width: { xs: '100%', sm: 'auto' }, flex: { xs: 1, sm: 'none' } }}>
-                    {/* Avatar */}
-                    <Avatar
-                        sx={{
-                            width: 48, height: 48,
-                            bgcolor: isComplete ? 'rgba(34, 197, 94, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                            color: isComplete ? 'success.main' : 'primary.main',
-                            border: '1px solid',
-                            borderColor: isComplete ? 'rgba(34, 197, 94, 0.3)' : 'rgba(255, 255, 255, 0.1)',
-                            boxShadow: isComplete ? '0 0 15px rgba(34, 197, 94, 0.1)' : 'none',
-                            flexShrink: 0,
-                        }}
-                    >
-                        <StoreIcon fontSize='medium' />
-                    </Avatar>
-
-                    {/* Shop Info */}
-                    <Box sx={{ flex: 1, minWidth: 150 }}>
-                        <Typography variant='subtitle1' sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2, letterSpacing: '-0.01em', fontSize: { xs: '0.95rem', sm: '1rem' } }}>
+            {/* ── Desktop: single dense ledger line ── */}
+            <Box
+                onClick={() => setOpen(o => !o)}
+                sx={{
+                    display: { xs: 'none', md: 'grid' },
+                    gridTemplateColumns: ROW_GRID,
+                    alignItems: 'center',
+                    gap: 2,
+                    px: 2.5,
+                    py: 1.25,
+                    cursor: 'pointer',
+                    '&:hover': { bgcolor: 'rgba(148, 163, 184, 0.06)' },
+                }}
+            >
+                {/* Shop */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+                    {statusDot}
+                    <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.primary', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {group.shopName}
                         </Typography>
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 500, fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
-                            {group.shopCode || '—'} · {group.paymentsCount} payments tracked
+                        <Typography sx={{ fontSize: '0.66rem', color: 'text.secondary', fontWeight: 500 }}>
+                            {group.shopCode || '—'} · {group.paymentsCount} payments
                         </Typography>
                     </Box>
                 </Box>
 
-                {/* Amount Summary */}
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, auto)' }, gap: { xs: 1.5, sm: 4 }, alignItems: 'center', ml: { xs: 0, sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}>
-                    <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Total Bill</Typography>
-                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'text.primary', fontSize: '1rem' }}>{formatCurrency(group.totalAmount)}</Typography>
-                    </Box>
-                    <Box sx={{ textAlign: { xs: 'right', sm: 'right' } }}>
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Collected</Typography>
-                        <Typography variant='body1' sx={{ fontWeight: 800, color: 'success.main', fontSize: '1rem' }}>{formatCurrency(group.totalCollected)}</Typography>
-                    </Box>
-                    <Box sx={{ textAlign: 'right', minWidth: { xs: 'auto', sm: 90 } }}>
-                        <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.65rem', letterSpacing: '0.05em' }}>Pending</Typography>
-                        <Typography variant='body1' sx={{ fontWeight: 900, color: hasPending ? 'error.main' : 'success.main', fontSize: '1rem' }}>
-                            {formatCurrency(group.pendingAmount)}
-                        </Typography>
-                    </Box>
+                {/* Progress */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {progressBar}
+                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: statusColor, minWidth: 34, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                        {pct}%
+                    </Typography>
                 </Box>
+
+                {/* Amounts */}
+                <Money value={group.totalAmount} />
+                <Money value={group.totalCollected} color='success.main' />
+                <Money value={group.pendingAmount} color={group.pendingAmount > 0 ? 'error.main' : 'success.main'} strong />
 
                 {/* Actions */}
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexShrink: 0, ml: { xs: 0, sm: 2 }, width: { xs: '100%', sm: 'auto' } }}>
-                    <Button
-                        size={ isMobile ? 'small' : 'medium'}
-                        variant='contained'
-                        color='primary'
-                        startIcon={<AddIcon />}
-                        disabled={group.orders.length === 0}
-                        onClick={() => onRecord(group as any)}
-                        sx={{
-                            textTransform: 'none',
-                            fontWeight: 700,
-                            borderRadius: '12px',
-                            px: { xs: 1.5, sm: 2.5 },
-                            width: { xs: '100%', sm: 'auto' },
-                            boxShadow: '0 4px 12px rgba(99, 102, 241, 0.2)',
-                            '&:hover': {
-                                boxShadow: '0 6px 16px rgba(99, 102, 241, 0.3)',
-                            },
-                         }}
-                    >
-                        Collect
-                    </Button>
-                    <IconButton
-                        size='medium'
-                        onClick={() => setOrdersOpen(p => !p)}
-                        sx={{ 
-                            color: 'text.secondary', 
-                            bgcolor: 'rgba(255, 255, 255, 0.05)', 
-                            borderRadius: '12px',
-                            border: '1px solid rgba(255, 255, 255, 0.05)',
-                            transition: 'all 0.2s',
-                            '&:hover': {
-                                bgcolor: 'rgba(255, 255, 255, 0.1)',
-                                color: 'primary.main',
-                            },
-                        }}
-                    >
-                        {ordersOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-                    </IconButton>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
+                    {collectButton}
+                    {chevron}
                 </Box>
             </Box>
 
-            {/* ── Progress Bar ── */}
-            <Box sx={{ px: 3, pb: 2 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <LinearProgress
-                        variant='determinate'
-                        value={pct}
-                        sx={{
-                            flex: 1, 
-                            height: 8, 
-                            borderRadius: 4,
-                            bgcolor: 'rgba(255, 255, 255, 0.05)',
-                            '& .MuiLinearProgress-bar': { 
-                                borderRadius: 4,
-                                background: isComplete 
-                                    ? 'linear-gradient(90deg, #22C55E 0%, #4ADE80 100%)' 
-                                    : 'linear-gradient(90deg, #6366F1 0%, #A855F7 100%)',
-                            },
-                        }}
-                    />
-                    <Typography variant='caption' sx={{ color: statusColor, fontWeight: 800, minWidth: 40, textAlign: 'right', fontSize: '0.85rem' }}>
+            {/* ── Mobile: compact stacked card ── */}
+            <Box
+                onClick={() => setOpen(o => !o)}
+                sx={{ display: { xs: 'block', md: 'none' }, px: 2, py: 1.5, cursor: 'pointer' }}
+            >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1.25 }}>
+                    {statusDot}
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: 'text.primary', lineHeight: 1.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {group.shopName}
+                        </Typography>
+                        <Typography sx={{ fontSize: '0.66rem', color: 'text.secondary', fontWeight: 500 }}>
+                            {group.shopCode || '—'} · {group.paymentsCount} payments
+                        </Typography>
+                    </Box>
+                    {collectButton}
+                    {chevron}
+                </Box>
+                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1, mb: 1.25 }}>
+                    {([
+                        { label: 'Total', value: group.totalAmount, color: 'text.primary' },
+                        { label: 'Collected', value: group.totalCollected, color: 'success.main' },
+                        { label: 'Pending', value: group.pendingAmount, color: group.pendingAmount > 0 ? 'error.main' : 'success.main' },
+                    ] as { label: string; value: number; color: string }[]).map(cell => (
+                        <Box key={cell.label}>
+                            <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                {cell.label}
+                            </Typography>
+                            <Money value={cell.value} color={cell.color} strong={cell.label === 'Pending'} />
+                        </Box>
+                    ))}
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    {progressBar}
+                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 800, color: statusColor, minWidth: 34, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                         {pct}%
                     </Typography>
                 </Box>
             </Box>
 
-            {/* ── Details (expandable) ── */}
-            <Collapse in={ordersOpen}>
-                <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
+            {/* ── Payment history (shared, expandable) ── */}
+            <Collapse in={open}>
+                <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.14)' }} />
                 <Box sx={{ px: 0, pb: 2 }}>
-
-                    {/* Payments/Collections Section */}
-                    {(group.raw.collections?.length ?? 0) > 0 && (
+                    {(group.raw.collections?.length ?? 0) > 0 ? (
                         <>
                             <Box sx={{ px: 2.5, py: 1.5, mt: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>
@@ -492,10 +569,10 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                         : ''})
                                 </Typography>
                             </Box>
-                            <TableContainer sx={{ overflowX: isMobile ? 'auto' : 'visible' }}>
-                                <Table size='small' sx={{ minWidth: isMobile ? 640 : 'auto' }}>
+                            <TableContainer sx={{ overflowX: 'auto' }}>
+                                <Table size='small' sx={{ minWidth: 640 }}>
                                     <TableHead>
-                                        <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.025)' }}>
+                                        <TableRow sx={{ bgcolor: 'rgba(148, 163, 184, 0.06)' }}>
                                             {['Date', 'Source', 'Collected By', 'Mode', 'Bill No.', 'Amount', 'Status', ''].map((h, i) => (
                                                 <TableCell
                                                     key={h || `pay-act-${i}`}
@@ -528,9 +605,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                                 </Table>
                             </TableContainer>
                         </>
-                    )}
-
-                    {(group.raw.collections?.length ?? 0) === 0 && (
+                    ) : (
                         <Box sx={{ px: 2.5, py: 3, textAlign: 'center' }}>
                             <Typography variant='body2' color='text.secondary'>
                                 No payments found for this shop.
@@ -539,7 +614,7 @@ const ShopCard: FC<ShopCardProps> = ({ group, onRecord, onEditRecord, onVerifyRe
                     )}
                 </Box>
             </Collapse>
-        </Box >
+        </Box>
     );
 };
 
@@ -549,6 +624,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const queryClient = useQueryClient();
     const theme = useTheme();
     const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
     const [formOpen, setFormOpen] = useState(false);
     const [selectedShop, setSelectedShop] = useState<CollectionOrderView | null>(null);
     const [selectedRecord, setSelectedRecord] = useState<CollectionRecord | null>(null);
@@ -653,6 +729,17 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
             return p[a.status] - p[b.status];
         }), [filteredCollections]);
 
+    const statusCounts = useMemo(() => ({
+        Unpaid: shopGroups.filter(g => g.status === 'Unpaid').length,
+        Partial: shopGroups.filter(g => g.status === 'Partial').length,
+        Paid: shopGroups.filter(g => g.status === 'Paid').length,
+    }), [shopGroups]);
+
+    const displayedGroups = useMemo(
+        () => (statusFilter === 'All' ? shopGroups : shopGroups.filter(g => g.status === statusFilter)),
+        [shopGroups, statusFilter],
+    );
+
     const collectionRate = summary?.totalAmount && summary.totalAmount > 0
         ? Math.min(100, Math.round((Number(summary.totalCollected ?? 0) / Number(summary.totalAmount)) * 100))
         : 0;
@@ -664,10 +751,17 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
     const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
+    const statusFilters: { key: StatusFilter; count: number; color: string }[] = [
+        { key: 'All', count: shopGroups.length, color: '#6366F1' },
+        { key: 'Unpaid', count: statusCounts.Unpaid, color: STATUS_HEX.Unpaid },
+        { key: 'Partial', count: statusCounts.Partial, color: STATUS_HEX.Partial },
+        { key: 'Paid', count: statusCounts.Paid, color: STATUS_HEX.Paid },
+    ];
+
     return (
         <Box sx={{ width: '100%' }}>
             {/* Header Row */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 2, sm: 2 }, mb: 1 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Typography
                         variant='h4'
@@ -708,7 +802,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     }}
                 />
             </Box>
-            <Box sx={{ mb: 4 }}>
+            <Box sx={{ mb: 2.5 }}>
                 <Typography variant='body1' sx={{ color: 'text.secondary', fontWeight: 500 }}>
                     Grouped by shop · Integrated tracking across orders & collections
                 </Typography>
@@ -721,7 +815,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                         display: 'grid',
                         gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr 1fr' },
                         gap: 1.5,
-                        mb: 3,
+                        mb: 2.5,
                     }}
                 >
                     {[
@@ -738,7 +832,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                                 border: '1px solid rgba(255, 255, 255, 0.05)',
                                 borderRadius: '18px',
                                 px: 2.5,
-                                py: 2,
+                                py: 1.75,
                                 backdropFilter: 'blur(10px)',
                                 transition: 'all 0.3s ease',
                                 '&:hover': {
@@ -759,49 +853,73 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 </Box>
             )}
 
-            {/* ── Overall Progress Bar ── */}
-            {summary?.totalAmount && summary.totalAmount > 0 && (
-                <Box
-                    sx={{
-                        mb: 2, px: 2, py: 1,
-                        bgcolor: 'background.paper',
-                        border: '1px solid', borderColor: 'divider',
-                        borderRadius: 2,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 2,
-                    }}
-                >
-                    <Typography variant='body2' sx={{ color: 'text.secondary', whiteSpace: 'nowrap', fontWeight: 600 }}>
-                        Overall Progress
-                    </Typography>
-                    <LinearProgress
-                        variant='determinate'
-                        value={collectionRate}
-                        color={collectionRate === 100 ? 'success' : collectionRate > 50 ? 'primary' : 'warning'}
-                        sx={{ flex: 1, height: 8, borderRadius: 4, bgcolor: 'rgba(255,255,255,0.06)', '& .MuiLinearProgress-bar': { borderRadius: 4 } }}
-                    />
-                    <Typography variant='body2' fontWeight={800} sx={{ color: 'text.primary', minWidth: 36 }}>
-                        {collectionRate}%
-                    </Typography>
-                </Box>
-            )}
+            {/* ── Status Filter + Count ── */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
+                {statusFilters.map(f => {
+                    const active = statusFilter === f.key;
+                    return (
+                        <Chip
+                            key={f.key}
+                            label={`${f.key} · ${f.count}`}
+                            onClick={() => setStatusFilter(f.key)}
+                            size='small'
+                            sx={{
+                                fontWeight: 700,
+                                fontSize: '0.72rem',
+                                height: 28,
+                                borderRadius: '9px',
+                                cursor: 'pointer',
+                                color: active ? '#fff' : 'text.secondary',
+                                bgcolor: active ? f.color : 'rgba(148, 163, 184, 0.1)',
+                                border: '1px solid',
+                                borderColor: active ? f.color : 'rgba(148, 163, 184, 0.2)',
+                                transition: 'all 0.15s',
+                                '&:hover': { bgcolor: active ? f.color : 'rgba(148, 163, 184, 0.18)' },
+                            }}
+                        />
+                    );
+                })}
+                <Box sx={{ flex: 1 }} />
+                <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                    {displayedGroups.length} of {shopGroups.length} shops
+                </Typography>
+            </Box>
 
-            {/* ── Shop Cards ── */}
+            {/* ── Shop Ledger ── */}
             {filteredCollections.length === 0 ? (
                 <Alert severity='info' sx={{ bgcolor: 'action.hover', color: 'text.primary', border: '1px solid', borderColor: 'divider' }}>
                     No collections matching criteria.
                 </Alert>
             ) : (
-                shopGroups.map(group => (
-                    <ShopCard
-                        key={group.shopId}
-                        group={group}
-                        onRecord={handleRecordClick}
-                        onEditRecord={handleEditRecord}
-                        onVerifyRecord={handleVerifyRecord}
-                    />
-                ))
+                <Box
+                    sx={{
+                        borderRadius: '16px',
+                        border: '1px solid rgba(148, 163, 184, 0.18)',
+                        bgcolor: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.35)' : 'rgba(255, 255, 255, 0.5)',
+                        backdropFilter: 'blur(10px)',
+                        overflow: 'auto',
+                        maxHeight: { xs: 'none', md: 'calc(100vh - 300px)' },
+                    }}
+                >
+                    <LedgerHeader />
+                    {displayedGroups.length === 0 ? (
+                        <Box sx={{ p: 4, textAlign: 'center' }}>
+                            <Typography variant='body2' color='text.secondary'>
+                                No shops in “{statusFilter}”. Try another filter.
+                            </Typography>
+                        </Box>
+                    ) : (
+                        displayedGroups.map(group => (
+                            <ShopRow
+                                key={group.shopId}
+                                group={group}
+                                onRecord={handleRecordClick}
+                                onEditRecord={handleEditRecord}
+                                onVerifyRecord={handleVerifyRecord}
+                            />
+                        ))
+                    )}
+                </Box>
             )}
 
             {/* ── Collection Form Dialog ── */}
