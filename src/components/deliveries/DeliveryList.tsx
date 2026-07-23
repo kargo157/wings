@@ -371,6 +371,69 @@ const VehicleRow: FC<VehicleRowProps> = ({
                                                     sx={{ height: 18, fontSize: '0.65rem', bgcolor: 'rgba(76,175,80,0.1)', color: 'success.light', border: '1px solid rgba(76,175,80,0.2)', fontWeight: 600, mb: 1 }}
                                                 />
                                             )}
+
+                                            {/* Hen Types Comparison Table */}
+                                            {(() => {
+                                                const ordered = (order as any).orderDetails || [];
+                                                const henTypes = Array.from(new Set([
+                                                    ...ordered.map((o: any) => o.henType),
+                                                    ...collected.map((c: any) => c.henType),
+                                                ]));
+
+                                                return henTypes.length > 0 ? (
+                                                    <Box sx={{
+                                                        mb: 1,
+                                                        bgcolor: 'rgba(0,0,0,0.2)',
+                                                        borderRadius: '8px',
+                                                        overflow: 'auto',
+                                                        border: '1px solid rgba(148, 163, 184, 0.12)',
+                                                    }}>
+                                                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '2fr 1fr 1fr 1fr' }, p: 0.75, bgcolor: 'rgba(255,255,255,0.02)' }}>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase' }}>Type</Typography>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>Ordered</Typography>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Delivered</Typography>
+                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>Pending</Typography>
+                                                        </Box>
+                                                        {henTypes.map((type: any) => {
+                                                            const ord = ordered.find((o: any) => o.henType === type);
+                                                            const col = collected.find((c: any) => c.henType === type);
+                                                            const ordQty = ord?.birdCount || 0;
+                                                            const colQty = col?.quantity || 0;
+                                                            const pendQty = Math.max(0, ordQty - colQty);
+                                                            const ordWeight = ord?.weightKg || 0;
+                                                            const colWeight = col?.totalWeightKg || 0;
+                                                            const pendWeight = Math.max(0, ordWeight - colWeight);
+
+                                                            return (
+                                                                <Box key={type} sx={{
+                                                                    display: 'grid',
+                                                                    gridTemplateColumns: { xs: '1fr 1fr', sm: '2fr 1fr 1fr 1fr' },
+                                                                    p: 0.75,
+                                                                    borderTop: '1px solid rgba(148, 163, 184, 0.08)',
+                                                                    '&:hover': { bgcolor: 'rgba(148, 163, 184, 0.04)' },
+                                                                }}>
+                                                                    <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600, fontSize: '0.75rem' }}>
+                                                                        {type.replace(/_/g, ' ')}
+                                                                    </Typography>
+                                                                    <Box sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
+                                                                        <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.70rem' }}>{ordQty} birds</Typography>
+                                                                        {ordWeight > 0 && <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.62rem', display: 'block' }}>{ordWeight.toFixed(1)}kg</Typography>}
+                                                                    </Box>
+                                                                    <Box sx={{ textAlign: 'center' }}>
+                                                                        <Typography variant='caption' sx={{ color: colQty > 0 ? 'success.light' : 'text.disabled', fontSize: '0.70rem', fontWeight: colQty > 0 ? 600 : 400 }}>{colQty} birds</Typography>
+                                                                        {colWeight > 0 && <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.62rem', display: 'block' }}>{colWeight.toFixed(1)}kg</Typography>}
+                                                                    </Box>
+                                                                    <Box sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
+                                                                        <Typography variant='caption' sx={{ color: pendQty > 0 ? 'warning.light' : 'success.main', fontSize: '0.70rem', fontWeight: 600 }}>{pendQty} birds</Typography>
+                                                                        {pendWeight > 0 && <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.62rem', display: 'block' }}>{pendWeight.toFixed(1)}kg</Typography>}
+                                                                    </Box>
+                                                                </Box>
+                                                            );
+                                                        })}
+                                                    </Box>
+                                                ) : null;
+                                            })()}
+
                                             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                                                 <Tooltip title={collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}>
                                                     <IconButton
