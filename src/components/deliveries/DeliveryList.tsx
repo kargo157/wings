@@ -46,7 +46,7 @@ import CollectionForm from '../collections/CollectionForm';
 
 // ─── Compact ledger grid layout ─────────────────────────────────────────────
 
-const ROW_GRID = 'minmax(200px, 2fr) minmax(120px, 1.2fr) minmax(140px, 1.4fr) minmax(110px, 1.1fr) 120px 80px';
+const ROW_GRID = 'minmax(200px, 2fr) minmax(120px, 1.2fr) minmax(140px, 1.4fr) minmax(110px, 1.1fr) 120px 90px 80px';
 
 // ─── Vehicles Ledger Header ─────────────────────────────────────────────
 
@@ -221,6 +221,36 @@ const VehicleRow: FC<VehicleRowProps> = ({
                     />
                 </Box>
 
+                {/* Expense Button */}
+                {vehicle.poultryOrderId && (
+                    <Tooltip title={(vehicle as any).expense ? 'Edit Expense' : 'Add Expense'}>
+                        <Box
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onExpenseClick(vehicle);
+                            }}
+                            sx={{
+                                px: 0.75,
+                                py: 0.4,
+                                borderRadius: '6px',
+                                border: (vehicle as any).expense ? '1px solid rgba(76, 175, 80, 0.3)' : '1px solid rgba(148, 163, 184, 0.2)',
+                                bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.06)',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 0.3,
+                                '&:hover': { bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.16)' : 'rgba(148, 163, 184, 0.12)' },
+                                transition: 'all 0.2s',
+                            }}
+                        >
+                            <Typography sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.65rem', fontWeight: 600 }}>
+                                {(vehicle as any).expense ? '✅ Exp' : '+ Exp'}
+                            </Typography>
+                        </Box>
+                    </Tooltip>
+                )}
+
                 {/* Expand */}
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                     {chevron}
@@ -263,12 +293,42 @@ const VehicleRow: FC<VehicleRowProps> = ({
                         <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
                             Status
                         </Typography>
-                        <Chip
-                            label={isComplete ? 'Complete' : 'In Progress'}
-                            size='small'
-                            color={isComplete ? 'success' : 'warning'}
-                            sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
-                        />
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Chip
+                                label={isComplete ? 'Complete' : 'In Progress'}
+                                size='small'
+                                color={isComplete ? 'success' : 'warning'}
+                                sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+                            />
+                            {vehicle.poultryOrderId && (
+                                <Tooltip title={(vehicle as any).expense ? 'Edit Expense' : 'Add Expense'}>
+                                    <Box
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onExpenseClick(vehicle);
+                                        }}
+                                        sx={{
+                                            px: 0.5,
+                                            py: 0.25,
+                                            borderRadius: '6px',
+                                            border: (vehicle as any).expense ? '1px solid rgba(76, 175, 80, 0.3)' : '1px solid rgba(148, 163, 184, 0.2)',
+                                            bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.06)',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: 0.2,
+                                            '&:hover': { bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.16)' : 'rgba(148, 163, 184, 0.12)' },
+                                            transition: 'all 0.2s',
+                                        }}
+                                    >
+                                        <Typography sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.60rem', fontWeight: 600 }}>
+                                            {(vehicle as any).expense ? '✅' : '+'}
+                                        </Typography>
+                                    </Box>
+                                </Tooltip>
+                            )}
+                        </Box>
                     </Box>
                 </Box>
             </Box>
@@ -529,33 +589,6 @@ const VehicleRow: FC<VehicleRowProps> = ({
                         )}
                     </Box>
 
-                    {/* Expense Button */}
-                    {(vehicle as any).poultryOrderId && (
-                        <Box sx={{ px: 2.5, mt: 1.5 }}>
-                            <Tooltip title={(vehicle as any).expense ? 'Edit Expense' : 'Add Expense'}>
-                                <Box
-                                    onClick={() => onExpenseClick(vehicle)}
-                                    sx={{
-                                        px: 2, py: 1,
-                                        borderRadius: '10px',
-                                        border: '1px solid',
-                                        borderColor: (vehicle as any).expense ? 'success.dark' : 'rgba(148, 163, 184, 0.3)',
-                                        bgcolor: (vehicle as any).expense ? 'rgba(76,175,80,0.1)' : 'rgba(148, 163, 184, 0.06)',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: 1,
-                                        '&:hover': { bgcolor: (vehicle as any).expense ? 'rgba(76,175,80,0.18)' : 'rgba(148, 163, 184, 0.12)' },
-                                        transition: 'all 0.2s',
-                                    }}
-                                >
-                                    <Typography variant='caption' fontWeight={700} sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.78rem' }}>
-                                        {(vehicle as any).expense ? '✅ Expense' : '+ Add Expense'}
-                                    </Typography>
-                                </Box>
-                            </Tooltip>
-                        </Box>
-                    )}
                 </Box>
             </Collapse>
         </Box>
