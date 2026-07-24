@@ -14,6 +14,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  * OpenAPI spec version: 1.3.0
  */
 import type { PoultryOrderStatus } from './poultryOrderStatus';
+import type { PoultryOrderFuelRateSource } from './poultryOrderFuelRateSource';
 
 export interface PoultryOrder {
   id?: number;
@@ -84,6 +85,20 @@ export interface PoultryOrder {
   status?: PoultryOrderStatus;
   totalExpense?: number;
   netMargin?: number;
+  /** Trip distance (km) from the linked delivery expense (endKm − startKm) */
+  distanceKm?: number;
+  /**
+   * Estimated fuel rate (₹/km) — assigned vehicle's latest diesel ₹/L ÷ its mileage (km/L), fleet-average fallback
+   * @nullable
+   */
+  fuelCostPerKm?: number | null;
+  /**
+   * Advisory estimated fuel cost for the trip = distanceKm × fuelCostPerKm. Not included in netMargin
+   * @nullable
+   */
+  estimatedFuelCost?: number | null;
+  /** Whether fuelCostPerKm came from the assigned vehicle, the fleet average, or is unavailable */
+  fuelRateSource?: PoultryOrderFuelRateSource;
   createdAt?: string;
   updatedAt?: string;
 }

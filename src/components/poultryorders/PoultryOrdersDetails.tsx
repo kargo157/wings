@@ -4,6 +4,8 @@ import { useGetApiPoultryOrders } from '../../api/generated/poultry-orders/poult
 import PoultryOrderList from './PoultryOrderList';
 
 const PoultryOrdersDetails: FC = () => {
+    // Fuel estimate fields (distanceKm, fuelCostPerKm, estimatedFuelCost) now arrive
+    // on each order straight from the API — no client-side computation needed.
     const { data, isLoading, isError, error } = useGetApiPoultryOrders();
 
     if (isLoading) {
@@ -32,7 +34,7 @@ const PoultryOrdersDetails: FC = () => {
         );
     }
 
-    const poultryOrders = data?.data || [];
+    const poultryOrders = data?.data ?? [];
 
     return (
         <Box sx={{ width: '100%' }}>
