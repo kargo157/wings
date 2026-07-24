@@ -159,26 +159,42 @@ const OrderRow: FC<OrderRowProps> = ({ order, vehicle, onEditOrder, onCollectCli
 
             {/* Actions */}
             <TableCell align='center' sx={{ borderColor: TABLE_BORDER, verticalAlign: 'top', py: 1 }}>
-                <Box sx={{ display: 'flex', gap: 0.25, justifyContent: 'center' }}>
-                    <Tooltip title={collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}>
-                        <IconButton
-                            size='small'
-                            onClick={() => onEditOrder(order)}
-                            sx={{ color: collected.length > 0 ? 'text.disabled' : 'success.main', '&:hover': { bgcolor: 'rgba(99, 102, 241, 0.1)', color: 'primary.main' } }}
-                        >
-                            <EditIcon sx={{ fontSize: 16 }} />
-                        </IconButton>
-                    </Tooltip>
+                <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
+                    <Button
+                        size='small'
+                        onClick={() => onEditOrder(order)}
+                        variant='outlined'
+                        color={collected.length > 0 ? 'primary' : 'success'}
+                        sx={{
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            fontSize: '0.72rem',
+                            py: 0.25,
+                            px: 1.25,
+                            borderRadius: '8px',
+                            minWidth: '95px',
+                        }}
+                    >
+                        {collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}
+                    </Button>
                     {isOrdDelivered && (
-                        <Tooltip title={order.collectionRecord ? 'Edit Payment' : 'Record Payment'}>
-                            <IconButton
-                                size='small'
-                                onClick={() => onCollectClick(order, vehicle)}
-                                sx={{ color: order.collectionRecord ? 'warning.main' : 'success.main', '&:hover': { bgcolor: 'rgba(76,175,80,0.12)' } }}
-                            >
-                                <PaymentsIcon sx={{ fontSize: 16 }} />
-                            </IconButton>
-                        </Tooltip>
+                        <Button
+                            size='small'
+                            onClick={() => onCollectClick(order, vehicle)}
+                            variant='outlined'
+                            color={order.collectionRecord ? 'warning' : 'success'}
+                            sx={{
+                                textTransform: 'none',
+                                fontWeight: 700,
+                                fontSize: '0.72rem',
+                                py: 0.25,
+                                px: 1.25,
+                                borderRadius: '8px',
+                                minWidth: '105px',
+                            }}
+                        >
+                            {order.collectionRecord ? 'Edit Payment' : 'Record Payment'}
+                        </Button>
                     )}
                 </Box>
             </TableCell>
