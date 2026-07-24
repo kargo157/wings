@@ -1,11 +1,10 @@
-import { useState, useMemo, type FC } from 'react';
+import { useState, useMemo, useRef, type FC } from 'react';
 import {
     Box,
     Typography,
     LinearProgress,
     InputAdornment,
     TextField,
-    Collapse,
     Chip,
     Divider,
     Stack,
@@ -14,9 +13,7 @@ import {
     Tooltip,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -43,10 +40,23 @@ import type { CollectionInput, Delivery, ShopOrderWithRelations, DeliveryInput }
 import DeliveryForm from './DeliveryForm';
 import DeliveryExpenseForm from '../deliveryExpenses/DeliveryExpenseForm';
 import CollectionForm from '../collections/CollectionForm';
+import DeliveryDetailDrawer from './DeliveryDetailDrawer';
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+const formatCurrency = (value: number | undefined | null) =>
+    `₹${Number(value ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}`;
+
+const statusColorForProgress = (pct: number) =>
+    (pct >= 100 ? '#22C55E' : pct > 50 ? '#6366F1' : '#F59E0B');
+
+// A vehicle can run more than one route on the same day, so the trip — not the
+// vehicle alone — is the unique identity for row keys and the open drawer.
+const tripId = (vehicle: any): string => `${vehicle.vehicleId || 0}-${vehicle.poultryOrderCode || 'direct'}`;
 
 // ─── Compact ledger grid layout ─────────────────────────────────────────────
 
-const ROW_GRID = 'minmax(200px, 2fr) minmax(120px, 1.2fr) minmax(140px, 1.4fr) minmax(110px, 1.1fr) 120px 90px 80px';
+const ROW_GRID = 'minmax(200px, 2fr) minmax(120px, 1.2fr) minmax(140px, 1.4fr) minmax(110px, 1.1fr) 120px 90px 40px';
 
 // ─── Vehicles Ledger Header ─────────────────────────────────────────────
 
@@ -66,7 +76,7 @@ const VehiclesLedgerHeader: FC = () => (
             borderBottom: '1px solid rgba(148, 163, 184, 0.18)',
         }}
     >
-        {['Vehicle', 'Driver', 'Progress', 'Shops / Birds', 'Status', ''].map((h, i) => (
+        {['Vehicle', 'Driver', 'Progress', 'Shops / Birds', 'Status', '', ''].map((h, i) => (
             <Typography
                 key={h || `hdr-${i}`}
                 variant='caption'
@@ -85,28 +95,18 @@ const VehiclesLedgerHeader: FC = () => (
     </Box>
 );
 
-// ─── Vehicle Row (compact ledger line) ─────────────────────────────────────
+// ─── Vehicle Row (compact ledger line — click opens the detail drawer) ─────
 
 interface VehicleRowProps {
     vehicle: any;
-    isExpanded: boolean;
-    onToggle: () => void;
-    onEditOrder: (order: any) => void;
-    onCollectClick: (order: any, vehicle: any) => void;
+    onOpenDetail: () => void;
     onExpenseClick: (vehicle: any) => void;
 }
 
-const VehicleRow: FC<VehicleRowProps> = ({
-    vehicle,
-    isExpanded,
-    onToggle,
-    onEditOrder,
-    onCollectClick,
-    onExpenseClick,
-}) => {
+const VehicleRow: FC<VehicleRowProps> = ({ vehicle, onOpenDetail, onExpenseClick }) => {
     const pct = vehicle.progress || 0;
     const isComplete = pct === 100;
-    const statusColor = isComplete ? '#22C55E' : pct > 50 ? '#6366F1' : '#F59E0B';
+    const statusColor = statusColorForProgress(pct);
 
     const statusDot = (
         <Box
@@ -143,10 +143,41 @@ const VehicleRow: FC<VehicleRowProps> = ({
         />
     );
 
-    const chevron = (
-        <IconButton size='small' onClick={onToggle} sx={{ color: 'text.secondary' }}>
-            {isExpanded ? <ExpandLessIcon fontSize='small' /> : <ExpandMoreIcon fontSize='small' />}
-        </IconButton>
+    const expenseButton = vehicle.poultryOrderId && (
+        <Tooltip title={vehicle.expense ? 'Edit Expense' : 'Add Expense'}>
+            <Box
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onExpenseClick(vehicle);
+                }}
+                sx={{
+                    px: 0.75,
+                    py: 0.4,
+                    borderRadius: '6px',
+                    border: vehicle.expense ? '1px solid rgba(76, 175, 80, 0.3)' : '1px solid rgba(148, 163, 184, 0.2)',
+                    bgcolor: vehicle.expense ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.06)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 0.3,
+                    '&:hover': { bgcolor: vehicle.expense ? 'rgba(76, 175, 80, 0.16)' : 'rgba(148, 163, 184, 0.12)' },
+                    transition: 'all 0.2s',
+                }}
+            >
+                <Typography sx={{ color: vehicle.expense ? 'success.light' : 'text.secondary', fontSize: '0.65rem', fontWeight: 600 }}>
+                    {vehicle.expense ? '✅ Exp' : '+ Exp'}
+                </Typography>
+            </Box>
+        </Tooltip>
+    );
+
+    const openButton = (
+        <Tooltip title='View delivery details'>
+            <IconButton size='small' sx={{ color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'rgba(99, 102, 241, 0.08)' } }}>
+                <ChevronRightIcon fontSize='small' />
+            </IconButton>
+        </Tooltip>
     );
 
     return (
@@ -154,14 +185,13 @@ const VehicleRow: FC<VehicleRowProps> = ({
             sx={{
                 borderLeft: `3px solid ${statusColor}`,
                 borderBottom: '1px solid rgba(148, 163, 184, 0.12)',
-                bgcolor: isExpanded ? 'rgba(99, 102, 241, 0.04)' : 'transparent',
                 transition: 'background 0.15s',
                 '&:last-of-type': { borderBottom: 'none' },
             }}
         >
-            {/* ── Desktop: compact ledger row ── */}
+            {/* ── Desktop: single dense ledger line ── */}
             <Box
-                onClick={onToggle}
+                onClick={onOpenDetail}
                 sx={{
                     display: { xs: 'none', md: 'grid' },
                     gridTemplateColumns: ROW_GRID,
@@ -201,7 +231,7 @@ const VehicleRow: FC<VehicleRowProps> = ({
                     </Typography>
                 </Box>
 
-                {/* Shops / Birds / Weight */}
+                {/* Shops / Birds */}
                 <Box sx={{ textAlign: 'center' }}>
                     <Typography sx={{ fontWeight: 600, fontSize: '0.80rem', color: 'text.primary', lineHeight: 1.2 }}>
                         {vehicle.totalAssigned} shops
@@ -221,45 +251,20 @@ const VehicleRow: FC<VehicleRowProps> = ({
                     />
                 </Box>
 
-                {/* Expense Button */}
-                {vehicle.poultryOrderId && (
-                    <Tooltip title={(vehicle as any).expense ? 'Edit Expense' : 'Add Expense'}>
-                        <Box
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onExpenseClick(vehicle);
-                            }}
-                            sx={{
-                                px: 0.75,
-                                py: 0.4,
-                                borderRadius: '6px',
-                                border: (vehicle as any).expense ? '1px solid rgba(76, 175, 80, 0.3)' : '1px solid rgba(148, 163, 184, 0.2)',
-                                bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.06)',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                gap: 0.3,
-                                '&:hover': { bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.16)' : 'rgba(148, 163, 184, 0.12)' },
-                                transition: 'all 0.2s',
-                            }}
-                        >
-                            <Typography sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.65rem', fontWeight: 600 }}>
-                                {(vehicle as any).expense ? '✅ Exp' : '+ Exp'}
-                            </Typography>
-                        </Box>
-                    </Tooltip>
-                )}
+                {/* Expense quick action */}
+                <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    {expenseButton}
+                </Box>
 
-                {/* Expand */}
+                {/* Open detail */}
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    {chevron}
+                    {openButton}
                 </Box>
             </Box>
 
             {/* ── Mobile: compact stacked card ── */}
             <Box
-                onClick={onToggle}
+                onClick={onOpenDetail}
                 sx={{ display: { xs: 'block', md: 'none' }, px: 2, py: 1.5, cursor: 'pointer' }}
             >
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, mb: 1 }}>
@@ -272,7 +277,8 @@ const VehicleRow: FC<VehicleRowProps> = ({
                             {vehicle.vehicleType} • {vehicle.driverName || 'No driver'}
                         </Typography>
                     </Box>
-                    {chevron}
+                    {expenseButton}
+                    {openButton}
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
                     {progressBar}
@@ -293,306 +299,15 @@ const VehicleRow: FC<VehicleRowProps> = ({
                         <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
                             Status
                         </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                            <Chip
-                                label={isComplete ? 'Complete' : 'In Progress'}
-                                size='small'
-                                color={isComplete ? 'success' : 'warning'}
-                                sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
-                            />
-                            {vehicle.poultryOrderId && (
-                                <Tooltip title={(vehicle as any).expense ? 'Edit Expense' : 'Add Expense'}>
-                                    <Box
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            onExpenseClick(vehicle);
-                                        }}
-                                        sx={{
-                                            px: 0.5,
-                                            py: 0.25,
-                                            borderRadius: '6px',
-                                            border: (vehicle as any).expense ? '1px solid rgba(76, 175, 80, 0.3)' : '1px solid rgba(148, 163, 184, 0.2)',
-                                            bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.06)',
-                                            cursor: 'pointer',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            gap: 0.2,
-                                            '&:hover': { bgcolor: (vehicle as any).expense ? 'rgba(76, 175, 80, 0.16)' : 'rgba(148, 163, 184, 0.12)' },
-                                            transition: 'all 0.2s',
-                                        }}
-                                    >
-                                        <Typography sx={{ color: (vehicle as any).expense ? 'success.light' : 'text.secondary', fontSize: '0.60rem', fontWeight: 600 }}>
-                                            {(vehicle as any).expense ? '✅' : '+'}
-                                        </Typography>
-                                    </Box>
-                                </Tooltip>
-                            )}
-                        </Box>
+                        <Chip
+                            label={isComplete ? 'Complete' : 'In Progress'}
+                            size='small'
+                            color={isComplete ? 'success' : 'warning'}
+                            sx={{ fontWeight: 700, fontSize: '0.65rem', height: 20 }}
+                        />
                     </Box>
                 </Box>
             </Box>
-
-            {/* ── Expandable details ── */}
-            <Collapse in={isExpanded}>
-                <Divider sx={{ borderColor: 'rgba(148, 163, 184, 0.14)' }} />
-                <Box sx={{ px: 0, py: 2 }}>
-                    {/* Ultra-Compact Summary: Single Line */}
-                    {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0 || vehicle.totalBirds) && (
-                        <Box sx={{ px: 2.5, mb: 0.75 }}>
-                            <Box sx={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'flex-start',
-                                gap: 1,
-                                p: 0.75,
-                                bgcolor: 'rgba(99, 102, 241, 0.04)',
-                                borderRadius: '8px',
-                                border: '1px solid rgba(99, 102, 241, 0.12)',
-                                fontSize: '0.75rem',
-                                width: '100%',
-                            }}>
-                                {((vehicle as any).totalCollectedFromShops > 0 || (vehicle as any).totalExpenses > 0) && (
-                                    <>
-                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
-                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>💰</Typography>
-                                            <Box>
-                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Collected</Typography>
-                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: '#4ade80', lineHeight: 1 }}>
-                                                    ₹{Number((vehicle as any).totalCollectedFromShops || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
-                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>🧾</Typography>
-                                            <Box>
-                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Exp</Typography>
-                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: '#f87171', lineHeight: 1 }}>
-                                                    −₹{Number((vehicle as any).totalExpenses || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
-                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>📤</Typography>
-                                            <Box>
-                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Net</Typography>
-                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: 'warning.light', lineHeight: 1 }}>
-                                                    ₹{Number((vehicle as any).netHandover || 0).toLocaleString('en-IN', { minimumFractionDigits: 0 })}
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                    </>
-                                )}
-                                {vehicle.totalBirds && (
-                                    <>
-                                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'baseline' }}>
-                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>🐔</Typography>
-                                            <Box>
-                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Birds</Typography>
-                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: 'success.main', lineHeight: 1 }}>
-                                                    {vehicle.totalBirds} / {vehicle.plannedBirds}
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                        <Box sx={{ display: { xs: 'none', sm: 'flex' }, gap: 0.5, alignItems: 'baseline' }}>
-                                            <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 700, minWidth: 'fit-content' }}>⚖️</Typography>
-                                            <Box>
-                                                <Typography sx={{ fontSize: '0.65rem', color: 'text.secondary', fontWeight: 600 }}>Wt</Typography>
-                                                <Typography sx={{ fontWeight: 700, fontSize: '0.80rem', color: 'success.main', lineHeight: 1 }}>
-                                                    {(vehicle.totalWeight || 0).toFixed(1)} / {((vehicle.plannedWeight || 0).toFixed(1))}kg
-                                                </Typography>
-                                            </Box>
-                                        </Box>
-                                    </>
-                                )}
-                            </Box>
-                        </Box>
-                    )}
-
-                    {/* Orders (Collapsible) */}
-                    <Box sx={{ px: 2.5, mb: 0.75 }}>
-                        <Typography variant='caption' color='primary' fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.70rem' }}>
-                            Orders ({vehicle.orders?.length || 0})
-                        </Typography>
-                        {vehicle.orders && vehicle.orders.length > 0 ? (
-                            <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                                {vehicle.orders.map((order: any) => {
-                                    const isOrdDelivered = order.status === 'Delivered';
-                                    const delivery = order.deliveryDetails;
-                                    const collected = (delivery?.henDeliveries as any) || [];
-
-                                    return (
-                                        <Box
-                                            key={order.orderId}
-                                            sx={{
-                                                p: 1,
-                                                border: '1px solid rgba(148, 163, 184, 0.12)',
-                                                borderRadius: '8px',
-                                                bgcolor: isOrdDelivered ? 'rgba(76, 175, 80, 0.04)' : 'rgba(148, 163, 184, 0.04)',
-                                                '&:hover': { bgcolor: isOrdDelivered ? 'rgba(76, 175, 80, 0.08)' : 'rgba(148, 163, 184, 0.08)' },
-                                                mb: 0.75,
-                                            }}
-                                        >
-                                            {/* Order header: Shop + ID + Amount in single line + Status + Actions */}
-                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75, mb: 0.5, flexWrap: 'wrap' }}>
-                                                {/* Left: Shop name + ID + Amount */}
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flex: 1, minWidth: 0 }}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                                        <Typography variant='caption' fontWeight={700} sx={{ color: 'text.primary', fontSize: '0.78rem' }}>
-                                                            {order.shopName}
-                                                        </Typography>
-                                                        {isOrdDelivered && <CheckCircleIcon sx={{ fontSize: 12, color: 'success.main' }} />}
-                                                    </Box>
-                                                    <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.65rem' }}>
-                                                        {order.orderCode}
-                                                    </Typography>
-                                                    {(order as any).totalCollected > 0 && (
-                                                        <Typography variant='caption' sx={{ color: 'success.light', fontSize: '0.65rem', fontWeight: 600 }}>
-                                                            ₹{Number((order as any).totalCollected).toLocaleString()}
-                                                        </Typography>
-                                                    )}
-                                                </Box>
-
-                                                {/* Right: Status + Actions */}
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                                    <Chip
-                                                        label={order.status}
-                                                        size='small'
-                                                        color={isOrdDelivered ? 'success' : 'warning'}
-                                                        sx={{ fontWeight: 700, fontSize: '0.62rem', height: 18, flexShrink: 0 }}
-                                                    />
-                                                    {/* Action Buttons with Labels */}
-                                                    <Tooltip title={collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}>
-                                                        <Box
-                                                            onClick={() => onEditOrder(order)}
-                                                            sx={{
-                                                                px: 0.6,
-                                                                py: 0.3,
-                                                                borderRadius: '6px',
-                                                                border: '1px solid rgba(148, 163, 184, 0.2)',
-                                                                bgcolor: collected.length > 0 ? 'rgba(148, 163, 184, 0.06)' : 'rgba(76, 175, 80, 0.08)',
-                                                                cursor: 'pointer',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: 0.3,
-                                                                '&:hover': { bgcolor: 'rgba(99, 102, 241, 0.1)' },
-                                                                transition: 'all 0.2s',
-                                                                flexShrink: 0,
-                                                            }}
-                                                        >
-                                                            <Typography sx={{ color: collected.length > 0 ? 'text.secondary' : 'success.main', fontSize: '0.65rem', fontWeight: 600 }}>
-                                                                {collected.length > 0 ? '✏️ Edit' : '➕ Add'}
-                                                            </Typography>
-                                                        </Box>
-                                                    </Tooltip>
-                                                    {isOrdDelivered && (
-                                                        <Tooltip title={(order as any).collectionRecord ? 'Edit Payment' : 'Record Payment'}>
-                                                            <Box
-                                                                onClick={() => onCollectClick(order, vehicle)}
-                                                                sx={{
-                                                                    px: 0.6,
-                                                                    py: 0.3,
-                                                                    borderRadius: '6px',
-                                                                    border: (order as any).collectionRecord ? '1px solid rgba(255,193,7,0.4)' : '1px solid rgba(76,175,80,0.4)',
-                                                                    bgcolor: (order as any).collectionRecord ? 'rgba(255,193,7,0.08)' : 'rgba(76,175,80,0.08)',
-                                                                    cursor: 'pointer',
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    gap: 0.3,
-                                                                    '&:hover': {
-                                                                        bgcolor: (order as any).collectionRecord ? 'rgba(255,193,7,0.18)' : 'rgba(76,175,80,0.18)',
-                                                                    },
-                                                                    transition: 'all 0.2s',
-                                                                    flexShrink: 0,
-                                                                }}
-                                                            >
-                                                                <Typography sx={{
-                                                                    color: (order as any).collectionRecord ? 'warning.light' : 'success.light',
-                                                                    fontSize: '0.65rem',
-                                                                    fontWeight: 600,
-                                                                }}>
-                                                                    {(order as any).collectionRecord ? '✏️ Pay' : '💰 Pay'}
-                                                                </Typography>
-                                                            </Box>
-                                                        </Tooltip>
-                                                    )}
-                                                </Box>
-                                            </Box>
-
-                                            {/* Hen Types Comparison Table */}
-                                            {(() => {
-                                                const ordered = (order as any).orderDetails || [];
-                                                const henTypes = Array.from(new Set([
-                                                    ...ordered.map((o: any) => o.henType),
-                                                    ...collected.map((c: any) => c.henType),
-                                                ]));
-
-                                                return henTypes.length > 0 ? (
-                                                    <Box sx={{
-                                                        mb: 1,
-                                                        bgcolor: 'rgba(0,0,0,0.2)',
-                                                        borderRadius: '8px',
-                                                        overflow: 'auto',
-                                                        border: '1px solid rgba(148, 163, 184, 0.12)',
-                                                    }}>
-                                                        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '2fr 1fr 1fr 1fr' }, p: 0.75, bgcolor: 'rgba(255,255,255,0.02)' }}>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase' }}>Type</Typography>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>Ordered</Typography>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center' }}>Delivered</Typography>
-                                                            <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>Pending</Typography>
-                                                        </Box>
-                                                        {henTypes.map((type: any) => {
-                                                            const ord = ordered.find((o: any) => o.henType === type);
-                                                            const col = collected.find((c: any) => c.henType === type);
-                                                            const ordQty = ord?.birdCount || 0;
-                                                            const colQty = col?.quantity || 0;
-                                                            const pendQty = Math.max(0, ordQty - colQty);
-                                                            const ordWeight = ord?.weightKg || 0;
-                                                            const colWeight = col?.totalWeightKg || 0;
-                                                            const pendWeight = Math.max(0, ordWeight - colWeight);
-
-                                                            return (
-                                                                <Box key={type} sx={{
-                                                                    display: 'grid',
-                                                                    gridTemplateColumns: { xs: '1fr 1fr', sm: '2fr 1fr 1fr 1fr' },
-                                                                    p: 0.75,
-                                                                    borderTop: '1px solid rgba(148, 163, 184, 0.08)',
-                                                                    '&:hover': { bgcolor: 'rgba(148, 163, 184, 0.04)' },
-                                                                }}>
-                                                                    <Typography variant='caption' sx={{ color: 'text.primary', fontWeight: 600, fontSize: '0.75rem' }}>
-                                                                        {type.replace(/_/g, ' ')}
-                                                                    </Typography>
-                                                                    <Box sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
-                                                                        <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.70rem' }}>{ordQty} birds</Typography>
-                                                                        {ordWeight > 0 && <Typography variant='caption' sx={{ color: 'text.disabled', fontSize: '0.62rem', display: 'block' }}>{ordWeight.toFixed(1)}kg</Typography>}
-                                                                    </Box>
-                                                                    <Box sx={{ textAlign: 'center' }}>
-                                                                        <Typography variant='caption' sx={{ color: colQty > 0 ? 'success.light' : 'text.disabled', fontSize: '0.70rem', fontWeight: colQty > 0 ? 600 : 400 }}>{colQty} birds</Typography>
-                                                                        {colWeight > 0 && <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.62rem', display: 'block' }}>{colWeight.toFixed(1)}kg</Typography>}
-                                                                    </Box>
-                                                                    <Box sx={{ textAlign: 'center', display: { xs: 'none', sm: 'block' } }}>
-                                                                        <Typography variant='caption' sx={{ color: pendQty > 0 ? 'warning.light' : 'success.main', fontSize: '0.70rem', fontWeight: 600 }}>{pendQty} birds</Typography>
-                                                                        {pendWeight > 0 && <Typography variant='caption' sx={{ color: 'text.secondary', fontSize: '0.62rem', display: 'block' }}>{pendWeight.toFixed(1)}kg</Typography>}
-                                                                    </Box>
-                                                                </Box>
-                                                            );
-                                                        })}
-                                                    </Box>
-                                                ) : null;
-                                            })()}
-                                        </Box>
-                                    );
-                                })}
-                            </Box>
-                        ) : (
-                            <Typography variant='caption' sx={{ color: 'text.secondary', mt: 0.5, display: 'block' }}>
-                                No orders for this vehicle.
-                            </Typography>
-                        )}
-                    </Box>
-
-                </Box>
-            </Collapse>
         </Box>
     );
 };
@@ -605,7 +320,7 @@ export const DeliveryList: FC = () => {
     const { data: ordersData } = useGetApiOrders();
     const [selectedDate, setSelectedDate] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [expandedVehicles, setExpandedVehicles] = useState<Record<string, boolean>>({});
+    const [detailTripId, setDetailTripId] = useState<string | null>(null);
 
     // Edit/Create Modal State
     const [editModalOpen, setEditModalOpen] = useState(false);
@@ -711,15 +426,15 @@ export const DeliveryList: FC = () => {
 
     const rawData = summaryResponse?.data || [];
     const activeDate = useMemo(() => {
-        if (selectedDate && rawData.some(g => g.date === selectedDate)) return selectedDate;
+        if (selectedDate && rawData.some(g => g.date === selectedDate)) {return selectedDate;}
         return rawData.length > 0 ? rawData[0].date : null;
     }, [selectedDate, rawData]);
 
     const activeGroup = useMemo(() => rawData.find(g => g.date === activeDate), [rawData, activeDate]);
 
     const filteredVehicles = useMemo(() => {
-        if (!activeGroup) return [];
-        if (!searchQuery) return activeGroup.vehicles || [];
+        if (!activeGroup) {return [];}
+        if (!searchQuery) {return activeGroup.vehicles || [];}
         const lowerSearch = searchQuery.toLowerCase();
         return (activeGroup.vehicles || []).filter(v =>
             v.registrationNumber?.toLowerCase().includes(lowerSearch) ||
@@ -731,9 +446,24 @@ export const DeliveryList: FC = () => {
         );
     }, [activeGroup, searchQuery]);
 
-    const toggleVehicle = (tripId: string) => {
-        setExpandedVehicles(prev => ({ ...prev, [tripId]: !prev[tripId] }));
-    };
+    // Summary totals for the active day, scoped to the current search.
+    const summaryTotals = useMemo(() => filteredVehicles.reduce((acc, v: any) => {
+        acc.totalShops += v.totalAssigned || 0;
+        acc.deliveredShops += v.totalDelivered || 0;
+        acc.totalBirds += v.totalBirds || 0;
+        acc.totalCollected += v.totalCollectedFromShops || 0;
+        acc.totalExpenses += v.totalExpenses || 0;
+        return acc;
+    }, { totalShops: 0, deliveredShops: 0, totalBirds: 0, totalCollected: 0, totalExpenses: 0 }), [filteredVehicles]);
+
+    // The open drawer is keyed by tripId so its contents stay in sync with refetched data.
+    const detailVehicle = useMemo(
+        () => (detailTripId === null ? null : filteredVehicles.find(v => tripId(v) === detailTripId) ?? null),
+        [filteredVehicles, detailTripId],
+    );
+    // Retain the last vehicle so the drawer keeps its contents during the slide-out animation.
+    const lastDetailVehicleRef = useRef<any>(null);
+    if (detailVehicle) { lastDetailVehicleRef.current = detailVehicle; }
 
     if (isLoading) {
         return <Typography sx={{ p: 4, color: 'text.secondary' }}>Loading deliveries...</Typography>;
@@ -787,6 +517,11 @@ export const DeliveryList: FC = () => {
                     }}
                 />
             </Box>
+            <Box sx={{ mb: 2.5 }}>
+                <Typography variant='body1' sx={{ color: 'text.secondary', fontWeight: 500 }}>
+                    Grouped by vehicle route · click a row for full delivery details
+                </Typography>
+            </Box>
 
             {/* Date Navigation */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 }, mb: 2.5, overflowX: 'auto', pb: 1, py: 1, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}>
@@ -795,7 +530,7 @@ export const DeliveryList: FC = () => {
                         label='Filter by Date'
                         value={activeDate ? parseISO(activeDate) : null}
                         onChange={(date) => {
-                            if (date) setSelectedDate(format(date, 'yyyy-MM-dd'));
+                            if (date) {setSelectedDate(format(date, 'yyyy-MM-dd'));}
                         }}
                         slotProps={{
                             textField: {
@@ -856,11 +591,49 @@ export const DeliveryList: FC = () => {
                 </Stack>
             </Box>
 
-            {/* Active Date Header */}
+            {/* ── Summary Cards ── */}
             {activeDate && (
-                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1.5 }}>
-                    {format(parseISO(activeDate), 'MMMM d')} · {filteredVehicles.length} vehicles
-                </Typography>
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr 1fr' },
+                        gap: 1.5,
+                        mb: 2.5,
+                    }}
+                >
+                    {[
+                        { label: 'Vehicles', value: String(filteredVehicles.length), color: 'text.primary', bg: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)' },
+                        { label: 'Shops Delivered', value: `${summaryTotals.deliveredShops}/${summaryTotals.totalShops}`, color: 'primary.main', bg: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.08)' : 'rgba(79, 70, 229, 0.05)' },
+                        { label: 'Birds Delivered', value: summaryTotals.totalBirds.toLocaleString('en-IN'), color: 'success.main', bg: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(34, 197, 94, 0.05)' },
+                        { label: 'Collected', value: formatCurrency(summaryTotals.totalCollected), color: 'success.main', bg: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(34, 197, 94, 0.05)' },
+                        { label: 'Expenses', value: formatCurrency(summaryTotals.totalExpenses), color: 'error.main', bg: theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(239, 68, 68, 0.05)' },
+                    ].map(item => (
+                        <Box
+                            key={item.label}
+                            sx={{
+                                bgcolor: item.bg,
+                                border: '1px solid rgba(255, 255, 255, 0.05)',
+                                borderRadius: '18px',
+                                px: 2.5,
+                                py: 1.75,
+                                backdropFilter: 'blur(10px)',
+                                transition: 'all 0.3s ease',
+                                '&:hover': {
+                                    transform: 'translateY(-2px)',
+                                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+                                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                                },
+                            }}
+                        >
+                            <Typography variant='caption' sx={{ color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em', display: 'block', mb: 0.5 }}>
+                                {item.label}
+                            </Typography>
+                            <Typography variant='h5' fontWeight={900} sx={{ color: item.color, lineHeight: 1.2, letterSpacing: '-0.02em' }}>
+                                {item.value}
+                            </Typography>
+                        </Box>
+                    ))}
+                </Box>
             )}
 
             {/* Vehicles Ledger */}
@@ -880,23 +653,26 @@ export const DeliveryList: FC = () => {
                     }}
                 >
                     <VehiclesLedgerHeader />
-                    {filteredVehicles.map((vehicle, vIdx) => {
-                        const tripId = `${vehicle.vehicleId || 0}-${(vehicle as any).poultryOrderCode || 'direct'}`;
-                        const isExpanded = expandedVehicles[tripId];
-                        return (
-                            <VehicleRow
-                                key={`${tripId}-${vIdx}`}
-                                vehicle={vehicle}
-                                isExpanded={isExpanded}
-                                onToggle={() => toggleVehicle(tripId)}
-                                onEditOrder={handleEditClick}
-                                onCollectClick={handleCollectClick}
-                                onExpenseClick={(v) => { setSelectedVehicleForExpense(v); setExpenseFormOpen(true); }}
-                            />
-                        );
-                    })}
+                    {filteredVehicles.map((vehicle, vIdx) => (
+                        <VehicleRow
+                            key={`${tripId(vehicle)}-${vIdx}`}
+                            vehicle={vehicle}
+                            onOpenDetail={() => setDetailTripId(tripId(vehicle))}
+                            onExpenseClick={(v) => { setSelectedVehicleForExpense(v); setExpenseFormOpen(true); }}
+                        />
+                    ))}
                 </Box>
             )}
+
+            {/* ── Vehicle Detail Drawer (slides in from the right) ── */}
+            <DeliveryDetailDrawer
+                vehicle={detailVehicle ?? lastDetailVehicleRef.current}
+                open={detailTripId !== null}
+                onClose={() => setDetailTripId(null)}
+                onEditOrder={handleEditClick}
+                onCollectClick={handleCollectClick}
+                onExpenseClick={(v) => { setSelectedVehicleForExpense(v); setExpenseFormOpen(true); }}
+            />
 
             {/* Modals */}
             <DeliveryForm

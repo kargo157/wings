@@ -9,7 +9,7 @@ import { defineConfig } from 'eslint/config';
 
 export default defineConfig([
   {
-    ignores: ['node_modules/**', 'dist/**', 'package-lock.json', 'src/api/generated/**', 'src/api/docs/**'],
+    ignores: ['node_modules/**', 'dist/**', 'package-lock.json', 'src/api/generated/**', 'src/api/docs/**', '.agents/**', '.claude/**'],
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
