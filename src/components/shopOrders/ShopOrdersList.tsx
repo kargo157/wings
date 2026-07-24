@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
     Alert,
     Box,
@@ -282,10 +282,23 @@ export default function ShopOrdersList() {
     };
 
     // ── Poultry order list (for dropdowns) ────────────────────────────────────
-    const poultryOrders = useMemo(
+    const allPoultryOrders = useMemo(
         () => (poultryOrdersData?.data || []).filter(po => po.poultryOrderCode),
         [poultryOrdersData],
     );
+
+    const getPoultryOrdersForDate = useCallback((targetDate?: string | null) => {
+        if (!targetDate) return allPoultryOrders;
+        try {
+            const formattedTarget = targetDate.includes('T') ? format(parseISO(targetDate), 'yyyy-MM-dd') : targetDate;
+            return allPoultryOrders.filter(po => {
+                if (!po.date) return true;
+                return format(parseISO(po.date), 'yyyy-MM-dd') === formattedTarget;
+            });
+        } catch {
+            return allPoultryOrders;
+        }
+    }, [allPoultryOrders]);
 
     // ── Filtered rows ──────────────────────────────────────────────────────────
     const rows = useMemo(() => {
@@ -370,7 +383,7 @@ export default function ShopOrdersList() {
                                 <MenuItem value=''>
                                     <Typography variant='body2' color='text.secondary'>— None —</Typography>
                                 </MenuItem>
-                                {poultryOrders.map(po => (
+                                {getPoultryOrdersForDate(params.row.orderDate as string).map(po => (
                                     <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
                                         <Box>
                                             <Typography variant='body2' fontWeight={700} sx={{ fontSize: '0.8rem' }}>
@@ -491,7 +504,7 @@ export default function ShopOrdersList() {
             },
         ],
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [poultryOrders, vehiclesData, shopByCode],
+        [getPoultryOrdersForDate, vehiclesData, shopByCode],
     );
 
     if (isLoading) {
@@ -896,7 +909,7 @@ export default function ShopOrdersList() {
                                                     sx={{ borderRadius: '8px' }}
                                                 >
                                                     <MenuItem value=''>— None —</MenuItem>
-                                                    {poultryOrders.map(po => (
+                                                    {getPoultryOrdersForDate(order.orderDate as string).map(po => (
                                                         <MenuItem key={po.id} value={po.poultryOrderCode || ''}>{po.poultryOrderCode}</MenuItem>
                                                     ))}
                                                 </Select>
@@ -982,7 +995,7 @@ export default function ShopOrdersList() {
                             sx={{ borderRadius: '10px' }}
                         >
                             <MenuItem value=''>— None (clear assignment) —</MenuItem>
-                            {poultryOrders.map(po => (
+                            {getPoultryOrdersForDate(activeDate).map(po => (
                                 <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
                                     <Box>
                                         <Typography variant='body2' fontWeight={700}>{po.poultryOrderCode}</Typography>
