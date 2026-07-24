@@ -20,6 +20,8 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { useNavigate } from 'react-router-dom';
 
 import { useGetApiDashboardSummary } from '../api/generated/dashboard/dashboard';
+import { useShopOrderEstimation } from '../api/custom/orderEstimationApi';
+import OrderEstimation from '../components/orders/OrderEstimation';
 
 const inr = (n: number | undefined) =>
     `₹${(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
@@ -34,6 +36,7 @@ export default function Dashboard() {
     const navigate = useNavigate();
 
     const { data, isLoading, isError } = useGetApiDashboardSummary({ date });
+    const estimationQuery = useShopOrderEstimation();
 
     const summary = data?.data;
 
@@ -170,6 +173,14 @@ export default function Dashboard() {
                                 </CardContent>
                             </Card>
                         ))}
+                    </Box>
+
+                    <Box sx={{ mt: 3 }}>
+                        <OrderEstimation
+                            data={estimationQuery.data?.data}
+                            isLoading={estimationQuery.isLoading}
+                            error={estimationQuery.error}
+                        />
                     </Box>
 
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, mt: 3 }}>

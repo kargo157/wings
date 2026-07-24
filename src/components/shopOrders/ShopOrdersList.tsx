@@ -49,6 +49,7 @@ import {
     usePostApiOrders,
     usePutApiOrdersId,
 } from '../../api/generated/orders/orders';
+import { getEstimationQueryKey } from '../../api/custom/orderEstimationApi';
 import { useGetApiVehicles } from '../../api/generated/vehicles/vehicles';
 import {
     getGetApiPoultryOrdersQueryKey,
@@ -213,6 +214,8 @@ export default function ShopOrdersList() {
     const invalidateOrders = () => {
         queryClient.invalidateQueries({ queryKey: getGetApiOrdersQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetApiPoultryOrdersQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getEstimationQueryKey() });
+        queryClient.refetchQueries({ queryKey: getEstimationQueryKey() });
     };
 
     const { mutate: addOrder } = usePostApiOrders({ mutation: { onSuccess: invalidateOrders } });

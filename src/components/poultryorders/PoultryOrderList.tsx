@@ -38,6 +38,8 @@ import { exportToCsv } from '../../utils/exportUtils';
 // Extended type to include henTypeId until the openapi spec is regenerated
 type PoultryOrderFormData = PoultryOrderInput & { henTypeId?: number | null };
 import { useQueryClient } from '@tanstack/react-query';
+import { useShopOrderEstimation } from '../../api/custom/orderEstimationApi';
+import OrderEstimation from '../orders/OrderEstimation';
 import PoultryOrderForm from './PoultryOrderForm';
 import DeletePoultryOrder from './DeletePoultryOrder';
 import { format, parseISO } from 'date-fns';
@@ -53,6 +55,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const queryClient = useQueryClient();
+    const estimationQuery = useShopOrderEstimation();
     const [formOpen, setFormOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState<PoultryOrder | null>(null);
@@ -618,8 +621,16 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 </Button>
             </Box>
 
+            <Box sx={{ mb: 3 }}>
+                <OrderEstimation
+                    data={estimationQuery.data?.data}
+                    isLoading={estimationQuery.isLoading}
+                    error={estimationQuery.error}
+                />
+            </Box>
+
             {activeDate && (
-                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 1 }}>
+                <Typography variant='subtitle1' fontWeight='bold' sx={{ color: 'text.primary', mb: 2 }}>
                     {format(parseISO(activeDate), 'MMMM d')} Poultry Orders
                 </Typography>
             )}
