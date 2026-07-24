@@ -864,6 +864,25 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/orders/estimation/today:
+    get:
+      tags:
+        - Orders
+      summary: Get daily shop order estimation
+      description: Retrieve aggregated bird count by hen type for all shop orders placed today
+      responses:
+        "200":
+          description: Daily estimation by hen type
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/OrderEstimation"
+
   /api/deliveries/summary:
     get:
       tags:
@@ -2957,6 +2976,24 @@ components:
           type: integer
         deliveryData:
           $ref: "#/components/schemas/DeliveryData"
+
+    OrderEstimation:
+      type: object
+      description: Daily aggregated bird count by hen type for shop orders placed today
+      properties:
+        byHenType:
+          type: object
+          description: Bird count aggregated by hen type name
+          additionalProperties:
+            type: integer
+          example:
+            Broiler: 5000
+            Layer: 3000
+            Breeder: 1000
+        total:
+          type: integer
+          description: Total birds across all hen types
+          example: 9000
 
     Delivery:
       type: object

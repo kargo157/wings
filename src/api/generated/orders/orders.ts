@@ -34,6 +34,7 @@ import type {
 
 import type {
   GetApiOrders200,
+  GetApiOrdersEstimationToday200,
   GetApiOrdersId200,
   GetApiOrdersIdDelivery200,
   GetApiOrdersParams,
@@ -593,4 +594,96 @@ export const usePatchApiOrdersBulkAssignPoultry = <TError = ValidationErrorRespo
 
       return useMutation(mutationOptions, queryClient);
     }
+    /**
+ * Retrieve aggregated bird count by hen type for all shop orders placed today
+ * @summary Get daily shop order estimation
+ */
+export const getApiOrdersEstimationToday = (
     
+ options?: SecondParameter<typeof customInstance>,signal?: AbortSignal
+) => {
+      
+      
+      return customInstance<GetApiOrdersEstimationToday200>(
+      {url: `/api/orders/estimation/today`, method: 'GET', signal
+    },
+      options);
+    }
+  
+
+
+
+export const getGetApiOrdersEstimationTodayQueryKey = () => {
+    return [
+    `/api/orders/estimation/today`
+    ] as const;
+    }
+
+    
+export const getGetApiOrdersEstimationTodayQueryOptions = <TData = Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiOrdersEstimationTodayQueryKey();
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>> = ({ signal }) => getApiOrdersEstimationToday(requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiOrdersEstimationTodayQueryResult = NonNullable<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>>
+export type GetApiOrdersEstimationTodayQueryError = unknown
+
+
+export function useGetApiOrdersEstimationToday<TData = Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiOrdersEstimationToday>>,
+          TError,
+          Awaited<ReturnType<typeof getApiOrdersEstimationToday>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiOrdersEstimationToday<TData = Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiOrdersEstimationToday>>,
+          TError,
+          Awaited<ReturnType<typeof getApiOrdersEstimationToday>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiOrdersEstimationToday<TData = Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get daily shop order estimation
+ */
+
+export function useGetApiOrdersEstimationToday<TData = Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiOrdersEstimationToday>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiOrdersEstimationTodayQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+
+
+
