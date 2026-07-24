@@ -19,7 +19,6 @@ const Poultry = lazy(() => import('./pages/Poultry'));
 const Vehicles = lazy(() => import('./pages/Vehicles'));
 const ShopOrders = lazy(() => import('./pages/ShopOrders'));
 const Delivery = lazy(() => import('./pages/Delivery'));
-const DeliveryRoutes = lazy(() => import('./pages/DeliveryRoutes'));
 const PoultryOrders = lazy(() => import('./pages/PoultryOrders'));
 const Collections = lazy(() => import('./pages/Collections'));
 const DeliveryExpenses = lazy(() => import('./pages/DeliveryExpenses'));
@@ -73,7 +72,6 @@ function AppShell() {
                             <Route path='/vehicles' element={<Vehicles />} />
                             <Route path='/shoporders' element={<ShopOrders />} />
                             <Route path='/delivery' element={<Delivery />} />
-                            <Route path='/delivery-routes' element={<DeliveryRoutes />} />
                             <Route path='/poultryorders' element={<PoultryOrders />} />
                             <Route path='/collections' element={<Collections />} />
                             <Route path='/delivery-expenses' element={<DeliveryExpenses />} />

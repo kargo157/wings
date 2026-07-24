@@ -11,7 +11,6 @@ import SummarizeIcon from '@mui/icons-material/Summarize';
 import StoreIcon from '@mui/icons-material/Store';
 import AgricultureIcon from '@mui/icons-material/Agriculture';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
-import AltRouteIcon from '@mui/icons-material/AltRoute';
 import PeopleIcon from '@mui/icons-material/People';
 import CategoryIcon from '@mui/icons-material/Category';
 import PriceCheckIcon from '@mui/icons-material/PriceCheck';
@@ -51,7 +50,6 @@ export const masterDataNav: NavItem[] = [
     { label: 'Shops', path: '/shops', icon: <StoreIcon /> },
     { label: 'Poultry Farms', path: '/poultry', icon: <AgricultureIcon /> },
     { label: 'Vehicles', path: '/vehicles', icon: <DirectionsCarIcon /> },
-    { label: 'Delivery Routes', path: '/delivery-routes', icon: <AltRouteIcon /> },
     { label: 'Users', path: '/users', icon: <PeopleIcon /> },
     { label: 'Hen Types', path: '/hen-types', icon: <CategoryIcon /> },
     { label: 'Rate Names', path: '/rate-names', icon: <SellIcon /> },
