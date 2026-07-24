@@ -56,7 +56,7 @@ const tripId = (vehicle: any): string => `${vehicle.vehicleId || 0}-${vehicle.po
 
 // ─── Compact ledger grid layout ─────────────────────────────────────────────
 
-const ROW_GRID = 'minmax(200px, 2fr) minmax(120px, 1.2fr) minmax(140px, 1.4fr) minmax(110px, 1.1fr) 120px 90px 40px';
+const ROW_GRID = 'minmax(200px, 2fr) minmax(120px, 1.2fr) minmax(140px, 1.4fr) minmax(110px, 1.1fr) 120px 110px 40px';
 
 // ─── Vehicles Ledger Header ─────────────────────────────────────────────
 
@@ -166,7 +166,7 @@ const VehicleRow: FC<VehicleRowProps> = ({ vehicle, onOpenDetail, onExpenseClick
                 }}
             >
                 <Typography sx={{ color: vehicle.expense ? 'success.light' : 'text.secondary', fontSize: '0.65rem', fontWeight: 600 }}>
-                    {vehicle.expense ? '✅ Exp' : '+ Exp'}
+                    {vehicle.expense ? 'Edit Expense' : 'Add Expense'}
                 </Typography>
             </Box>
         </Tooltip>
