@@ -24,6 +24,8 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import SearchIcon from '@mui/icons-material/Search';
+import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
+import { FUEL_AMBER } from '../../utils/fuelEstimate';
 import {
     usePostApiPoultryOrders,
     usePutApiPoultryOrdersId,
@@ -324,6 +326,47 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     value ? `₹${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '₹0.00',
             },
             {
+                field: 'distanceKm',
+                headerName: 'Distance',
+                width: 110,
+                type: 'number',
+                valueFormatter: (value: number | undefined | null) => (value ? `${Number(value).toLocaleString('en-IN')} km` : '—'),
+            },
+            {
+                field: 'fuelCostPerKm',
+                headerName: 'Fuel ₹/km',
+                width: 110,
+                type: 'number',
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const val = params.value as number | null | undefined;
+                    if (val === null || val === undefined) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
+                    const src = params.row.fuelRateSource;
+                    return (
+                        <Tooltip title={src === 'fleet' ? 'Fleet-average rate (this vehicle has no mileage data yet)' : "From this vehicle's own mileage & latest diesel price"}>
+                            <Box sx={{ color: FUEL_AMBER, fontWeight: 700 }}>₹{val.toFixed(2)}{src === 'fleet' ? ' *' : ''}</Box>
+                        </Tooltip>
+                    );
+                },
+            },
+            {
+                field: 'estimatedFuelCost',
+                headerName: 'Est. Fuel (₹)',
+                width: 140,
+                type: 'number',
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const val = params.value as number | null | undefined;
+                    if (val === null || val === undefined) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
+                    return (
+                        <Tooltip title='Estimated fuel spend for this trip = distance × vehicle ₹/km. Advisory — not included in Net Margin.'>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 700 }}>
+                                <LocalGasStationIcon sx={{ fontSize: 15 }} />
+                                ₹{val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                            </Box>
+                        </Tooltip>
+                    );
+                },
+            },
+            {
                 field: 'netMargin',
                 headerName: 'Net Margin (₹)',
                 width: 150,
@@ -534,6 +577,9 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         totalRevenue: o.totalRevenue ?? '',
                         difference: o.difference ?? '',
                         totalExpense: o.totalExpense ?? '',
+                        distanceKm: o.distanceKm ?? '',
+                        fuelCostPerKm: typeof o.fuelCostPerKm === 'number' ? o.fuelCostPerKm.toFixed(2) : '',
+                        estimatedFuelCost: o.estimatedFuelCost ?? '',
                         netMargin: o.netMargin ?? '',
                         status: o.status ?? '',
                     })), [
@@ -552,6 +598,9 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         { key: 'totalRevenue', label: 'Total Revenue' },
                         { key: 'difference', label: 'Gross Difference' },
                         { key: 'totalExpense', label: 'Expense' },
+                        { key: 'distanceKm', label: 'Distance (km)' },
+                        { key: 'fuelCostPerKm', label: 'Fuel Rate (₹/km)' },
+                        { key: 'estimatedFuelCost', label: 'Est. Fuel Cost (₹)' },
                         { key: 'netMargin', label: 'Net Margin' },
                         { key: 'status', label: 'Status' },
                     ])}
@@ -618,6 +667,11 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                         </Typography>
                                         <Typography variant='body2'>
                                             Expense: ₹{Number(order.totalExpense || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                        </Typography>
+                                        <Typography variant='body2' sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 600 }}>
+                                            <LocalGasStationIcon sx={{ fontSize: 15 }} />
+                                            Est. Fuel: {typeof order.estimatedFuelCost === 'number' ? `₹${order.estimatedFuelCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '—'}
+                                            {order.distanceKm ? ` (${Number(order.distanceKm).toLocaleString('en-IN')} km)` : ''}
                                         </Typography>
                                         <Typography
                                             variant='body2'

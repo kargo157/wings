@@ -30,4 +30,13 @@ export interface PoultryStats {
   totalExpenseAmount?: number;
   /** Gross difference — totalRevenue minus totalCostAmount minus expenses */
   differenceAmount?: number;
+  /** Total trip distance (km) across orders in the period, from delivery expenses */
+  totalDistanceKm?: number;
+  /** Advisory total estimated fuel cost (distance × vehicle ₹/km). Not included in differenceAmount */
+  totalEstimatedFuelCost?: number;
+  /**
+   * Weighted average fuel rate (₹/km) across the period
+   * @nullable
+   */
+  avgFuelCostPerKm?: number | null;
 }

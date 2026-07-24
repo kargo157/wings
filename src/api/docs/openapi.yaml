@@ -3145,6 +3145,24 @@ components:
         netMargin:
           type: number
           format: float
+        distanceKm:
+          type: number
+          format: float
+          description: Trip distance (km) from the linked delivery expense (endKm − startKm)
+        fuelCostPerKm:
+          type: number
+          format: float
+          nullable: true
+          description: Estimated fuel rate (₹/km) — assigned vehicle's latest diesel ₹/L ÷ its mileage (km/L), fleet-average fallback
+        estimatedFuelCost:
+          type: number
+          format: float
+          nullable: true
+          description: Advisory estimated fuel cost for the trip = distanceKm × fuelCostPerKm. Not included in netMargin
+        fuelRateSource:
+          type: string
+          enum: [vehicle, fleet, none]
+          description: Whether fuelCostPerKm came from the assigned vehicle, the fleet average, or is unavailable
         createdAt:
           type: string
           format: date-time
@@ -3549,6 +3567,16 @@ components:
         differenceAmount:
           type: number
           description: Gross difference — totalRevenue minus totalCostAmount minus expenses
+        totalDistanceKm:
+          type: number
+          description: Total trip distance (km) across orders in the period, from delivery expenses
+        totalEstimatedFuelCost:
+          type: number
+          description: Advisory total estimated fuel cost (distance × vehicle ₹/km). Not included in differenceAmount
+        avgFuelCostPerKm:
+          type: number
+          nullable: true
+          description: Weighted average fuel rate (₹/km) across the period
 
     Rate:
       type: object
