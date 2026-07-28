@@ -288,7 +288,7 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify, onUnve
                         </Tooltip>
                     )}
                     {isVerified && (
-                        <Tooltip title='Unverify (allow editing this payment again)'>
+                        <Tooltip title='Unverify & Edit (fix a mistake on this payment)'>
                             <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'warning.main' } }} onClick={e => { e.stopPropagation(); onUnverify(record); }}>
                                 <LockOpenIcon sx={{ fontSize: 15 }} />
                             </IconButton>
@@ -577,7 +577,7 @@ interface ShopDetailDrawerProps {
     onRecord: (shopRow: ShopGroupRow) => void;
     onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
     onVerifyRecord: (r: CollectionRecord) => void;
-    onUnverifyRecord: (r: CollectionRecord) => void;
+    onUnverifyRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
 }
 
 const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onRecord, onEditRecord, onVerifyRecord, onUnverifyRecord }) => {
@@ -725,7 +725,7 @@ const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onR
                                         group={group}
                                         onEdit={(rec) => onEditRecord(group, rec)}
                                         onVerify={onVerifyRecord}
-                                        onUnverify={onUnverifyRecord}
+                                        onUnverify={(rec) => onUnverifyRecord(group, rec)}
                                     />
                                 ))}
                             </TableBody>
@@ -806,9 +806,22 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
         updateMutation.mutate({ id: String(record.id), data: { status: 'Verified' } as any });
     }, [updateMutation]);
 
-    const handleUnverifyRecord = useCallback((record: CollectionRecord) => {
-        if (!window.confirm('Unverify this payment? It will become editable again and will need to be re-verified.')) { return; }
-        updateMutation.mutate({ id: String(record.id), data: { status: 'Collected' } as any });
+    // Unverify and reopen the edit dialog in one step — a separate second click
+    // to find and press "Edit" is exactly the friction that made this hard to
+    // discover the first time round.
+    const handleUnverifyRecord = useCallback((shopRow: ShopGroupRow, record: CollectionRecord) => {
+        if (!window.confirm('Unverify this payment so you can fix it? It will need to be re-verified afterward.')) { return; }
+        updateMutation.mutate(
+            { id: String(record.id), data: { status: 'Collected' } as any },
+            {
+                onSuccess: () => {
+                    setSelectedShop(shopRow.raw);
+                    setSelectedRecord({ ...record, status: 'Collected' } as CollectionRecord);
+                    setFormOpen(true);
+                    setSuccessMsg('Payment unverified — you can edit it now.');
+                },
+            },
+        );
     }, [updateMutation]);
 
     const handleFormSubmit = useCallback((data: CollectionInput) => {
