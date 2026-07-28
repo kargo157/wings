@@ -208,6 +208,25 @@ const FuelMaintenanceDashboard: FC<FuelMaintenanceDashboardProps> = ({ vehicles,
                     {activeTab === 0 && (
                         scopedRollups.length > 0 ? (
                             <Box sx={{ bgcolor: panelBg, border: '1px solid rgba(148,163,184,0.16)', borderRadius: '16px', backdropFilter: 'blur(10px)', overflow: 'hidden' }}>
+                                {/* ── Header row ── */}
+                                <Box sx={{
+                                    display: 'grid',
+                                    gridTemplateColumns: { xs: '1fr auto', md: 'minmax(150px, 1.4fr) minmax(120px, 2fr) 104px 88px 84px 28px' },
+                                    alignItems: 'center',
+                                    gap: { xs: 1, md: 2 },
+                                    px: 2.5,
+                                    py: 1.5,
+                                    borderBottom: '1px solid rgba(148,163,184,0.18)',
+                                    bgcolor: 'rgba(148,163,184,0.06)',
+                                }}>
+                                    <Typography sx={{ fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>Vehicle</Typography>
+                                    <Typography sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em' }}>Cost Breakdown</Typography>
+                                    <Typography sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em', textAlign: 'right' }}>Total</Typography>
+                                    <Typography sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em', textAlign: 'right' }}>Mileage</Typography>
+                                    <Typography sx={{ display: { xs: 'none', md: 'block' }, fontSize: '0.6rem', color: 'text.secondary', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.06em', textAlign: 'right' }}>Cost/KM</Typography>
+                                    <Box />
+                                </Box>
+                                {/* ── Data rows ── */}
                                 {scopedRollups.map((r) => (
                                     <VehicleRollupRow key={r.vehicleId} rollup={r} max={maxTotal} onSelect={() => setDrawerVehicleId(r.vehicleId)} />
                                 ))}
