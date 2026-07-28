@@ -19,6 +19,13 @@ import type { DeliveryData } from './deliveryData';
 export interface ShopOrderUpdateInput {
   /** @nullable */
   poultryOrderCode?: string | null;
+  /**
+   * Replaces every poultry order link on this order — one per hen type.
+The first code becomes primary. Pass [] to clear all links.
+
+   * @nullable
+   */
+  poultryOrderCodes?: string[] | null;
   status?: ShopOrderUpdateInputStatus;
   assignedVehicleId?: number;
   driverId?: number;

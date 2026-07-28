@@ -5,6 +5,7 @@ import {
     Button,
     Card,
     CardContent,
+    Checkbox,
     Chip,
     CircularProgress,
     Dialog,
@@ -109,7 +110,8 @@ export default function ShopOrdersList() {
     // Bulk selection + bulk assign dialog
     const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>({ type: 'include', ids: new Set() });
     const [bulkAssignOpen, setBulkAssignOpen] = useState(false);
-    const [bulkPoultryCode, setBulkPoultryCode] = useState<string>('');
+    // One poultry order per hen type — an order spanning several types links to several
+    const [bulkPoultryCodes, setBulkPoultryCodes] = useState<string[]>([]);
 
     // ── Shop lookup map: shopCode → shop (for Zone → City → State filter) ──────
     const shopMap = useMemo(() => {
@@ -226,7 +228,7 @@ export default function ShopOrdersList() {
         onSuccess: () => {
             invalidateOrders();
             setBulkAssignOpen(false);
-            setBulkPoultryCode('');
+            setBulkPoultryCodes([]);
             setRowSelectionModel({ type: 'include', ids: new Set() });
         },
     });
@@ -258,17 +260,31 @@ export default function ShopOrdersList() {
         }
     };
 
-    /** Inline poultry order assignment for a single row */
-    const handleInlinePoultryAssign = (orderId: string, poultryOrderCode: string) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        updateOrder({ id: orderId, data: { poultryOrderCode: poultryOrderCode || null } as any });
+    /**
+     * Inline poultry order assignment for a single row.
+     *
+     * A poultry order carries one hen type, so an order containing several hen
+     * types draws from one poultry order per type. The first code stays primary
+     * and supplies the vehicle and driver.
+     */
+    const handleInlinePoultryAssign = (orderId: string, poultryOrderCodes: string[]) => {
+        updateOrder({ id: orderId, data: { poultryOrderCodes } });
+    };
+
+    /** Every poultry order linked to a row, tolerating the legacy single code */
+    const linkedCodes = (order: ShopOrderWithRelations): string[] => {
+        const codes = order.poultryOrderCodes;
+        if (codes && codes.length > 0) {
+            return codes;
+        }
+        return order.poultryOrderCode ? [order.poultryOrderCode] : [];
     };
 
     /** Confirm bulk assignment */
     const handleBulkAssign = () => {
         bulkAssign({
             orderIds: [...rowSelectionModel.ids] as string[],
-            poultryOrderCode: bulkPoultryCode || null,
+            poultryOrderCodes: bulkPoultryCodes,
         });
     };
 
@@ -318,7 +334,7 @@ export default function ShopOrdersList() {
             data = data.filter(o =>
                 o.shopName?.toLowerCase().includes(q) ||
                 o.orderCode?.toLowerCase().includes(q) ||
-                o.poultryOrderCode?.toLowerCase().includes(q),
+                linkedCodes(o).some(c => c.toLowerCase().includes(q)),
             );
         }
 
@@ -348,50 +364,69 @@ export default function ShopOrdersList() {
                 headerName: 'Poultry Order',
                 width: 230,
                 renderCell: (params: GridRenderCellParams<ShopOrderWithRelations>) => {
-                    const currentCode = (params.row.poultryOrderCode as string) || '';
+                    const currentCodes = linkedCodes(params.row);
                     const isApprove = (params.row.status as string) === 'Approve';
                     return (
                         <Box onClick={e => e.stopPropagation()} sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                             <Tooltip title={isApprove ? 'Approve the order before assigning a Poultry Order' : ''} disableHoverListener={!isApprove}>
                             <Select
                                 size='small'
-                                value={currentCode}
+                                multiple
+                                value={currentCodes}
                                 displayEmpty
                                 variant='outlined'
                                 disabled={isApprove}
-                                onChange={e => handleInlinePoultryAssign(params.row.orderID || '', e.target.value as string)}
+                                onChange={e => handleInlinePoultryAssign(
+                                    params.row.orderID || '',
+                                    (typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value).filter(Boolean),
+                                )}
                                 sx={{
                                     width: '100%',
-                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: currentCode ? 'primary.main' : 'divider' },
+                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: currentCodes.length ? 'primary.main' : 'divider' },
                                     '& .MuiSelect-select': { py: 0.5, px: 1 },
                                     borderRadius: '8px',
                                     fontSize: '0.8rem',
-                                    bgcolor: currentCode ? 'rgba(25, 118, 210, 0.06)' : 'transparent',
+                                    bgcolor: currentCodes.length ? 'rgba(25, 118, 210, 0.06)' : 'transparent',
                                 }}
-                                renderValue={val =>
-                                    val ? (
-                                        <Typography variant='body2' sx={{ fontWeight: 700, color: 'primary.light', fontSize: '0.8rem' }}>
-                                            {val as string}
-                                        </Typography>
-                                    ) : (
-                                        <Typography variant='body2' color='text.disabled' sx={{ fontSize: '0.8rem' }}>
-                                            {isApprove ? '— Pending Approval —' : '— Assign —'}
-                                        </Typography>
-                                    )
-                                }
+                                renderValue={val => {
+                                    const codes = val as string[];
+                                    if (codes.length === 0) {
+                                        return (
+                                            <Typography variant='body2' color='text.disabled' sx={{ fontSize: '0.8rem' }}>
+                                                {isApprove ? '— Pending Approval —' : '— Assign —'}
+                                            </Typography>
+                                        );
+                                    }
+                                    return (
+                                        <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'nowrap', overflow: 'hidden' }}>
+                                            <Typography variant='body2' noWrap sx={{ fontWeight: 700, color: 'primary.light', fontSize: '0.8rem' }}>
+                                                {codes[0]}
+                                            </Typography>
+                                            {codes.length > 1 && (
+                                                <Chip
+                                                    size='small'
+                                                    label={`+${codes.length - 1}`}
+                                                    sx={{ height: 18, fontSize: '0.68rem', fontWeight: 700 }}
+                                                />
+                                            )}
+                                        </Box>
+                                    );
+                                }}
                             >
-                                <MenuItem value=''>
-                                    <Typography variant='body2' color='text.secondary'>— None —</Typography>
-                                </MenuItem>
                                 {getPoultryOrdersForDate(params.row.orderDate as string).map(po => (
                                     <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
+                                        <Checkbox
+                                            size='small'
+                                            checked={currentCodes.includes(po.poultryOrderCode || '')}
+                                            sx={{ p: 0.5, mr: 1 }}
+                                        />
                                         <Box>
                                             <Typography variant='body2' fontWeight={700} sx={{ fontSize: '0.8rem' }}>
                                                 {po.poultryOrderCode}
                                             </Typography>
-                                            {(po.poultryFarmName || po.registrationNumber) && (
+                                            {(po.henTypeName || po.poultryFarmName || po.registrationNumber) && (
                                                 <Typography variant='caption' color='text.secondary' sx={{ fontSize: '0.72rem' }}>
-                                                    {[po.poultryFarmName, po.registrationNumber].filter(Boolean).join(' · ')}
+                                                    {[po.henTypeName, po.poultryFarmName, po.registrationNumber].filter(Boolean).join(' · ')}
                                                 </Typography>
                                             )}
                                         </Box>
@@ -575,7 +610,7 @@ export default function ShopOrdersList() {
                             shopName: o.shopName ?? '',
                             status: (o.status as string) ?? '',
                             orderDate: o.orderDate ? format(parseISO(o.orderDate), 'yyyy-MM-dd') : '',
-                            poultryOrderCode: o.poultryOrderCode ?? '',
+                            poultryOrderCode: linkedCodes(o).join(' | '),
                             vehicle: o.assignedVehicleNo ?? '',
                             amount: o.amount ?? 0,
                         })), [
@@ -817,7 +852,7 @@ export default function ShopOrdersList() {
                             variant='contained'
                             size='small'
                             startIcon={<AssignmentIcon />}
-                            onClick={() => { setBulkPoultryCode(''); setBulkAssignOpen(true); }}
+                            onClick={() => { setBulkPoultryCodes([]); setBulkAssignOpen(true); }}
                             sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 700 }}
                         >
                             Assign Poultry Order
@@ -901,16 +936,44 @@ export default function ShopOrdersList() {
                                         <Box onClick={e => e.stopPropagation()}>
                                             <Tooltip title={(order.status as string) === 'Approve' ? 'Approve the order before assigning a Poultry Order' : ''} disableHoverListener={(order.status as string) !== 'Approve'}>
                                             <FormControl size='small' fullWidth disabled={(order.status as string) === 'Approve'}>
-                                                <InputLabel>Poultry Order</InputLabel>
+                                                <InputLabel>Poultry Orders</InputLabel>
                                                 <Select
-                                                    label='Poultry Order'
-                                                    value={(order.poultryOrderCode as string) || ''}
-                                                    onChange={e => handleInlinePoultryAssign(order.orderID || '', e.target.value as string)}
+                                                    multiple
+                                                    label='Poultry Orders'
+                                                    value={linkedCodes(order)}
+                                                    onChange={e => handleInlinePoultryAssign(
+                                                        order.orderID || '',
+                                                        (typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value).filter(Boolean),
+                                                    )}
                                                     sx={{ borderRadius: '8px' }}
+                                                    renderValue={val => {
+                                                        const codes = val as string[];
+                                                        if (codes.length === 0) {
+                                                            return <Typography variant='body2' color='text.disabled'>— None —</Typography>;
+                                                        }
+                                                        return (
+                                                            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                                                                {codes.map(c => (
+                                                                    <Chip key={c} size='small' label={c} sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }} />
+                                                                ))}
+                                                            </Box>
+                                                        );
+                                                    }}
                                                 >
-                                                    <MenuItem value=''>— None —</MenuItem>
                                                     {getPoultryOrdersForDate(order.orderDate as string).map(po => (
-                                                        <MenuItem key={po.id} value={po.poultryOrderCode || ''}>{po.poultryOrderCode}</MenuItem>
+                                                        <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
+                                                            <Checkbox
+                                                                size='small'
+                                                                checked={linkedCodes(order).includes(po.poultryOrderCode || '')}
+                                                                sx={{ p: 0.5, mr: 1 }}
+                                                            />
+                                                            <Box>
+                                                                <Typography variant='body2' fontWeight={700}>{po.poultryOrderCode}</Typography>
+                                                                {po.henTypeName && (
+                                                                    <Typography variant='caption' color='text.secondary'>{po.henTypeName}</Typography>
+                                                                )}
+                                                            </Box>
+                                                        </MenuItem>
                                                     ))}
                                                 </Select>
                                             </FormControl>
@@ -968,9 +1031,12 @@ export default function ShopOrdersList() {
                 <DialogContent>
                     <Typography variant='body2' color='text.secondary' sx={{ mb: 1 }}>
                         Assigning to <strong>{rowSelectionModel.ids.size}</strong> selected shop order{rowSelectionModel.ids.size !== 1 ? 's' : ''}.
-                        Vehicle &amp; driver will be auto-assigned from the poultry order.
+                        Vehicle &amp; driver will be auto-assigned from the first poultry order.
                     </Typography>
-                    {bulkPoultryCode && (() => {
+                    <Typography variant='caption' color='text.secondary' sx={{ display: 'block', mb: 1.5 }}>
+                        Each poultry order carries one hen type — pick one per hen type the orders contain.
+                    </Typography>
+                    {bulkPoultryCodes.length > 0 && (() => {
                         const selectedIds = new Set([...rowSelectionModel.ids] as string[]);
                         const approveCount = (ordersData?.data || []).filter(o => selectedIds.has(o.orderID || '') && (o.status as string) === 'Approve').length;
                         return approveCount > 0 ? (
@@ -987,26 +1053,57 @@ export default function ShopOrdersList() {
                         </Box>
                     )}
                     <FormControl fullWidth size='small'>
-                        <InputLabel>Poultry Order</InputLabel>
+                        <InputLabel>Poultry Orders</InputLabel>
                         <Select
-                            label='Poultry Order'
-                            value={bulkPoultryCode}
-                            onChange={e => setBulkPoultryCode(e.target.value as string)}
+                            multiple
+                            label='Poultry Orders'
+                            value={bulkPoultryCodes}
+                            onChange={e => setBulkPoultryCodes(
+                                (typeof e.target.value === 'string' ? e.target.value.split(',') : e.target.value).filter(Boolean),
+                            )}
                             sx={{ borderRadius: '10px' }}
+                            renderValue={val => {
+                                const codes = val as string[];
+                                if (codes.length === 0) {
+                                    return <Typography variant='body2' color='text.disabled'>— None (clear assignment) —</Typography>;
+                                }
+                                return (
+                                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                                        {codes.map((c, i) => (
+                                            <Chip
+                                                key={c}
+                                                size='small'
+                                                label={i === 0 ? `${c} (primary)` : c}
+                                                color={i === 0 ? 'primary' : 'default'}
+                                                sx={{ height: 22, fontSize: '0.72rem', fontWeight: 700 }}
+                                            />
+                                        ))}
+                                    </Box>
+                                );
+                            }}
                         >
-                            <MenuItem value=''>— None (clear assignment) —</MenuItem>
                             {getPoultryOrdersForDate(activeDate).map(po => (
                                 <MenuItem key={po.id} value={po.poultryOrderCode || ''}>
+                                    <Checkbox
+                                        size='small'
+                                        checked={bulkPoultryCodes.includes(po.poultryOrderCode || '')}
+                                        sx={{ p: 0.5, mr: 1 }}
+                                    />
                                     <Box>
                                         <Typography variant='body2' fontWeight={700}>{po.poultryOrderCode}</Typography>
                                         <Typography variant='caption' color='text.secondary'>
-                                            {[po.poultryFarmName, po.registrationNumber].filter(Boolean).join(' · ')}
+                                            {[po.henTypeName, po.poultryFarmName, po.registrationNumber].filter(Boolean).join(' · ')}
                                         </Typography>
                                     </Box>
                                 </MenuItem>
                             ))}
                         </Select>
                     </FormControl>
+                    {bulkPoultryCodes.length === 0 && (
+                        <Typography variant='caption' color='warning.main' sx={{ display: 'block', mt: 1 }}>
+                            Nothing selected — assigning will clear the poultry order on these shop orders.
+                        </Typography>
+                    )}
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button onClick={() => setBulkAssignOpen(false)} sx={{ textTransform: 'none' }}>

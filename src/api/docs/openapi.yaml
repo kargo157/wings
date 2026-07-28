@@ -819,9 +819,11 @@ paths:
         - Orders
       summary: Bulk assign poultry order to shop orders
       description: |
-        Assign (or clear) a poultry order on multiple shop orders at once.
-        Vehicle and driver are automatically synced from the poultry order.
-        Pass `poultryOrderCode: null` to clear the assignment.
+        Assign (or clear) poultry orders on multiple shop orders at once.
+        Vehicle and driver are automatically synced from the primary poultry
+        order. Pass `poultryOrderCodes` to link several at once — one per hen
+        type, since a poultry order carries a single type.
+        Pass `poultryOrderCode: null` or `poultryOrderCodes: []` to clear.
       requestBody:
         required: true
         content:
@@ -841,11 +843,22 @@ paths:
                   type: string
                   nullable: true
                   description: Poultry order code to assign, or null to clear
+                poultryOrderCodes:
+                  type: array
+                  items:
+                    type: string
+                  nullable: true
+                  description: |
+                    Poultry order codes to assign — one per hen type. The first
+                    is primary and supplies vehicle/driver. [] clears all links.
+                    Takes precedence over poultryOrderCode.
             example:
               orderIds:
                 - "550e8400-e29b-41d4-a716-446655440001"
                 - "550e8400-e29b-41d4-a716-446655440002"
-              poultryOrderCode: "PF001-200326-1"
+              poultryOrderCodes:
+                - "PF001-200326-1"
+                - "PF002-200326-1"
       responses:
         "200":
           description: Orders updated successfully
@@ -924,6 +937,23 @@ paths:
                                 type: integer
                               progress:
                                 type: integer
+                              poultryOrderCodes:
+                                type: array
+                                items:
+                                  type: string
+                                description: Every purchase this trip drew from, one per hen type
+                              loadedWeightKg:
+                                type: number
+                                description: Weight loaded at the farm across this trip's purchases
+                              deliveredWeightKg:
+                                type: number
+                                description: Weight the shops actually received
+                              sinkageWeightKg:
+                                type: number
+                                description: Weight lost in transit (loaded − delivered)
+                              sinkagePercent:
+                                type: number
+                                description: sinkageWeightKg as a percentage of loadedWeightKg
                               orders:
                                 type: array
                                 items:
@@ -2866,7 +2896,35 @@ components:
         poultryOrderCode:
           type: string
           nullable: true
+          description: Primary poultry order supplying this shop order
           example: "PF001-200126-1"
+        poultryOrderCodes:
+          type: array
+          items:
+            type: string
+          description: |
+            Every poultry order supplying this shop order, primary first.
+            A poultry order carries one hen type, so an order spanning several
+            hen types draws from one poultry order per type.
+          example: ["PF001-200126-1", "PF002-200126-1"]
+        poultryOrderLinks:
+          type: array
+          description: The supplying poultry orders with their hen types
+          items:
+            type: object
+            properties:
+              poultryOrderId:
+                type: integer
+              poultryOrderCode:
+                type: string
+              henTypeId:
+                type: integer
+                nullable: true
+              henTypeName:
+                type: string
+                nullable: true
+              isPrimary:
+                type: boolean
         shopName:
           type: string
         shopCode:
@@ -2929,6 +2987,15 @@ components:
           type: string
           nullable: true
           description: Optional code to link vehicle from PoultryOrder
+        poultryOrderCodes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: |
+            Link several poultry orders at once — one per hen type the order
+            contains. The first code becomes the primary link and supplies the
+            vehicle and driver. Takes precedence over poultryOrderCode.
         shopName:
           type: string
         shopCode:
@@ -2967,6 +3034,14 @@ components:
         poultryOrderCode:
           type: string
           nullable: true
+        poultryOrderCodes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: |
+            Replaces every poultry order link on this order — one per hen type.
+            The first code becomes primary. Pass [] to clear all links.
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
@@ -3111,6 +3186,13 @@ components:
         driverName:
           type: string
           nullable: true
+        henTypeId:
+          type: integer
+          nullable: true
+          description: A poultry order carries exactly one hen type
+        henTypeName:
+          type: string
+          nullable: true
         birds:
           type: integer
           minimum: 1
@@ -3185,7 +3267,7 @@ components:
         distanceKm:
           type: number
           format: float
-          description: Trip distance (km) from the linked delivery expense (endKm − startKm)
+          description: This order's allocated share of the trip distance — split the same way as expenseShareRatio (by loaded weight). See tripDistanceKm for the full journey
         fuelCostPerKm:
           type: number
           format: float
@@ -3195,11 +3277,35 @@ components:
           type: number
           format: float
           nullable: true
-          description: Advisory estimated fuel cost for the trip = distanceKm × fuelCostPerKm. Not included in netMargin
+          description: Advisory estimated fuel cost — this order's allocated share of distanceKm × fuelCostPerKm. Not included in netMargin
         fuelRateSource:
           type: string
           enum: [vehicle, fleet, none]
           description: Whether fuelCostPerKm came from the assigned vehicle, the fleet average, or is unavailable
+        isSharedTrip:
+          type: boolean
+          description: True when other purchases rode the same journey, so trip costs are shared
+        tripPoultryOrderCodes:
+          type: array
+          items:
+            type: string
+          description: Every purchase that shared this journey, including this one
+        tripExpenseTotal:
+          type: number
+          format: float
+          description: The whole expense bill for the journey, before it is shared
+        tripDistanceKm:
+          type: number
+          format: float
+          description: The full distance of the journey, before it is allocated across every purchase that rode it
+        expenseShareRatio:
+          type: number
+          format: float
+          description: This order's share of the trip's costs and distance (0–1) — used for both expense and distanceKm. Shares across a trip sum to 1
+        expenseShareBasis:
+          type: string
+          enum: [loadedWeight, equalSplit]
+          description: How the share was derived — by loaded weight, or split equally when no weights are recorded
         createdAt:
           type: string
           format: date-time

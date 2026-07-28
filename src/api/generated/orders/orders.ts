@@ -528,9 +528,11 @@ export function useGetApiOrdersIdDelivery<TData = Awaited<ReturnType<typeof getA
 
 
 /**
- * Assign (or clear) a poultry order on multiple shop orders at once.
-Vehicle and driver are automatically synced from the poultry order.
-Pass `poultryOrderCode: null` to clear the assignment.
+ * Assign (or clear) poultry orders on multiple shop orders at once.
+Vehicle and driver are automatically synced from the primary poultry
+order. Pass `poultryOrderCodes` to link several at once — one per hen
+type, since a poultry order carries a single type.
+Pass `poultryOrderCode: null` or `poultryOrderCodes: []` to clear.
 
  * @summary Bulk assign poultry order to shop orders
  */

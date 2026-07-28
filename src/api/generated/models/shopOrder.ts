@@ -13,6 +13,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
 
  * OpenAPI spec version: 1.3.0
  */
+import type { ShopOrderPoultryOrderLinksItem } from './shopOrderPoultryOrderLinksItem';
 import type { ShopOrderStatus } from './shopOrderStatus';
 import type { Delivery } from './delivery';
 import type { ShopOrderOrderDetailsItem } from './shopOrderOrderDetailsItem';
@@ -20,8 +21,18 @@ import type { ShopOrderOrderDetailsItem } from './shopOrderOrderDetailsItem';
 export interface ShopOrder {
   orderID?: string;
   orderCode?: string;
-  /** @nullable */
+  /**
+   * Primary poultry order supplying this shop order
+   * @nullable
+   */
   poultryOrderCode?: string | null;
+  /** Every poultry order supplying this shop order, primary first.
+A poultry order carries one hen type, so an order spanning several
+hen types draws from one poultry order per type.
+ */
+  poultryOrderCodes?: string[];
+  /** The supplying poultry orders with their hen types */
+  poultryOrderLinks?: ShopOrderPoultryOrderLinksItem[];
   shopName?: string;
   shopCode?: string;
   orderDate?: string;

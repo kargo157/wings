@@ -50,12 +50,17 @@ export const useApproveOrder = (options?: { onSuccess?: () => void }) => {
 };
 
 /**
- * Bulk-assign a poultry order code to multiple shop orders.
+ * Bulk-assign poultry orders to multiple shop orders.
+ *
+ * A poultry order carries one hen type, so an order spanning several hen types
+ * links to one poultry order per type. The first code is primary and supplies
+ * the vehicle and driver; an empty array clears every link.
+ *
  * PATCH /api/orders/bulk-assign-poultry-order
  */
 export const useBulkAssignPoultryOrder = (options?: { onSuccess?: () => void }) => {
     return useMutation({
-        mutationFn: (payload: { orderIds: string[]; poultryOrderCode: string | null }) =>
+        mutationFn: (payload: { orderIds: string[]; poultryOrderCodes: string[] }) =>
             customInstance<{ success: boolean; message: string; updatedCount: number }>(
                 { url: '/api/orders/bulk-assign-poultry-order', method: 'PATCH', data: payload },
             ),

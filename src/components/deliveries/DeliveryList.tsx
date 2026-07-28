@@ -453,8 +453,9 @@ export const DeliveryList: FC = () => {
         acc.totalBirds += v.totalBirds || 0;
         acc.totalCollected += v.totalCollectedFromShops || 0;
         acc.totalExpenses += v.totalExpenses || 0;
+        acc.totalSinkageWeight += v.sinkageWeightKg || 0;
         return acc;
-    }, { totalShops: 0, deliveredShops: 0, totalBirds: 0, totalCollected: 0, totalExpenses: 0 }), [filteredVehicles]);
+    }, { totalShops: 0, deliveredShops: 0, totalBirds: 0, totalCollected: 0, totalExpenses: 0, totalSinkageWeight: 0 }), [filteredVehicles]);
 
     // The open drawer is keyed by tripId so its contents stay in sync with refetched data.
     const detailVehicle = useMemo(
@@ -596,7 +597,7 @@ export const DeliveryList: FC = () => {
                 <Box
                     sx={{
                         display: 'grid',
-                        gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr 1fr' },
+                        gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr 1fr 1fr 1fr 1fr' },
                         gap: 1.5,
                         mb: 2.5,
                     }}
@@ -605,6 +606,7 @@ export const DeliveryList: FC = () => {
                         { label: 'Vehicles', value: String(filteredVehicles.length), color: 'text.primary', bg: theme.palette.mode === 'dark' ? 'rgba(30, 41, 59, 0.4)' : 'rgba(255, 255, 255, 0.4)' },
                         { label: 'Shops Delivered', value: `${summaryTotals.deliveredShops}/${summaryTotals.totalShops}`, color: 'primary.main', bg: theme.palette.mode === 'dark' ? 'rgba(99, 102, 241, 0.08)' : 'rgba(79, 70, 229, 0.05)' },
                         { label: 'Birds Delivered', value: summaryTotals.totalBirds.toLocaleString('en-IN'), color: 'success.main', bg: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(34, 197, 94, 0.05)' },
+                        { label: 'Sinkage', value: `${summaryTotals.totalSinkageWeight.toFixed(1)}kg`, color: summaryTotals.totalSinkageWeight > 0 ? 'error.main' : 'text.secondary', bg: theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(239, 68, 68, 0.05)' },
                         { label: 'Collected', value: formatCurrency(summaryTotals.totalCollected), color: 'success.main', bg: theme.palette.mode === 'dark' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(34, 197, 94, 0.05)' },
                         { label: 'Expenses', value: formatCurrency(summaryTotals.totalExpenses), color: 'error.main', bg: theme.palette.mode === 'dark' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(239, 68, 68, 0.05)' },
                     ].map(item => (

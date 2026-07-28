@@ -15,6 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import type { PoultryOrderStatus } from './poultryOrderStatus';
 import type { PoultryOrderFuelRateSource } from './poultryOrderFuelRateSource';
+import type { PoultryOrderExpenseShareBasis } from './poultryOrderExpenseShareBasis';
 
 export interface PoultryOrder {
   id?: number;
@@ -37,6 +38,13 @@ export interface PoultryOrder {
   driverId?: number | null;
   /** @nullable */
   driverName?: string | null;
+  /**
+   * A poultry order carries exactly one hen type
+   * @nullable
+   */
+  henTypeId?: number | null;
+  /** @nullable */
+  henTypeName?: string | null;
   /** @minimum 1 */
   birds?: number;
   /**
@@ -85,7 +93,7 @@ export interface PoultryOrder {
   status?: PoultryOrderStatus;
   totalExpense?: number;
   netMargin?: number;
-  /** Trip distance (km) from the linked delivery expense (endKm − startKm) */
+  /** This order's allocated share of the trip distance — split the same way as expenseShareRatio (by loaded weight). See tripDistanceKm for the full journey */
   distanceKm?: number;
   /**
    * Estimated fuel rate (₹/km) — assigned vehicle's latest diesel ₹/L ÷ its mileage (km/L), fleet-average fallback
@@ -93,12 +101,24 @@ export interface PoultryOrder {
    */
   fuelCostPerKm?: number | null;
   /**
-   * Advisory estimated fuel cost for the trip = distanceKm × fuelCostPerKm. Not included in netMargin
+   * Advisory estimated fuel cost — this order's allocated share of distanceKm × fuelCostPerKm. Not included in netMargin
    * @nullable
    */
   estimatedFuelCost?: number | null;
   /** Whether fuelCostPerKm came from the assigned vehicle, the fleet average, or is unavailable */
   fuelRateSource?: PoultryOrderFuelRateSource;
+  /** True when other purchases rode the same journey, so trip costs are shared */
+  isSharedTrip?: boolean;
+  /** Every purchase that shared this journey, including this one */
+  tripPoultryOrderCodes?: string[];
+  /** The whole expense bill for the journey, before it is shared */
+  tripExpenseTotal?: number;
+  /** The full distance of the journey, before it is allocated across every purchase that rode it */
+  tripDistanceKm?: number;
+  /** This order's share of the trip's costs and distance (0–1) — used for both expense and distanceKm. Shares across a trip sum to 1 */
+  expenseShareRatio?: number;
+  /** How the share was derived — by loaded weight, or split equally when no weights are recorded */
+  expenseShareBasis?: PoultryOrderExpenseShareBasis;
   createdAt?: string;
   updatedAt?: string;
 }

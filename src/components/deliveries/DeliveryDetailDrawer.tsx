@@ -175,25 +175,31 @@ const OrderRow: FC<OrderRowProps> = ({ order, vehicle, onEditOrder, onCollectCli
                     >
                         {collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}
                     </Button>
-                    {isOrdDelivered && (
-                        <Button
-                            size='small'
-                            onClick={() => onCollectClick(order, vehicle)}
-                            variant='outlined'
-                            color={order.collectionRecord ? 'warning' : 'success'}
-                            sx={{
-                                textTransform: 'none',
-                                fontWeight: 700,
-                                fontSize: '0.72rem',
-                                py: 0.25,
-                                px: 1.25,
-                                borderRadius: '8px',
-                                minWidth: '105px',
-                            }}
-                        >
-                            {order.collectionRecord ? 'Edit Payment' : 'Record Payment'}
-                        </Button>
-                    )}
+                    {isOrdDelivered && (() => {
+                        const isRecordVerified = order.collectionRecord?.status === 'Verified';
+                        const label = !order.collectionRecord
+                            ? 'Record Payment'
+                            : isRecordVerified ? 'View Payment' : 'Edit Payment';
+                        return (
+                            <Button
+                                size='small'
+                                onClick={() => onCollectClick(order, vehicle)}
+                                variant='outlined'
+                                color={!order.collectionRecord ? 'success' : isRecordVerified ? 'info' : 'warning'}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    fontSize: '0.72rem',
+                                    py: 0.25,
+                                    px: 1.25,
+                                    borderRadius: '8px',
+                                    minWidth: '105px',
+                                }}
+                            >
+                                {label}
+                            </Button>
+                        );
+                    })()}
                 </Box>
             </TableCell>
         </TableRow>
@@ -217,9 +223,20 @@ const DeliveryDetailDrawer: FC<DeliveryDetailDrawerProps> = ({ vehicle, open, on
     const statusColor = statusColorForProgress(pct);
     const orders = vehicle.orders || [];
 
-    const stats: { label: string; value: string; color: string }[] = [
+    // Sinkage is computed by the API from the purchases this trip carried
+    // (loaded at the farm vs delivered to shops) — displayed here, never recomputed
+    const sinkageKg = Number(vehicle.sinkageWeightKg ?? 0);
+    const sinkagePct = Number(vehicle.sinkagePercent ?? 0);
+
+    const stats: { label: string; value: string; hint?: string; color: string }[] = [
         { label: 'Shops', value: `${vehicle.totalDelivered ?? 0}/${vehicle.totalAssigned ?? 0}`, color: theme.palette.text.primary },
         { label: 'Birds', value: vehicle.totalBirds ? `${vehicle.totalBirds}/${vehicle.plannedBirds ?? 0}` : '—', color: theme.palette.success.main },
+        {
+            label: 'Sinkage',
+            value: `${sinkageKg.toFixed(1)}kg`,
+            hint: vehicle.loadedWeightKg ? `${sinkagePct}% of ${Number(vehicle.loadedWeightKg).toFixed(1)}kg loaded` : undefined,
+            color: sinkageKg > 0 ? theme.palette.error.main : theme.palette.text.secondary,
+        },
         { label: 'Collected', value: formatCurrency(vehicle.totalCollectedFromShops), color: theme.palette.success.main },
         { label: 'Expenses', value: formatCurrency(vehicle.totalExpenses), color: theme.palette.error.main },
     ];
@@ -286,6 +303,11 @@ const DeliveryDetailDrawer: FC<DeliveryDetailDrawerProps> = ({ vehicle, open, on
                             <Typography sx={{ fontWeight: 900, fontSize: '1rem', color: s.color, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
                                 {s.value}
                             </Typography>
+                            {s.hint && (
+                                <Typography sx={{ fontSize: '0.58rem', color: 'text.secondary', fontWeight: 600, mt: 0.25 }}>
+                                    {s.hint}
+                                </Typography>
+                            )}
                         </Box>
                     ))}
                 </Box>

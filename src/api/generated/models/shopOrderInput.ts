@@ -23,6 +23,14 @@ export interface ShopOrderInput {
    * @nullable
    */
   poultryOrderCode?: string | null;
+  /**
+   * Link several poultry orders at once — one per hen type the order
+contains. The first code becomes the primary link and supplies the
+vehicle and driver. Takes precedence over poultryOrderCode.
+
+   * @nullable
+   */
+  poultryOrderCodes?: string[] | null;
   shopName: string;
   shopCode: string;
   status?: ShopOrderInputStatus;

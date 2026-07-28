@@ -323,17 +323,71 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             {
                 field: 'totalExpense',
                 headerName: 'Expense (₹)',
-                width: 130,
+                width: 150,
                 type: 'number',
-                valueFormatter: (value: number | undefined | null) =>
-                    value ? `₹${Number(value).toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '₹0.00',
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const val = Number(params.value || 0);
+                    const row = params.row;
+                    const amount = `₹${val.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+                    if (!row.isSharedTrip) { return <Box sx={{ fontWeight: 600 }}>{amount}</Box>; }
+
+                    // The figure changed because the journey was shared — show the
+                    // whole bill and this order's share of it, so the number can be
+                    // traced rather than just trusted.
+                    const others = (row.tripPoultryOrderCodes || []).filter((c) => c !== row.poultryOrderCode);
+                    const pct = Math.round(Number(row.expenseShareRatio || 0) * 100);
+                    return (
+                        <Tooltip
+                            title={
+                                `Shared trip: ₹${Number(row.tripExpenseTotal || 0).toLocaleString('en-IN')} total, ` +
+                                `split by ${row.expenseShareBasis === 'equalSplit' ? 'equal share' : 'loaded weight'}. ` +
+                                `This purchase carries ${pct}%. Also on this journey: ${others.join(', ')}`
+                            }
+                        >
+                            <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, py: 0.5 }}>
+                                <Box sx={{ fontWeight: 600 }}>{amount}</Box>
+                                <Box sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>
+                                    {pct}% of ₹{Number(row.tripExpenseTotal || 0).toLocaleString('en-IN')} shared
+                                </Box>
+                            </Box>
+                        </Tooltip>
+                    );
+                },
             },
             {
                 field: 'distanceKm',
                 headerName: 'Distance',
-                width: 110,
+                width: 130,
                 type: 'number',
-                valueFormatter: (value: number | undefined | null) => (value ? `${Number(value).toLocaleString('en-IN')} km` : '—'),
+                renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
+                    const val = params.value as number | null | undefined;
+                    if (!val) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
+                    const row = params.row;
+                    const km = `${Number(val).toLocaleString('en-IN')} km`;
+                    if (!row.isSharedTrip) { return <Box>{km}</Box>; }
+
+                    // Distance is allocated the same way expense is: every
+                    // purchase rode the same truck for the same journey, so its
+                    // km is its proportional share of the trip.
+                    const others = (row.tripPoultryOrderCodes || []).filter((c) => c !== row.poultryOrderCode);
+                    const pct = Math.round(Number(row.expenseShareRatio || 0) * 100);
+                    return (
+                        <Tooltip
+                            title={
+                                `Shared trip: ${Number(row.tripDistanceKm || 0).toLocaleString('en-IN')} km total, ` +
+                                `split by ${row.expenseShareBasis === 'equalSplit' ? 'equal share' : 'loaded weight'}. ` +
+                                `This purchase carries ${pct}%. Also on this journey: ${others.join(', ')}`
+                            }
+                        >
+                            <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, py: 0.5 }}>
+                                <Box>{km}</Box>
+                                <Box sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>
+                                    {pct}% of {Number(row.tripDistanceKm || 0).toLocaleString('en-IN')} km shared
+                                </Box>
+                            </Box>
+                        </Tooltip>
+                    );
+                },
             },
             {
                 field: 'fuelCostPerKm',
@@ -354,16 +408,40 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             {
                 field: 'estimatedFuelCost',
                 headerName: 'Est. Fuel (₹)',
-                width: 140,
+                width: 150,
                 type: 'number',
                 renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
                     const val = params.value as number | null | undefined;
                     if (val === null || val === undefined) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
+                    const row = params.row;
+                    const amount = (
+                        <Box sx={{ color: FUEL_AMBER, fontWeight: 700 }}>
+                            ₹{val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </Box>
+                    );
+                    if (!row.isSharedTrip) {
+                        return (
+                            <Tooltip title='Estimated fuel spend for this trip = distance × vehicle ₹/km. Advisory — not included in Net Margin.'>
+                                {amount}
+                            </Tooltip>
+                        );
+                    }
+
+                    // Fuel is allocated distance × ₹/km, so it carries the same
+                    // share as Expense and Distance — shown the same way, so the
+                    // three cells read as one consistent row rather than two split
+                    // figures next to an unexplained third.
+                    const pct = Math.round(Number(row.expenseShareRatio || 0) * 100);
+                    const tripFuelTotal = row.fuelCostPerKm !== null && row.fuelCostPerKm !== undefined
+                        ? row.fuelCostPerKm * (row.tripDistanceKm || 0)
+                        : null;
                     return (
-                        <Tooltip title='Estimated fuel spend for this trip = distance × vehicle ₹/km. Advisory — not included in Net Margin.'>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 700 }}>
-                                <LocalGasStationIcon sx={{ fontSize: 15 }} />
-                                ₹{val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        <Tooltip title={`This purchase's allocated distance (${pct}% of the trip) × vehicle ₹/km. Advisory — not included in Net Margin.`}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, py: 0.5 }}>
+                                {amount}
+                                <Box sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>
+                                    {pct}% of ₹{Math.round(tripFuelTotal || 0).toLocaleString('en-IN')} shared
+                                </Box>
                             </Box>
                         </Tooltip>
                     );
@@ -377,7 +455,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                 renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
                     const margin = Number(params.value || 0);
                     const color = margin > 0 ? 'success.main' : margin < 0 ? 'error.main' : 'inherit';
-                    return <Box sx={{ color, fontWeight: 600 }}>₹{margin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Box>;
+                    const cell = <Box sx={{ color, fontWeight: 600 }}>₹{margin.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</Box>;
+                    if (!params.row.isSharedTrip) { return cell; }
+                    return (
+                        <Tooltip title='Gross difference less this purchase&apos;s share of the shared trip cost.'>
+                            {cell}
+                        </Tooltip>
+                    );
                 },
             },
             {
@@ -580,7 +664,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         totalRevenue: o.totalRevenue ?? '',
                         difference: o.difference ?? '',
                         totalExpense: o.totalExpense ?? '',
+                        // Export the working, not just the result — a shared figure
+                        // is unreadable in a spreadsheet without its basis.
+                        tripExpenseTotal: o.tripExpenseTotal ?? '',
+                        expenseSharePct: typeof o.expenseShareRatio === 'number' ? (o.expenseShareRatio * 100).toFixed(1) : '',
+                        sharedWith: (o.tripPoultryOrderCodes || []).filter((c) => c !== o.poultryOrderCode).join(' | '),
                         distanceKm: o.distanceKm ?? '',
+                        tripDistanceKm: o.tripDistanceKm ?? '',
                         fuelCostPerKm: typeof o.fuelCostPerKm === 'number' ? o.fuelCostPerKm.toFixed(2) : '',
                         estimatedFuelCost: o.estimatedFuelCost ?? '',
                         netMargin: o.netMargin ?? '',
@@ -600,8 +690,12 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         { key: 'billingAmount', label: 'Billing Amount' },
                         { key: 'totalRevenue', label: 'Total Revenue' },
                         { key: 'difference', label: 'Gross Difference' },
-                        { key: 'totalExpense', label: 'Expense' },
-                        { key: 'distanceKm', label: 'Distance (km)' },
+                        { key: 'totalExpense', label: 'Expense (allocated)' },
+                        { key: 'tripExpenseTotal', label: 'Trip Expense Total' },
+                        { key: 'expenseSharePct', label: 'Expense Share %' },
+                        { key: 'sharedWith', label: 'Shared With' },
+                        { key: 'distanceKm', label: 'Distance (allocated km)' },
+                        { key: 'tripDistanceKm', label: 'Trip Distance Total (km)' },
                         { key: 'fuelCostPerKm', label: 'Fuel Rate (₹/km)' },
                         { key: 'estimatedFuelCost', label: 'Est. Fuel Cost (₹)' },
                         { key: 'netMargin', label: 'Net Margin' },
@@ -679,6 +773,13 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                                         <Typography variant='body2'>
                                             Expense: ₹{Number(order.totalExpense || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                                         </Typography>
+                                        {order.isSharedTrip && (
+                                            <Typography variant='caption' sx={{ color: 'text.secondary', fontWeight: 600, mt: -0.75 }}>
+                                                {Math.round(Number(order.expenseShareRatio || 0) * 100)}% share of ₹
+                                                {Number(order.tripExpenseTotal || 0).toLocaleString('en-IN')} shared with{' '}
+                                                {(order.tripPoultryOrderCodes || []).filter((c) => c !== order.poultryOrderCode).join(', ')}
+                                            </Typography>
+                                        )}
                                         <Typography variant='body2' sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 600 }}>
                                             <LocalGasStationIcon sx={{ fontSize: 15 }} />
                                             Est. Fuel: {typeof order.estimatedFuelCost === 'number' ? `₹${order.estimatedFuelCost.toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : '—'}
@@ -731,6 +832,16 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                             },
                         }}
                         pageSizeOptions={[15, 30, 50]}
+                        sx={{
+                            '& .MuiDataGrid-cell': {
+                                display: 'flex',
+                                alignItems: 'center',
+                                minHeight: '60px',
+                            },
+                            '& .MuiDataGrid-row': {
+                                minHeight: '60px !important',
+                            },
+                        }}
                     />
                 </Card>
             )}
