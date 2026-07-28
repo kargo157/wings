@@ -3277,11 +3277,31 @@ components:
           type: number
           format: float
           nullable: true
-          description: Advisory estimated fuel cost for the trip = distanceKm × fuelCostPerKm. Not included in netMargin
+          description: Advisory estimated fuel cost — this order's allocated share of distanceKm × fuelCostPerKm. Not included in netMargin
         fuelRateSource:
           type: string
           enum: [vehicle, fleet, none]
           description: Whether fuelCostPerKm came from the assigned vehicle, the fleet average, or is unavailable
+        isSharedTrip:
+          type: boolean
+          description: True when other purchases rode the same journey, so trip costs are shared
+        tripPoultryOrderCodes:
+          type: array
+          items:
+            type: string
+          description: Every purchase that shared this journey, including this one
+        tripExpenseTotal:
+          type: number
+          format: float
+          description: The whole expense bill for the journey, before it is shared
+        expenseShareRatio:
+          type: number
+          format: float
+          description: This order's share of the trip's costs (0–1). Shares across a trip sum to 1
+        expenseShareBasis:
+          type: string
+          enum: [loadedWeight, equalSplit]
+          description: How the share was derived — by loaded weight, or split equally when no weights are recorded
         createdAt:
           type: string
           format: date-time

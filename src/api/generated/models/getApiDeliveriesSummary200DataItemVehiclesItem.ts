@@ -22,5 +22,15 @@ export type GetApiDeliveriesSummary200DataItemVehiclesItem = {
   totalAssigned?: number;
   totalDelivered?: number;
   progress?: number;
+  /** Every purchase this trip drew from, one per hen type */
+  poultryOrderCodes?: string[];
+  /** Weight loaded at the farm across this trip's purchases */
+  loadedWeightKg?: number;
+  /** Weight the shops actually received */
+  deliveredWeightKg?: number;
+  /** Weight lost in transit (loaded − delivered) */
+  sinkageWeightKg?: number;
+  /** sinkageWeightKg as a percentage of loadedWeightKg */
+  sinkagePercent?: number;
   orders?: GetApiDeliveriesSummary200DataItemVehiclesItemOrdersItem[];
 };

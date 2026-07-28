@@ -153,6 +153,7 @@ export * from './poultryFarmInput';
 export * from './poultryFarmInputStatus';
 export * from './poultryFarmStatus';
 export * from './poultryOrder';
+export * from './poultryOrderExpenseShareBasis';
 export * from './poultryOrderFuelRateSource';
 export * from './poultryOrderInput';
 export * from './poultryOrderStatus';

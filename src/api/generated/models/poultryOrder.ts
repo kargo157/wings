@@ -15,6 +15,7 @@ users, vehicles, poultry farms, hen types, shops, orders, and deliveries.
  */
 import type { PoultryOrderStatus } from './poultryOrderStatus';
 import type { PoultryOrderFuelRateSource } from './poultryOrderFuelRateSource';
+import type { PoultryOrderExpenseShareBasis } from './poultryOrderExpenseShareBasis';
 
 export interface PoultryOrder {
   id?: number;
@@ -100,12 +101,22 @@ export interface PoultryOrder {
    */
   fuelCostPerKm?: number | null;
   /**
-   * Advisory estimated fuel cost for the trip = distanceKm × fuelCostPerKm. Not included in netMargin
+   * Advisory estimated fuel cost — this order's allocated share of distanceKm × fuelCostPerKm. Not included in netMargin
    * @nullable
    */
   estimatedFuelCost?: number | null;
   /** Whether fuelCostPerKm came from the assigned vehicle, the fleet average, or is unavailable */
   fuelRateSource?: PoultryOrderFuelRateSource;
+  /** True when other purchases rode the same journey, so trip costs are shared */
+  isSharedTrip?: boolean;
+  /** Every purchase that shared this journey, including this one */
+  tripPoultryOrderCodes?: string[];
+  /** The whole expense bill for the journey, before it is shared */
+  tripExpenseTotal?: number;
+  /** This order's share of the trip's costs (0–1). Shares across a trip sum to 1 */
+  expenseShareRatio?: number;
+  /** How the share was derived — by loaded weight, or split equally when no weights are recorded */
+  expenseShareBasis?: PoultryOrderExpenseShareBasis;
   createdAt?: string;
   updatedAt?: string;
 }
