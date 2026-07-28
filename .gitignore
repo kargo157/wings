@@ -44,23 +44,32 @@ graphify-out/
 !.agents/skills/vercel-optimize/
 .playwright-mcp
 
-# Only track specific Claude Code skills symlinks
+# Only track specific Claude Code skills symlinks (frontend React/TypeScript/Vite focused)
 .claude/skills/
-!.claude/skills/database-migration
-!.claude/skills/joi
-!.claude/skills/nodejs-backend-patterns
-!.claude/skills/sequelize
-!.claude/skills/playwright-e2e-testing
-!.claude/skills/playwright-cli
-!.claude/skills/rest-api-design
-!.claude/skills/vercel-react-best-practices
-!.claude/skills/react-query
-!.claude/skills/performance-optimization
-!.claude/skills/vercel-optimize
-!.claude/skills/graphify
+!.claude/skills/api-development
+!.claude/skills/esbuild-bundler
+!.claude/skills/frontend-design
 !.claude/skills/git-branch
 !.claude/skills/git-commit-push
+!.claude/skills/git-workflow
+!.claude/skills/github-workflow
+!.claude/skills/graphify
+!.claude/skills/jest
+!.claude/skills/modern-web-development
+!.claude/skills/nodejs-development
+!.claude/skills/openai-api-development
+!.claude/skills/playwright
+!.claude/skills/playwright-cli
+!.claude/skills/playwright-cursor-rules
+!.claude/skills/playwright-e2e-testing
+!.claude/skills/react
+!.claude/skills/react-query
+!.claude/skills/rest-api-design
 !.claude/skills/start-wings-servers
-!.claude/skills/frontend-design
+!.claude/skills/tailwindcss
+!.claude/skills/tanstack-query
+!.claude/skills/testing
+!.claude/skills/typescript
 !.claude/skills/vite
+!.claude/skills/web-development
 .playwright-cli/
