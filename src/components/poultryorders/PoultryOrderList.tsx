@@ -357,19 +357,34 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             {
                 field: 'distanceKm',
                 headerName: 'Distance',
-                width: 110,
+                width: 130,
                 type: 'number',
                 renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
                     const val = params.value as number | null | undefined;
                     if (!val) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
-                    // Distance is a shared trip attribute, not a divisible cost —
-                    // every purchase aboard rode the whole journey.
+                    const row = params.row;
+                    const km = `${Number(val).toLocaleString('en-IN')} km`;
+                    if (!row.isSharedTrip) { return <Box>{km}</Box>; }
+
+                    // Distance is allocated the same way expense is: every
+                    // purchase rode the same truck for the same journey, so its
+                    // km is its proportional share of the trip.
+                    const others = (row.tripPoultryOrderCodes || []).filter((c) => c !== row.poultryOrderCode);
+                    const pct = Math.round(Number(row.expenseShareRatio || 0) * 100);
                     return (
-                        <Tooltip title={params.row.isSharedTrip
-                            ? 'The full journey. Every purchase on this trip rode all of it, so distance is not divided.'
-                            : 'Trip distance from the delivery expense (endKm − startKm).'}
+                        <Tooltip
+                            title={
+                                `Shared trip: ${Number(row.tripDistanceKm || 0).toLocaleString('en-IN')} km total, ` +
+                                `split by ${row.expenseShareBasis === 'equalSplit' ? 'equal share' : 'loaded weight'}. ` +
+                                `This purchase carries ${pct}%. Also on this journey: ${others.join(', ')}`
+                            }
                         >
-                            <Box>{Number(val).toLocaleString('en-IN')} km</Box>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, py: 0.5 }}>
+                                <Box>{km}</Box>
+                                <Box sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>
+                                    {pct}% of {Number(row.tripDistanceKm || 0).toLocaleString('en-IN')} km shared
+                                </Box>
+                            </Box>
                         </Tooltip>
                     );
                 },
@@ -400,7 +415,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     if (val === null || val === undefined) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
                     return (
                         <Tooltip title={params.row.isSharedTrip
-                            ? `This purchase's share of the journey's fuel (distance × ₹/km, split by loaded weight). Advisory — not included in Net Margin.`
+                            ? `This purchase's allocated distance × vehicle ₹/km. Advisory — not included in Net Margin.`
                             : 'Estimated fuel spend for this trip = distance × vehicle ₹/km. Advisory — not included in Net Margin.'}
                         >
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 700 }}>
@@ -634,6 +649,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         expenseSharePct: typeof o.expenseShareRatio === 'number' ? (o.expenseShareRatio * 100).toFixed(1) : '',
                         sharedWith: (o.tripPoultryOrderCodes || []).filter((c) => c !== o.poultryOrderCode).join(' | '),
                         distanceKm: o.distanceKm ?? '',
+                        tripDistanceKm: o.tripDistanceKm ?? '',
                         fuelCostPerKm: typeof o.fuelCostPerKm === 'number' ? o.fuelCostPerKm.toFixed(2) : '',
                         estimatedFuelCost: o.estimatedFuelCost ?? '',
                         netMargin: o.netMargin ?? '',
@@ -657,7 +673,8 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                         { key: 'tripExpenseTotal', label: 'Trip Expense Total' },
                         { key: 'expenseSharePct', label: 'Expense Share %' },
                         { key: 'sharedWith', label: 'Shared With' },
-                        { key: 'distanceKm', label: 'Distance (km)' },
+                        { key: 'distanceKm', label: 'Distance (allocated km)' },
+                        { key: 'tripDistanceKm', label: 'Trip Distance Total (km)' },
                         { key: 'fuelCostPerKm', label: 'Fuel Rate (₹/km)' },
                         { key: 'estimatedFuelCost', label: 'Est. Fuel Cost (₹)' },
                         { key: 'netMargin', label: 'Net Margin' },

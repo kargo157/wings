@@ -93,7 +93,7 @@ export interface PoultryOrder {
   status?: PoultryOrderStatus;
   totalExpense?: number;
   netMargin?: number;
-  /** Trip distance (km) from the linked delivery expense (endKm − startKm) */
+  /** This order's allocated share of the trip distance — split the same way as expenseShareRatio (by loaded weight). See tripDistanceKm for the full journey */
   distanceKm?: number;
   /**
    * Estimated fuel rate (₹/km) — assigned vehicle's latest diesel ₹/L ÷ its mileage (km/L), fleet-average fallback
@@ -113,7 +113,9 @@ export interface PoultryOrder {
   tripPoultryOrderCodes?: string[];
   /** The whole expense bill for the journey, before it is shared */
   tripExpenseTotal?: number;
-  /** This order's share of the trip's costs (0–1). Shares across a trip sum to 1 */
+  /** The full distance of the journey, before it is allocated across every purchase that rode it */
+  tripDistanceKm?: number;
+  /** This order's share of the trip's costs and distance (0–1) — used for both expense and distanceKm. Shares across a trip sum to 1 */
   expenseShareRatio?: number;
   /** How the share was derived — by loaded weight, or split equally when no weights are recorded */
   expenseShareBasis?: PoultryOrderExpenseShareBasis;
