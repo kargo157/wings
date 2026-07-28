@@ -408,19 +408,41 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
             {
                 field: 'estimatedFuelCost',
                 headerName: 'Est. Fuel (₹)',
-                width: 140,
+                width: 150,
                 type: 'number',
                 renderCell: (params: GridRenderCellParams<PoultryOrder>) => {
                     const val = params.value as number | null | undefined;
                     if (val === null || val === undefined) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
+                    const row = params.row;
+                    const amount = (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 700 }}>
+                            <LocalGasStationIcon sx={{ fontSize: 15 }} />
+                            ₹{val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </Box>
+                    );
+                    if (!row.isSharedTrip) {
+                        return (
+                            <Tooltip title='Estimated fuel spend for this trip = distance × vehicle ₹/km. Advisory — not included in Net Margin.'>
+                                {amount}
+                            </Tooltip>
+                        );
+                    }
+
+                    // Fuel is allocated distance × ₹/km, so it carries the same
+                    // share as Expense and Distance — shown the same way, so the
+                    // three cells read as one consistent row rather than two split
+                    // figures next to an unexplained third.
+                    const pct = Math.round(Number(row.expenseShareRatio || 0) * 100);
+                    const tripFuelTotal = row.fuelCostPerKm !== null && row.fuelCostPerKm !== undefined
+                        ? row.fuelCostPerKm * (row.tripDistanceKm || 0)
+                        : null;
                     return (
-                        <Tooltip title={params.row.isSharedTrip
-                            ? `This purchase's allocated distance × vehicle ₹/km. Advisory — not included in Net Margin.`
-                            : 'Estimated fuel spend for this trip = distance × vehicle ₹/km. Advisory — not included in Net Margin.'}
-                        >
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 700 }}>
-                                <LocalGasStationIcon sx={{ fontSize: 15 }} />
-                                ₹{val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        <Tooltip title={`This purchase's allocated distance (${pct}% of the trip) × vehicle ₹/km. Advisory — not included in Net Margin.`}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25, py: 0.5 }}>
+                                {amount}
+                                <Box sx={{ fontSize: '0.68rem', color: 'text.secondary', fontWeight: 600 }}>
+                                    {pct}% of ₹{Math.round(tripFuelTotal || 0).toLocaleString('en-IN')} shared
+                                </Box>
                             </Box>
                         </Tooltip>
                     );
