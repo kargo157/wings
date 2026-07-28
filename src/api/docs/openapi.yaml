@@ -937,6 +937,23 @@ paths:
                                 type: integer
                               progress:
                                 type: integer
+                              poultryOrderCodes:
+                                type: array
+                                items:
+                                  type: string
+                                description: Every purchase this trip drew from, one per hen type
+                              loadedWeightKg:
+                                type: number
+                                description: Weight loaded at the farm across this trip's purchases
+                              deliveredWeightKg:
+                                type: number
+                                description: Weight the shops actually received
+                              sinkageWeightKg:
+                                type: number
+                                description: Weight lost in transit (loaded − delivered)
+                              sinkagePercent:
+                                type: number
+                                description: sinkageWeightKg as a percentage of loadedWeightKg
                               orders:
                                 type: array
                                 items:

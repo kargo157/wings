@@ -202,8 +202,21 @@ const CollectionForm: FC<CollectionFormProps> = ({
     const remainingAfterThis = Math.max(0, effectivePendingAmount - inputCollectedValue);
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth={isMobile ? 'xs' : 'sm'} fullWidth PaperProps={{ sx: { bgcolor: 'background.paper' } }}>
-            <form onSubmit={handleSubmit}>
+        // The form sits between the Paper and DialogContent, so it has to carry the
+        // flex column itself — otherwise the content grows past the viewport and the
+        // Cancel/Save actions end up below the fold, unreachable.
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth={isMobile ? 'xs' : 'sm'}
+            fullWidth
+            PaperProps={{ sx: { bgcolor: 'background.paper', maxHeight: 'calc(100% - 64px)' } }}
+        >
+            <Box
+                component='form'
+                onSubmit={handleSubmit}
+                sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}
+            >
                 <DialogTitle sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, fontWeight: 600, px: { xs: 2, sm: 3 }, pb: 1 }}>
                     {isVerified ? '📜 View Collection Receipt' : isEditMode ? '✏️ Edit Collection Payment' : '💰 Record Collection'}
                     {shop?.collectionStatus && !isEditMode && (
@@ -216,7 +229,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     )}
                 </DialogTitle>
 
-                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
+                <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 2, flex: 1, minHeight: 0, overflowY: 'auto' }}>
                     <Box sx={{ display: 'grid', gap: 2, pt: 1 }}>
 
                         {/* ── Order Summary Banner ── */}
@@ -571,7 +584,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         </Button>
                     )}
                 </DialogActions>
-            </form>
+            </Box>
         </Dialog>
     );
 };
