@@ -29,19 +29,31 @@ graphify-out/
 .claude/settings.local.json
 .playwright-mcp
 
-# Claude Code skills (keep .claude/skills symlinks, ignore untracked marketplace cache)
+# Claude Code skills (keep .agents/skills symlinks as needed, ignore untracked marketplace cache)
 .agents/skills/
-!.agents/skills/database-migration/
-!.agents/skills/joi/
-!.agents/skills/nodejs-backend-patterns/
-!.agents/skills/sequelize/
-!.agents/skills/playwright-e2e-testing/
+!.agents/skills/esbuild-bundler/
+!.agents/skills/frontend-design/
+!.agents/skills/git-branch/
+!.agents/skills/git-commit-push/
+!.agents/skills/git-workflow/
+!.agents/skills/github-workflow/
+!.agents/skills/graphify/
+!.agents/skills/jest/
+!.agents/skills/modern-web-development/
+!.agents/skills/nodejs-development/
+!.agents/skills/playwright/
 !.agents/skills/playwright-cli/
-!.agents/skills/rest-api-design/
-!.agents/skills/vercel-react-best-practices/
+!.agents/skills/playwright-cursor-rules/
+!.agents/skills/playwright-e2e-testing/
+!.agents/skills/react/
 !.agents/skills/react-query/
-!.agents/skills/performance-optimization/
-!.agents/skills/vercel-optimize/
+!.agents/skills/rest-api-design/
+!.agents/skills/tailwindcss/
+!.agents/skills/tanstack-query/
+!.agents/skills/testing/
+!.agents/skills/typescript/
+!.agents/skills/vite/
+!.agents/skills/web-development/
 .playwright-mcp
 
 # Only track specific Claude Code skills symlinks (frontend React/TypeScript/Vite focused)
