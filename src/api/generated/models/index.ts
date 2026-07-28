@@ -193,6 +193,7 @@ export * from './shopOrderInput';
 export * from './shopOrderInputOrderDetailsItem';
 export * from './shopOrderInputStatus';
 export * from './shopOrderOrderDetailsItem';
+export * from './shopOrderPoultryOrderLinksItem';
 export * from './shopOrderStatus';
 export * from './shopOrderUpdateInput';
 export * from './shopOrderUpdateInputStatus';

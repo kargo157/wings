@@ -22,4 +22,12 @@ export type PatchApiOrdersBulkAssignPoultryBody = {
    * @nullable
    */
   poultryOrderCode?: string | null;
+  /**
+   * Poultry order codes to assign — one per hen type. The first
+is primary and supplies vehicle/driver. [] clears all links.
+Takes precedence over poultryOrderCode.
+
+   * @nullable
+   */
+  poultryOrderCodes?: string[] | null;
 };

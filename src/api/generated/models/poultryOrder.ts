@@ -37,6 +37,13 @@ export interface PoultryOrder {
   driverId?: number | null;
   /** @nullable */
   driverName?: string | null;
+  /**
+   * A poultry order carries exactly one hen type
+   * @nullable
+   */
+  henTypeId?: number | null;
+  /** @nullable */
+  henTypeName?: string | null;
   /** @minimum 1 */
   birds?: number;
   /**

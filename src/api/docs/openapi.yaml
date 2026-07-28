@@ -819,9 +819,11 @@ paths:
         - Orders
       summary: Bulk assign poultry order to shop orders
       description: |
-        Assign (or clear) a poultry order on multiple shop orders at once.
-        Vehicle and driver are automatically synced from the poultry order.
-        Pass `poultryOrderCode: null` to clear the assignment.
+        Assign (or clear) poultry orders on multiple shop orders at once.
+        Vehicle and driver are automatically synced from the primary poultry
+        order. Pass `poultryOrderCodes` to link several at once — one per hen
+        type, since a poultry order carries a single type.
+        Pass `poultryOrderCode: null` or `poultryOrderCodes: []` to clear.
       requestBody:
         required: true
         content:
@@ -841,11 +843,22 @@ paths:
                   type: string
                   nullable: true
                   description: Poultry order code to assign, or null to clear
+                poultryOrderCodes:
+                  type: array
+                  items:
+                    type: string
+                  nullable: true
+                  description: |
+                    Poultry order codes to assign — one per hen type. The first
+                    is primary and supplies vehicle/driver. [] clears all links.
+                    Takes precedence over poultryOrderCode.
             example:
               orderIds:
                 - "550e8400-e29b-41d4-a716-446655440001"
                 - "550e8400-e29b-41d4-a716-446655440002"
-              poultryOrderCode: "PF001-200326-1"
+              poultryOrderCodes:
+                - "PF001-200326-1"
+                - "PF002-200326-1"
       responses:
         "200":
           description: Orders updated successfully
@@ -2866,7 +2879,35 @@ components:
         poultryOrderCode:
           type: string
           nullable: true
+          description: Primary poultry order supplying this shop order
           example: "PF001-200126-1"
+        poultryOrderCodes:
+          type: array
+          items:
+            type: string
+          description: |
+            Every poultry order supplying this shop order, primary first.
+            A poultry order carries one hen type, so an order spanning several
+            hen types draws from one poultry order per type.
+          example: ["PF001-200126-1", "PF002-200126-1"]
+        poultryOrderLinks:
+          type: array
+          description: The supplying poultry orders with their hen types
+          items:
+            type: object
+            properties:
+              poultryOrderId:
+                type: integer
+              poultryOrderCode:
+                type: string
+              henTypeId:
+                type: integer
+                nullable: true
+              henTypeName:
+                type: string
+                nullable: true
+              isPrimary:
+                type: boolean
         shopName:
           type: string
         shopCode:
@@ -2929,6 +2970,15 @@ components:
           type: string
           nullable: true
           description: Optional code to link vehicle from PoultryOrder
+        poultryOrderCodes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: |
+            Link several poultry orders at once — one per hen type the order
+            contains. The first code becomes the primary link and supplies the
+            vehicle and driver. Takes precedence over poultryOrderCode.
         shopName:
           type: string
         shopCode:
@@ -2967,6 +3017,14 @@ components:
         poultryOrderCode:
           type: string
           nullable: true
+        poultryOrderCodes:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: |
+            Replaces every poultry order link on this order — one per hen type.
+            The first code becomes primary. Pass [] to clear all links.
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
@@ -3109,6 +3167,13 @@ components:
           type: integer
           nullable: true
         driverName:
+          type: string
+          nullable: true
+        henTypeId:
+          type: integer
+          nullable: true
+          description: A poultry order carries exactly one hen type
+        henTypeName:
           type: string
           nullable: true
         birds:
