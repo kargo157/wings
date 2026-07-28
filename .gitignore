@@ -29,35 +29,11 @@ graphify-out/
 .claude/settings.local.json
 .playwright-mcp
 
-# Claude Code skills (keep .agents/skills symlinks as needed, ignore untracked marketplace cache)
-.agents/skills/
-!.agents/skills/esbuild-bundler/
-!.agents/skills/frontend-design/
-!.agents/skills/git-branch/
-!.agents/skills/git-commit-push/
-!.agents/skills/git-workflow/
-!.agents/skills/github-workflow/
-!.agents/skills/graphify/
-!.agents/skills/jest/
-!.agents/skills/modern-web-development/
-!.agents/skills/nodejs-development/
-!.agents/skills/playwright/
-!.agents/skills/playwright-cli/
-!.agents/skills/playwright-cursor-rules/
-!.agents/skills/playwright-e2e-testing/
-!.agents/skills/react/
-!.agents/skills/react-query/
-!.agents/skills/rest-api-design/
-!.agents/skills/tailwindcss/
-!.agents/skills/tanstack-query/
-!.agents/skills/testing/
-!.agents/skills/typescript/
-!.agents/skills/vite/
-!.agents/skills/web-development/
+# Claude Code skills - now stored directly in .claude/skills (no .agents symlinks)
+.agents/
 .playwright-mcp
 
 # Only track specific Claude Code skills symlinks (frontend React/TypeScript/Vite focused)
-.claude/skills/
 !.claude/skills/esbuild-bundler
 !.claude/skills/frontend-design
 !.claude/skills/git-branch
