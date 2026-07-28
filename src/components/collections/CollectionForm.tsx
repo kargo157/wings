@@ -23,6 +23,7 @@ import {
 } from '@mui/material';
 import StoreIcon from '@mui/icons-material/Storefront';
 import PersonIcon from '@mui/icons-material/Person';
+import LockIcon from '@mui/icons-material/Lock';
 import { AppDateTimePicker } from '../common/AppDatePickers';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import type { CollectionInput, CollectionOrderView, CollectionRecord } from '../../api/generated/models';
@@ -274,6 +275,24 @@ const CollectionForm: FC<CollectionFormProps> = ({
                         </Box>
 
                         <Divider sx={{ borderColor: 'divider' }} />
+
+                        {/* Verified payments are a reconciled financial fact — locked here.
+                            Unverify it from the Collections page to make it editable again. */}
+                        {isVerified && (
+                            <Box
+                                sx={{
+                                    display: 'flex', alignItems: 'flex-start', gap: 1,
+                                    p: 1.5, borderRadius: 2,
+                                    bgcolor: (theme) => alpha(theme.palette.info.main, 0.08),
+                                    border: '1px solid', borderColor: 'info.main',
+                                }}
+                            >
+                                <LockIcon fontSize='small' sx={{ color: 'info.main', mt: 0.25 }} />
+                                <Typography variant='body2' sx={{ color: 'info.main' }}>
+                                    This payment is verified and locked. To edit it, unverify it from the Collections page first.
+                                </Typography>
+                            </Box>
+                        )}
 
                         {/* ── SOURCE SECTION ── */}
                         {fromDelivery ? (
@@ -571,7 +590,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     <Button onClick={onClose} disabled={isSubmitting} sx={{ textTransform: 'none', width: { xs: '100%', sm: 'auto' } }}>
                         Cancel
                     </Button>
-                    {(!isVerified || isEditMode) && (
+                    {!isVerified && (
                         <Button
                             type='submit'
                             variant='contained'

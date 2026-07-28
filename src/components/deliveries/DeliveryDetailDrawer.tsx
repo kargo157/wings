@@ -175,25 +175,31 @@ const OrderRow: FC<OrderRowProps> = ({ order, vehicle, onEditOrder, onCollectCli
                     >
                         {collected.length > 0 ? 'Edit Delivery' : 'Add Delivery'}
                     </Button>
-                    {isOrdDelivered && (
-                        <Button
-                            size='small'
-                            onClick={() => onCollectClick(order, vehicle)}
-                            variant='outlined'
-                            color={order.collectionRecord ? 'warning' : 'success'}
-                            sx={{
-                                textTransform: 'none',
-                                fontWeight: 700,
-                                fontSize: '0.72rem',
-                                py: 0.25,
-                                px: 1.25,
-                                borderRadius: '8px',
-                                minWidth: '105px',
-                            }}
-                        >
-                            {order.collectionRecord ? 'Edit Payment' : 'Record Payment'}
-                        </Button>
-                    )}
+                    {isOrdDelivered && (() => {
+                        const isRecordVerified = order.collectionRecord?.status === 'Verified';
+                        const label = !order.collectionRecord
+                            ? 'Record Payment'
+                            : isRecordVerified ? 'View Payment' : 'Edit Payment';
+                        return (
+                            <Button
+                                size='small'
+                                onClick={() => onCollectClick(order, vehicle)}
+                                variant='outlined'
+                                color={!order.collectionRecord ? 'success' : isRecordVerified ? 'info' : 'warning'}
+                                sx={{
+                                    textTransform: 'none',
+                                    fontWeight: 700,
+                                    fontSize: '0.72rem',
+                                    py: 0.25,
+                                    px: 1.25,
+                                    borderRadius: '8px',
+                                    minWidth: '105px',
+                                }}
+                            >
+                                {label}
+                            </Button>
+                        );
+                    })()}
                 </Box>
             </TableCell>
         </TableRow>

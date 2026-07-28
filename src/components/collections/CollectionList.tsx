@@ -33,6 +33,7 @@ import SearchIcon from '@mui/icons-material/Search';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import HandshakeIcon from '@mui/icons-material/Handshake';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import LockOpenIcon from '@mui/icons-material/LockOpen';
 import PrintIcon from '@mui/icons-material/Print';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { printCollectionReceipt, shareReceiptOnWhatsApp } from '../../utils/invoiceUtils';
@@ -137,9 +138,10 @@ interface RecordRowProps {
     group: ShopGroupRow;
     onEdit: (r: CollectionRecord) => void;
     onVerify: (r: CollectionRecord) => void;
+    onUnverify: (r: CollectionRecord) => void;
 }
 
-const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
+const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify, onUnverify }) => {
     const isCancelled = record.status === 'Cancelled';
     const isVerified = record.status === 'Verified';
     const isDriverAgent = (record.collectedBy as any)?.role?.toLowerCase() === 'driver';
@@ -282,6 +284,13 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify }) => {
                         <Tooltip title='View Receipt'>
                             <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'info.main' } }} onClick={e => { e.stopPropagation(); onEdit(record); }}>
                                 <VisibilityIcon sx={{ fontSize: 16 }} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                    {isVerified && (
+                        <Tooltip title='Unverify (allow editing this payment again)'>
+                            <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'warning.main' } }} onClick={e => { e.stopPropagation(); onUnverify(record); }}>
+                                <LockOpenIcon sx={{ fontSize: 15 }} />
                             </IconButton>
                         </Tooltip>
                     )}
@@ -568,9 +577,10 @@ interface ShopDetailDrawerProps {
     onRecord: (shopRow: ShopGroupRow) => void;
     onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
     onVerifyRecord: (r: CollectionRecord) => void;
+    onUnverifyRecord: (r: CollectionRecord) => void;
 }
 
-const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onRecord, onEditRecord, onVerifyRecord }) => {
+const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onRecord, onEditRecord, onVerifyRecord, onUnverifyRecord }) => {
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
@@ -715,6 +725,7 @@ const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onR
                                         group={group}
                                         onEdit={(rec) => onEditRecord(group, rec)}
                                         onVerify={onVerifyRecord}
+                                        onUnverify={onUnverifyRecord}
                                     />
                                 ))}
                             </TableBody>
@@ -793,6 +804,11 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
 
     const handleVerifyRecord = useCallback((record: CollectionRecord) => {
         updateMutation.mutate({ id: String(record.id), data: { status: 'Verified' } as any });
+    }, [updateMutation]);
+
+    const handleUnverifyRecord = useCallback((record: CollectionRecord) => {
+        if (!window.confirm('Unverify this payment? It will become editable again and will need to be re-verified.')) { return; }
+        updateMutation.mutate({ id: String(record.id), data: { status: 'Collected' } as any });
     }, [updateMutation]);
 
     const handleFormSubmit = useCallback((data: CollectionInput) => {
@@ -1056,6 +1072,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 onRecord={handleRecordClick}
                 onEditRecord={handleEditRecord}
                 onVerifyRecord={handleVerifyRecord}
+                onUnverifyRecord={handleUnverifyRecord}
             />
 
             {/* ── Collection Form Dialog ── */}
