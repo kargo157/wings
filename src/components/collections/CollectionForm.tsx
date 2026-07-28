@@ -571,7 +571,7 @@ const CollectionForm: FC<CollectionFormProps> = ({
                     <Button onClick={onClose} disabled={isSubmitting} sx={{ textTransform: 'none', width: { xs: '100%', sm: 'auto' } }}>
                         Cancel
                     </Button>
-                    {!isVerified && (
+                    {(!isVerified || isEditMode) && (
                         <Button
                             type='submit'
                             variant='contained'
