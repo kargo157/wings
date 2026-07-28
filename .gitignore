@@ -46,7 +46,6 @@ graphify-out/
 
 # Only track specific Claude Code skills symlinks (frontend React/TypeScript/Vite focused)
 .claude/skills/
-!.claude/skills/api-development
 !.claude/skills/esbuild-bundler
 !.claude/skills/frontend-design
 !.claude/skills/git-branch
@@ -57,7 +56,6 @@ graphify-out/
 !.claude/skills/jest
 !.claude/skills/modern-web-development
 !.claude/skills/nodejs-development
-!.claude/skills/openai-api-development
 !.claude/skills/playwright
 !.claude/skills/playwright-cli
 !.claude/skills/playwright-cursor-rules
