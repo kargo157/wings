@@ -19,6 +19,10 @@ import {
     useTheme,
     TextField,
     InputAdornment,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -759,6 +763,12 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [detailShopId, setDetailShopId] = useState<number | null>(null);
+    // An in-app dialog, not window.confirm() — a native confirm can be
+    // silently auto-suppressed by the browser after a page has triggered a
+    // few of them ("prevent this page from creating additional dialogs"),
+    // which would make this action appear to do nothing at all with no
+    // visible cause.
+    const [unverifyTarget, setUnverifyTarget] = useState<{ shopRow: ShopGroupRow; record: CollectionRecord } | null>(null);
 
     const createMutation = usePostApiCollections({
         mutation: {
@@ -810,7 +820,13 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     // to find and press "Edit" is exactly the friction that made this hard to
     // discover the first time round.
     const handleUnverifyRecord = useCallback((shopRow: ShopGroupRow, record: CollectionRecord) => {
-        if (!window.confirm('Unverify this payment so you can fix it? It will need to be re-verified afterward.')) { return; }
+        setUnverifyTarget({ shopRow, record });
+    }, []);
+
+    const confirmUnverify = useCallback(() => {
+        if (!unverifyTarget) { return; }
+        const { shopRow, record } = unverifyTarget;
+        setUnverifyTarget(null);
         updateMutation.mutate(
             { id: String(record.id), data: { status: 'Collected' } as any },
             {
@@ -822,7 +838,7 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                 },
             },
         );
-    }, [updateMutation]);
+    }, [unverifyTarget, updateMutation]);
 
     const handleFormSubmit = useCallback((data: CollectionInput) => {
         if (selectedRecord) {
@@ -1099,6 +1115,24 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     isSubmitting={isSubmitting}
                 />
             )}
+
+            {/* ── Unverify Confirmation ── */}
+            <Dialog open={Boolean(unverifyTarget)} onClose={() => setUnverifyTarget(null)} maxWidth='xs' fullWidth>
+                <DialogTitle sx={{ fontWeight: 600 }}>Unverify this payment?</DialogTitle>
+                <DialogContent>
+                    <Typography variant='body2' color='text.secondary'>
+                        It will need to be re-verified afterward. The edit dialog opens right after, so you can fix it immediately.
+                    </Typography>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button onClick={() => setUnverifyTarget(null)} sx={{ textTransform: 'none' }}>
+                        Cancel
+                    </Button>
+                    <Button onClick={confirmUnverify} variant='contained' color='warning' sx={{ textTransform: 'none', fontWeight: 700 }}>
+                        Unverify & Edit
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
             {/* ── Toast Notifications ── */}
             <Snackbar
