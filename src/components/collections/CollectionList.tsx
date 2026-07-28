@@ -19,6 +19,10 @@ import {
     useTheme,
     TextField,
     InputAdornment,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -288,7 +292,7 @@ const RecordRow: FC<RecordRowProps> = ({ record, group, onEdit, onVerify, onUnve
                         </Tooltip>
                     )}
                     {isVerified && (
-                        <Tooltip title='Unverify (allow editing this payment again)'>
+                        <Tooltip title='Unverify & Edit (fix a mistake on this payment)'>
                             <IconButton size='small' sx={{ color: 'text.disabled', '&:hover': { color: 'warning.main' } }} onClick={e => { e.stopPropagation(); onUnverify(record); }}>
                                 <LockOpenIcon sx={{ fontSize: 15 }} />
                             </IconButton>
@@ -577,7 +581,7 @@ interface ShopDetailDrawerProps {
     onRecord: (shopRow: ShopGroupRow) => void;
     onEditRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
     onVerifyRecord: (r: CollectionRecord) => void;
-    onUnverifyRecord: (r: CollectionRecord) => void;
+    onUnverifyRecord: (shopRow: ShopGroupRow, r: CollectionRecord) => void;
 }
 
 const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onRecord, onEditRecord, onVerifyRecord, onUnverifyRecord }) => {
@@ -725,7 +729,7 @@ const ShopDetailDrawer: FC<ShopDetailDrawerProps> = ({ group, open, onClose, onR
                                         group={group}
                                         onEdit={(rec) => onEditRecord(group, rec)}
                                         onVerify={onVerifyRecord}
-                                        onUnverify={onUnverifyRecord}
+                                        onUnverify={(rec) => onUnverifyRecord(group, rec)}
                                     />
                                 ))}
                             </TableBody>
@@ -759,6 +763,12 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [detailShopId, setDetailShopId] = useState<number | null>(null);
+    // An in-app dialog, not window.confirm() — a native confirm can be
+    // silently auto-suppressed by the browser after a page has triggered a
+    // few of them ("prevent this page from creating additional dialogs"),
+    // which would make this action appear to do nothing at all with no
+    // visible cause.
+    const [unverifyTarget, setUnverifyTarget] = useState<{ shopRow: ShopGroupRow; record: CollectionRecord } | null>(null);
 
     const createMutation = usePostApiCollections({
         mutation: {
@@ -806,10 +816,29 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
         updateMutation.mutate({ id: String(record.id), data: { status: 'Verified' } as any });
     }, [updateMutation]);
 
-    const handleUnverifyRecord = useCallback((record: CollectionRecord) => {
-        if (!window.confirm('Unverify this payment? It will become editable again and will need to be re-verified.')) { return; }
-        updateMutation.mutate({ id: String(record.id), data: { status: 'Collected' } as any });
-    }, [updateMutation]);
+    // Unverify and reopen the edit dialog in one step — a separate second click
+    // to find and press "Edit" is exactly the friction that made this hard to
+    // discover the first time round.
+    const handleUnverifyRecord = useCallback((shopRow: ShopGroupRow, record: CollectionRecord) => {
+        setUnverifyTarget({ shopRow, record });
+    }, []);
+
+    const confirmUnverify = useCallback(() => {
+        if (!unverifyTarget) { return; }
+        const { shopRow, record } = unverifyTarget;
+        setUnverifyTarget(null);
+        updateMutation.mutate(
+            { id: String(record.id), data: { status: 'Collected' } as any },
+            {
+                onSuccess: () => {
+                    setSelectedShop(shopRow.raw);
+                    setSelectedRecord({ ...record, status: 'Collected' } as CollectionRecord);
+                    setFormOpen(true);
+                    setSuccessMsg('Payment unverified — you can edit it now.');
+                },
+            },
+        );
+    }, [unverifyTarget, updateMutation]);
 
     const handleFormSubmit = useCallback((data: CollectionInput) => {
         if (selectedRecord) {
@@ -1086,6 +1115,24 @@ const CollectionList: FC<CollectionListProps> = ({ collections, summary }) => {
                     isSubmitting={isSubmitting}
                 />
             )}
+
+            {/* ── Unverify Confirmation ── */}
+            <Dialog open={Boolean(unverifyTarget)} onClose={() => setUnverifyTarget(null)} maxWidth='xs' fullWidth>
+                <DialogTitle sx={{ fontWeight: 600 }}>Unverify this payment?</DialogTitle>
+                <DialogContent>
+                    <Typography variant='body2' color='text.secondary'>
+                        It will need to be re-verified afterward. The edit dialog opens right after, so you can fix it immediately.
+                    </Typography>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button onClick={() => setUnverifyTarget(null)} sx={{ textTransform: 'none' }}>
+                        Cancel
+                    </Button>
+                    <Button onClick={confirmUnverify} variant='contained' color='warning' sx={{ textTransform: 'none', fontWeight: 700 }}>
+                        Unverify & Edit
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
             {/* ── Toast Notifications ── */}
             <Snackbar
