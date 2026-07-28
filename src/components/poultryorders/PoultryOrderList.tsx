@@ -833,6 +833,16 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                             },
                         }}
                         pageSizeOptions={[15, 30, 50]}
+                        sx={{
+                            '& .MuiDataGrid-cell': {
+                                display: 'flex',
+                                alignItems: 'center',
+                                minHeight: '60px',
+                            },
+                            '& .MuiDataGrid-row': {
+                                minHeight: '60px !important',
+                            },
+                        }}
                     />
                 </Card>
             )}
