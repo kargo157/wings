@@ -415,8 +415,7 @@ const PoultryOrderList: FC<PoultryOrderListProps> = ({ poultryOrders }) => {
                     if (val === null || val === undefined) { return <Box sx={{ color: 'text.disabled' }}>—</Box>; }
                     const row = params.row;
                     const amount = (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: FUEL_AMBER, fontWeight: 700 }}>
-                            <LocalGasStationIcon sx={{ fontSize: 15 }} />
+                        <Box sx={{ color: FUEL_AMBER, fontWeight: 700 }}>
                             ₹{val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                         </Box>
                     );
